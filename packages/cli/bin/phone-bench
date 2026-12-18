@@ -1,0 +1,38 @@
+#!/bin/sh
+# phone-bench — the launcher.
+#
+# WHAT THIS IS. The CLI is a GJS bundle: `gjs -m phone-bench.mjs`. This
+# script finds that bundle and runs it, so the command is
+# `phone-bench apple-status` and not a line with three environment
+# variables in it.
+#
+# THE TYPELIB. The bundle talks to the WebUSB backend, which is a native
+# library with a GObject introspection typelib next to it. The two paths
+# are the ones the backend was built in; `PHONE_BENCH_WEBUSB` points
+# somewhere else when the backend lives elsewhere.
+
+set -eu
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+root=$(dirname -- "$here")
+bundle="$root/../bin/phone-bench.mjs"
+
+if [ ! -f "$bundle" ]; then
+    echo "phone-bench: $bundle is missing; run 'npm run build' first" >&2
+    exit 2
+fi
+
+# The native backend: the typelib and the shared library.
+if [ -n "${PHONE_BENCH_WEBUSB:-}" ]; then
+    backend="$PHONE_BENCH_WEBUSB"
+else
+    backend=$(ls -d "$root"/../host/vendor/webusb-native/build 2>/dev/null || true)
+fi
+
+if [ -n "$backend" ] && [ -d "$backend" ]; then
+    GI_TYPELIB_PATH="${GI_TYPELIB_PATH:+$GI_TYPELIB_PATH:}$backend"
+    LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$backend"
+    export GI_TYPELIB_PATH LD_LIBRARY_PATH
+fi
+
+exec gjs -m "$bundle" "$@"
