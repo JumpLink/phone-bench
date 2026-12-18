@@ -43,24 +43,24 @@
         "usbdevfs"
     ],
     "dependencies": {
-        "@gjsify/dom-exception": "workspace:^",
-        "@gjsify/fs": "workspace:^",
-        "@gjsify/node-globals": "workspace:^",
-        "@gjsify/os": "workspace:^",
-        "@gjsify/path": "workspace:^"
+        "@gjsify/dom-exception": "^0.64.61",
+        "@gjsify/fs": "^0.64.61",
+        "@gjsify/node-globals": "^0.64.61",
+        "@gjsify/os": "^0.64.61",
+        "@gjsify/path": "^0.64.61"
     },
     "devDependencies": {
         "@girs/gjs": "5.4.0",
         "@girs/glib-2.0": "5.4.0",
         "@girs/gobject-2.0": "5.4.0",
-        "@gjsify/cli": "workspace:^",
-        "@gjsify/unit": "workspace:^",
+        "@gjsify/cli": "^0.64.61",
+        "@gjsify/unit": "^0.64.61",
         "@ts-for-gir/cli": "^4.1.0",
         "@types/node": "^25.9.2",
         "typescript": "^6.0.3"
     },
     "optionalDependencies": {
-        "@gjsify/webusb-native": "workspace:^"
+        "@gjsify/webusb-native": "^0.64.61"
     },
     "gjsify": {
         "runtimes": {

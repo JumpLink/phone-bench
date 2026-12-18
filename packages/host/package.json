@@ -1,0 +1,56 @@
+{
+    "name": "@phone-bench/host",
+    "version": "0.1.0",
+    "description": "The machine side of the bench: the USB enumeration, the payload library and the network fetches",
+    "type": "module",
+    "license": "AGPL-3.0-or-later",
+    "main": "lib/esm/index.js",
+    "types": "lib/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./lib/types/index.d.ts",
+            "default": "./lib/esm/index.js"
+        }
+    },
+    "files": [
+        "lib"
+    ],
+    "scripts": {
+        "clear": "gjsify clear lib tsconfig.tsbuildinfo tsconfig.types.tsbuildinfo",
+        "check": "gjsify tsc --noEmit",
+        "build": "gjsify run build:lib && gjsify run build:types",
+        "build:lib": "gjsify build --library 'src/**/*.{ts,js}' --exclude 'src/**/*.spec.{mts,ts}'",
+        "build:types": "gjsify tsc --project tsconfig.types.json",
+        "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
+        "test": "gjsify run build:test && gjsify run test.mjs"
+    },
+    "dependencies": {
+        "@gjsify/node-globals": "^0.64.61",
+        "@gjsify/webusb": "file:./vendor/webusb",
+        "@phone-bench/core": "^0.1.0"
+    },
+    "devDependencies": {
+        "@girs/gio-2.0": "^5.6.0",
+        "@girs/glib-2.0": "^5.6.0",
+        "@girs/soup-3.0": "^5.6.0",
+        "@gjsify/cli": "^0.64.61",
+        "@gjsify/fs": "^0.64.61",
+        "@gjsify/os": "^0.64.61",
+        "@gjsify/unit": "^0.64.61",
+        "@types/node": "^22.10.0",
+        "typescript": "^5.6.0"
+    },
+    "gjsify": {
+        "runtimes": {
+            "gjs": "polyfill",
+            "node": "none",
+            "browser": "none"
+        },
+        "os": {
+            "linux": "supported",
+            "darwin": "none",
+            "win32": "none"
+        },
+        "tier": 1
+    }
+}

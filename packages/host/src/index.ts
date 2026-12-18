@@ -1,0 +1,82 @@
+// @phone-bench/host — the machine side of the bench.
+//
+// WHAT IS IN HERE. Everything that touches the machine the bench runs on:
+// the USB enumeration, the file system, the network, the payload library.
+//
+// WHAT IS NOT. The protocols. They live in @phone-bench/core and take a
+// device as a parameter — that is the seam that lets the protocols be
+// tested against a mock, and it is why the core package has no `gi://` and
+// no `node:` import.
+//
+// THE LIBRARY. The payloads are kept in the XDG data directory, under
+// `phone-bench/apple`. Every payload lives in a directory that is named
+// after its SHA-256, and every payload is checked against its pin when it
+// is read and when it is written.
+
+export {
+    APPLE_LIBRARY,
+    LIBRARY_NAME,
+    libraryRoot,
+    payloadPaths,
+    payloadTarget,
+    stagingPath,
+} from './library.js';
+export type { PayloadKind } from './library.js';
+
+export {
+    HttpError,
+    MAX_BODY_BYTES,
+    REQUEST_TIMEOUT_MS,
+    httpGet,
+    httpRange,
+    httpSize,
+} from './http.js';
+export type { HttpResponse } from './http.js';
+
+export {
+    IBSS_DFU_MEMBER,
+    IPWNDFU_COMMIT,
+    IPSW_N90_URL,
+    OPENIBOOT_SOURCE,
+    SHELLCODE_SOURCES,
+    SYRINGE_COMMIT,
+    SYRINGE_SOURCES,
+    ipwndfuUrl,
+    parseCArray,
+    syringeUrl,
+} from './sources.js';
+export type { FetchSource } from './sources.js';
+
+export { ArchiveError, crc32, zipMember } from './zip.js';
+export type { RangeReader } from './zip.js';
+
+export { TarError, tarMember } from './tar.js';
+
+export { GzipError, gzippedTarMember } from './gzip.js';
+
+export {
+    PayloadError,
+    candidatePaths,
+    existingPath,
+    fileExists,
+    readPinned,
+    writePinned,
+} from './files.js';
+
+export {
+    FetchError,
+    fetchBootImages,
+    fetchIbssDfu,
+    fetchOpeniboot,
+    fetchShellcode,
+    fetchSyringe,
+} from './fetch.js';
+export type { FetchRecord } from './fetch.js';
+
+export {
+    findAppleDevice,
+    findOibConsole,
+    isOpenable,
+    waitForDevice,
+} from './usb.js';
+export type { UsbNamespace } from './usb.js';

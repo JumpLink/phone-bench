@@ -1,0 +1,163 @@
+// One member of a ZIP archive, read over HTTP range requests.
+//
+// WHY THE ARCHIVE IS NOT DOWNLOADED. Apple's iBSS DFU image lives inside a
+// 590 MiB firmware archive, and the member is 154 KiB. Downloading the
+// whole thing to get the member would be absurd, so the archive is read
+// apart: the central directory at its end says where the member is, and
+// only the member's bytes are fetched.
+//
+// THE CHECKS. The member's CRC-32 from the central directory must match
+// the bytes that came, and the uncompressed size must match too. A cut
+// deflate stream returns what it has instead of failing, so the end of the
+// stream has to be checked separately — the CRC alone would not catch it.
+
+import { inflateRawSync } from 'node:zlib';
+
+/** The reader a ZIP is read with: an inclusive byte range of the archive. */
+export type RangeReader = (start: number, end: number) => Promise<Uint8Array>;
+
+/** The error a broken archive raises. */
+export class ArchiveError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'ArchiveError';
+    }
+}
+
+/** The signature of a ZIP's end-of-central-directory record. */
+const EOCD_SIGNATURE = 0x06054b50;
+
+/** The signature of a central directory entry. */
+const CENTRAL_SIGNATURE = 0x02014b50;
+
+/** The signature of a local file header. */
+const LOCAL_SIGNATURE = 0x04034b50;
+
+/**
+ * Reads one member of a ZIP archive.
+ *
+ * The member's name is matched exactly, and the bytes are checked against
+ * the CRC-32 and the size the central directory holds.
+ */
+export async function zipMember(
+    read: RangeReader,
+    total: number,
+    member: string,
+): Promise<Uint8Array> {
+    if (total < 22) {
+        throw new ArchiveError('the archive is too small to be a ZIP');
+    }
+
+    // The end-of-central-directory record is the last 22 bytes, unless the
+    // archive carries a comment. The comment's length is in the record, so
+    // the record may start earlier.
+    const tail = await read(Math.max(0, total - 22 - 0xffff), total - 1);
+    const eocd = findEocd(tail, total);
+    if (eocd === undefined) {
+        throw new ArchiveError('the archive has no plain ZIP directory at its end');
+    }
+
+    const directory = await read(eocd.directoryOffset, eocd.directoryOffset + eocd.directorySize - 1);
+    const view = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
+    const decoder = new TextDecoder('utf-8');
+
+    let position = 0;
+    while (position + 46 <= directory.length) {
+        if (view.getUint32(position, true) !== CENTRAL_SIGNATURE) break;
+        const method = view.getUint16(position + 10, true);
+        const crc = view.getUint32(position + 16, true);
+        const packedSize = view.getUint32(position + 20, true);
+        const size = view.getUint32(position + 24, true);
+        const nameLength = view.getUint16(position + 28, true);
+        const extraLength = view.getUint16(position + 30, true);
+        const commentLength = view.getUint16(position + 32, true);
+        const headerOffset = view.getUint32(position + 42, true);
+        const name = decoder.decode(directory.subarray(position + 46, position + 46 + nameLength));
+
+        if (name === member) {
+            // The local header says how much the name and the extra field
+            // are; the data starts after them.
+            const local = await read(headerOffset, headerOffset + 29);
+            const localView = new DataView(local.buffer, local.byteOffset, local.byteLength);
+            if (localView.getUint32(0, true) !== LOCAL_SIGNATURE) {
+                throw new ArchiveError(`the ZIP entry ${member} has no local header`);
+            }
+            const localNameLength = localView.getUint16(26, true);
+            const localExtraLength = localView.getUint16(28, true);
+            const start = headerOffset + 30 + localNameLength + localExtraLength;
+
+            const packed = await read(start, start + packedSize - 1);
+            let data: Uint8Array;
+            if (method === 8) {
+                data = new Uint8Array(inflateRawSync(packed));
+            } else if (method === 0) {
+                data = packed;
+            } else {
+                throw new ArchiveError(`the ZIP entry ${member} uses compression method ${method}`);
+            }
+            if (data.length !== size) {
+                throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
+            }
+            if (crc32(data) !== crc) {
+                throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
+            }
+            return data;
+        }
+
+        position += 46 + nameLength + extraLength + commentLength;
+    }
+
+    throw new ArchiveError(`the archive has no entry ${member}`);
+}
+
+/** The end-of-central-directory record, as the archive holds it. */
+interface Eocd {
+    /** The offset of the central directory. */
+    readonly directoryOffset: number;
+    /** The size of the central directory. */
+    readonly directorySize: number;
+}
+
+/**
+ * Finds the end-of-central-directory record in the tail of the archive.
+ *
+ * The record is the last 22 bytes unless the archive carries a comment, and
+ * the comment's length is in the record — so the search walks BACKWARD
+ * from the end until the signature appears.
+ */
+function findEocd(tail: Uint8Array, total: number): Eocd | undefined {
+    const view = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+    for (let offset = tail.length - 22; offset >= 0; offset--) {
+        if (view.getUint32(offset, true) !== EOCD_SIGNATURE) continue;
+        const commentLength = view.getUint16(offset + 20, true);
+        // The record must sit exactly `commentLength` bytes before the end.
+        if (offset + 22 + commentLength !== tail.length) continue;
+        return {
+            directoryOffset: view.getUint32(offset + 16, true),
+            directorySize: view.getUint32(offset + 12, true),
+        };
+    }
+    return undefined;
+}
+
+/** The CRC-32 of a byte array, as the ZIP holds it. */
+export function crc32(data: Uint8Array): number {
+    let crc = 0xffffffff;
+    for (const byte of data) {
+        crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ byte) & 0xff] as number;
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** The CRC-32 table. */
+const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+        let value = i;
+        for (let bit = 0; bit < 8; bit++) {
+            value = (value & 1) !== 0 ? (value >>> 1) ^ 0xedb88320 : value >>> 1;
+        }
+        table[i] = value >>> 0;
+    }
+    return table;
+})();
