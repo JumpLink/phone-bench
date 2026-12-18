@@ -23,6 +23,7 @@ export {
     ANY_PWNED_MARK,
     AppleDfuError,
     BOOTROMS,
+    CHAIN_PAYLOADS,
     CHUNK_SIZE,
     CHECKM8_CPIDS,
     DEFAULT_TIMEOUT_MS,
@@ -62,7 +63,7 @@ export {
     sha256Hex,
     verifyShellcode,
 } from './apple-dfu.js';
-export type { Bootrom, DfuIdentity, Pin } from './apple-dfu.js';
+export type { Bootrom, DfuIdentity, PayloadKind, Pin } from './apple-dfu.js';
 
 export { DfuConnection } from './dfu-connection.js';
 export type { DfuDevice } from './dfu-connection.js';

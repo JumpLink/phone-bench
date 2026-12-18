@@ -17,6 +17,7 @@ import { homedir } from 'node:os';
 import {
     AppleDfuError,
     buildShatterPayload,
+    CHAIN_PAYLOADS,
     exploitFor,
     findBootrom,
     IPHONE4_CPID,
@@ -399,6 +400,66 @@ export default async () => {
                 raised = error;
             }
             expect(raised instanceof AppleDfuError).toBe(true);
+        });
+    });
+
+    await describe('the payloads of the chain', async () => {
+        // THE TEST THAT WOULD HAVE CAUGHT THE 368-VERSUS-576 CASE.
+        //
+        // Two files in this bench are called "limera1n": ipwndfu's
+        // 368-byte shellcode and syringe's 576-byte payload. A run that
+        // hands the wrong one to the exploit reaches the device and dies
+        // there, so the mapping from the ROLE to the FILE has to be
+        // checked here, where it costs nothing.
+
+        await it('takes syringe\'s payload for the limera1n role', async () => {
+            const role = CHAIN_PAYLOADS.limera1n;
+            expect(role.pin.bytes).toBe(576);
+            expect(role.pin.sha256).toBe(
+                '9a2774ff8e1a5110459d30aeb8779d8f09831132c36a529d3bb75ae388aa5902',
+            );
+            expect(role.pin.fileName).toBe('limera1n.bin');
+        });
+
+        await it('keeps the two limera1n files apart', async () => {
+            const syringe = CHAIN_PAYLOADS.limera1n.pin;
+            const ipwndfu = CHAIN_PAYLOADS.ipwndfu.pin;
+            // Different sizes, different hashes, different names, and
+            // different directories — nothing about them is interchangeable.
+            expect(syringe.bytes === ipwndfu.bytes).toBe(false);
+            expect(syringe.sha256 === ipwndfu.sha256).toBe(false);
+            expect(syringe.fileName === ipwndfu.fileName).toBe(false);
+            expect(CHAIN_PAYLOADS.limera1n.kind === CHAIN_PAYLOADS.ipwndfu.kind).toBe(false);
+        });
+
+        await it('refuses ipwndfu\'s shellcode for the syringe payload', async () => {
+            // The exact failure of the hardware run: the shellcode was
+            // passed where the payload was expected.
+            let raised: unknown;
+            try {
+                verifyShellcode(new Uint8Array(368), {
+                    bytes: CHAIN_PAYLOADS.limera1n.pin.bytes,
+                    sha256: CHAIN_PAYLOADS.limera1n.pin.sha256,
+                });
+            } catch (error) {
+                raised = error;
+            }
+            expect(raised instanceof AppleDfuError).toBe(true);
+        });
+
+        await it('gives every role of the chain its own file', async () => {
+            const roles = Object.keys(CHAIN_PAYLOADS) as (keyof typeof CHAIN_PAYLOADS)[];
+            const names = roles.map((role) => CHAIN_PAYLOADS[role].pin.fileName);
+            // No two roles share a file name.
+            expect(new Set(names).size).toBe(roles.length);
+            const hashes = roles.map((role) => CHAIN_PAYLOADS[role].pin.sha256);
+            expect(new Set(hashes).size).toBe(roles.length);
+        });
+
+        await it('gives every role of the chain its own size', async () => {
+            const roles = Object.keys(CHAIN_PAYLOADS) as (keyof typeof CHAIN_PAYLOADS)[];
+            const sizes = roles.map((role) => CHAIN_PAYLOADS[role].pin.bytes);
+            expect(new Set(sizes).size).toBe(roles.length);
         });
     });
 

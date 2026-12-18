@@ -112,11 +112,18 @@ export const IBSS_DFU: Pin = {
  * The pins of syringe's payloads, by name.
  *
  * `ibss` and `iboot` are the patched iBSS and iBoot of greenpois0n's
- * syringe; `limera1n` is the shellcode its syringe sends to the SecureROM.
+ * syringe; `limera1n` is the payload its syringe sends to the SecureROM.
  *
  * The file name is the one the payload is STORED under: `<name>.bin`. The
  * name of the image INSIDE the payload (`iBSS.n90ap`, `iBoot.n90ap`) is
  * apple.py's business, not the bench's.
+ *
+ * TWO FILES ARE CALLED "LIMERA1N". This one (`limera1n.bin`, 576 bytes) is
+ * greenpois0n's syringe payload; it is ASSEMBLED from syringe's source at
+ * a pinned commit, not downloaded. The other one
+ * (`LIMERA1N_SHELLCODE`, 368 bytes) is ipwndfu's shellcode, and it is
+ * downloaded. They are different programs, and the bench needs this one
+ * for the syringe variant of the exploit.
  */
 export const SYRINGE_PAYLOADS: Readonly<Record<'ibss' | 'iboot' | 'limera1n', Pin>> = {
     ibss: {
@@ -305,6 +312,57 @@ export const LIMERA1N_SHELLCODE = {
         'https://raw.githubusercontent.com/axi0mX/ipwndfu/' +
         '0e28932ec6a2a570b10fd77e50bda4216418cd98/bin/limera1n-shellcode.bin',
 } as const;
+
+/**
+ * The kinds of directory a payload lives in.
+ *
+ * The library's layout: a payload is at `<root>/<kind>/<sha16>/<file>`.
+ * The kinds live in the core because the chain says which kind each of
+ * its files belongs to, and the host writes the paths.
+ */
+export type PayloadKind =
+    | 'images'
+    | 'payloads/syringe'
+    | 'payloads/openiboot-prebuilt'
+    | 'payloads/shatter'
+    | 'payloads/limera1n';
+
+/**
+ * The payload of one step of the boot chain.
+ *
+ * WHAT THIS IS. The chain needs several files, and two of them are called
+ * "limera1n" — a name collision that already cost one hardware run. This
+ * table says, for every step, WHICH file it needs: the pin (the size and
+ * the SHA-256) and the kind of directory it lives in.
+ *
+ * The names are the ROLES, not the files:
+ *
+ *   `shatter`      ipwndfu's SHAtter shellcode — 372 bytes, downloaded
+ *   `limera1n`     syringe's limera1n payload — 576 bytes, assembled
+ *   `ipwndfu`      ipwndfu's limera1n shellcode — 368 bytes, downloaded
+ *   `ibss_dfu`     Apple's iBSS DFU image — 153988 bytes, from the IPSW
+ *   `ibss`         syringe's patched iBSS — 104192 bytes, from the sources
+ *   `iboot`        syringe's patched iBoot — 104412 bytes, from the sources
+ *   `payload`      the openiBoot image — 442756 bytes, from the tarball
+ *
+ * The chain runs syringe's variant of limera1n, so `limera1n` is the
+ * 576-byte payload and `ipwndfu` is the 368-byte shellcode. Getting this
+ * backwards is what the size check catches.
+ */
+export const CHAIN_PAYLOADS: Readonly<
+    Record<
+        'shatter' | 'limera1n' | 'ipwndfu' | 'ibss_dfu' | 'ibss' | 'iboot' | 'payload',
+        { readonly pin: Pin; readonly kind: PayloadKind }
+    >
+> = {
+    shatter: { pin: SHATTER_SHELLCODE, kind: 'payloads/shatter' },
+    limera1n: { pin: SYRINGE_PAYLOADS.limera1n, kind: 'payloads/syringe' },
+    ipwndfu: { pin: LIMERA1N_SHELLCODE, kind: 'payloads/limera1n' },
+    ibss_dfu: { pin: IBSS_DFU, kind: 'images' },
+    ibss: { pin: SYRINGE_PAYLOADS.ibss, kind: 'payloads/syringe' },
+    iboot: { pin: SYRINGE_PAYLOADS.iboot, kind: 'payloads/syringe' },
+    payload: { pin: OPENIBOOT, kind: 'payloads/openiboot-prebuilt' },
+};
 
 /** Something that went wrong on the bench. */
 export class AppleDfuError extends Error {
