@@ -1,0 +1,139 @@
+# phone-bench
+
+Devices on the bench, driven over the WebUSB API.
+
+`phone-bench` talks to an iPhone in DFU mode, to its bootrom exploits and
+to the openiBoot console it ends up in — all of it from one command line,
+all of it over the WebUSB API, and all of it in GJS.
+
+The scope is the Apple A4 (the iPhone 4, chip `CPID:8930`): the SHAtter
+bootrom exploit, the loadibec boot chain that carries it into openiBoot, and
+the openiBoot console (OiBC) that is the way to a Linux kernel.
+
+## The commands
+
+| command | what it does |
+|---|---|
+| `phone-bench apple-status` | reads the identity of the attached device; nothing is sent |
+| `phone-bench apple-pwn --exploit` | runs the bootrom exploit that fits the chip |
+| `phone-bench apple-boot --stage <stage> --exploit` | runs the boot chain, up to a stage |
+| `phone-bench apple-fetch` | fetches the payloads into the library |
+| `phone-bench apple-kexec --zimage <file> --exploit` | uploads a kernel and a device tree over the console |
+
+### The gate
+
+`apple-pwn`, `apple-boot` and `apple-kexec` write to the device: they run
+code on the phone. They need `--exploit`. Without it they print the plan
+and stop — the plan says what would happen, so a person sees the gate
+before it stops them.
+
+`--dry-run` prints the plan and stops even with the gate open. It is the
+way to check a command without a device.
+
+### The exit codes
+
+| code | meaning |
+|---|---|
+| `0` | the run did what it was asked to do |
+| `1` | the run was read-only: the plan was printed, nothing was sent |
+| `2` | the run was refused: a guard said no |
+
+### The boot stages
+
+`apple-boot --stage <stage>` runs the chain up to a stage:
+
+| stage | what it does |
+|---|---|
+| `limera1n` | the exploit: the shellcode, and the request that never comes |
+| `ibss_dfu` | Apple's own iBSS DFU image |
+| `ibss` | syringe's patched iBSS, then the iBoot command `go` |
+| `payload` | the openiBoot image, then `go jump 0x41000000` |
+
+The chain starts from **plain** SecureROM DFU mode. A device that is
+already pwned has to be re-pwned first, and the bench refuses to run the
+exploit on it.
+
+## The layout
+
+```
+packages/core    the protocols, as pure TypeScript
+packages/host    the machine: USB, files, network, the payload library
+packages/cli     the command line
+```
+
+**`packages/core`** holds everything that has to be byte-exact: the DFU
+class requests, the bootrom exploits, the boot chain, the openiBoot console
+protocol, and the pins (the size and the SHA-256) of every payload. It has
+no `gi://` import and no `node:` import — the device is a parameter, not a
+global. That is what lets the protocols be tested against a mock device.
+
+**`packages/host`** holds everything that touches the machine: the USB
+enumeration (through `@gjsify/webusb`), the payload library under
+`$XDG_DATA_HOME/phone-bench/apple`, the HTTP client (libsoup — GJS has no
+`fetch`), and the readers for the ZIP, tar and gzip archives the payloads
+come in.
+
+**`packages/cli`** is the command line: the reading of the arguments, the
+gate, the plans and the reports. The commands themselves are thin — they
+hand the work to the core and the host.
+
+## The library
+
+The payloads live in the XDG data directory, each in a directory that is
+named after its SHA-256:
+
+```
+$XDG_DATA_HOME/phone-bench/apple/images/<sha16>/iBSS.n90ap.RELEASE.dfu
+$XDG_DATA_HOME/phone-bench/apple/payloads/syringe/<sha16>/ibss.bin
+$XDG_DATA_HOME/phone-bench/apple/payloads/shatter/<sha16>/SHAtter-shellcode.bin
+$XDG_DATA_HOME/phone-bench/apple/payloads/limera1n/<sha16>/limera1n-shellcode.bin
+$XDG_DATA_HOME/phone-bench/apple/payloads/openiboot-prebuilt/<sha16>/iphone_4_openiboot.bin
+```
+
+The name of the directory is the promise about the content: a payload in a
+directory named after its hash cannot have been swapped. The pin is checked
+again on every load, so a file that was damaged on disk is refused rather
+than sent to the device.
+
+`phone-bench apple-fetch` fills the library. The payloads come from pinned
+places: Apple's own IPSW (read apart with HTTP range requests — the archive
+is 590 MiB and the member is 154 KiB), syringe and ipwndfu at fixed commits,
+and the openiBoot tarball.
+
+## Building and testing
+
+```
+npm install
+npm run build      # the library, the types and the bundle
+npm run check      # the type check of every package
+npm run test       # the tests of every package
+```
+
+The tests run in GJS, with the mocked devices of the core package: no
+hardware is needed, and no test writes to a device.
+
+## The vendored `@gjsify/webusb`
+
+`@gjsify/webusb` is the only dependency that is not on npm yet, so it is
+vendored into `packages/host/vendor/webusb` and referenced with a `file:`
+dependency. Everything else (`@gjsify/cli`, `@gjsify/fs`, `@gjsify/unit`,
+…) comes from npm.
+
+The vendored copy needs the native backend — the `webusb-native` library
+with its GObject introspection typelib — at run time. The launcher in
+`packages/cli/bin/phone-bench` points at it; `PHONE_BENCH_WEBUSB` says
+where it is when it lives somewhere else.
+
+## The hardware
+
+The bench does not write to a device by itself: every command that does
+needs `--exploit`, and the refusal of a wrong chip or an already-pwned
+device happens before the first byte goes out.
+
+The device has to be in **plain SecureROM DFU mode** for the exploit
+(`05ac:1227`). The chain ends in the openiBoot console (`0525:1280`), and
+that is where `apple-kexec` runs.
+
+## Licence
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).
