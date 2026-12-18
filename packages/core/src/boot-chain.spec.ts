@@ -103,7 +103,7 @@ class MockDevice implements DfuDevice {
             timeout?: number;
         },
         length: number,
-    ): Promise<{ data: DataView; status: string }> {
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
         this.transfers.push({
             direction: 'in',
             requestType: setup.requestType,
@@ -127,7 +127,7 @@ class MockDevice implements DfuDevice {
             timeout?: number;
         },
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         const view =
             data instanceof ArrayBuffer
                 ? new Uint8Array(data)
@@ -177,7 +177,7 @@ class MockDevice implements DfuDevice {
     async transferOut(
         endpoint: number,
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         const view =
             data instanceof ArrayBuffer
                 ? new Uint8Array(data)

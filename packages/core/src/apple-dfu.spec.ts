@@ -120,7 +120,7 @@ class MockDevice implements DfuDevice {
             timeout?: number;
         },
         length: number,
-    ): Promise<{ data: DataView; status: string }> {
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
         this.transfers.push({
             direction: 'in',
             requestType: setup.requestType,
@@ -147,7 +147,7 @@ class MockDevice implements DfuDevice {
             timeout?: number;
         },
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         const view =
             data instanceof ArrayBuffer
                 ? new Uint8Array(data)
@@ -168,7 +168,7 @@ class MockDevice implements DfuDevice {
     async transferOut(
         _endpoint: number,
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         const view =
             data instanceof ArrayBuffer
                 ? new Uint8Array(data)
@@ -212,7 +212,7 @@ class BrokenPipeDevice extends MockDevice {
             timeout?: number;
         },
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         throw new Error(
             'the USB control transfer failed: Broken pipe',
         );

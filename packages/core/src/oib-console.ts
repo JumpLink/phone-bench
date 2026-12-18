@@ -46,8 +46,8 @@ export interface OibDevice {
     close(): Promise<void>;
     claimInterface(interfaceNumber: number): Promise<void>;
     releaseInterface(interfaceNumber: number): Promise<void>;
-    transferIn?(endpointNumber: number, length: number): Promise<{ data: DataView; status: string }>;
-    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: string }>;
+    transferIn?(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
+    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
 }
 
 /** What went into the console. */
@@ -211,11 +211,9 @@ export class OibConsole {
         }
         try {
             const result = await transferIn.call(this.#device, OIB_RECV_ENDPOINT, length);
-            return new Uint8Array(
-                result.data.buffer,
-                result.data.byteOffset,
-                result.data.byteLength,
-            );
+            const data = result.data;
+            if (data === undefined) return new Uint8Array(0);
+            return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         } catch {
             // The transfer timed out: the console had nothing to say.
             return new Uint8Array(0);

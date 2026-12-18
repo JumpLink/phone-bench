@@ -64,7 +64,7 @@ class MockOibDevice implements OibDevice {
         this.released.push(interfaceNumber);
     }
 
-    async transferIn(endpointNumber: number, length: number): Promise<{ data: DataView; status: string }> {
+    async transferIn(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
         const data = this.incoming.shift() ?? new Uint8Array(0);
         this.transfers.push({
             direction: 'in',
@@ -80,7 +80,7 @@ class MockOibDevice implements OibDevice {
     async transferOut(
         endpointNumber: number,
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }> {
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
         const bytes = new Uint8Array(
             data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
         );

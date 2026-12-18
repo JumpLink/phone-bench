@@ -37,7 +37,16 @@ import {
 } from './apple-dfu.js';
 import { AppleDfuError } from './apple-dfu.js';
 
-/** The part of the WebUSB API this module needs. */
+/**
+ * The part of the WebUSB API this module needs.
+ *
+ * THE SHAPE IS THE WEBUSB SHAPE. The interface mirrors the WebUSB API's
+ * `USBDevice` — including the parts the spec leaves optional: the `data`
+ * of an IN transfer may be absent, and the `status` is one of three
+ * values. That is what lets a real `USBDevice` be handed to this module
+ * without a cast, and it is why the caller of `controlTransferIn` below
+ * checks the length of what came back instead of trusting it.
+ */
 export interface DfuDevice {
     readonly vendorId: number;
     readonly productId: number;
@@ -51,11 +60,11 @@ export interface DfuDevice {
     controlTransferIn(
         setup: { requestType: 'standard' | 'class' | 'vendor'; recipient: 'device' | 'interface' | 'endpoint' | 'other'; request: number; value: number; index?: number; timeout?: number },
         length: number,
-    ): Promise<{ data: DataView; status: string }>;
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
     controlTransferOut(
         setup: { requestType: 'standard' | 'class' | 'vendor'; recipient: 'device' | 'interface' | 'endpoint' | 'other'; request: number; value: number; index?: number; timeout?: number },
         data: BufferSource,
-    ): Promise<{ bytesWritten: number; status: string }>;
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
     /**
      * A control transfer that is submitted, waited for and then abandoned.
      *
@@ -70,7 +79,9 @@ export interface DfuDevice {
         options: { fill?: number; wait?: number; deadline?: number },
     ): Promise<{ status: number; pending: boolean }>;
     /** Writes to a bulk or interrupt endpoint. */
-    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: string }>;
+    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
+    /** Reads from a bulk or interrupt endpoint. */
+    transferIn?(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
 }
 
 /**
@@ -187,11 +198,16 @@ export class DfuConnection {
 
         // Device to host.
         const result = await this.#device.controlTransferIn(setup(request, timeout), length);
-        const bytes = new Uint8Array(
-            result.data.buffer,
-            result.data.byteOffset,
-            result.data.byteLength,
-        );
+        // The `data` of an IN transfer is optional in the WebUSB API: a
+        // transfer that did not happen has none. The length check below
+        // catches that, together with a device that answered short.
+        const data = result.data;
+        if (data === undefined) {
+            throw new AppleDfuError(
+                `DFU request ${hex(requestType)}/${request} read no data at all`,
+            );
+        }
+        const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         if (bytes.length !== length) {
             throw new AppleDfuError(
                 `DFU request ${hex(requestType)}/${request} read ${bytes.length} of ${length} bytes`,
