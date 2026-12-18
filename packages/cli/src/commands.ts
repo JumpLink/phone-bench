@@ -19,7 +19,6 @@ import {
     DFU_PRODUCT_ID,
     IBSS_DFU,
     IPHONE4_CPID,
-    LIMERA1N_SHELLCODE,
     OPENIBOOT,
     RECOVERY_PRODUCT_ID,
     SHATTER_SHELLCODE,
@@ -145,7 +144,9 @@ export function limera1nPlan(identity: DeviceIdentity): string[] {
     return [
         `device      ${usbId(identity.device)} (CPID:${identity.cpid})`,
         'exploit     limera1n',
-        `shellcode   ${LIMERA1N_SHELLCODE.fileName} (${LIMERA1N_SHELLCODE.bytes} bytes)`,
+        // Syringe's payload, not ipwndfu's shellcode: the chain runs
+        // greenpois0n's variant of the exploit.
+        `payload     ${SYRINGE_PAYLOADS.limera1n.fileName} (${SYRINGE_PAYLOADS.limera1n.bytes} bytes)`,
         'then        Apple\'s iBSS DFU image',
         'then        syringe\'s patched iBSS and the iBoot command "go"',
         `then        openiBoot (${OPENIBOOT.bytes} bytes) at 0x41000000`,

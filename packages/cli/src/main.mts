@@ -26,7 +26,6 @@ import { createUsb } from '@gjsify/webusb';
 
 import {
     IBSS_DFU,
-    LIMERA1N_SHELLCODE,
     OPENIBOOT,
     SHATTER_SHELLCODE,
     SYRINGE_PAYLOADS,
@@ -331,12 +330,17 @@ async function runPwn(options: Options): Promise<never> {
         quit(EXIT.ok);
     }
 
-    // limera1n is a stage of the chain: it needs the shellcode and it
-    // brings the device up in DFU mode.
+    // limera1n is a stage of the chain: it needs the syringe payload and
+    // it brings the device up in DFU mode.
+    //
+    // THE PAYLOAD IS SYRINGE'S, NOT IPWNDFU'S. Both files are called
+    // "limera1n" and only the sizes tell them apart: syringe's payload
+    // is the 576-byte one, ipwndfu's shellcode is the 368-byte one. The
+    // chain runs syringe's variant, so it loads syringe's payload.
     const shellcode = loadPinned(
-        payloadPaths(library(), 'payloads/limera1n', LIMERA1N_SHELLCODE),
-        LIMERA1N_SHELLCODE,
-        'the limera1n shellcode',
+        payloadPaths(library(), 'payloads/syringe', SYRINGE_PAYLOADS.limera1n),
+        SYRINGE_PAYLOADS.limera1n,
+        "syringe's limera1n payload",
     );
     const { runLimera1nStage } = await import('@phone-bench/core');
     const outcome = await runLimera1nStage(
@@ -417,10 +421,12 @@ async function runBoot(options: Options): Promise<never> {
     };
 
     if (options.stage === 'limera1n') {
+        // Syringe's payload, not ipwndfu's shellcode — see the note at
+        // the other limera1n site.
         const shellcode = loadPinned(
-            payloadPaths(library(), 'payloads/limera1n', LIMERA1N_SHELLCODE),
-            LIMERA1N_SHELLCODE,
-            'the limera1n shellcode',
+            payloadPaths(library(), 'payloads/syringe', SYRINGE_PAYLOADS.limera1n),
+            SYRINGE_PAYLOADS.limera1n,
+            "syringe's limera1n payload",
         );
         const { runLimera1nStage } = await import('@phone-bench/core');
         const outcome = await runLimera1nStage(
