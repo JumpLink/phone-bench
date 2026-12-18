@@ -1,0 +1,52 @@
+{
+    "name": "@phone-bench/core",
+    "version": "0.1.0",
+    "description": "Device protocols as pure TypeScript on the WebUSB API: Apple DFU identity, the bootrom exploits and the boot chain",
+    "type": "module",
+    "license": "AGPL-3.0-or-later",
+    "main": "lib/esm/index.js",
+    "types": "lib/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./lib/types/index.d.ts",
+            "default": "./lib/esm/index.js"
+        }
+    },
+    "files": [
+        "lib"
+    ],
+    "scripts": {
+        "clear": "gjsify clear lib tsconfig.tsbuildinfo",
+        "check": "gjsify tsc --noEmit",
+        "build": "gjsify build --library 'src/**/*.{ts,js}' --exclude 'src/**/*.spec.{mts,ts}'",
+        "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
+        "test": "gjsify run build:test && gjsify run test.mjs"
+    },
+    "devDependencies": {
+        "@girs/gio-2.0": "^5.6.0",
+        "@girs/glib-2.0": "^5.6.0",
+        "@gjsify/cli": "^0.64.61",
+        "@gjsify/fs": "^0.64.61",
+        "@gjsify/node-globals": "^0.64.61",
+        "@gjsify/os": "^0.64.61",
+        "@gjsify/unit": "^0.64.61",
+        "@types/node": "^22.10.0",
+        "typescript": "^5.6.0"
+    },
+    "gjsify": {
+        "runtimes": {
+            "gjs": "polyfill",
+            "node": "none",
+            "browser": "partial"
+        },
+        "os": {
+            "linux": "supported",
+            "darwin": "supported",
+            "win32": "supported"
+        },
+        "tier": 1
+    },
+    "dependencies": {
+        "@gjsify/node-globals": "^0.64.61"
+    }
+}

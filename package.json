@@ -1,0 +1,28 @@
+{
+    "name": "phone-bench-workspace",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "phone-bench: devices on the bench, driven over the WebUSB API",
+    "license": "AGPL-3.0-or-later",
+    "scripts": {
+        "build": "npm run build --workspace @phone-bench/cli",
+        "build:core": "npm run build --workspace @phone-bench/core",
+        "build:host": "npm run build --workspace @phone-bench/host",
+        "build:cli": "npm run build --workspace @phone-bench/cli",
+        "check": "npm run check --workspaces --if-present",
+        "test": "npm run test --workspaces --if-present",
+        "test:core": "npm run test --workspace @phone-bench/core",
+        "test:host": "npm run test --workspace @phone-bench/host",
+        "test:cli": "npm run test --workspace @phone-bench/cli"
+    },
+    "workspaces": [
+        "packages/core",
+        "packages/host",
+        "packages/cli"
+    ],
+    "devDependencies": {
+        "@gjsify/cli": "^0.64.61",
+        "typescript": "^5.6.0"
+    }
+}

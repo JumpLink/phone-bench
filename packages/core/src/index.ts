@@ -1,0 +1,95 @@
+// @phone-bench/core — the device protocols.
+//
+// WHAT IS IN HERE. The pure protocol code: the Apple DFU identity, the
+// bootrom exploits (SHAtter and limera1n), the boot chain that leads from a
+// plain SecureROM DFU device to the openiBoot console, and the openiBoot
+// console protocol itself.
+//
+// WHAT IS NOT. Everything that touches the machine the bench runs on: the
+// USB enumeration, the file system, the network. Those live in
+// @phone-bench/host, and the boundary is the seam that this package's
+// modules take as a parameter — a `DfuDevice` for the DFU protocols, an
+// `OibDevice` for the console.
+//
+// WHY THE SEAM. The protocols here are the part that must be byte-exact:
+// the exploits depend on the exact order of the requests and their exact
+// timeouts. A test can only assert that against a mock, and a mock can only
+// be built if the protocol code does not reach for the hardware itself.
+// That is why this package has no `gi://` and no `node:` import: it is
+// WebUSB and web APIs only, and it runs in a browser as well as in GJS.
+
+export {
+    APPLE_VENDOR_ID,
+    ANY_PWNED_MARK,
+    AppleDfuError,
+    BOOTROMS,
+    CHUNK_SIZE,
+    CHECKM8_CPIDS,
+    DEFAULT_TIMEOUT_MS,
+    DFU,
+    DFU_DOWNLOAD_IDLE,
+    DFU_INTERFACE,
+    DFU_PRODUCT_ID,
+    IBBOOT_BREQUEST,
+    IBBOOT_COMMAND,
+    IBBOOT_OPEN_UPLOAD,
+    IBSS_DFU,
+    IPHONE4_BOOTROM,
+    IPHONE4_CPID,
+    LONG_TIMEOUT_MS,
+    MODELS,
+    OPENIBOOT,
+    OPENIBOOT_ADDRESS,
+    OPENIBOOT_JUMP,
+    OPENIBOOT_PRODUCT_ID,
+    OPENIBOOT_VENDOR_ID,
+    PWNED_MARK,
+    RECOVERY_BULK_ENDPOINT,
+    RECOVERY_PRODUCT_ID,
+    SHATTER_ADDRESS,
+    SHATTER_SHELLCODE,
+    SHATTER_UPLOAD,
+    SOC_NAMES,
+    SYRINGE_LIMERA1N,
+    SYRINGE_PAYLOADS,
+    SYRINGE_RECONNECT_MS,
+    buildShatterPayload,
+    exploitFor,
+    findBootrom,
+    parseDfuSerial,
+    pwnedExploit,
+    sha256Hex,
+    verifyShellcode,
+} from './apple-dfu.js';
+export type { Bootrom, DfuIdentity, Pin } from './apple-dfu.js';
+
+export { DfuConnection } from './dfu-connection.js';
+export type { DfuDevice } from './dfu-connection.js';
+
+export { runShatter } from './shatter.js';
+export type { ShatterHost, ShatterStep, ShatterTarget } from './shatter.js';
+
+export {
+    BOOT_STAGES,
+    buildSyringeChunks,
+    runBootChain,
+    runLimera1nStage,
+    syringeLimera1n,
+} from './boot-chain.js';
+export type { BootHost, BootImages, BootStage, BootStep, BootTarget } from './boot-chain.js';
+
+export {
+    buildOibEntryStub,
+    OIB_CHUNK_SIZE,
+    OIB_COMMAND_TIMEOUT_MS,
+    OIB_DTB_ADDRESS,
+    OIB_KEXEC_STUB,
+    OIB_PRODUCT_ID,
+    OIB_RECV_ENDPOINT,
+    OIB_SEND_ENDPOINT,
+    OIB_STUB_ADDRESS,
+    OIB_VENDOR_ID,
+    OIB_ZIMAGE_ADDRESS,
+    OibConsole,
+} from './oib-console.js';
+export type { OibConsoleHost, OibDevice, OibUpload } from './oib-console.js';

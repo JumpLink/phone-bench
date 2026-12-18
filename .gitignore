@@ -1,0 +1,22 @@
+# Build output
+lib/
+dist/
+*.mjs
+!packages/*/src/**/*.mjs
+tsconfig.tsbuildinfo
+tsconfig.types.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# The lockfile names the local paths of the `file:` dependencies, and those
+# are the paths of the machine the project is developed on — not a fact about
+# the project. It is regenerated with `npm install`.
+package-lock.json
+
+# gjsify's cache
+.cache/
+
+# Editor and OS noise
+.DS_Store
+*.swp
