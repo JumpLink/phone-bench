@@ -43,16 +43,16 @@ export const IPSW_N90_URL =
 export const IBSS_DFU_MEMBER = 'Firmware/dfu/iBSS.n90ap.RELEASE.dfu';
 
 /** The base of the raw files of GitHub repositories. */
-export const RAW_GITHUBUB = 'https://raw.githubusercontent.com';
+export const RAW_GITHUB = 'https://raw.githubusercontent.com';
 
 /** The URL of one file of the ipwndfu repository. */
 export function ipwndfuUrl(path: string): string {
-    return `${RAW_GITHUBUB}/axi0mX/ipwndfu/${IPWNDFU_COMMIT}/${path}`;
+    return `${RAW_GITHUB}/axi0mX/ipwndfu/${IPWNDFU_COMMIT}/${path}`;
 }
 
 /** The URL of one file of the syringe repository. */
 export function syringeUrl(path: string): string {
-    return `${RAW_GITHUBUB}/archeYR/syringe/${SYRINGE_COMMIT}/${path}`;
+    return `${RAW_GITHUB}/archeYR/syringe/${SYRINGE_COMMIT}/${path}`;
 }
 
 /**
