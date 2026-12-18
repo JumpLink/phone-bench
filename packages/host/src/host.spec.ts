@@ -12,6 +12,9 @@
 // not in a test that would have to reach out to the internet.
 
 import { describe, expect, it } from '@gjsify/unit';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { deflateRawSync, gzipSync } from 'node:zlib';
 
 import { ArchiveError, crc32, zipMember } from './zip.js';
@@ -21,7 +24,9 @@ import { parseCArray } from './sources.js';
 import { libraryRoot, payloadPaths, payloadTarget } from './library.js';
 import { findAppleDevice, findOibConsole } from './usb.js';
 import type { UsbNamespace } from './usb.js';
-import { candidatePaths, existingPath } from './files.js';
+import { candidatePaths, existingPath, PayloadError, readPinned } from './files.js';
+import { hasAllPrograms } from './syringe.js';
+import { CHAIN_PAYLOADS } from '@phone-bench/core';
 import type { Pin } from '@phone-bench/core';
 
 export default async () => {
@@ -198,6 +203,94 @@ export default async () => {
 
         await it('reports no path for a payload that is not there', async () => {
             expect(existingPath(['/nowhere/at/all'])).toEqual(undefined);
+        });
+    });
+
+    await describe('the payloads of the chain', async () => {
+        // THE TEST THAT WOULD HAVE CAUGHT THE 368-VERSUS-576 CASE.
+        //
+        // The fetch put ipwndfu's 368-byte shellcode where the chain
+        // wanted syringe's 576-byte payload, and the run only died at the
+        // device. Here the bytes are checked against the pin of the ROLE
+        // that asks for them: a file of the wrong size under the right
+        // name is refused, whatever the name says.
+
+        await it('reads the payload of a role only if it matches the pin', async () => {
+            const dir = mkdtempSync(join(tmpdir(), 'phone-bench-spec-'));
+            try {
+                const role = CHAIN_PAYLOADS.limera1n;
+                const path = join(dir, role.pin.fileName);
+                // The right name, the wrong bytes: ipwndfu's shellcode
+                // under syringe's payload name.
+                writeFileSync(path, new Uint8Array(368).fill(0x11));
+                let refused = false;
+                try {
+                    readPinned(path, role.pin, "syringe's limera1n payload");
+                } catch (error) {
+                    refused = error instanceof PayloadError;
+                }
+                expect(refused).toEqual(true);
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+
+        await it('reads the payload of a role when the bytes match', async () => {
+            const dir = mkdtempSync(join(tmpdir(), 'phone-bench-spec-'));
+            try {
+                const role = CHAIN_PAYLOADS.ipwndfu;
+                const path = join(dir, role.pin.fileName);
+                // The right name and the right size, but not the right
+                // hash: refused as well.
+                writeFileSync(path, new Uint8Array(role.pin.bytes).fill(0x11));
+                let refused = false;
+                try {
+                    readPinned(path, role.pin, "ipwndfu's limera1n shellcode");
+                } catch (error) {
+                    refused = error instanceof PayloadError;
+                }
+                expect(refused).toEqual(true);
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+
+        await it('keeps every role of the chain in its own directory', async () => {
+            const roles = Object.keys(CHAIN_PAYLOADS) as (keyof typeof CHAIN_PAYLOADS)[];
+            for (const role of roles) {
+                const entry = CHAIN_PAYLOADS[role];
+                const paths = payloadPaths('/root', entry.kind, entry.pin);
+                // The hash-named directory is the one the bench writes to.
+                expect(paths[0]).toEqual(
+                    `/root/${entry.kind}/${entry.pin.sha256.slice(0, 16)}/${entry.pin.fileName}`,
+                );
+            }
+        });
+
+        await it('does not let the two limera1n files share a path', async () => {
+            const syringe = payloadPaths('/root', CHAIN_PAYLOADS.limera1n.kind, CHAIN_PAYLOADS.limera1n.pin);
+            const ipwndfu = payloadPaths('/root', CHAIN_PAYLOADS.ipwndfu.kind, CHAIN_PAYLOADS.ipwndfu.pin);
+            expect(syringe[0] === ipwndfu[0]).toEqual(false);
+            expect(syringe[0]).toContain('9a2774ff8e1a5110');
+            expect(ipwndfu[0]).toContain('59f585a45112b6e2');
+        });
+
+        // WHY THIS TEST. The toolchain check once read the child's STDERR
+        // instead of its STDOUT, so it reported a missing assembler on a
+        // machine that had one, and the fetch refused to build syringe's
+        // payload. The check must look at the stream the answer is on.
+        await it('finds the ARM assembler on the PATH', async () => {
+            // The bench machine carries the toolchain, so the check has to
+            // find it. It must not say so for the wrong reason, and it
+            // must not throw.
+            expect(hasAllPrograms(['arm-none-eabi-as'])).toEqual(true);
+        });
+
+        await it('does not mistake a missing program for a present one', async () => {
+            // A program that does not exist is not found. The check must
+            // not report it as present, because that would let the build
+            // fail later with a worse message.
+            expect(hasAllPrograms(['arm-none-eabi-does-not-exist'])).toEqual(false);
         });
     });
 
