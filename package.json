@@ -6,7 +6,7 @@
     "description": "phone-bench: devices on the bench, driven over the WebUSB API",
     "license": "AGPL-3.0-or-later",
     "scripts": {
-        "build": "npm run build --workspace @phone-bench/cli",
+        "build": "npm run build:core && npm run build:host && npm run build:cli",
         "build:core": "npm run build --workspace @phone-bench/core",
         "build:host": "npm run build --workspace @phone-bench/host",
         "build:cli": "npm run build --workspace @phone-bench/cli",
