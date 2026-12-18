@@ -70,8 +70,21 @@ export {
     fetchOpeniboot,
     fetchShellcode,
     fetchSyringe,
+    fetchSyringeLimera1n,
 } from './fetch.js';
 export type { FetchRecord } from './fetch.js';
+
+export {
+    SYRINGE_LIMITERA1N_SOURCE,
+    SYRINGE_REPOSITORY,
+    SyringeBuildError,
+    TOOLCHAIN_HINT,
+    assembleFromCheckout,
+    assembleLimera1nPayload,
+    hasAllPrograms,
+    hasSyringeToolchain,
+} from './syringe.js';
+export type { SyringeBuild } from './syringe.js';
 
 export {
     findAppleDevice,

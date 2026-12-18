@@ -12,9 +12,9 @@
 // end of the archive says where the member is, and only that member's
 // bytes are fetched.
 //
-// THE OTHER SOURCES. syringe's payloads are C arrays in its source tree,
-// so they come from the raw file at a pinned commit. The openiBoot image
-// comes as a tarball of one file.
+// THE OTHER SOURCES. syringe's payloads are C arrays in its source tree
+// (in headers under `include/payloads`), so they come from the raw file
+// at a pinned commit. The openiBoot image comes as a tarball of one file.
 
 import { LIMERA1N_SHELLCODE, SHATTER_SHELLCODE } from '@phone-bench/core';
 import type { Pin } from '@phone-bench/core';
@@ -80,18 +80,19 @@ export const SHELLCODE_SOURCES = {
  * The sources of syringe's payloads.
  *
  * The patched iBSS and iBoot are C arrays in the source tree:
- * `exploits/limera1n/payloads/iBSS.n90ap.c` and the iBoot beside it.
- * The bytes are read out of the array — the file is not a binary.
+ * `include/payloads/iBSS.n90ap.h` and the iBoot beside it. They are
+ * HEADERS, not `.c` files — the array is in the header, and the bytes are
+ * read out of it. The file is not a binary.
  */
 export const SYRINGE_SOURCES = {
     ibss: {
-        url: syringeUrl('exploits/limera1n/payloads/iBSS.n90ap.c'),
-        fileName: 'iBSS.n90ap.c',
+        url: syringeUrl('include/payloads/iBSS.n90ap.h'),
+        fileName: 'iBSS.n90ap.h',
         kind: 'payloads/syringe' as const,
     },
     iboot: {
-        url: syringeUrl('exploits/limera1n/payloads/iBoot.n90ap.c'),
-        fileName: 'iBoot.n90ap.c',
+        url: syringeUrl('include/payloads/iBoot.n90ap.h'),
+        fileName: 'iBoot.n90ap.h',
         kind: 'payloads/syringe' as const,
     },
 } as const;

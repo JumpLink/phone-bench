@@ -23,7 +23,7 @@
 
 import { join } from 'node:path';
 
-import type { Pin } from '@phone-bench/core';
+import type { PayloadKind, Pin } from '@phone-bench/core';
 
 /** The name of the library inside the data directory. */
 export const LIBRARY_NAME = 'phone-bench/apple';
@@ -31,8 +31,13 @@ export const LIBRARY_NAME = 'phone-bench/apple';
 /** The name of the library inside the data directory. */
 export const APPLE_LIBRARY = LIBRARY_NAME;
 
-/** The kind of payload a file is. */
-export type PayloadKind = 'images' | 'payloads/syringe' | 'payloads/openiboot-prebuilt' | 'payloads/shatter' | 'payloads/limera1n';
+/**
+ * The kind of payload a file is.
+ *
+ * The union lives in @phone-bench/core: the chain says which kind each of
+ * its files belongs to, and the host writes the paths.
+ */
+export type { PayloadKind } from '@phone-bench/core';
 
 /**
  * The directory the bench keeps its payloads in.

@@ -36,6 +36,11 @@ import {
     parseCArray,
 } from './sources.js';
 import { gzippedTarMember } from './gzip.js';
+import {
+    TOOLCHAIN_HINT,
+    assembleLimera1nPayload,
+    hasSyringeToolchain,
+} from './syringe.js';
 import { zipMember } from './zip.js';
 
 /** What a fetch did with one payload. */
@@ -71,8 +76,40 @@ export async function fetchBootImages(root: string): Promise<FetchRecord[]> {
     records.push(await fetchShellcode(root, 'shatter'));
     records.push(await fetchShellcode(root, 'limera1n'));
     records.push(await fetchOpeniboot(root));
+    records.push(await fetchSyringeLimera1n(root));
 
     return records;
+}
+
+/**
+ * Assembles syringe's limera1n payload and puts it in the library.
+ *
+ * THIS IS NOT A DOWNLOAD. greenpois0n's syringe ships the payload as
+ * source (`limera1n.S`), so the bench assembles it at a pinned commit
+ * with the ARM assembler. The result is checked against the pin before it
+ * is written, so a binutils that assembles the source differently is
+ * refused instead of being sent to the device.
+ *
+ * THE PIN IS THE POINT. The other file called "limera1n" — ipwndfu's
+ * 368-byte shellcode — is a different program, and passing it here is
+ * what the size check catches.
+ */
+export async function fetchSyringeLimera1n(root: string): Promise<FetchRecord> {
+    const pin = SYRINGE_PAYLOADS.limera1n;
+    const target = join(root, 'payloads/syringe', pin.sha256.slice(0, 16), pin.fileName);
+    if (exists(target)) {
+        return { name: 'limera1n', path: target, action: 'present' };
+    }
+
+    if (!hasSyringeToolchain()) {
+        throw new FetchError(
+            `syringe's limera1n payload has to be assembled, and ${TOOLCHAIN_HINT}`,
+        );
+    }
+
+    const built = assembleLimera1nPayload();
+    writePinned(target, built.data, pin, "syringe's limera1n payload");
+    return { name: 'limera1n', path: target, action: 'downloaded' };
 }
 
 /**
