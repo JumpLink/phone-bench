@@ -285,6 +285,27 @@ export const SHATTER_SHELLCODE = {
         '0e28932ec6a2a570b10fd77e50bda4216418cd98/bin/SHAtter-shellcode.bin',
 } as const;
 
+/**
+ * The shellcode pins of the limera1n exploit.
+ *
+ * NOT THE SAME FILE AS SYRINGE'S LIMERA1N PAYLOAD. ipwndfu's shellcode is
+ * the 368 bytes it sends to the SecureROM; syringe's `limera1n.bin` is the
+ * 576 bytes its own download carries. Both are called "limera1n", and only
+ * the sizes tell them apart.
+ */
+export const LIMERA1N_SHELLCODE = {
+    /** The file name the shellcode is stored under. */
+    fileName: 'limera1n-shellcode.bin',
+    /** The exact size the shellcode must have. */
+    bytes: 368,
+    /** The SHA-256 the shellcode must have. */
+    sha256: '59f585a45112b6e299df5abdcddc792bcadaa6c411191938bced224ae42421d8',
+    /** Where the shellcode comes from, at a fixed ipwndfu commit. */
+    url:
+        'https://raw.githubusercontent.com/axi0mX/ipwndfu/' +
+        '0e28932ec6a2a570b10fd77e50bda4216418cd98/bin/limera1n-shellcode.bin',
+} as const;
+
 /** Something that went wrong on the bench. */
 export class AppleDfuError extends Error {
     constructor(message: string) {
