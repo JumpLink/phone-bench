@@ -426,6 +426,14 @@ export class DfuConnection {
      * iBoot stalls the request while it acts on the command — `go` never
      * answers — so a broken pipe is not an error here: apple.py lets it pass
      * too, and every other error is real.
+     *
+     * A TIMEOUT IS THE SAME THING, AND IT IS WHAT THE JUMP DOES. The
+     * command `go jump 0x41000000` hands the hardware to the payload, and
+     * the device is gone before the request can be answered — so the
+     * request times out instead of breaking the pipe. The jump SUCCEEDED
+     * when the console stops answering: apple.py's own comment says that
+     * iBoot "stalls the request while it acts on the command (`go` never
+     * answers)".
      */
     async command(text: string): Promise<void> {
         if (text.length >= 0xff) {
@@ -438,7 +446,7 @@ export class DfuConnection {
         try {
             await this.vendor(IBBOOT_COMMAND, { data: bytes, timeoutMs: DEFAULT_TIMEOUT_MS });
         } catch (error) {
-            if (!isBrokenPipe(error)) throw error;
+            if (!isBrokenPipe(error) && !isTimeout(error)) throw error;
         }
     }
 
@@ -530,6 +538,17 @@ function hex(value: number): string {
 function isBrokenPipe(error: unknown): boolean {
     const text = error instanceof Error ? error.message : String(error);
     return /broken pipe|pipe error/i.test(text);
+}
+
+/**
+ * Whether an error is a transfer that ran out of time.
+ *
+ * The native library says so in words: "the USB control transfer timed
+ * out".
+ */
+function isTimeout(error: unknown): boolean {
+    const text = error instanceof Error ? error.message : String(error);
+    return /timed out|timeout/i.test(text);
 }
 
 /** Describes an unknown thrown value. */
