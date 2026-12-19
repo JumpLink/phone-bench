@@ -120,8 +120,11 @@ dependency. Everything else (`@gjsify/cli`, `@gjsify/fs`, `@gjsify/unit`,
 …) comes from npm.
 
 The vendored copy needs the native backend — the `webusb-native` library
-with its GObject introspection typelib — at run time. The launcher in
-`packages/cli/bin/phone-bench` points at it; `PHONE_BENCH_WEBUSB` says
+with its GObject introspection typelib — at run time. It is vendored in
+`packages/host/vendor/webusb-native`; build it once with
+`packages/host/vendor/build-native.sh` (meson, a C compiler, glib2 and
+gobject-introspection development files). The launcher in
+`packages/cli/bin/phone-bench` finds the build; `PHONE_BENCH_WEBUSB` says
 where it is when it lives somewhere else.
 
 ## The hardware
