@@ -152,7 +152,13 @@ export class DfuConnection {
         } catch {
             // The device may be gone after a reset; the close below still runs.
         }
-        await this.#device.close();
+        try {
+            await this.#device.close();
+        } catch {
+            // Closing a device that is already gone (`go jump` hands the
+            // hardware to the payload) is what success looks like: the fd is
+            // closed either way, exactly like os.close in apple.py.
+        }
     }
 
     /**
