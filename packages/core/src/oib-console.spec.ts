@@ -94,18 +94,38 @@ class MockOibDevice implements OibDevice {
     }
 }
 
-/** The host the console needs: a sleep that does not wait. */
-function host(): { sleep(milliseconds: number): Promise<void>; steps: string[] } {
+/** The host the console needs: a place to report what happened. */
+function host(): { steps: string[] } {
     const steps: string[] = [];
-    return {
-        steps,
-        sleep: async () => {},
-    };
+    return { steps };
 }
 
 /** The bytes of the console's output, as text. */
 function text(transfer: RecordedTransfer): string {
     return new TextDecoder('utf-8').decode(transfer.data);
+}
+
+/** The bytes as a hex string, for a comparison with known bytes. */
+function toHex(bytes: Uint8Array): string {
+    return Array.from(bytes)
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+/**
+ * The value a `mov` instruction holds.
+ *
+ * The instruction is `e3a0` + the destination register + the rotation in
+ * bits 11:8 + the byte in bits 7:0, and the value is that byte rotated
+ * right by twice the rotation.
+ */
+function movImmediate(stub: Uint8Array, offset: number): number {
+    const instruction = new DataView(stub.buffer, stub.byteOffset).getUint32(offset, true);
+    const rotation = (instruction >>> 8) & 0x0f;
+    const byte = instruction & 0xff;
+    const bits = rotation * 2;
+    if (bits === 0) return byte >>> 0;
+    return ((byte >>> bits) | (byte << (32 - bits))) >>> 0;
 }
 
 export default async () => {
@@ -170,6 +190,59 @@ export default async () => {
             expect(text(transfer)).toBe('go 0x0d000000\n');
         });
 
+        // WHY THIS TEST. apple.py's `oib()` drains the console before the
+        // first file and again after every file. The console answers the
+        // banner and the echo of every command, and openiBoot parses only
+        // the FIRST line of a packet — so a command that arrives behind
+        // unread output is garbled or eaten as file data. That is the
+        // failure the drain prevents.
+        await it('drains the console before the first file and after every one', async () => {
+            const device = new MockOibDevice();
+            const console_ = new OibConsole(device, host());
+            await console_.open();
+            await console_.upload([
+                { data: new Uint8Array([1]), address: 0x0f000000 },
+                { data: new Uint8Array([2]), address: 0x04000000 },
+            ]);
+            const transfers = device.transfers;
+            // The drain reads first, then the command and the file of the
+            // first upload, then a drain, then the second one, then a drain.
+            const order = transfers.map((transfer) => {
+                if (transfer.direction === 'in') return 'in';
+                const line = text(transfer);
+                return line.startsWith('sendfile') ? 'command' : 'file';
+            });
+            expect(order).toStrictEqual(['in', 'command', 'file', 'in', 'command', 'file', 'in']);
+        });
+
+        await it('sends the files of an upload in the order it was given', async () => {
+            const device = new MockOibDevice();
+            const console_ = new OibConsole(device, host());
+            await console_.open();
+            await console_.upload([
+                { data: new Uint8Array([1]), address: 0x0f000000 },
+                { data: new Uint8Array([2]), address: 0x04000000 },
+                { data: new Uint8Array([3]), address: 0x0d000000 },
+            ]);
+            const commands = device.transfers
+                .filter((transfer) => transfer.direction === 'out' && text(transfer).startsWith('sendfile'))
+                .map((transfer) => text(transfer));
+            expect(commands).toStrictEqual([
+                'sendfile 0x0f000000 1\n',
+                'sendfile 0x04000000 1\n',
+                'sendfile 0x0d000000 1\n',
+            ]);
+        });
+
+        await it('collects the output of the console while it uploads', async () => {
+            const device = new MockOibDevice();
+            device.incoming = [new Uint8Array([0x41]), new Uint8Array([0x42])];
+            const console_ = new OibConsole(device, host());
+            await console_.open();
+            const output = await console_.upload([{ data: new Uint8Array([1]), address: 0x0f000000 }]);
+            expect(output).toBe('AB');
+        });
+
         await it('reads the console output until the console is quiet', async () => {
             const device = new MockOibDevice();
             device.incoming = [
@@ -210,20 +283,45 @@ export default async () => {
             expect(OIB_KEXEC_STUB.length).toBe(20);
         });
 
+        // WHY THIS TEST. The stub was written by hand, as `ldr r2, =<addr>`
+        // — a literal pool load whose pool the 20 bytes do not contain, so
+        // the stub loaded garbage. The bytes below are what
+        // `arm-none-eabi-as` produces for `n90/stub.S`, and the proven boot
+        // uses exactly them.
+        await it('is the machine code the assembler produces', () => {
+            const stub = buildOibEntryStub();
+            // `mov r0, #0`, `mov r1, #0`, `mov r2, #0x0f000000`,
+            // `mov r3, #0x04000000`, `bx r3`.
+            expect(toHex(stub)).toBe('0000a0e30010a0e30f24a0e30133a0e313ff2fe1');
+        });
+
         await it('carries the addresses it was given', () => {
             const stub = buildOibEntryStub();
-            const view = new DataView(stub.buffer);
-            // `ldr r2, =<device tree>`
-            expect(view.getUint32(8, true)).toBe(OIB_DTB_ADDRESS);
-            // `ldr r3, =<kernel>`
-            expect(view.getUint32(12, true)).toBe(OIB_ZIMAGE_ADDRESS);
+            // `mov r2, #<device tree>`
+            expect(movImmediate(stub, 8)).toBe(OIB_DTB_ADDRESS);
+            // `mov r3, #<kernel>`
+            expect(movImmediate(stub, 12)).toBe(OIB_ZIMAGE_ADDRESS);
         });
 
         await it('follows the addresses the caller gives', () => {
             const stub = buildOibEntryStub(0x08000000, 0x20000000);
-            const view = new DataView(stub.buffer);
-            expect(view.getUint32(8, true)).toBe(0x20000000);
-            expect(view.getUint32(12, true)).toBe(0x08000000);
+            expect(movImmediate(stub, 8)).toBe(0x20000000);
+            expect(movImmediate(stub, 12)).toBe(0x08000000);
+        });
+
+        // WHY THIS TEST. A `mov` holds an 8-bit value rotated by a multiple
+        // of two, so an address that does not fit that form cannot be put
+        // into a stub at all — and the stub has no room for a literal pool.
+        await it('refuses an address that a mov cannot hold', () => {
+            let failed = false;
+            try {
+                // 0x0f000001 is 0x0f000000 with one bit too many: no
+                // rotation of a byte gives it back.
+                buildOibEntryStub(0x0f000001, OIB_DTB_ADDRESS);
+            } catch {
+                failed = true;
+            }
+            expect(failed).toBe(true);
         });
 
         await it('puts the kernel below 128 MiB, so the kernel sees all the RAM', () => {

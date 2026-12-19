@@ -468,15 +468,40 @@ async function runBoot(options: Options): Promise<never> {
     );
     print('');
     print(formatSteps(outcome.steps));
-    print(`the device came back as ${outcome.device.serialNumber}`);
 
-    const console_ = await findOibConsole(usb);
-    if (console_ !== undefined) {
-        print('the device reports 0525:1280 — the openiBoot console');
+    // The console comes up a moment after the jump, and it comes up as a
+    // DIFFERENT USB device (0525:1280). apple.py's `boot()` waits for the
+    // device to come back and reports its state; asking once would report
+    // "not yet" for a chain that worked.
+    if (options.stage === 'payload') {
+        print('');
+        print(await waitForConsole(usb));
     } else {
-        print('the device is NOT 0525:1280 yet; the openiBoot console comes up a moment later');
+        print(`the device came back as ${outcome.device.serialNumber}`);
     }
     quit(EXIT.ok);
+}
+
+/**
+ * Waits for the openiBoot console to come up.
+ *
+ * The jump to openiBoot ends the DFU device and starts a new one, and the
+ * new one needs a moment to enumerate. The answer is the console's
+ * appearance, and its absence is a fact worth reporting: the chain ran,
+ * but the console did not come up.
+ */
+async function waitForConsole(usb: { getDevices(): Promise<DfuDevice[]> }): Promise<string> {
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+        const console_ = await findOibConsole(usb);
+        if (console_ !== undefined) {
+            return 'the device reports 0525:1280 — the openiBoot console';
+        }
+        if (Date.now() >= deadline) {
+            return 'the device is NOT 0525:1280 yet; the openiBoot console did not come up within 10 seconds';
+        }
+        await sleep(250);
+    }
 }
 
 /**
@@ -526,16 +551,22 @@ async function runKexec(options: Options): Promise<never> {
     const stub = options.stub !== undefined ? readFile(options.stub) : buildOibEntryStub();
 
     const console = new OibConsole(console_ as DfuDevice, {
-        sleep,
         onStep: (step) => print(`step: ${step.step} -> ${step.result}`),
     });
     await console.open();
     try {
-        if (dtb !== undefined) {
-            await console.sendFile(dtb, OIB_DTB_ADDRESS);
+        // apple.py's `oib()`: the device tree, the kernel and the entry
+        // stub, in that order, with a drain before the first file and
+        // after every one.
+        const output = await console.upload([
+            ...(dtb !== undefined ? [{ data: dtb, address: OIB_DTB_ADDRESS }] : []),
+            { data: zimage, address: OIB_ZIMAGE_ADDRESS },
+            { data: stub, address: OIB_STUB_ADDRESS },
+        ]);
+        if (output !== '') {
+            print('');
+            print(output.trimEnd());
         }
-        await console.sendFile(zimage, OIB_ZIMAGE_ADDRESS);
-        await console.sendFile(stub, OIB_STUB_ADDRESS);
         await console.jump(OIB_STUB_ADDRESS);
     } finally {
         await console.close();

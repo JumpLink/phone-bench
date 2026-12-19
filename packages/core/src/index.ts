@@ -94,4 +94,4 @@ export {
     OIB_ZIMAGE_ADDRESS,
     OibConsole,
 } from './oib-console.js';
-export type { OibConsoleHost, OibDevice, OibUpload } from './oib-console.js';
+export type { OibConsoleHost, OibDevice, OibFile, OibUpload } from './oib-console.js';
