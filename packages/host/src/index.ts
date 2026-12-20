@@ -93,3 +93,7 @@ export {
     waitForDevice,
 } from './usb.js';
 export type { UsbNamespace } from './usb.js';
+
+// The Xiaomi side: the account login, the unlock server, fastboot, the
+// keyring and the private files. GJS only, like the rest of this package.
+export * from './xiaomi/index.js';

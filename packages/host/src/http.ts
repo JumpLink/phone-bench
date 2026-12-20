@@ -47,8 +47,10 @@ function httpSession(): Soup.Session {
 export interface HttpResponse {
     /** The status code the server answered with. */
     readonly status: number;
-    /** The headers the server answered with, in lower case. */
+    /** The headers the server answered with, in lower case (a repeated one keeps the last). */
     readonly headers: Record<string, string>;
+    /** The headers as they came, one entry each: `Set-Cookie` repeats. */
+    readonly rawHeaders: readonly (readonly [string, string])[];
     /** The body. */
     readonly body: Uint8Array;
 }
@@ -103,16 +105,18 @@ export async function httpGet(
 
     const status = message.get_status();
     const headers: Record<string, string> = {};
+    const rawHeaders: [string, string][] = [];
     const responseHeaders = message.get_response_headers();
     if (responseHeaders !== null) {
         responseHeaders.foreach((name: string, value: string) => {
+            rawHeaders.push([name, value]);
             headers[name.toLowerCase()] = value;
         });
     }
     if (status < 200 || status >= 300) {
         throw new HttpError(url, status, `the server answered ${status} for ${url}`);
     }
-    return { status, headers, body: bytes };
+    return { status, headers, rawHeaders, body: bytes };
 }
 
 /**
@@ -151,4 +155,79 @@ export async function httpSize(url: string): Promise<number> {
 export async function httpRange(url: string, start: number, end: number): Promise<Uint8Array> {
     const response = await httpGet(url, { start, end });
     return response.body;
+}
+
+/** What one general request needs. */
+export interface HttpRequest {
+    /** The method, e.g. `GET` or `POST`. */
+    readonly method: string;
+    /** The URL, with its query already encoded. */
+    readonly url: string;
+    /** The headers, set (replacing a header of the same name). */
+    readonly headers?: Record<string, string>;
+    /** The body; `undefined` sends none. */
+    readonly body?: Uint8Array;
+    /** The `Content-Type` of the body. */
+    readonly contentType?: string;
+    /** Whether a redirect answer is returned instead of followed. */
+    readonly noRedirect?: boolean;
+    /** How long to wait, in milliseconds. */
+    readonly timeoutMs?: number;
+}
+
+/**
+ * One HTTP request, whatever its answer.
+ *
+ * Unlike `httpGet`, a non-2xx answer is NOT an error here: the Xiaomi login
+ * reads the `Location` of a 302 and the body of a 4xx, so the caller
+ * decides what a status means. The `Cookie` and `Set-Cookie` headers are
+ * passed through as they are.
+ */
+export async function httpRequest(request: HttpRequest): Promise<HttpResponse> {
+    const message = Soup.Message.new(request.method, request.url);
+    if (message === null) {
+        throw new HttpError(request.url, 0, `the URL ${request.url} has no host`);
+    }
+    if (request.noRedirect === true) {
+        message.set_flags(Soup.MessageFlags.NO_REDIRECT);
+    }
+    if (request.body !== undefined) {
+        message.set_request_body_from_bytes(
+            request.contentType ?? null,
+            new GLib.Bytes(request.body),
+        );
+    }
+    for (const [name, value] of Object.entries(request.headers ?? {})) {
+        message.request_headers.replace(name, value);
+    }
+
+    const session_ = httpSession();
+    if (request.timeoutMs !== undefined) {
+        // The session's timeout is shared; a one-off override goes on the message.
+        session_.timeout = request.timeoutMs;
+    }
+
+    const bytes = await new Promise<Uint8Array>((resolve, reject) => {
+        const cancellable = new Gio.Cancellable();
+        session_.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (_source, result) => {
+            try {
+                const data = session_.send_and_read_finish(result);
+                resolve(new Uint8Array(data.get_data() ?? new Uint8Array(0)));
+            } catch (error) {
+                reject(error);
+            }
+        });
+    });
+
+    const status = message.get_status();
+    const headers: Record<string, string> = {};
+    const rawHeaders: [string, string][] = [];
+    const responseHeaders = message.get_response_headers();
+    if (responseHeaders !== null) {
+        responseHeaders.foreach((name: string, value: string) => {
+            rawHeaders.push([name, value]);
+            headers[name.toLowerCase()] = value;
+        });
+    }
+    return { status, headers, rawHeaders, body: bytes };
 }
