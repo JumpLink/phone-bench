@@ -63,6 +63,7 @@ import {
     usbId,
 } from './commands.js';
 import { EXIT, UsageError, parseOptions } from './options.js';
+import { runXiaomi } from './xiaomi.js';
 import type { Options } from './options.js';
 import { deviceJson, formatDevice, formatFetches, formatPlan, formatSteps } from './report.js';
 
@@ -159,6 +160,8 @@ function usage(): string {
         '  apple-boot              run the boot chain, up to a stage',
         '  apple-fetch             fetch the payloads into the library',
         '  apple-kexec             upload a kernel and a device tree over the console',
+        '  xiaomi <command>        the Xiaomi phone: status, unlock-check, unlock, login,',
+        '                          bind-phone, logout',
         '',
         'flags:',
         '  --exploit               allow a run that writes to the device',
@@ -168,6 +171,9 @@ function usage(): string {
         '  --dtb <file>            the device tree, for apple-kexec',
         '  --stub <file>           the entry stub, for apple-kexec',
         '  --json                  print the device as JSON',
+        '  xiaomi flags: --serial --product --zone --yes --save-session --erase-all-data',
+        '                --channel --code --email-code --captcha --phone --vtoken --replace',
+        '                --send-code',
         '',
         'exit codes: 0 done, 1 read-only, 2 refused',
     ].join('\n');
@@ -196,6 +202,9 @@ switch (options.command) {
         break;
     case 'apple-kexec':
         await runKexec(options);
+        break;
+    case 'xiaomi':
+        quit(await runXiaomi(options));
         break;
     default:
         print(usage());

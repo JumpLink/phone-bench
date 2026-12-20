@@ -234,4 +234,35 @@ export default async () => {
             expect(identity.pwned).toEqual('shatter');
         });
     });
+    await describe('the xiaomi command line', async () => {
+        await it('reads the subcommand and its flags', () => {
+            const options = parseOptions(['xiaomi', 'login', '--send-code', '--channel', 'email', '--json']);
+            expect(options.command).toEqual('xiaomi');
+            expect(options.xiaomi?.command).toEqual('login');
+            expect(options.xiaomi?.sendCode).toEqual(true);
+            expect(options.xiaomi?.channel).toEqual('email');
+            expect(options.json).toEqual(true);
+        });
+
+        await it('keeps a phone number and a code apart from the command', () => {
+            const options = parseOptions(['xiaomi', 'bind-phone', '--send-code', '--phone', '+491701234567']);
+            expect(options.xiaomi?.command).toEqual('bind-phone');
+            expect(options.xiaomi?.phone).toEqual('+491701234567');
+        });
+
+        await it('accepts --code - as a value, not a flag', () => {
+            const options = parseOptions(['xiaomi', 'login', '--code', '-']);
+            expect(options.xiaomi?.code).toEqual('-');
+        });
+
+        await it('refuses an unknown subcommand or channel', () => {
+            expect(() => parseOptions(['xiaomi', 'nope'])).toThrow(/unknown xiaomi command/);
+            expect(() => parseOptions(['xiaomi', 'login', '--channel', 'fax'])).toThrow(/unknown channel/);
+        });
+
+        await it('defaults to status', () => {
+            expect(parseOptions(['xiaomi']).xiaomi?.command).toEqual('status');
+        });
+    });
+
 };

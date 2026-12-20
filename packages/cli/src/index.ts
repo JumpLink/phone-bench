@@ -12,10 +12,13 @@ export {
     EXIT,
     STAGES,
     UsageError,
+    XIAOMI_COMMANDS,
     flagValue,
     parseOptions,
 } from './options.js';
-export type { Command, Options } from './options.js';
+export type { Command, Options, XiaomiCommand, XiaomiOptions } from './options.js';
+
+export { runXiaomi } from './xiaomi.js';
 
 export {
     CommandError,

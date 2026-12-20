@@ -28,6 +28,7 @@ export const EXIT = {
 
 /** The command the user asked for. */
 export type Command =
+    | 'xiaomi'
     | 'apple-status'
     | 'apple-pwn'
     | 'apple-boot'
@@ -35,6 +36,53 @@ export type Command =
     | 'apple-kexec'
     | 'help'
     | 'version';
+
+/** The subcommands of `xiaomi`. */
+export type XiaomiCommand = 'status' | 'unlock-check' | 'unlock' | 'login' | 'bind-phone' | 'logout';
+
+/** The subcommands the CLI knows. */
+export const XIAOMI_COMMANDS: readonly XiaomiCommand[] = [
+    'status',
+    'unlock-check',
+    'unlock',
+    'login',
+    'bind-phone',
+    'logout',
+];
+
+/** What a `xiaomi` run takes. */
+export interface XiaomiOptions {
+    /** The subcommand. */
+    readonly command: XiaomiCommand;
+    /** The fastboot serial, when there is more than one device. */
+    readonly serial?: string;
+    /** The fastboot product (default `apollo`). */
+    readonly product?: string;
+    /** The unlock server zone. */
+    readonly zone?: string;
+    /** Whether the caller accepts that a finished wait spends the month's token. */
+    readonly yes: boolean;
+    /** Whether a login writes the session file. */
+    readonly saveSession: boolean;
+    /** Whether `unlock` may erase the phone (it still asks for the phrase). */
+    readonly eraseAllData: boolean;
+    /** The code channel for a login. */
+    readonly channel?: 'sms' | 'email';
+    /** The SMS/e-mail code handed in. */
+    readonly code?: string;
+    /** A second code, from the recovery e-mail of an identity check. */
+    readonly emailCode?: string;
+    /** The CAPTCHA text a person read. */
+    readonly captcha?: string;
+    /** The phone number to bind. */
+    readonly phone?: string;
+    /** The slider token, only from the app's captcha SDK. */
+    readonly vtoken?: string;
+    /** Whether binding replaces the number already on the account. */
+    readonly replace: boolean;
+    /** Whether a login should have a code sent. */
+    readonly sendCode: boolean;
+}
 
 /** What the user asked for. */
 export interface Options {
@@ -54,6 +102,8 @@ export interface Options {
     readonly stub?: string;
     /** Whether the output should be JSON. */
     readonly json: boolean;
+    /** The Xiaomi run, when the command is `xiaomi`. */
+    readonly xiaomi?: XiaomiOptions;
 }
 
 /** The error a bad command line raises. */
@@ -69,6 +119,7 @@ export const STAGES = ['limera1n', 'ibss_dfu', 'ibss', 'payload'] as const;
 
 /** The commands the CLI knows. */
 export const COMMANDS: readonly Command[] = [
+    'xiaomi',
     'apple-status',
     'apple-pwn',
     'apple-boot',
@@ -87,7 +138,21 @@ export function parseOptions(argv: readonly string[]): Options {
     const words = argv.filter((argument) => !argument.startsWith('--'));
     // A flag that takes a value swallows the word after it, so it must not
     // be taken for the command.
-    const valued = new Set(['--stage', '--zimage', '--dtb', '--stub']);
+    const valued = new Set([
+        '--stage',
+        '--zimage',
+        '--dtb',
+        '--stub',
+        '--serial',
+        '--product',
+        '--zone',
+        '--channel',
+        '--code',
+        '--email-code',
+        '--captcha',
+        '--phone',
+        '--vtoken',
+    ]);
     const commandWords: string[] = [];
     for (let index = 0; index < argv.length; index++) {
         const argument = argv[index] as string;
@@ -110,6 +175,9 @@ export function parseOptions(argv: readonly string[]): Options {
         );
     }
 
+    const xiaomi =
+        command === 'xiaomi' ? parseXiaomi(argv, commandWords[1]) : undefined;
+
     return {
         command,
         exploit: flags.includes('--exploit'),
@@ -119,6 +187,37 @@ export function parseOptions(argv: readonly string[]): Options {
         dtb: flagValue(argv, '--dtb'),
         stub: flagValue(argv, '--stub'),
         json: flags.includes('--json'),
+        xiaomi,
+    };
+}
+
+/** Reads the `xiaomi` subcommand and its flags. */
+function parseXiaomi(argv: readonly string[], word: string | undefined): XiaomiOptions {
+    const command = (word ?? 'status') as XiaomiCommand;
+    if (!XIAOMI_COMMANDS.includes(command)) {
+        throw new UsageError(`unknown xiaomi command: ${command} (it is ${XIAOMI_COMMANDS.join(', ')})`);
+    }
+    const flags = argv.filter((argument) => argument.startsWith('--'));
+    const channel = flagValue(argv, '--channel');
+    if (channel !== undefined && channel !== 'sms' && channel !== 'email') {
+        throw new UsageError(`unknown channel: ${channel} (it is sms or email)`);
+    }
+    return {
+        command,
+        serial: flagValue(argv, '--serial'),
+        product: flagValue(argv, '--product'),
+        zone: flagValue(argv, '--zone'),
+        yes: flags.includes('--yes'),
+        saveSession: flags.includes('--save-session'),
+        eraseAllData: flags.includes('--erase-all-data'),
+        channel: channel as XiaomiOptions['channel'],
+        code: flagValue(argv, '--code'),
+        emailCode: flagValue(argv, '--email-code'),
+        captcha: flagValue(argv, '--captcha'),
+        phone: flagValue(argv, '--phone'),
+        vtoken: flagValue(argv, '--vtoken'),
+        replace: flags.includes('--replace'),
+        sendCode: flags.includes('--send-code'),
     };
 }
 
