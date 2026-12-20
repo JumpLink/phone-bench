@@ -95,3 +95,8 @@ export {
     OibConsole,
 } from './oib-console.js';
 export type { OibConsoleHost, OibDevice, OibFile, OibUpload } from './oib-console.js';
+
+// The Xiaomi protocol: the cipher, the signed wire format, the cookie jar
+// and the meaning of an unlock answer. Pure, like the rest of this
+// package; the account and the fastboot link live in @phone-bench/host.
+export * from './xiaomi/index.js';
