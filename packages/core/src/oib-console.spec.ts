@@ -95,9 +95,9 @@ class MockOibDevice implements OibDevice {
 }
 
 /** The host the console needs: a place to report what happened. */
-function host(): { steps: string[] } {
+function host(): { steps: string[]; onStep: (step: { step: string; result: string }) => void } {
     const steps: string[] = [];
-    return { steps };
+    return { steps, onStep: (step) => steps.push(`${step.step} -> ${step.result}`) };
 }
 
 /** The bytes of the console's output, as text. */
