@@ -49,3 +49,4 @@ export {
 export type { UnlockResult, UnlockState } from './answers.js';
 export { CookieJar } from './cookies.js';
 export type { Cookie } from './cookies.js';
+export { encodeParams, queryParams, quotePlus, resolveUrl, urlHost, withParams } from './urls.js';
