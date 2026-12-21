@@ -1,5 +1,11 @@
 import { run } from '@gjsify/unit';
 
+import testSuiteAppleDevices from './apple-devices.spec.js';
+import testSuiteAppleFetch from './apple-fetch.spec.js';
+import testSuiteAppleLinux from './apple-linux.spec.js';
+import testSuiteAppleOib from './apple-oib.spec.js';
+import testSuiteApplePwn from './apple-pwn.spec.js';
+import testSuiteCamera from './camera.spec.js';
 import testSuiteFoundation from './foundation.spec.js';
 import testSuiteHost from './host.spec.js';
 import testSuiteLinux from './linux.spec.js';
@@ -10,6 +16,12 @@ import testSuiteXiaomi from './xiaomi.spec.js';
 import testSuiteXiaomiBind from './xiaomi-bind.spec.js';
 
 run({
+    testSuiteAppleDevices,
+    testSuiteAppleFetch,
+    testSuiteAppleLinux,
+    testSuiteAppleOib,
+    testSuiteApplePwn,
+    testSuiteCamera,
     testSuiteFoundation,
     testSuiteHost,
     testSuiteLinux,

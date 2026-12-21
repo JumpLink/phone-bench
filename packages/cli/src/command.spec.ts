@@ -42,9 +42,9 @@ export default async () => {
             expect((await parse(['nope'])) instanceof Error).toBe(true);
         });
 
-        await it('reads the gate and refuses an unknown stage', async () => {
-            const options = (await parse(['apple-boot', '--dry-run'])) as Record<string, unknown>;
-            expect([options.exploit, options.dryRun, options.stage]).toStrictEqual([false, true, 'limera1n']);
+        await it('reads the stage and refuses an unknown one', async () => {
+            const options = (await parse(['apple-boot'])) as Record<string, unknown>;
+            expect([options.stage, options.port, options.ecid]).toStrictEqual(['auto', undefined, undefined]);
             expect((await parse(['apple-boot', '--stage', 'x'])) instanceof Error).toBe(true);
         });
 

@@ -75,6 +75,73 @@ export type { SyringeBuild } from './syringe.js';
 export { findAppleDevice, findOibConsole, isOpenable, waitForDevice } from './usb.js';
 export type { UsbNamespace } from './usb.js';
 
+export {
+    LOCKDOWN_FIELDS,
+    NORMAL_DRIVER,
+    SYSFS_USB,
+    appleStatus,
+    discover,
+    discoverOib,
+    lockdownDetails,
+} from './apple-devices.js';
+export type { OibSysfsDevice } from './apple-devices.js';
+
+export {
+    FDT_MAGIC,
+    LINUX_HOST,
+    LINUX_KEXEC_FILES,
+    LINUX_KEXEC_LOADER,
+    LINUX_TOOLS,
+    SERVE_ADDRESS,
+    defaultConnect,
+    deployTools,
+    linuxKexec,
+    linuxKey,
+    linuxScreenshot,
+    linuxShell,
+    withServeFiles,
+} from './apple-linux.js';
+export type {
+    Connect,
+    KexecOptions,
+    KexecRecord,
+    KeyOptions,
+    KeyRecord,
+    ScreenshotOptions,
+    ScreenshotRecord,
+    ServeFiles,
+    ShellOptions,
+    ShellRecord,
+    ShellSocket,
+    ToolsOptions,
+} from './apple-linux.js';
+
+export { PICO_PORT_FALLBACK, PICO_READY, findPicoPort, openPico, picoButtons } from './apple-buttons.js';
+export type { PicoOptions, PicoReply, PicoStream } from './apple-buttons.js';
+
+export { mainLoopSleep, pwn } from './apple-pwn.js';
+export type { PwnHooks, PwnOptions, PwnRecord } from './apple-pwn.js';
+
+export { boot } from './apple-boot.js';
+export type { BootHooks, BootOptions, BootRecord } from './apple-boot.js';
+
+export { oibSession, parseAddress } from './apple-oib.js';
+export type { OibSessionFile, OibSessionHooks, OibSessionOptions, OibSessionRecord } from './apple-oib.js';
+
+export {
+    CAMERA_ROOT,
+    DEFAULT_DEVICE,
+    DEFAULT_FRAMES,
+    DEFAULT_HEIGHT,
+    DEFAULT_WIDTH,
+    PNG_MAGIC,
+    capture,
+    listCameras,
+} from './camera.js';
+export type { CaptureOptions, CaptureRecord, RawFrame } from './camera.js';
+
+export { encodePng, pngChunk } from './png.js';
+
 // The Xiaomi side: the account login, the unlock server, fastboot, the
 // keyring and the private files. GJS only, like the rest of this package.
 export * from './xiaomi/index.js';

@@ -55,10 +55,14 @@ export {
     SHATTER_ADDRESS,
     SHATTER_SHELLCODE,
     SHATTER_UPLOAD,
+    SHELLCODE_ADDRESS,
+    HEAP_BLOCKS,
+    PLACEHOLDER_BASE,
     SOC_NAMES,
     SYRINGE_LIMERA1N,
     SYRINGE_PAYLOADS,
     SYRINGE_RECONNECT_MS,
+    buildPayload,
     buildShatterPayload,
     exploitFor,
     findBootrom,
@@ -72,8 +76,71 @@ export type { Bootrom, DfuIdentity, PayloadKind, Pin } from './apple-dfu.js';
 export { DfuConnection } from './dfu-connection.js';
 export type { DfuDevice } from './dfu-connection.js';
 
+export { PWNED_MARKS, runLimera1nPwn } from './apple-pwn.js';
+export type { PwnHost, PwnStep } from './apple-pwn.js';
+
 export { runShatter } from './shatter.js';
 export type { ShatterHost, ShatterStep, ShatterTarget } from './shatter.js';
+
+export {
+    AppleDeviceError,
+    MAX_WAIT_SECONDS,
+    POLL_SECONDS,
+    appleDeviceId,
+    appleDeviceState,
+    appleDeviceUsbId,
+    appleDeviceUsbfsPath,
+    bootromOf,
+    deviceRecord,
+    modeLabel,
+    round3,
+    selectDfu,
+    statusRecord,
+    waitForDfu,
+    watch,
+} from './apple-devices.js';
+export type {
+    AppleDevice,
+    AppleDeviceRecord,
+    AppleState,
+    DfuWait,
+    LockdownDetails,
+    RecordHooks,
+    WaitHooks,
+    WatchHooks,
+    WatchResult,
+    WatchTarget,
+} from './apple-devices.js';
+
+export {
+    LINUX_FB_DIR,
+    LINUX_KEYS,
+    LINUX_KEY_DEVICE,
+    LINUX_SCANOUT_QUERY,
+    LINUX_SCREENSHOT_COMMAND,
+    LINUX_SHELL_MAX_OUTPUT,
+    LINUX_SHELL_PORT,
+    bgrxRows,
+    bootIdentity,
+    formatSeconds3,
+    inputEventEscape,
+    linuxKeyCommand,
+    parseFramebufferGeometry,
+    parseShellSession,
+    scanoutSource,
+    screenshotPlan,
+} from './apple-linux.js';
+export type { FramebufferGeometry, ScanoutRegion, ScreenshotSource } from './apple-linux.js';
+
+export {
+    CameraError,
+    V4L2_PIX_FMT_RGB24,
+    V4L2_PIX_FMT_YUYV,
+    fourcc,
+    parseCameraSize,
+    rgb24Rows,
+    yuyvRows,
+} from './webcam.js';
 
 export {
     BOOT_STAGES,

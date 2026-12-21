@@ -1,70 +1,58 @@
-// The Apple commands: the DFU exploits, the boot chain and the openiBoot console.
+// The Apple commands: the devices on USB, the bootrom exploits, the boot
+// chain and everything that runs over it afterwards.
+//
+// The commands are apple.py's, one for one. Every one is thin: the protocol
+// is in @phone-bench/core, the machine access in @phone-bench/host, and this
+// file only parses the flags, prints the record and moves text around.
 
-import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
 import { homedir } from 'node:os';
 
-import { createUsb } from '@gjsify/webusb';
+import GLib from 'gi://GLib';
 
 import {
-    BOOT_STAGES,
-    IBSS_DFU,
-    OPENIBOOT,
-    SHATTER_SHELLCODE,
-    SYRINGE_PAYLOADS,
-    OIB_DTB_ADDRESS,
-    OIB_STUB_ADDRESS,
-    OIB_ZIMAGE_ADDRESS,
-    OibConsole,
-    buildOibEntryStub,
-    runBootChain,
-    runLimera1nStage,
-    runShatter,
+    UsageError,
     _,
+    AppleDeviceError,
+    deviceRecord,
+    fmt,
+    modeLabel,
+    waitForDfu,
+    watch,
 } from '@phone-bench/core';
-import type { DfuDevice, Pin } from '@phone-bench/core';
 
 import {
-    existingPath,
-    fetchBootImages,
-    findAppleDevice,
-    findOibConsole,
+    appleStatus,
+    boot,
+    deployTools,
+    discover,
+    fetchIbssDfu,
+    fetchShellcode,
+    fetchSyringe,
     libraryRoot,
-    payloadPaths,
-    readPinned,
+    linuxKexec,
+    linuxKey,
+    linuxScreenshot,
+    linuxShell,
+    oibSession,
+    picoButtons,
+    pwn,
 } from '@phone-bench/host';
+import type { ShellRecord } from '@phone-bench/host';
 
-import {
-    CommandError,
-    bootPlan,
-    describeDevice,
-    exploitForDevice,
-    isAppleDfu,
-    kexecPlan,
-    limera1nPlan,
-    readIdentity,
-    shatterPlan,
-} from '../apple-plan.js';
-import type { KexecFiles } from '../apple-plan.js';
 import { command, jsonOption } from '../command.js';
 import { EXIT } from '../exit.js';
-import { deviceJson, formatDevice, formatFetches, formatPlan, formatSteps } from '../report.js';
 
-/** The flags of the commands that write to the device. */
-interface GateOptions {
-    readonly exploit: boolean;
-    readonly dryRun: boolean;
-}
+/** The steps of entering DFU mode by hand. */
+const DFU_ENTRY_STEPS = [
+    'Connect the device to USB. The screen may show anything.',
+    'Hold Power and Home together until the screen is black (about 10 seconds).',
+    'Let go of Power and keep holding Home until the host reports DFU mode (up to 15 seconds).',
+    'An Apple logo or a cable-and-computer picture means recovery mode, not DFU: hold Power and Home until the screen is black and try again.',
+];
 
-/** The exploit that starts the chain, and the chain's own stages. */
-const STAGES = ['limera1n', ...BOOT_STAGES] as const;
-type Stage = (typeof STAGES)[number];
-
-/** The WebUSB namespace of this machine. */
-async function openUsb() {
-    const usb = await createUsb();
-    if (!usb) throw new CommandError('no WebUSB backend');
-    return usb;
+/** The data directory of the payload library. */
+function library(): string {
+    return libraryRoot(GLib.getenv('XDG_DATA_HOME') ?? undefined, homedir());
 }
 
 /** Waits a moment, on the GLib main loop. */
@@ -77,411 +65,583 @@ function sleep(milliseconds: number): Promise<void> {
     });
 }
 
-/** The data directory of the payload library. */
-function library(): string {
-    const dataHome = GLib.getenv('XDG_DATA_HOME');
-    return libraryRoot(dataHome ?? undefined, homedir());
-}
-
-/**
- * Reads a payload and refuses anything that does not match its pin.
- *
- * The pin is checked on every load, not only on the fetch: a file that was
- * damaged on disk must never reach the device.
- */
-function loadPinned(paths: readonly string[], pin: Pin, what: string): Uint8Array<ArrayBuffer> {
-    const path = existingPath(paths);
-    if (path === undefined) {
-        throw new CommandError(
-            `${what} is missing; run 'phone-bench apple-fetch' first (looked in ${paths.join(', ')})`,
-        );
-    }
-    return readPinned(path, pin, what);
-}
-
-/**
- * Fetches the payloads into the library.
- *
- * The fetch is the only command that writes to the disk and the only one
- * that talks to the network, and it is read-only with regard to the
- * device: there is no gate for it.
- */
-async function runFetch(): Promise<number> {
-    const root = library();
-    console.log(`library: ${root}`);
-    console.log('');
-    console.log(formatFetches(await fetchBootImages(root)));
-    return EXIT.ok;
-}
-
-/**
- * Reads the identity of the attached device.
- *
- * Nothing is sent to the device: the command reads the serial and stops.
- */
-async function runStatus(options: { readonly json: boolean }): Promise<number> {
-    const usb = await openUsb();
-    const devices = (await usb.getDevices()).filter((candidate) => isAppleDfu(candidate));
-    if (devices.length === 0) {
-        console.log('no Apple DFU or recovery device is attached');
-        return EXIT.readOnly;
-    }
-    if (devices.length > 1) {
-        console.log(`${devices.length} Apple devices are attached; unplug the ones you do not want`);
-        return EXIT.readOnly;
-    }
-
-    const identity = readIdentity(devices[0] as DfuDevice);
-    const report = describeDevice(identity);
-    if (options.json) {
-        console.log(deviceJson(report));
-    } else {
-        console.log(formatDevice(report));
-    }
-    return EXIT.ok;
-}
-
-/**
- * Runs the bootrom exploit that fits the chip.
- *
- * The exploit is SHAtter for the iPhone 4's chip and limera1n for the chips
- * before it. The gate is `--exploit`: without it the plan is printed and
- * nothing is sent.
- */
-async function runPwn(options: GateOptions): Promise<number> {
-    const usb = await openUsb();
-    const device = await findAppleDevice(usb, '');
-    if (device === undefined) {
-        console.log('no Apple DFU or recovery device is attached');
-        return EXIT.readOnly;
-    }
-    const identity = readIdentity(device);
-
-    const exploit = exploitForDevice(identity.cpid);
-    const plan = exploit.name === 'shatter' ? shatterPlan(identity) : limera1nPlan(identity);
-    console.log(formatPlan(plan));
-
-    if (options.dryRun) {
-        console.log('');
-        console.log('dry run — nothing was sent to the device');
-        return EXIT.ok;
-    }
-    if (!options.exploit) {
-        console.log('');
-        console.log('read-only run — pass --exploit to run the exploit');
-        return EXIT.readOnly;
-    }
-
-    // The guards, before a byte goes out.
-    if (identity.identity.isPwned) {
-        throw new CommandError(
-            `the device is already pwned (${identity.identity.pwned}); the exploit needs PLAIN DFU — re-pwn it first`,
-        );
-    }
-    if (device.productId !== 0x1227) {
-        throw new CommandError(
-            'the device is in recovery mode, where the exploit cannot run; enter DFU mode',
-        );
-    }
-    if (!identity.identity.secureRom) {
-        throw new CommandError(
-            'this is not SecureROM DFU mode (LLB/iBSS DFU); the exploit starts from plain SecureROM DFU',
-        );
-    }
-    if (!exploit.implemented) {
-        throw new CommandError(`the ${exploit.name} exploit is not implemented by the bench`);
-    }
-
-    if (exploit.name === 'shatter') {
-        const shellcode = loadPinned(
-            payloadPaths(library(), 'payloads/shatter', SHATTER_SHELLCODE),
-            SHATTER_SHELLCODE,
-            'the SHAtter shellcode',
-        );
-        const steps = await runShatter({ cpid: identity.cpid, ecid: identity.ecid }, shellcode, {
-            findDevice: async (ecid: string) => findAppleDevice(usb, ecid),
-            sleep,
-            onStep: (step) => console.log(`step: ${step.step} -> ${step.result}`),
-        });
-        console.log('');
-        console.log(formatSteps(steps.steps));
-        console.log(`the device came back as ${steps.device.serialNumber}`);
-        return EXIT.ok;
-    }
-
-    // limera1n is a stage of the chain: it needs the syringe payload and
-    // it brings the device up in DFU mode.
-    //
-    // THE PAYLOAD IS SYRINGE'S, NOT IPWNDFU'S. Both files are called
-    // "limera1n" and only the sizes tell them apart: syringe's payload
-    // is the 576-byte one, ipwndfu's shellcode is the 368-byte one. The
-    // chain runs syringe's variant, so it loads syringe's payload.
-    const shellcode = loadPinned(
-        payloadPaths(library(), 'payloads/syringe', SYRINGE_PAYLOADS.limera1n),
-        SYRINGE_PAYLOADS.limera1n,
-        "syringe's limera1n payload",
-    );
-    const outcome = await runLimera1nStage({ cpid: identity.cpid, ecid: identity.ecid }, shellcode, {
-        findDevice: async (ecid: string) => findAppleDevice(usb, ecid),
-        sleep,
-        onStep: (step) => console.log(`step: ${step.step} -> ${step.result}`),
-    });
-    console.log('');
-    console.log(formatSteps(outcome.steps));
-    console.log(`the device came back as ${outcome.device.serialNumber}`);
-    return EXIT.ok;
-}
-
-/**
- * Runs the boot chain.
- *
- * The chain is apple.py's `boot()`: Apple's iBSS DFU image, then syringe's
- * patched iBSS and the iBoot command `go`, then the openiBoot image and
- * the jump. `--stage limera1n` runs the exploit that comes first.
- */
-async function runBoot(options: GateOptions & { readonly stage: Stage }): Promise<number> {
-    const usb = await openUsb();
-    const device = await findAppleDevice(usb, '');
-    if (device === undefined) {
-        console.log('no Apple DFU or recovery device is attached');
-        return EXIT.readOnly;
-    }
-    const identity = readIdentity(device);
-
-    console.log(formatPlan(bootPlan(identity, options.stage)));
-
-    if (options.dryRun) {
-        console.log('');
-        console.log('dry run — nothing was sent to the device');
-        return EXIT.ok;
-    }
-    if (!options.exploit) {
-        console.log('');
-        console.log('read-only run — pass --exploit to run the chain');
-        return EXIT.readOnly;
-    }
-
-    // The guards, before a byte goes out.
-    if (options.stage === 'limera1n') {
-        if (identity.identity.isPwned) {
-            throw new CommandError(
-                `the device is already pwned (${identity.identity.pwned}); the exploit needs PLAIN DFU — re-pwn it first`,
-            );
-        }
-        if (device.productId !== 0x1227) {
-            throw new CommandError(
-                'the device is in recovery mode, where the exploit cannot run; enter DFU mode',
-            );
-        }
-        if (!identity.identity.secureRom) {
-            throw new CommandError(
-                'this is not SecureROM DFU mode (LLB/iBSS DFU); the exploit starts from plain SecureROM DFU',
-            );
-        }
-    }
-    if (options.stage !== 'ibss_dfu' && identity.cpid !== '8930') {
-        throw new CommandError(
-            `the boot chain is built for the iPhone 4 (CPID 8930); this chip is CPID:${identity.cpid || '?'}`,
-        );
-    }
-
-    const ecid = identity.ecid;
-    const host = {
-        findDevice: async (wanted: string) => findAppleDevice(usb, wanted),
-        findConsole: async () => findOibConsole(usb),
-        sleep,
-        onStep: (step: { step: string; result: string }) =>
-            console.log(`step: ${step.step} -> ${step.result}`),
-    };
-
-    if (options.stage === 'limera1n') {
-        // Syringe's payload, not ipwndfu's shellcode — see the note at
-        // the other limera1n site.
-        const shellcode = loadPinned(
-            payloadPaths(library(), 'payloads/syringe', SYRINGE_PAYLOADS.limera1n),
-            SYRINGE_PAYLOADS.limera1n,
-            "syringe's limera1n payload",
-        );
-        const outcome = await runLimera1nStage({ cpid: identity.cpid, ecid }, shellcode, host);
-        console.log('');
-        console.log(formatSteps(outcome.steps));
-        console.log(`the device came back as ${outcome.device.serialNumber}`);
-        console.log('next: --stage ibss_dfu');
-        return EXIT.ok;
-    }
-
-    const images = {
-        ibssDfu: loadPinned(payloadPaths(library(), 'images', IBSS_DFU), IBSS_DFU, "Apple's iBSS DFU image"),
-        ibss: loadPinned(
-            payloadPaths(library(), 'payloads/syringe', SYRINGE_PAYLOADS.ibss),
-            SYRINGE_PAYLOADS.ibss,
-            "syringe's iBSS",
-        ),
-        payload: loadPinned(
-            payloadPaths(library(), 'payloads/openiboot-prebuilt', OPENIBOOT),
-            OPENIBOOT,
-            'the openiBoot image',
-        ),
-    };
-
-    const outcome = await runBootChain({ cpid: identity.cpid, ecid }, images, host, options.stage);
-    console.log('');
-    console.log(formatSteps(outcome.steps));
-
-    // The console comes up a moment after the jump, and it comes up as a
-    // DIFFERENT USB device (0525:1280). apple.py's `boot()` waits for the
-    // device to come back and reports its state; asking once would report
-    // "not yet" for a chain that worked.
-    if (options.stage === 'payload') {
-        console.log('');
-        console.log(await waitForConsole(usb));
-    } else {
-        console.log(`the device came back as ${outcome.device.serialNumber}`);
-    }
-    return EXIT.ok;
-}
-
-/**
- * Waits for the openiBoot console to come up.
- *
- * The jump to openiBoot ends the DFU device and starts a new one, and the
- * new one needs a moment to enumerate. The answer is the console's
- * appearance, and its absence is a fact worth reporting: the chain ran,
- * but the console did not come up.
- */
-async function waitForConsole(usb: { getDevices(): Promise<DfuDevice[]> }): Promise<string> {
-    const deadline = Date.now() + 10_000;
-    for (;;) {
-        const console_ = await findOibConsole(usb);
-        if (console_ !== undefined) {
-            return 'the device reports 0525:1280 — the openiBoot console';
-        }
-        if (Date.now() >= deadline) {
-            return 'the device is NOT 0525:1280 yet; the openiBoot console did not come up within 10 seconds';
-        }
-        await sleep(250);
-    }
-}
-
-/**
- * Uploads a kernel and a device tree over the openiBoot console.
- *
- * The console is the way to a Linux kernel: the zImage goes to 0x04000000,
- * the device tree to 0x0f000000 and the entry stub to 0x0d000000, and then
- * the console is told to jump to the stub.
- *
- * The jump ends the console: the device stops answering, because the
- * kernel owns the hardware now.
- */
-async function runKexec(options: GateOptions & KexecFiles): Promise<number> {
-    const usb = await openUsb();
-    const console_ = await findOibConsole(usb);
-    if (console_ === undefined) {
-        console.log('no openiBoot console is attached (0525:1280)');
-        console.log(
-            'the device has to be in openiBoot first: phone-bench apple-boot --stage payload --exploit',
-        );
-        return EXIT.readOnly;
-    }
-
-    console.log(formatPlan(kexecPlan(options)));
-
-    if (options.dryRun) {
-        console.log('');
-        console.log('dry run — nothing was sent to the device');
-        return EXIT.ok;
-    }
-    if (!options.exploit) {
-        console.log('');
-        console.log('read-only run — pass --exploit to upload and jump');
-        return EXIT.readOnly;
-    }
-
-    const zimage = readFile(options.zimage);
-    const dtb = options.dtb !== undefined ? readFile(options.dtb) : undefined;
-    const stub = options.stub !== undefined ? readFile(options.stub) : buildOibEntryStub();
-
-    const oib = new OibConsole(console_ as DfuDevice, {
-        onStep: (step) => console.log(`step: ${step.step} -> ${step.result}`),
-    });
-    await oib.open();
-    try {
-        // apple.py's `oib()`: the device tree, the kernel and the entry
-        // stub, in that order, with a drain before the first file and
-        // after every one.
-        const output = await oib.upload([
-            ...(dtb !== undefined ? [{ data: dtb, address: OIB_DTB_ADDRESS }] : []),
-            { data: zimage, address: OIB_ZIMAGE_ADDRESS },
-            { data: stub, address: OIB_STUB_ADDRESS },
-        ]);
-        if (output !== '') {
-            console.log('');
-            console.log(output.trimEnd());
-        }
-        await oib.jump(OIB_STUB_ADDRESS);
-    } finally {
-        await oib.close();
-    }
-    console.log('');
-    console.log('the kernel was started; the console is gone');
-    return EXIT.ok;
-}
-
-/**
- * Reads a file into memory.
- *
- * The file is read as bytes: the stub is machine code and the images are
- * binaries, and nothing here is text.
- */
-function readFile(path: string): Uint8Array<ArrayBuffer> {
-    const file = Gio.File.new_for_path(path);
-    if (!file.query_exists(null)) {
-        throw new CommandError(`the file ${path} does not exist`);
-    }
-    const [, bytes] = file.load_contents(null);
-    // The copy is what makes the type concrete: `Gio` hands out a
-    // `Uint8Array` over a `SharedArrayBuffer`-shaped buffer, and the
-    // WebUSB API wants an `ArrayBuffer`-backed one.
-    return Uint8Array.from(bytes as Uint8Array);
-}
-
-const gateOptions = {
-    exploit: { type: 'boolean', default: false, describe: _('allow a run that writes to the device') },
-    'dry-run': { type: 'boolean', default: false, describe: _('print the plan and stop') },
+/** The options every command that talks to the phone's shell shares. */
+const shellOptions = {
+    host: { type: 'string', default: '10.0.0.2', describe: _("the phone's address (default: 10.0.0.2)") },
+    port: { type: 'number', default: 2323, describe: _('shell port (default: 2323)') },
 } as const;
 
 export const appleCommands = [
     command({
         name: 'apple-status',
-        describe: _('read the identity of the attached device; nothing is sent'),
+        describe: _('list Apple devices on USB and their DFU state'),
         options: { json: jsonOption() },
-        run: runStatus,
+        run: (args) => {
+            const record = appleStatus();
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else if (record.devices.length === 0) {
+                console.log(_('No Apple device found on USB.'));
+            } else {
+                for (const device of record.devices) {
+                    console.log(fmt(_('USB {usb}  {label}'), { usb: device.usb, label: modeLabel(device) }));
+                }
+            }
+            return EXIT.ok;
+        },
     }),
+
+    command({
+        name: 'apple-dfu-enter',
+        describe: _('show the button steps and wait until an Apple device is in DFU mode'),
+        options: {
+            port: { type: 'string', describe: _('USB sysfs name of one device, for example 1-9') },
+            'wait-timeout': {
+                type: 'number',
+                default: 120,
+                describe: _('seconds to wait (default: 120, maximum: 3600)'),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            if (!args.json) {
+                console.error(fmt(_('Entering DFU mode ({id}):'), { id: '05ac:1227' }));
+                DFU_ENTRY_STEPS.forEach((step, index) =>
+                    console.error(fmt(_('  {number}. {step}'), { number: index + 1, step: _(step) })),
+                );
+            }
+            const { device, wait } = await waitForDfu(
+                args.waitTimeout,
+                {
+                    discover,
+                    clock: () => Date.now() / 1000,
+                    sleep: (seconds) => sleep(seconds * 1000),
+                    onChange: (current) => {
+                        if (!args.json) console.error(fmt(_('USB: {current}'), { current }));
+                    },
+                },
+                { port: args.port },
+            );
+            const record = deviceRecord(device);
+            if (record.next_step !== 'exploit' && record.next_step !== 'boot_payload') {
+                throw new AppleDeviceError(
+                    fmt(
+                        _(
+                            'DFU mode reached, but not SecureROM DFU (next step: {next}); reconnect the device in DFU mode',
+                        ),
+                        { next: record.next_step ?? '-' },
+                    ),
+                );
+            }
+            if (args.json) {
+                console.log(JSON.stringify({ ...record, wait }, null, 2));
+            } else {
+                console.log(
+                    fmt(_('DFU mode reached: USB {usb}, {next}'), {
+                        usb: device.sysfsName,
+                        next: record.next_step,
+                    }),
+                );
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'apple-fetch',
+        describe: _('download the limera1n shellcode into the managed library'),
+        options: {
+            exploit: {
+                choices: ['shatter', 'limera1n'] as const,
+                describe: _("fetch only this exploit's shellcode"),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const root = library();
+            const records = [];
+            // The same set apple.py's `apple-fetch` fills: the exploit
+            // shellcodes, Apple's iBSS and syringe's iBSS/iBoot. The syringe
+            // limera1n payload and openiBoot are assembled locally.
+            for (const exploit of args.exploit !== undefined
+                ? [args.exploit]
+                : (['limera1n', 'shatter'] as const)) {
+                records.push(await fetchShellcode(root, exploit));
+            }
+            records.push(await fetchIbssDfu(root));
+            records.push(await fetchSyringe(root, 'ibss'));
+            records.push(await fetchSyringe(root, 'iboot'));
+            if (args.json) {
+                console.log(JSON.stringify(records, null, 2));
+            } else {
+                for (const record of records) {
+                    console.log(
+                        fmt(_('{name} {action} at {path}'), {
+                            name: record.name,
+                            action: record.action,
+                            path: record.path,
+                        }),
+                    );
+                }
+            }
+            return EXIT.ok;
+        },
+    }),
+
     command({
         name: 'apple-pwn',
-        describe: _('run the bootrom exploit that fits the chip'),
-        options: gateOptions,
-        run: runPwn,
+        describe: _('run the limera1n bootrom exploit on an Apple device in DFU mode'),
+        options: {
+            port: { type: 'string', describe: _('USB sysfs name of one device') },
+            ecid: { type: 'string', describe: _('chip ID from apple-status') },
+            wait: { type: 'number', default: 0, describe: _('wait this long for DFU mode first') },
+            exploit: {
+                choices: ['shatter', 'limera1n', 'limera1n-syringe'] as const,
+                describe: _('bootrom exploit; the default is the one for the chip'),
+            },
+            shellcode: {
+                type: 'string',
+                describe: _('shellcode file to use instead of the managed library'),
+            },
+            'dry-run': {
+                type: 'boolean',
+                default: false,
+                describe: _('build the payload without opening USB'),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const record = await pwn({
+                port: args.port,
+                ecid: args.ecid,
+                waitSeconds: args.wait,
+                exploit: args.exploit,
+                shellcodeFile: args.shellcode,
+                dryRun: args.dryRun,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else if (record.already === true) {
+                console.log(
+                    fmt(_('The device is already in pwned DFU mode ({pwned}).'), {
+                        pwned: record.pwned ?? '',
+                    }),
+                );
+            } else if (record.dry_run === true) {
+                console.log(_('Dry run; no USB device was opened.'));
+                console.log(
+                    fmt(_('{exploit} payload for iBoot {bootrom}: {bytes} bytes, SHA-256 {sha256}'), {
+                        exploit: record.exploit ?? '',
+                        bootrom: record.bootrom ?? '',
+                        bytes: record.payload_bytes ?? 0,
+                        sha256: record.payload_sha256 ?? '',
+                    }),
+                );
+            } else {
+                console.log(
+                    fmt(_('The device is now in pwned DFU mode ({exploit}, {pwned}).'), {
+                        exploit: record.exploit ?? '',
+                        pwned: record.pwned ?? '',
+                    }),
+                );
+            }
+            return EXIT.ok;
+        },
     }),
+
+    command({
+        name: 'apple-watch',
+        describe: _("show the iPhone's mode live and report every change on USB"),
+        options: {
+            port: { type: 'string', describe: _('USB sysfs name of one device') },
+            until: {
+                choices: ['dfu', 'pwned', 'recovery', 'normal', 'secure_rom', 'fresh_dfu'] as const,
+                default: 'dfu' as const,
+                describe: _('stop when this is reached (default: DFU mode)'),
+            },
+            'wait-timeout': {
+                type: 'number',
+                default: 120,
+                describe: _('seconds to watch (default: 120, maximum: 3600)'),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const stamp = (): string => GLib.DateTime.new_now_local().format('%H:%M:%S') ?? '';
+            const changes: { time: string; devices: unknown }[] = [];
+            const result = await watch(
+                args.until,
+                args.waitTimeout,
+                {
+                    read: () => appleStatus(),
+                    clock: () => Date.now() / 1000,
+                    sleep: (milliseconds) => sleep(milliseconds),
+                    onChange: (devices) => {
+                        changes.push({ time: stamp(), devices });
+                        if (args.json) return;
+                        if (devices.length === 0) {
+                            console.log(fmt(_('{time}  no Apple device on USB'), { time: stamp() }));
+                        }
+                        for (const device of devices) {
+                            console.log(
+                                fmt(_('{time}  USB {usb}  {label}'), {
+                                    time: stamp(),
+                                    usb: device.usb,
+                                    label: modeLabel(device),
+                                }),
+                            );
+                        }
+                    },
+                },
+                args.port,
+            );
+            if (args.json) {
+                console.log(JSON.stringify({ ...result, changes }, null, 2));
+            } else if (result.reached) {
+                console.log(
+                    fmt(_('Reached: {until} after {elapsed} seconds'), {
+                        until: args.until,
+                        elapsed: result.elapsed_seconds,
+                    }),
+                );
+            } else {
+                console.log(
+                    fmt(_('Not reached within {timeout} seconds: {until}'), {
+                        timeout: args.waitTimeout,
+                        until: args.until,
+                    }),
+                );
+            }
+            return result.reached ? EXIT.ok : EXIT.readOnly;
+        },
+    }),
+
     command({
         name: 'apple-boot',
-        describe: _('run the boot chain, up to a stage'),
+        describe: _('load iBSS and openiBoot over pwned DFU or recovery mode, all in RAM'),
         options: {
-            ...gateOptions,
-            stage: { choices: STAGES, default: 'limera1n' as Stage, describe: _('the stage to run') },
+            port: { type: 'string', describe: _('USB sysfs name of one device') },
+            ecid: { type: 'string', describe: _('chip ID from apple-status') },
+            stage: {
+                choices: ['auto', 'ibss_dfu', 'ibss', 'payload'] as const,
+                default: 'auto' as const,
+                describe: _("where to continue (default: from the device's USB state)"),
+            },
+            payload: {
+                type: 'string',
+                describe: _('raw image to jump to (default: openiBoot from the library)'),
+            },
+            json: jsonOption(),
         },
-        run: runBoot,
+        run: async (args) => {
+            const record = await boot({
+                port: args.port,
+                ecid: args.ecid,
+                stage: args.stage,
+                payload: args.payload,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                console.log(
+                    fmt(_('Stages completed on USB {usb}: {steps}; the device is now in {state} mode.'), {
+                        usb: record.usb,
+                        steps: record.steps.map((step) => step.step).join(', '),
+                        state: record.state,
+                    }),
+                );
+            }
+            return EXIT.ok;
+        },
     }),
-    command({ name: 'apple-fetch', describe: _('fetch the payloads into the library'), run: runFetch }),
+
+    command({
+        name: 'apple-oib',
+        describe: _('talk to the running openiBoot console: send files, run commands, jump'),
+        options: {
+            port: { type: 'string', describe: _('USB sysfs name of one console') },
+            send: {
+                type: 'string',
+                array: true,
+                describe: _('upload a file to a RAM address (repeatable), e.g. zImage@0x10000000'),
+            },
+            command: {
+                type: 'string',
+                array: true,
+                describe: _('openiBoot console command to run (repeatable)'),
+            },
+            jump: { type: 'string', describe: _('jump to this address after sending') },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const files: { path: string; address: string }[] = [];
+            for (const spec of args.send ?? []) {
+                const at = spec.lastIndexOf('@');
+                const path = at > 0 ? spec.slice(0, at) : '';
+                const address = at > 0 ? spec.slice(at + 1) : '';
+                if (path === '' || address === '') {
+                    throw new UsageError(_('--send takes FILE@ADDRESS, e.g. zImage@0x10000000'));
+                }
+                files.push({ path, address });
+            }
+
+            const record = await oibSession(
+                { port: args.port, commands: args.command, files, jump: args.jump },
+                { onStep: (step) => console.log(`step: ${step.step} -> ${step.result}`) },
+            );
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                for (const entry of record.sent) {
+                    if ('jumped' in entry) {
+                        console.log(
+                            fmt(_('Jumped to {address}.'), {
+                                address: `0x${(entry['jumped'] as number).toString(16)}`,
+                            }),
+                        );
+                    } else {
+                        console.log(
+                            fmt(_('Sent {bytes} bytes to {address} from {path}.'), {
+                                bytes: entry['bytes'] as number,
+                                address: `0x${(entry['address'] as number).toString(16)}`,
+                                path: entry['path'] as string,
+                            }),
+                        );
+                    }
+                }
+                console.log(record.output.endsWith('\n') ? record.output.slice(0, -1) : record.output);
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'apple-linux',
+        describe: _('run commands in the Linux shell on the iPhone over TCP'),
+        options: {
+            ...shellOptions,
+            cmd: { type: 'string', array: true, describe: _('command to run (repeatable)') },
+            timeout: { type: 'number', default: 10, describe: _('seconds per command (default: 10)') },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const commands = args.cmd ?? [];
+            if (commands.length === 0) throw new UsageError(_('give at least one --cmd to run in the shell'));
+            const records: ShellRecord[] = [];
+            for (const text of commands) {
+                records.push(
+                    await linuxShell(text, { host: args.host, port: args.port, timeout: args.timeout }),
+                );
+            }
+            if (args.json) {
+                console.log(JSON.stringify(records, null, 2));
+            } else {
+                for (const record of records) {
+                    console.log(record.output.endsWith('\n') ? record.output.slice(0, -1) : record.output);
+                }
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'apple-screenshot',
+        describe: _("grab the iPhone's framebuffer over the Linux shell and save it as a PNG"),
+        options: {
+            ...shellOptions,
+            timeout: { type: 'number', default: 30, describe: _('seconds per command (default: 30)') },
+            output: { type: 'string', describe: _('PNG file to write (default: phone-screen.png)') },
+            source: {
+                choices: ['auto', 'fb', 'scanout'] as const,
+                default: 'auto' as const,
+                describe: _(
+                    'what to read: /dev/fb0, the scanout buffer under simpledrm, or auto (default: auto)',
+                ),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const record = await linuxScreenshot({
+                host: args.host,
+                port: args.port,
+                timeout: args.timeout,
+                output: args.output,
+                source: args.source,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                console.log(
+                    fmt(_('Wrote {width}x{height} from {host} to {path} ({bytes} bytes).'), {
+                        width: record.width,
+                        height: record.height,
+                        host: record.host,
+                        path: record.path,
+                        bytes: record.bytes,
+                    }),
+                );
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'apple-key <keys..>',
+        describe: _("press the iPhone's buttons from the host by injecting input events"),
+        positionals: {
+            keys: {
+                type: 'string',
+                array: true,
+                describe: _('home, power, volup, voldown or ringer; pressed in order'),
+            },
+        },
+        options: {
+            ...shellOptions,
+            hold: {
+                type: 'number',
+                default: 100,
+                describe: _('milliseconds each key stays down (default: 100)'),
+            },
+            timeout: { type: 'number', default: 30, describe: _('seconds per command (default: 30)') },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const record = await linuxKey(args.keys ?? [], {
+                holdMs: args.hold,
+                host: args.host,
+                port: args.port,
+                timeout: args.timeout,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                console.log(
+                    fmt(_('Pressed {keys} on {device}.'), {
+                        keys: record.keys.join(' '),
+                        device: record.device,
+                    }),
+                );
+            }
+            return EXIT.ok;
+        },
+    }),
+
     command({
         name: 'apple-kexec',
-        describe: _('upload a kernel and a device tree over the openiBoot console'),
+        describe: _("boot a new kernel from the iPhone's running Linux, without DFU"),
         options: {
-            ...gateOptions,
-            zimage: { type: 'string', demandOption: true, describe: _('the kernel image') },
-            dtb: { type: 'string', describe: _('the device tree') },
-            stub: { type: 'string', describe: _('the entry stub (default: built in)') },
+            zimage: { type: 'string', demandOption: true, describe: _('kernel zImage') },
+            dtb: { type: 'string', demandOption: true, describe: _('device tree blob') },
+            ...shellOptions,
+            'serve-address': {
+                type: 'string',
+                default: '10.0.0.1',
+                describe: _('host address the phone fetches the files from (default: 10.0.0.1)'),
+            },
+            'load-only': {
+                type: 'boolean',
+                default: false,
+                describe: _('load and check the kernel, but do not jump'),
+            },
+            'boot-timeout': {
+                type: 'number',
+                default: 180,
+                describe: _("seconds to wait for the new kernel's shell (default: 180)"),
+            },
+            json: jsonOption(),
         },
-        run: runKexec,
+        run: async (args) => {
+            const record = await linuxKexec({
+                zimage: args.zimage,
+                dtb: args.dtb,
+                host: args.host,
+                port: args.port,
+                serveAddress: args.serveAddress,
+                loadOnly: args.loadOnly,
+                bootTimeout: args.bootTimeout,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else if (record.booted) {
+                console.log(
+                    fmt(_('Booted {new} after {seconds} s (was {old}).'), {
+                        new: record.new_version ?? '',
+                        seconds: record.seconds ?? 0,
+                        old: record.old_version,
+                    }),
+                );
+            } else {
+                console.log(_('Loaded the kernel; it boots on the next kexec reboot.'));
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'apple-tools',
+        describe: _("copy the bring-up tools to the phone's /tmp"),
+        options: {
+            from: { type: 'string', demandOption: true, describe: _('directory with the built tools') },
+            file: { type: 'string', array: true, describe: _('only this file (repeatable)') },
+            ...shellOptions,
+            'serve-address': {
+                type: 'string',
+                default: '10.0.0.1',
+                describe: _('host address the phone fetches the files from (default: 10.0.0.1)'),
+            },
+            json: jsonOption(),
+        },
+        run: async (args) => {
+            const record = await deployTools({
+                sourceDir: args.from,
+                files: args.file,
+                host: args.host,
+                port: args.port,
+                serveAddress: args.serveAddress,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                console.log(fmt(_('Copied to the phone: {files}'), { files: record.files.join(' ') }));
+            }
+            return EXIT.ok;
+        },
+    }),
+
+    command({
+        name: 'buttons <command..>',
+        describe: _('send a command to the Pico button box of the phone bench'),
+        positionals: {
+            command: {
+                type: 'string',
+                array: true,
+                describe: _('box command, e.g. dfu, restart, press home 500 or hold power'),
+            },
+        },
+        options: {
+            port: {
+                type: 'string',
+                describe: _('serial port (default: the Pico found under /dev/serial/by-id)'),
+            },
+            timeout: {
+                type: 'number',
+                default: 60,
+                describe: _("seconds to wait for the box's answer (default: 60)"),
+            },
+            json: jsonOption(),
+        },
+        run: (args) => {
+            const record = picoButtons({
+                commands: [(args.command as string[]).join(' ')],
+                port: args.port,
+                timeout: args.timeout,
+            });
+            if (args.json) {
+                console.log(JSON.stringify(record, null, 2));
+            } else {
+                for (const entry of record.commands) for (const line of entry.output) console.log(line);
+            }
+            return EXIT.ok;
+        },
     }),
 ];

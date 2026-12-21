@@ -14,44 +14,48 @@ the openiBoot console (OiBC) that is the way to a Linux kernel.
 
 | command | what it does |
 |---|---|
-| `phone-bench apple-status` | reads the identity of the attached device; nothing is sent |
-| `phone-bench apple-pwn --exploit` | runs the bootrom exploit that fits the chip |
-| `phone-bench apple-boot --stage <stage> --exploit` | runs the boot chain, up to a stage |
+| `phone-bench apple-status` | lists Apple devices on USB with their mode, exploit and next step; nothing is sent |
+| `phone-bench apple-dfu-enter` | shows the button steps and waits until a device is in DFU mode |
+| `phone-bench apple-watch --until dfu` | follows USB and prints every change, with a timestamp |
 | `phone-bench apple-fetch` | fetches the payloads into the library |
-| `phone-bench apple-kexec --zimage <file> --exploit` | uploads a kernel and a device tree over the console |
+| `phone-bench apple-pwn [--dry-run]` | runs the bootrom exploit that fits the chip: SHAtter on the A4, limera1n on the chips before it |
+| `phone-bench apple-boot [--stage <stage>]` | runs the boot chain, up to a stage |
+| `phone-bench apple-oib --send <file@addr> --command <text> --jump <addr>` | drives the openiBoot console: files, commands, jump |
+| `phone-bench apple-linux --cmd "busybox free"` | runs commands in the Linux shell on the phone over TCP |
+| `phone-bench apple-screenshot --output screen.png` | saves the phone's display as a PNG, over that shell |
+| `phone-bench apple-key power volup` | presses the phone's buttons through evdev |
+| `phone-bench apple-kexec --zimage z --dtb d` | boots a new kernel from the running Linux, without DFU |
+| `phone-bench apple-tools --from <dir>` | copies the bring-up tools to the phone's /tmp |
+| `phone-bench buttons dfu` | sends a command to the Pico button box |
+| `phone-bench camera --list` / `camera --size 1280x720` | lists the webcams, or grabs a frame as a PNG |
 
-### The gate
-
-`apple-pwn`, `apple-boot` and `apple-kexec` write to the device: they run
-code on the phone. They need `--exploit`. Without it they print the plan
-and stop — the plan says what would happen, so a person sees the gate
-before it stops them.
-
-`--dry-run` prints the plan and stops even with the gate open. It is the
-way to check a command without a device.
+`apple-pwn` is the one command that runs code on the phone (through the
+exploit). It writes SecureROM RAM only: a reboot leaves pwned DFU and iOS
+starts as before. `--dry-run` builds the payload without opening USB, and
+every stage is also checked against its pinned size and SHA-256 first.
 
 ### The exit codes
 
 | code | meaning |
 |---|---|
 | `0` | the run did what it was asked to do |
-| `1` | the run was read-only: the plan was printed, nothing was sent |
-| `2` | the run was refused: a guard said no |
+| `1` | the run failed or only read: a device that is not there, a watch that timed out |
+| `2` | the run was refused: a guard said no, or the command line was wrong |
+| `75` | the device is leased by another run |
 
 ### The boot stages
 
-`apple-boot --stage <stage>` runs the chain up to a stage:
+`apple-boot --stage <stage>` runs the chain up to a stage (`auto` starts at
+`ibss_dfu`):
 
 | stage | what it does |
 |---|---|
-| `limera1n` | the exploit: the shellcode, and the request that never comes |
 | `ibss_dfu` | Apple's own iBSS DFU image |
-| `ibss` | syringe's patched iBSS, then the iBoot command `go` |
+| `ibss` | `ibss_dfu` first, then syringe's patched iBSS and the iBoot command `go` |
 | `payload` | the openiBoot image, then `go jump 0x41000000` |
 
-The chain starts from **plain** SecureROM DFU mode. A device that is
-already pwned has to be re-pwned first, and the bench refuses to run the
-exploit on it.
+The chain starts from pwned DFU (or iBSS in recovery mode for the later
+stages). `apple-pwn` is what gets a plain SecureROM device there.
 
 ## Linux phones: backup and restore
 
@@ -123,8 +127,8 @@ enumeration (through `@gjsify/webusb`), the payload library under
 come in.
 
 **`packages/cli`** is the command line: the reading of the arguments, the
-gate, the plans and the reports. The commands themselves are thin — they
-hand the work to the core and the host.
+commands and the MCP tools. The commands themselves are thin — they hand
+the work to the core and the host.
 
 ## The library
 
@@ -178,13 +182,14 @@ where it is when it lives somewhere else.
 
 ## The hardware
 
-The bench does not write to a device by itself: every command that does
-needs `--exploit`, and the refusal of a wrong chip or an already-pwned
-device happens before the first byte goes out.
+`apple-pwn` is the only command that runs code on the phone, through the
+bootrom exploit; it writes SecureROM RAM only. The refusal of a wrong chip
+or an already-pwned device happens before the first byte goes out. Every
+other write goes to the library or to the phone's RAM over the console.
 
 The device has to be in **plain SecureROM DFU mode** for the exploit
 (`05ac:1227`). The chain ends in the openiBoot console (`0525:1280`), and
-that is where `apple-kexec` runs.
+that is where `apple-oib` runs.
 
 ## Licence
 
