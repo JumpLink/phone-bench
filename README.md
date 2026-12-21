@@ -70,8 +70,8 @@ phone-bench linux-restore  --host user@phone.local --device fajita /abs/path/new
 phone-bench linux-keyring  --host user@phone.local --device fajita --old-password-file FILE
 ```
 
-- The sudo password is read from a file of mode 600 (`--sudo-password-file` or `$SUDO_PW_FILE`) and
-  goes to sudo's stdin only.
+- The sudo password is read from a file of mode 600 that holds one line (`--sudo-password-file` or
+  `$SUDO_PW_FILE`) and goes to sudo's stdin only.
 - The phone's SSH host key is stored on first contact in `~/.config/phone-bench/known_hosts.d/<device>`,
   under the name `phone-bench-<device>`. A changed key is refused. After a reinstall, read the new
   fingerprint on the phone (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) and pass

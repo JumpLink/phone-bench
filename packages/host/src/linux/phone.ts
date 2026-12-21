@@ -156,7 +156,7 @@ export class Phone {
         this.say(fmt(_('stored the new host key {fingerprint}'), { fingerprint: expected }));
     }
 
-    /** The sudo password. A file that others can read is refused. */
+    /** The sudo password. A file that others can read, or of more than one line, is refused. */
     sudoPassword(): Uint8Array {
         const path = this.options.sudoPasswordFile;
         if (!path) {
@@ -175,7 +175,13 @@ export class Phone {
                 fmt(_('{path} must be a regular file readable by you only (mode 600)'), { path }),
             );
         }
-        return readPasswordFile(path);
+        // Everything in the file goes to the phone. A file of several lines is
+        // not a password: it may be a key that was named by mistake.
+        const password = readPasswordFile(path);
+        if (password.length === 0 || password.includes(0x0a) || password.includes(0x0d)) {
+            throw new BackupError(fmt(_('{path} must hold one line: the sudo password'), { path }));
+        }
+        return password;
     }
 
     /** Runs a command, whatever its exit code. A backup takes as long as it takes: there is no timeout. */

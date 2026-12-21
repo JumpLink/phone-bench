@@ -274,6 +274,26 @@ async function tests(): Promise<void> {
             });
         });
 
+        await it('refuses a sudo password file of more than one line, or an empty one', async () => {
+            await inDirectory(async (directory) => {
+                const key =
+                    '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk\n-----END OPENSSH PRIVATE KEY-----\n';
+                for (const text of [key, 'a\rb\n', '\n', '']) {
+                    const fake = new FakePhone();
+                    const path = passwordFile(directory, text);
+                    const error = await failure(() => fake.connect(path).sudo('true', { what: 'x' }));
+                    expect(error?.message.includes('one line')).toBe(true);
+                    expect(error?.message.includes('PRIVATE')).toBe(false);
+                    expect(fake.calls.length).toBe(0);
+                }
+                const crlf = new FakePhone();
+                crlf.connect(passwordFile(directory, 'hunter2\r\n')).sudo('true', { what: 'x' });
+                expect(new TextDecoder().decode(crlf.calls[0]?.options.stdin as Uint8Array)).toBe(
+                    'hunter2\n',
+                );
+            });
+        });
+
         await it('stays awake while the work runs, also when it fails', async () => {
             const fake = new FakePhone();
             await fake.connect().withInhibitor('test', () => {
