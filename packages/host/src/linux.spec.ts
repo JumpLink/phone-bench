@@ -1,0 +1,635 @@
+// The backup of a Linux phone against a fake phone, ported from
+// tools/phone-bench/test_linux_backup.py.
+
+import { describe, expect, it } from '@gjsify/unit';
+import GLib from 'gi://GLib';
+import {
+    chmodSync,
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    readdirSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { BackupError, HOME_EXCLUDES, KNOWN_SOURCES, NotFound, sha256Hex } from '@phone-bench/core';
+import type { FetchBytes } from '@phone-bench/core';
+
+import { finishJob, jobStatus } from './jobs.js';
+import type { JobRecord } from './jobs.js';
+import { rekeyKeyring } from './linux/keyring.js';
+import { Phone } from './linux/phone.js';
+import type { PhoneOptions, Runner } from './linux/phone.js';
+import { restoreSnapshot } from './linux/restore.js';
+import type { RestoreOptions } from './linux/restore.js';
+import { linuxParams, linuxWorker, runLinux, startLinuxJob } from './linux/run.js';
+import type { LinuxRequest, LinuxSeams } from './linux/run.js';
+import { takeSnapshot } from './linux/snapshot.js';
+import { SNAPSHOT_FILES, loadSnapshot, verifyManifest, writeManifest } from './linux/store.js';
+import type { ProgramOptions, ProgramResult } from './program.js';
+
+const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
+const mode = (path: string): number => statSync(path).mode & 0o777;
+const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+
+async function inDirectory(fn: (directory: string) => Promise<void> | void): Promise<void> {
+    const directory = mkdtempSync(join(tmpdir(), 'phone-bench-linux-'));
+    try {
+        await fn(directory);
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+async function failure(work: () => Promise<unknown> | unknown): Promise<Error | undefined> {
+    try {
+        await work();
+    } catch (error) {
+        return error as Error;
+    }
+    return undefined;
+}
+
+const done = (stdout = '', status = 0, stderr = ''): ProgramResult => ({
+    ok: status === 0,
+    status,
+    stdout,
+    stderr,
+});
+
+interface Call {
+    readonly command: string;
+    readonly options: ProgramOptions;
+}
+
+/** Answers by a substring of the ssh command; records every call. */
+class FakePhone {
+    readonly calls: Call[] = [];
+    readonly argv: (readonly string[])[] = [];
+    readonly holds: { firstLine: string; released: boolean }[] = [];
+    grant = 'held';
+    private readonly answers: Record<string, string | ProgramResult>;
+
+    constructor(answers: Record<string, string | ProgramResult> = {}) {
+        this.answers = answers;
+    }
+
+    readonly runner: Runner = (argv, options) => {
+        const command = argv.at(-1) as string;
+        this.argv.push(argv);
+        this.calls.push({ command, options });
+        const found = Object.entries(this.answers).find(([part]) => command.includes(part))?.[1];
+        const result = typeof found === 'string' ? done(found) : (found ?? done('tar-bytes'));
+        if (options.stdoutPath !== undefined) {
+            writeFileSync(options.stdoutPath, result.stdout, { mode: 0o600 });
+        }
+        return found === undefined || options.stdoutPath !== undefined ? { ...result, stdout: '' } : result;
+    };
+
+    readonly holder = (argv: readonly string[]) => {
+        this.argv.push(argv);
+        const hold = { firstLine: this.grant, released: false };
+        this.holds.push(hold);
+        return {
+            firstLine: hold.firstLine,
+            release: () => {
+                hold.released = true;
+            },
+        };
+    };
+
+    connect(sudoPasswordFile?: string, options: Partial<PhoneOptions> = {}): Phone {
+        const { runner, holder } = this;
+        return new Phone({ host: 'user@phone.local', runner, holder, sudoPasswordFile, ...options });
+    }
+
+    get commands(): string[] {
+        return this.calls.map((call) => call.command);
+    }
+
+    /** The SHA-256 of every ssh command line, to compare with the Python prototype. */
+    get transcript(): string {
+        return sha256Hex(utf8(JSON.stringify(this.argv)));
+    }
+}
+
+function passwordFile(directory: string, text = 'hunter2\n', name = 'pw'): string {
+    const path = join(directory, name);
+    writeFileSync(path, text);
+    chmodSync(path, 0o600);
+    return path;
+}
+
+const POLICY = `bash:
+  Installed: 5.2-1
+  Candidate: 5.2-1
+  Version table:
+ *** 5.2-1 500
+        500 http://deb.example/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+curlew:
+  Installed: 1.2.3
+  Candidate: 1.2.3
+  Version table:
+ *** 1.2.3 100
+        100 /var/lib/dpkg/status
+`;
+const BASE_ANSWERS = {
+    'printf %s "$HOME"': '/home/user',
+    'du -sb': '1000\n',
+    "dpkg-query -W -f '${Package}\\t":
+        'bash\t5.2-1\tarm64\tii \ncurlew\t1.2.3\tarm64\tii \nold\t1\tall\trc \n',
+    'xargs apt-cache policy': POLICY,
+    'flatpak list': 'system\tflathub\torg.example.App\tstable\n',
+    'list-unit-files': 'curlew-daemon.service enabled enabled\n',
+};
+const COUNTED = { 'sh -c': 'keyrings 1\nhome-files 7\n' };
+const RESTORE_ANSWERS = {
+    'printf %s "$HOME"': '/home/user',
+    "dpkg-query -W -f '${Package}\\t": 'bash\t5.2-1\tarm64\tii \n',
+    'apt-cache policy vim': 'vim:\n  Installed: (none)\n  Candidate: 9\n',
+    'flatpak list': '',
+    'sh -c': 'keyrings 1\nhome-files 9\n',
+};
+
+/** A snapshot as the Python prototype writes one. */
+function makeSnapshot(
+    directory: string,
+    { source = KNOWN_SOURCES.curlew as object | null, counts = 'keyrings 1\nhome-files 7\n' } = {},
+): string {
+    const path = join(directory, 'snap');
+    mkdirSync(path);
+    const write = (name: string, text: string) => writeFileSync(join(path, name), text);
+    const deb = (name: string, version: string) => ({ name, version, arch: 'arm64' });
+    write('home.tar', 'h');
+    write('system.tar', 's');
+    write(
+        'packages.json',
+        JSON.stringify({
+            apt: [deb('bash', '5.2-1'), deb('vim', '9')],
+            outside: [{ ...deb('curlew', '1.2.3'), source }],
+        }),
+    );
+    write(
+        'flatpaks.json',
+        '[{"installation": "system", "origin": "flathub", "application": "org.example.App", "branch": "stable"}]',
+    );
+    write('units.txt', 'curlew-daemon.service\n');
+    write('counts.txt', counts);
+    write('snapshot.json', JSON.stringify({ excludes: HOME_EXCLUDES }));
+    writeManifest(path);
+    return path;
+}
+
+const debsOnly: FetchBytes = async (url) => {
+    if (url.endsWith('.deb')) return utf8('deb');
+    throw new NotFound(url);
+};
+
+export default async () => {
+    await describe('a Linux phone over SSH', async () => {
+        await it('gets the sudo password on stdin, never in a command', async () => {
+            await inDirectory((directory) => {
+                const fake = new FakePhone();
+                fake.connect(passwordFile(directory)).sudo('true', { what: 'x', args: ['arg'] });
+                const [call] = fake.calls;
+                expect(new TextDecoder().decode(call?.options.stdin as Uint8Array)).toBe('hunter2\n');
+                expect(call?.command).toBe("sudo -S -p '' sh -c true sh arg");
+            });
+        });
+
+        await it('refuses a password file others can read, and none at all', async () => {
+            await inDirectory(async (directory) => {
+                const path = passwordFile(directory);
+                chmodSync(path, 0o644);
+                for (const file of [path, directory, join(directory, 'none'), undefined]) {
+                    const fake = new FakePhone();
+                    const error = await failure(() => fake.connect(file).sudo('true', { what: 'x' }));
+                    expect(error instanceof BackupError).toBe(true);
+                    expect(error?.message.includes('hunter2')).toBe(false);
+                    expect(fake.calls.length).toBe(0);
+                }
+            });
+        });
+
+        await it('stays awake while the work runs, also when it fails', async () => {
+            const fake = new FakePhone();
+            await fake.connect().withInhibitor('test', () => {
+                expect(fake.holds[0]?.released).toBe(false);
+            });
+            const error = await failure(() =>
+                fake.connect().withInhibitor('test', () => {
+                    throw new Error('broken');
+                }),
+            );
+            expect(error?.message).toBe('broken');
+            expect(fake.holds.map((hold) => hold.released)).toStrictEqual([true, true]);
+        });
+
+        await it('is not touched when it refuses the inhibitor', async () => {
+            const fake = new FakePhone();
+            fake.grant = '';
+            let ran = false;
+            const error = await failure(() =>
+                fake.connect().withInhibitor('test', () => {
+                    ran = true;
+                }),
+            );
+            expect(error instanceof BackupError).toBe(true);
+            expect(ran).toBe(false);
+        });
+
+        await it('is not a host that ssh reads as an option', async () => {
+            expect(() => new Phone({ host: '-oProxyCommand=x' })).toThrow(/not a host/);
+        });
+    });
+
+    await describe('a snapshot', async () => {
+        await it('is the layout of the Python prototype, private and covered by the manifest', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone({ ...BASE_ANSWERS, ...COUNTED });
+                const target = join(directory, 'snap');
+                const record = await takeSnapshot(fake.connect(passwordFile(directory)), target);
+                expect(verifyManifest(target)).toStrictEqual([]);
+                expect(readdirSync(target).sort()).toStrictEqual(
+                    [...SNAPSHOT_FILES, 'MANIFEST.sha256'].sort(),
+                );
+                expect(mode(target)).toBe(0o700);
+                for (const name of readdirSync(target)) expect(mode(join(target, name))).toBe(0o600);
+                const snapshot = loadSnapshot(target);
+                expect(snapshot.apt.map((pkg) => pkg.name)).toStrictEqual(['bash']);
+                expect(snapshot.outside[0]?.source?.repo).toBe('JumpLink/curlew');
+                expect(readFileSync(join(target, 'units.txt'), 'utf8')).toBe('curlew-daemon.service\n');
+                expect(snapshot.flatpaks[0]?.application).toBe('org.example.App');
+                expect(record.counts).toStrictEqual({ keyrings: 1, 'home-files': 7 });
+                expect(snapshot.counts).toStrictEqual(record.counts);
+                expect([record.apt, record.outside, record.files]).toStrictEqual([1, 1, 7]);
+            });
+        });
+
+        await it('sends the commands and writes the bytes the Python prototype does', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone({
+                    ...BASE_ANSWERS,
+                    'printf %s "$HOME"': '/home/my user',
+                    'flatpak list': 'system\tflathub\torg.example.Äpp😀\tstable\n',
+                    ...COUNTED,
+                });
+                const target = join(directory, 'snap');
+                await takeSnapshot(fake.connect(passwordFile(directory)), target);
+                expect(fake.transcript).toBe(
+                    '26f373d29500f8c9caf298afd78f8a8475fce92396d2fba34ac15f3059254fa9',
+                );
+                const digest = (name: string) => sha256Hex(readFileSync(join(target, name)));
+                expect(
+                    ['packages.json', 'flatpaks.json', 'units.txt', 'counts.txt'].map(digest),
+                ).toStrictEqual([
+                    '721a2d8e461bd73bccb0e26dc9abebaf6cc6ae13f63b69cbcff2779fd35222ee',
+                    '42f5fbf3a3384de7c4ae73b638a90693b3f19435977c09958161637a876be86a',
+                    '5339ebf41013c03b3fe4687c8d110fdc56b9962ebfe158d14cebfe971b702e09',
+                    '9551ca281ef204bb9896ae8d7715dbf2cf41159acc6b3a63d5a0e9cb59490813',
+                ]);
+                const meta = json(join(target, 'snapshot.json'));
+                expect(Object.keys(meta)).toStrictEqual(['created', 'home', 'excludes', 'packages']);
+                expect(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}$/.test(meta.created)).toBe(true);
+            });
+        });
+
+        await it('goes into a new directory only, on a disk with room', async () => {
+            await inDirectory(async (directory) => {
+                const take = (answers: Record<string, string>, target: string) =>
+                    failure(() => takeSnapshot(new FakePhone(answers).connect(), target));
+                const target = join(directory, 'snap');
+                expect((await take(BASE_ANSWERS, directory))?.message.includes('exists')).toBe(true);
+                expect((await take(BASE_ANSWERS, join(target, 'deeper'))) instanceof BackupError).toBe(true);
+                const huge = { ...BASE_ANSWERS, 'du -sb': `${2 ** 52}\n` };
+                expect((await take(huge, target))?.message.includes('does not fit')).toBe(true);
+                expect((await take({ ...BASE_ANSWERS, 'du -sb': '' }, target)) instanceof BackupError).toBe(
+                    true,
+                );
+                expect(existsSync(target)).toBe(false);
+            });
+        });
+
+        await it('names the packages from outside apt that have no source', async () => {
+            await inDirectory(async (directory) => {
+                const phone = new FakePhone({ ...BASE_ANSWERS, ...COUNTED }).connect(passwordFile(directory));
+                const record = await takeSnapshot(phone, join(directory, 'snap'), { sources: {} });
+                expect(record.outside_without_source).toStrictEqual(['curlew']);
+            });
+        });
+
+        await it('shows a change in its manifest', async () => {
+            await inDirectory((directory) => {
+                writeFileSync(join(directory, 'home.tar'), 'one');
+                expect(writeManifest(directory)).toBe(1);
+                expect(readFileSync(join(directory, 'MANIFEST.sha256'), 'utf8')).toBe(
+                    `${sha256Hex(utf8('one'))}  home.tar\n`,
+                );
+                expect(verifyManifest(directory)).toStrictEqual([]);
+                writeFileSync(join(directory, 'home.tar'), 'two');
+                expect(verifyManifest(directory)).toStrictEqual(['home.tar']);
+                writeFileSync(join(directory, 'MANIFEST.sha256'), `${'0'.repeat(64)}  ../x\n`);
+                expect(verifyManifest(directory)).toStrictEqual(['../x']);
+            });
+        });
+    });
+
+    await describe('a restore', async () => {
+        const restore = async (
+            directory: string,
+            {
+                fetch = debsOnly,
+                sources,
+                ...snapshot
+            }: Parameters<typeof makeSnapshot>[1] & Partial<RestoreOptions> = {},
+            answers: Record<string, string | ProgramResult> = RESTORE_ANSWERS,
+        ) => {
+            const fake = new FakePhone(answers);
+            const phone = fake.connect(passwordFile(directory));
+            const path = makeSnapshot(directory, snapshot);
+            return { fake, path, report: await restoreSnapshot(phone, path, { fetch, sources }) };
+        };
+
+        await it('does every step', async () => {
+            await inDirectory(async (directory) => {
+                const { fake, path, report } = await restore(directory);
+                const sent = (...parts: string[]) =>
+                    fake.commands.some((command) => parts.every((part) => command.includes(part)));
+                expect(sent('--transform', 'atollrestored.keyring')).toBe(true);
+                expect(sent('apt-get', 'install', 'vim')).toBe(true);
+                expect(sent('phone-bench-curlew.deb', 'apt-get')).toBe(true);
+                expect(sent('flatpak install --system')).toBe(true);
+                expect(sent('systemctl --user enable')).toBe(true);
+                expect(report.outside).toStrictEqual([
+                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: false },
+                ]);
+                expect(report.compare.ok).toBe(true);
+                expect(report.problems.some((problem) => problem.includes('no SHA-256'))).toBe(true);
+                expect(fake.holds.map((hold) => hold.released)).toStrictEqual([true]);
+                expect(mode(join(path, 'counts-restored.txt'))).toBe(0o600);
+                expect(verifyManifest(path)).toStrictEqual([]);
+            });
+        });
+
+        await it('sends the commands the Python prototype does', async () => {
+            await inDirectory(async (directory) => {
+                const answers = { ...RESTORE_ANSWERS, 'printf %s "$HOME"': '/home/my user' };
+                const { fake } = await restore(directory, {}, answers);
+                expect(fake.transcript).toBe(
+                    'a8184f2c943a2a09415f26bf8bf86e419d7ed2555f37334b1b571610131797ee',
+                );
+            });
+        });
+
+        await it('neither restarts nor unlocks the keyring', async () => {
+            await inDirectory(async (directory) => {
+                const { fake } = await restore(directory);
+                expect(/gnome-keyring|--unlock/.test(fake.commands.join('\n'))).toBe(false);
+            });
+        });
+
+        await it('refuses a snapshot its manifest does not vouch for, before it touches the phone', async () => {
+            for (const spoil of [
+                (path: string) => writeFileSync(join(path, 'home.tar'), 'tampered'),
+                // A manifest that was cut short lists nothing wrong.
+                (path: string) => writeFileSync(join(path, 'MANIFEST.sha256'), ''),
+            ]) {
+                await inDirectory(async (directory) => {
+                    const path = makeSnapshot(directory);
+                    spoil(path);
+                    const fake = new FakePhone(RESTORE_ANSWERS);
+                    const phone = fake.connect(passwordFile(directory));
+                    const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
+                    expect(error instanceof BackupError).toBe(true);
+                    expect(fake.argv.length).toBe(0);
+                    await restoreSnapshot(phone, path, { fetch: debsOnly, noVerify: true });
+                    expect(fake.argv.length > 0).toBe(true);
+                });
+            }
+        });
+
+        await it('reports a missing source and short counts', async () => {
+            await inDirectory(async (directory) => {
+                const { report } = await restore(directory, {
+                    source: null,
+                    counts: 'keyrings 5\n',
+                    sources: {},
+                });
+                expect([report.ok, report.compare.ok]).toStrictEqual([false, false]);
+                expect(report.outside[0]?.status).toBe('no recorded source');
+            });
+        });
+
+        await it('goes on after a failed download, a failed apt and a failed unit', async () => {
+            await inDirectory(async (directory) => {
+                const { fake, report } = await restore(
+                    directory,
+                    {
+                        fetch: async (url) => {
+                            throw new NotFound(url);
+                        },
+                    },
+                    {
+                        'apt-get update': done('', 100, 'no network'),
+                        'systemctl --user enable': done('', 1),
+                        ...RESTORE_ANSWERS,
+                    },
+                );
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.units).toStrictEqual({ 'curlew-daemon.service': 'failed' });
+                expect(report.problems.some((problem) => problem.includes('no network'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('flatpak install'))).toBe(true);
+            });
+        });
+
+        await it('leaves no upload behind when a step fails', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone({
+                    'restore-system': done('', 1, 'broken'),
+                    ...RESTORE_ANSWERS,
+                });
+                const phone = fake.connect(passwordFile(directory));
+                const path = makeSnapshot(directory);
+                const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
+                expect(error?.message.includes('broken')).toBe(true);
+                expect(fake.commands.at(-1)).toBe('rm -f /tmp/phone-bench-system.tar');
+                expect(fake.holds[0]?.released).toBe(true);
+            });
+        });
+    });
+
+    await describe('the keyring step', async () => {
+        const answers = { 'printf %s "$HOME"': '/home/my user', 'python3 -c': 'copy rewritten\n' };
+
+        await it('sends the passwords on stdin only, in the command of the Python prototype', async () => {
+            await inDirectory((directory) => {
+                const oldFile = passwordFile(directory, 'oldpw\n', 'old');
+                const fake = new FakePhone(answers);
+                const record = rekeyKeyring(fake.connect(passwordFile(directory, 'newpw\n')), oldFile);
+                const call = fake.calls.at(-1);
+                expect(new TextDecoder().decode(call?.options.stdin as Uint8Array)).toBe('oldpw\nnewpw\n');
+                expect(/oldpw|newpw|--unlock/.test(JSON.stringify(fake.argv))).toBe(false);
+                expect(fake.transcript).toBe(
+                    'a872b7cfb9785cbc43f47fe83a94a6fc69f00ab42e9957067352c471e103f683',
+                );
+                expect(record.output).toStrictEqual(['copy rewritten']);
+            });
+        });
+
+        await it('stops without a restored keyring or with a bad password file', async () => {
+            await inDirectory(async (directory) => {
+                const good = passwordFile(directory);
+                const missing = new FakePhone({ 'test -f': done('', 1), ...answers });
+                expect(
+                    (await failure(() => rekeyKeyring(missing.connect(good), good))) instanceof BackupError,
+                ).toBe(true);
+                const two = passwordFile(directory, 'a\nb\n', 'two');
+                const empty = passwordFile(directory, '\n', 'empty');
+                for (const [old, fresh] of [
+                    [two, good],
+                    [good, empty],
+                    [good, undefined],
+                ] as const) {
+                    const fake = new FakePhone(answers);
+                    const error = await failure(() => rekeyKeyring(fake.connect(), old, fresh));
+                    expect(error instanceof BackupError).toBe(true);
+                    expect(fake.calls.length).toBe(0);
+                }
+            });
+        });
+    });
+
+    await describe('a run of the Linux backup', async () => {
+        const host = { host: 'u@h', device: 'fajita' };
+
+        await it('prints a plan in a dry run and touches nothing', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone();
+                const requests: LinuxRequest[] = [
+                    { ...host, action: 'snapshot', path: join(directory, 'new') },
+                    { ...host, action: 'restore', path: makeSnapshot(directory) },
+                    { ...host, action: 'keyring', old_password_file: '/x' },
+                ];
+                for (const request of requests) {
+                    const params = linuxParams({ ...request, dry_run: true });
+                    const record = await runLinux(params, { runner: fake.runner, holder: fake.holder });
+                    expect(record.dry_run && (record.plan?.length ?? 0) > 0).toBe(true);
+                }
+                expect(fake.argv.length).toBe(0);
+            });
+        });
+
+        await it("holds the phone's lease while it works", async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone({ ...BASE_ANSWERS, ...COUNTED });
+                const events: string[] = [];
+                const lease: LinuxSeams['lease'] = async (device, purpose, work) => {
+                    events.push(`${device}: ${purpose}`, `calls ${fake.argv.length}`);
+                    const result = await work();
+                    events.push(`released ${fake.holds[0]?.released}`);
+                    return result;
+                };
+                const path = join(directory, 'snap');
+                const params = linuxParams({
+                    ...host,
+                    action: 'snapshot',
+                    path,
+                    sudo_password_file: passwordFile(directory),
+                });
+                const seams = { runner: fake.runner, holder: fake.holder, lease };
+                const record = await runLinux(params, seams);
+                expect(events).toStrictEqual([
+                    'fajita: phone-bench linux-snapshot',
+                    'calls 0',
+                    'released true',
+                ]);
+                expect([record.action, record.dry_run, record.path]).toStrictEqual(['snapshot', false, path]);
+            });
+        });
+
+        await it('checks its parameters', async () => {
+            const bad: object[] = [
+                { ...host, action: 'snapshot', path: 'relative' },
+                { ...host, action: 'snapshot' },
+                { ...host, action: 'keyring' },
+                { ...host, action: 'wipe' },
+                { action: 'snapshot', host: 'u@h', path: '/x' },
+            ];
+            for (const request of bad) expect(() => linuxParams(request as LinuxRequest)).toThrow();
+        });
+
+        await it('takes the sudo password file from the environment', async () => {
+            const previous = GLib.getenv('SUDO_PW_FILE');
+            try {
+                GLib.setenv('SUDO_PW_FILE', '/env/pw', true);
+                const request = { ...host, action: 'snapshot', path: '/x' } as const;
+                expect(linuxParams(request).sudo_password_file).toBe('/env/pw');
+                expect(linuxParams({ ...request, sudo_password_file: '/own' }).sudo_password_file).toBe(
+                    '/own',
+                );
+            } finally {
+                if (previous === null) GLib.unsetenv('SUDO_PW_FILE');
+                else GLib.setenv('SUDO_PW_FILE', previous, true);
+            }
+        });
+
+        await it('is a job sd_job can read, one at a time, that reports how it ended', async () => {
+            await inDirectory(async (root) => {
+                const jobs = join(root, 'jobs');
+                const params = linuxParams({
+                    ...host,
+                    action: 'snapshot',
+                    path: join(root, 'snap'),
+                    sudo_password_file: passwordFile(root),
+                });
+                const self = Number(GLib.file_read_link('/proc/self'));
+                const started = (await startLinuxJob(params, jobs, () => self)) as JobRecord;
+                expect([started.direction, started.device, started.state]).toStrictEqual([
+                    'linux-snapshot',
+                    'fajita',
+                    'running',
+                ]);
+                expect((await failure(() => startLinuxJob(params, jobs, () => self))) !== undefined).toBe(
+                    true,
+                );
+                expect(readFileSync(join(jobs, started.job, 'spec.json'), 'utf8').includes('hunter2')).toBe(
+                    false,
+                );
+                const fake = new FakePhone({ ...BASE_ANSWERS, ...COUNTED });
+                const seams: LinuxSeams = {
+                    runner: fake.runner,
+                    holder: fake.holder,
+                    lease: async (_device, _purpose, work) => work(),
+                };
+                await finishJob(join(jobs, started.job), (spec) => linuxWorker(spec, seams));
+                const ended = jobStatus(jobs, started.job) as JobRecord & { report: { files: number } };
+                expect([ended.state, ended.report.files]).toStrictEqual(['done', 7]);
+            });
+        });
+
+        await it('fails as a job when the restore reports problems', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone(RESTORE_ANSWERS);
+                const params = linuxParams({
+                    ...host,
+                    action: 'restore',
+                    path: makeSnapshot(directory),
+                    sudo_password_file: passwordFile(directory),
+                });
+                const seams: LinuxSeams = {
+                    runner: fake.runner,
+                    holder: fake.holder,
+                    fetch: debsOnly,
+                    lease: async (_device, _purpose, work) => work(),
+                };
+                expect((await linuxWorker({ worker: 'linux', params }, seams)).state).toBe('failed');
+            });
+        });
+    });
+};
