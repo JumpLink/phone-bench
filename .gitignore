@@ -3,6 +3,7 @@ lib/
 dist/
 *.mjs
 !packages/*/src/**/*.mjs
+!packages/*/dev/*.mjs
 tsconfig.tsbuildinfo
 tsconfig.types.tsbuildinfo
 
