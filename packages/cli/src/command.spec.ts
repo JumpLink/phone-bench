@@ -1,6 +1,10 @@
 // The command line and the MCP server, without a device.
 
 import { describe, expect, it } from '@gjsify/unit';
+import GLib from 'gi://GLib';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import yargs from 'yargs';
 
 import { BenchError, UsageError } from '@phone-bench/core';
@@ -55,6 +59,28 @@ export default async () => {
                 unknown
             >;
             expect([restore.path, restore.verify, restore.dryRun]).toStrictEqual(['/s', false, false]);
+            expect(restore.acceptNewHostKey).toBe(false);
+            const fresh = (await parse(['linux-restore', ...phone, '--accept-new-host-key', '/s'])) as Record<
+                string,
+                unknown
+            >;
+            expect(fresh.acceptNewHostKey).toBe(true);
+            expect(restore.allowUnverifiedPackages).toBe(false);
+            const loose = (await parse([
+                'linux-restore',
+                ...phone,
+                '--allow-unverified-packages',
+                '/s',
+            ])) as Record<string, unknown>;
+            expect(loose.allowUnverifiedPackages).toBe(true);
+            const confirmed = (await parse([
+                'linux-restore',
+                ...phone,
+                '--confirm',
+                'RESTORE fajita 0',
+                '/s',
+            ])) as Record<string, unknown>;
+            expect(confirmed.confirm).toBe('RESTORE fajita 0');
             expect((await parse(['linux-snapshot', '/s'])) instanceof Error).toBe(true);
             expect((await parse(['linux-snapshot', ...phone])) instanceof Error).toBe(true);
             expect((await parse(['linux-keyring', ...phone])) instanceof Error).toBe(true);
@@ -68,6 +94,13 @@ export default async () => {
                 linuxParams({ action: 'snapshot', host: 'u@h', device: 'd', path: '/s', dry_run: true }),
             );
             expect(linuxText(plan).endsWith('\n  - MANIFEST.sha256 over every file')).toBe(true);
+            const restorePlan = {
+                action: 'restore',
+                dry_run: true,
+                plan: ['x'],
+                confirm: 'RESTORE d abc',
+            } as const;
+            expect(linuxText(restorePlan).endsWith('\nConfirmation: RESTORE d abc')).toBe(true);
             const rows = [{ name: 'keyrings', before: 2, after: null, ok: false }];
             const text = linuxText({ action: 'restore', dry_run: false, ok: false, compare: { rows } });
             expect(text.split('\n').at(-1)).toBe('keyrings                2        - SHORT');
@@ -163,14 +196,90 @@ export default async () => {
             expect(names((tool) => tool.destructive === true)).toStrictEqual([
                 'linux_keyring',
                 'linux_restore',
+                'm7_console',
                 'm7_flash_boot',
+                'm7_restart',
+            ]);
+            expect(names((tool) => !tool.readOnly && tool.destructive !== true)).toStrictEqual([
+                'linux_snapshot',
+                'm7_netroot',
+                'm7_pstore',
             ]);
             // A password is only ever named by its file.
             for (const tool of own) {
                 const inputs = Object.keys(tool.inputSchema.properties as object);
+                // Only a person on the command line may install a deb no checksum vouches for.
+                expect(inputs.includes('allow_unverified_packages')).toBe(false);
+                if (tool.name.startsWith('linux_')) {
+                    // The caller may accept a new key, but never names it.
+                    expect(inputs.includes('accept_new_host_key')).toBe(true);
+                    expect(inputs.includes('host_key_fingerprint')).toBe(false);
+                }
                 expect(inputs.every((name) => !name.includes('password') || name.endsWith('_file'))).toBe(
                     true,
                 );
+            }
+        });
+
+        await it('takes a Linux phone only from the file its owner wrote, by device name', async () => {
+            const directory = mkdtempSync(join(tmpdir(), 'phone-bench-cli-'));
+            const previous = GLib.getenv('XDG_CONFIG_HOME');
+            try {
+                GLib.setenv('XDG_CONFIG_HOME', directory, true);
+                const linux = TOOLS.filter((tool) => tool.name.startsWith('linux_'));
+                for (const tool of linux) {
+                    const inputs = Object.keys(tool.inputSchema.properties as object);
+                    expect(inputs.some((name) => name === 'host' || name.endsWith('password_file'))).toBe(
+                        false,
+                    );
+                    expect(tool.inputSchema.required).toStrictEqual(
+                        tool.name === 'linux_keyring' ? ['device'] : ['device', 'path'],
+                    );
+                }
+                const snapshot = linux.find((tool) => tool.name === 'linux_snapshot') as Tool;
+                const ask = async (args: Record<string, unknown>): Promise<unknown> => {
+                    try {
+                        return await snapshot.handler(args);
+                    } catch (error) {
+                        return error;
+                    }
+                };
+                const request = { device: 'fajita', path: join(directory, 'snap'), dry_run: true };
+                expect(String(await ask(request)).includes('linux-phones.json')).toBe(true);
+                mkdirSync(join(directory, 'phone-bench'));
+                const file = join(directory, 'phone-bench', 'linux-phones.json');
+                writeFileSync(file, JSON.stringify({ fajita: { host: 'u@h' } }));
+                chmodSync(file, 0o600);
+                const plan = (await ask(request)) as { dry_run: boolean; plan: string[] };
+                expect(plan.dry_run && plan.plan.length > 0).toBe(true);
+                expect(String(await ask({ ...request, device: 'other' })).includes('not in')).toBe(true);
+                // A restore needs the confirm text of its dry run; without it no job starts.
+                const restore = linux.find((tool) => tool.name === 'linux_restore') as Tool;
+                const restoreRequest = { device: 'fajita', path: directory };
+                let refused: unknown;
+                try {
+                    await restore.handler(restoreRequest);
+                } catch (error) {
+                    refused = error;
+                }
+                expect(String(refused).includes('not confirmed')).toBe(true);
+                expect(restore.inputSchema.required).toStrictEqual(['device', 'path']);
+                // Accepting a new key needs the fingerprint from the owner's file, not from the caller.
+                const accept = { ...request, accept_new_host_key: true };
+                const fingerprint = 'SHA256:MSM5K1jQ3HJ4grfxjaRGr1o40qL2ds3+roJdIUJMTlQ';
+                expect(
+                    String(await ask({ ...accept, host_key_fingerprint: fingerprint })).includes('owner'),
+                ).toBe(true);
+                writeFileSync(
+                    file,
+                    JSON.stringify({ fajita: { host: 'u@h', host_key_fingerprint: fingerprint } }),
+                );
+                const planned = (await ask(accept)) as { plan: string[] };
+                expect(planned.plan[0]?.includes('forget the stored host key')).toBe(true);
+            } finally {
+                if (previous === null) GLib.unsetenv('XDG_CONFIG_HOME');
+                else GLib.setenv('XDG_CONFIG_HOME', previous, true);
+                rmSync(directory, { recursive: true, force: true });
             }
         });
 

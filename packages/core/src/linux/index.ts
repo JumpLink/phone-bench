@@ -5,22 +5,32 @@ export { BackupError, NotFound } from './errors.js';
 export {
     ENABLED_UNITS_COMMAND,
     HOME_EXCLUDES,
+    HOST_KEYS_COMMAND,
     INSTALLED_COMMAND,
     KEYRING_RESTORED,
     POLICY_COMMAND,
+    PROBE_COMMAND,
     SYSTEM_TAR_SCRIPT,
     USER_ENV,
     enableUnitCommand,
     flatpakInstallation,
     flatpakListCommand,
+    forgetHost,
     homeSizeCommand,
     homeTarCommand,
     homeUntarCommand,
+    hostKeyAlias,
+    hostKeyFingerprints,
     inhibitCommand,
+    isFingerprint,
+    isHostKeyRefusal,
     isSshHost,
+    knownHostsLines,
+    restoreConfirmation,
     sshArgv,
     sudoCommand,
 } from './commands.js';
+export type { HostKey, SshTarget } from './commands.js';
 export { compareCounts, parseCounts } from './counts.js';
 export type { CountRow, Counts } from './counts.js';
 export { parseInstalled, parsePolicy, splitPackages } from './packages.js';

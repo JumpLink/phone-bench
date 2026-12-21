@@ -14,13 +14,20 @@ import {
     compareCounts,
     downloadDeb,
     flatpakInstallation,
+    forgetHost,
+    hostKeyAlias,
+    hostKeyFingerprints,
+    isFingerprint,
+    isHostKeyRefusal,
     isSshHost,
+    knownHostsLines,
     mergeSources,
     parseInstalled,
     parsePolicy,
     sourceOf,
     sourceUrls,
     splitPackages,
+    sshArgv,
 } from './linux/index.js';
 import type { FetchBytes, PackageSource } from './linux/index.js';
 import { shellQuote } from './shell.js';
@@ -129,9 +136,31 @@ export default async () => {
             expect((await failure(() => downloadDeb(pinned, PKG, plain, sha256Hex))) instanceof Error).toBe(
                 true,
             );
-            expect((await downloadDeb(CURLEW, PKG, plain, sha256Hex)).verified).toBe(false);
+            const unverified = await failure(() => downloadDeb(CURLEW, PKG, plain, sha256Hex));
+            expect((unverified as Error).message.includes('no SHA-256')).toBe(true);
+            const allowed = await downloadDeb(CURLEW, PKG, plain, sha256Hex, { allowUnverified: true });
+            expect(allowed.verified).toBe(false);
             const missing = await failure(() => downloadDeb(CURLEW, PKG, serve({}), sha256Hex));
             expect((missing as Error).message.includes('not found')).toBe(true);
+        });
+
+        await it('is fetched over plain http only with a pinned checksum, and never with a bad pin', async () => {
+            const digest = sha256Hex(utf8('deb'));
+            const http = { type: 'url', url: 'http://deb.example/{name}.deb' };
+            const files = serve({ 'http://deb.example/curlew.deb': 'deb' });
+            for (const allowUnverified of [false, true]) {
+                const error = await failure(() =>
+                    downloadDeb(http, PKG, files, sha256Hex, { allowUnverified }),
+                );
+                expect((error as Error).message.includes('not https')).toBe(true);
+            }
+            expect((await downloadDeb({ ...http, sha256: digest }, PKG, files, sha256Hex)).verified).toBe(
+                true,
+            );
+            const short = await failure(() =>
+                downloadDeb({ ...CURLEW, sha256: 'abc' }, PKG, files, sha256Hex),
+            );
+            expect((short as Error).message.includes('64 hex')).toBe(true);
         });
 
         await it('can come from a map that extends the known ones', async () => {
@@ -202,6 +231,70 @@ export default async () => {
             expect(['user@phone.local', '192.0.2.7', '-oProxyCommand=x', 'a b'].map(isSshHost)).toStrictEqual(
                 [true, true, false, false],
             );
+        });
+
+        await it('check the host key against a file of their own, filed under the device', async () => {
+            const target = { host: 'u@h', alias: hostKeyAlias('fajita'), knownHostsFile: '/k/100%/known' };
+            expect(sshArgv(target, 'true')).toStrictEqual([
+                'ssh',
+                ...[
+                    'BatchMode=yes',
+                    'GlobalKnownHostsFile=/dev/null',
+                    'HashKnownHosts=no',
+                    'CheckHostIP=no',
+                    'LogLevel=ERROR',
+                    'ConnectTimeout=10',
+                    'ServerAliveInterval=15',
+                    'ServerAliveCountMax=8',
+                    'StrictHostKeyChecking=accept-new',
+                    'UserKnownHostsFile="/k/100%%/known"',
+                    'HostKeyAlias=phone-bench-fajita',
+                ].flatMap((option) => ['-o', option]),
+                'u@h',
+                'true',
+            ]);
+            for (const path of ['relative', '/a"b', '/a\\b', '/a\nb']) {
+                expect(() => sshArgv({ ...target, knownHostsFile: path }, 'true')).toThrow(/known_hosts/);
+            }
+            expect(sshArgv({ ...target, strict: true }, 'true').includes('StrictHostKeyChecking=yes')).toBe(
+                true,
+            );
+            expect(() => hostKeyAlias('a b')).toThrow(/device/);
+            expect(() => hostKeyAlias('-x')).toThrow(/device/);
+        });
+
+        await it('read a refused host key from what ssh prints', async () => {
+            expect(isHostKeyRefusal('Host key verification failed.\r\n')).toBe(true);
+            expect(isHostKeyRefusal('Permission denied (publickey).')).toBe(false);
+        });
+
+        await it('turn public keys into known_hosts lines and forget one phone only', async () => {
+            const keys =
+                'ssh-ed25519 AAAAC3Nza root@phone\n' +
+                'ecdsa-sha2-nistp256 AAAAE2VjZ== root@phone\n' +
+                'garbage\nssh-ed25519 bad!key\n' +
+                'other-host ssh-ed25519 AAAA\n';
+            expect(knownHostsLines('phone-bench-a', keys)).toStrictEqual([
+                'phone-bench-a ssh-ed25519 AAAAC3Nza',
+                'phone-bench-a ecdsa-sha2-nistp256 AAAAE2VjZ==',
+            ]);
+            const text =
+                'phone-bench-a ssh-ed25519 X\nphone-bench-ab ssh-ed25519 Y\nphone-bench-a ssh-rsa Z\n';
+            expect(forgetHost(text, 'phone-bench-a')).toBe('phone-bench-ab ssh-ed25519 Y\n');
+            expect(forgetHost('', 'phone-bench-a')).toBe('');
+        });
+
+        await it('compute the fingerprint ssh-keygen -lf prints', async () => {
+            // A throwaway key; ssh-keygen -lf printed this fingerprint for it.
+            const key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJrmDTvNF+aIoQvjZl2ypkiOZJSjZQ8Jc68H6cpEPM9x';
+            const fingerprint = 'SHA256:MSM5K1jQ3HJ4grfxjaRGr1o40qL2ds3+roJdIUJMTlQ';
+            const text = `phone-bench-b ${key}\nphone-bench-a ${key}\nphone-bench-a ssh-rsa !!\n`;
+            expect(hostKeyFingerprints(text, 'phone-bench-a')).toStrictEqual([
+                { line: `phone-bench-a ${key}`, type: 'ssh-ed25519', fingerprint },
+            ]);
+            expect(
+                [fingerprint, 'SHA256:short', `MD5:${fingerprint.slice(7)}`].map(isFingerprint),
+            ).toStrictEqual([true, false, false]);
         });
     });
 };

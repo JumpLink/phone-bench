@@ -17,23 +17,36 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BackupError, HOME_EXCLUDES, KNOWN_SOURCES, NotFound, sha256Hex } from '@phone-bench/core';
+import {
+    BackupError,
+    HOME_EXCLUDES,
+    HOST_KEYS_COMMAND,
+    KNOWN_SOURCES,
+    NotFound,
+    sha256Hex,
+} from '@phone-bench/core';
 import type { FetchBytes } from '@phone-bench/core';
 
 import { finishJob, jobStatus } from './jobs.js';
+import { linuxDevice } from './linux/devices.js';
 import type { JobRecord } from './jobs.js';
 import { rekeyKeyring } from './linux/keyring.js';
 import { Phone } from './linux/phone.js';
 import type { PhoneOptions, Runner } from './linux/phone.js';
-import { restoreSnapshot } from './linux/restore.js';
+import { restoreConfirmationOf, restoreSnapshot } from './linux/restore.js';
 import type { RestoreOptions } from './linux/restore.js';
-import { linuxParams, linuxWorker, runLinux, startLinuxJob } from './linux/run.js';
+import { linuxParams, linuxWorker, packageDownloader, runLinux, startLinuxJob } from './linux/run.js';
 import type { LinuxRequest, LinuxSeams } from './linux/run.js';
 import { takeSnapshot } from './linux/snapshot.js';
 import { SNAPSHOT_FILES, loadSnapshot, verifyManifest, writeManifest } from './linux/store.js';
+import type { HttpRequest, HttpResponse } from './http.js';
 import type { ProgramOptions, ProgramResult } from './program.js';
 
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
+/** The known_hosts files of every fake phone; never the real config directory. */
+const KNOWN_HOSTS_DIRECTORY = mkdtempSync(join(tmpdir(), 'phone-bench-known-'));
+const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJrmDTvNF+aIoQvjZl2ypkiOZJSjZQ8Jc68H6cpEPM9x';
+const FINGERPRINT = 'SHA256:MSM5K1jQ3HJ4grfxjaRGr1o40qL2ds3+roJdIUJMTlQ';
 const mode = (path: string): number => statSync(path).mode & 0o777;
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -66,6 +79,16 @@ interface Call {
     readonly command: string;
     readonly options: ProgramOptions;
 }
+
+const PYTHON_SSH_OPTIONS = [
+    'BatchMode=yes',
+    'StrictHostKeyChecking=no',
+    'UserKnownHostsFile=/dev/null',
+    'LogLevel=ERROR',
+    'ConnectTimeout=10',
+    'ServerAliveInterval=15',
+    'ServerAliveCountMax=8',
+].flatMap((option) => ['-o', option]);
 
 /** Answers by a substring of the ssh command; records every call. */
 class FakePhone {
@@ -105,16 +128,35 @@ class FakePhone {
 
     connect(sudoPasswordFile?: string, options: Partial<PhoneOptions> = {}): Phone {
         const { runner, holder } = this;
-        return new Phone({ host: 'user@phone.local', runner, holder, sudoPasswordFile, ...options });
+        return new Phone({
+            host: 'user@phone.local',
+            device: 'fajita',
+            knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
+            runner,
+            holder,
+            sudoPasswordFile,
+            ...options,
+        });
     }
 
     get commands(): string[] {
         return this.calls.map((call) => call.command);
     }
 
-    /** The SHA-256 of every ssh command line, to compare with the Python prototype. */
-    get transcript(): string {
-        return sha256Hex(utf8(JSON.stringify(this.argv)));
+    /**
+     * The SHA-256 of every ssh command line, to compare with the Python
+     * prototype. The ssh options are Python's in the hash: phone-bench checks
+     * the host key, Python did not. Every call must carry the same options.
+     * `added` are commands Python never sent.
+     */
+    transcript(added: readonly string[] = []): string {
+        const options = new Set(this.argv.map((argv) => JSON.stringify(argv.slice(0, -2))));
+        expect(options.size).toBe(1);
+        expect([...options][0]?.includes('StrictHostKeyChecking=accept-new')).toBe(true);
+        const python = this.argv
+            .filter((argv) => !added.includes(argv.at(-1) as string))
+            .map((argv) => ['ssh', ...PYTHON_SSH_OPTIONS, ...argv.slice(-2)]);
+        return sha256Hex(utf8(JSON.stringify(python)));
     }
 }
 
@@ -149,8 +191,11 @@ const BASE_ANSWERS = {
     'list-unit-files': 'curlew-daemon.service enabled enabled\n',
 };
 const COUNTED = { 'sh -c': 'keyrings 1\nhome-files 7\n' };
+const UPLOADS = '/tmp/phone-bench.AbC12345';
 const RESTORE_ANSWERS = {
+    'mktemp -d': `${UPLOADS}\n`,
     'printf %s "$HOME"': '/home/user',
+    'cat /etc/ssh/ssh_host_': 'ssh-ed25519 AAAArestored root@phone\n',
     "dpkg-query -W -f '${Package}\\t": 'bash\t5.2-1\tarm64\tii \n',
     'apt-cache policy vim': 'vim:\n  Installed: (none)\n  Candidate: 9\n',
     'flatpak list': '',
@@ -190,8 +235,21 @@ const debsOnly: FetchBytes = async (url) => {
     if (url.endsWith('.deb')) return utf8('deb');
     throw new NotFound(url);
 };
+/** Each deb with the checksum file next to it. */
+const debsWithSums: FetchBytes = async (url) => {
+    if (url.endsWith('.deb.sha256')) return utf8(`${sha256Hex(utf8('deb'))}  x.deb\n`);
+    return debsOnly(url);
+};
 
 export default async () => {
+    try {
+        await tests();
+    } finally {
+        rmSync(KNOWN_HOSTS_DIRECTORY, { recursive: true, force: true });
+    }
+};
+
+async function tests(): Promise<void> {
     await describe('a Linux phone over SSH', async () => {
         await it('gets the sudo password on stdin, never in a command', async () => {
             await inDirectory((directory) => {
@@ -214,6 +272,26 @@ export default async () => {
                     expect(error?.message.includes('hunter2')).toBe(false);
                     expect(fake.calls.length).toBe(0);
                 }
+            });
+        });
+
+        await it('refuses a sudo password file of more than one line, or an empty one', async () => {
+            await inDirectory(async (directory) => {
+                const key =
+                    '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk\n-----END OPENSSH PRIVATE KEY-----\n';
+                for (const text of [key, 'a\rb\n', '\n', '']) {
+                    const fake = new FakePhone();
+                    const path = passwordFile(directory, text);
+                    const error = await failure(() => fake.connect(path).sudo('true', { what: 'x' }));
+                    expect(error?.message.includes('one line')).toBe(true);
+                    expect(error?.message.includes('PRIVATE')).toBe(false);
+                    expect(fake.calls.length).toBe(0);
+                }
+                const crlf = new FakePhone();
+                crlf.connect(passwordFile(directory, 'hunter2\r\n')).sudo('true', { what: 'x' });
+                expect(new TextDecoder().decode(crlf.calls[0]?.options.stdin as Uint8Array)).toBe(
+                    'hunter2\n',
+                );
             });
         });
 
@@ -245,11 +323,112 @@ export default async () => {
         });
 
         await it('is not a host that ssh reads as an option', async () => {
-            expect(() => new Phone({ host: '-oProxyCommand=x' })).toThrow(/not a host/);
+            expect(() => new Phone({ host: '-oProxyCommand=x', device: 'fajita' })).toThrow(/not a host/);
         });
-    });
 
-    await describe('a snapshot', async () => {
+        await it('is refused when its host key changed, with the way out in the error', async () => {
+            const fake = new FakePhone({ '': done('', 255, 'Host key verification failed.\r\n') });
+            const error = await failure(() => fake.connect().home());
+            expect(error instanceof BackupError).toBe(true);
+            expect(error?.message.includes('--accept-new-host-key')).toBe(true);
+        });
+
+        await it('forgets its own stored key only when asked to, before the first connection', async () => {
+            await inDirectory((directory) => {
+                const knownHostsDirectory = join(directory, 'known_hosts.d');
+                const knownHostsFile = join(knownHostsDirectory, 'fajita');
+                const fake = new FakePhone({ 'printf %s "$HOME"': '/home/user' });
+                fake.connect(undefined, { knownHostsDirectory }).home();
+                expect(mode(knownHostsDirectory)).toBe(0o700);
+                const stored = 'phone-bench-fajita ssh-ed25519 OLD\nphone-bench-other ssh-ed25519 KEEP\n';
+                writeFileSync(knownHostsFile, stored);
+                fake.connect(undefined, { knownHostsDirectory }).home();
+                expect(readFileSync(knownHostsFile, 'utf8')).toBe(stored);
+                const phone = fake.connect(undefined, { knownHostsDirectory, acceptNewHostKey: true });
+                expect(fake.argv.length).toBe(2);
+                phone.home();
+                expect(readFileSync(knownHostsFile, 'utf8')).toBe('phone-bench-other ssh-ed25519 KEEP\n');
+                expect(fake.argv[2]?.includes('HostKeyAlias=phone-bench-fajita')).toBe(true);
+                expect(fake.argv[2]?.includes(`UserKnownHostsFile="${knownHostsFile}"`)).toBe(true);
+            });
+        });
+
+        await it('keeps a new key only when it has the fingerprint a person read, before any command', async () => {
+            await inDirectory(async (directory) => {
+                const knownHostsDirectory = join(directory, 'known_hosts.d');
+                const knownHostsFile = join(knownHostsDirectory, 'fajita');
+                const pin = 'phone-bench-fajita ssh-ed25519 AAAAold\n';
+                mkdirSync(knownHostsDirectory);
+                writeFileSync(knownHostsFile, pin);
+                // The probe stores the key the phone shows in the file it names, as ssh with accept-new does.
+                const probes: (readonly string[])[] = [];
+                const showing = (key: string) => {
+                    const fake = new FakePhone({ 'printf %s "$HOME"': '/home/user' });
+                    const runner: Runner = (argv, options) => {
+                        if (argv.at(-1) === 'true') {
+                            probes.push(argv);
+                            const named = argv.find((word) => word.startsWith('UserKnownHostsFile='));
+                            writeFileSync((named as string).slice(20, -1), `phone-bench-fajita ${key}\n`);
+                        }
+                        return fake.runner(argv, options);
+                    };
+                    return { fake, runner };
+                };
+                const options = {
+                    knownHostsDirectory,
+                    acceptNewHostKey: true,
+                    hostKeyFingerprint: FINGERPRINT,
+                    strictHostKey: true,
+                };
+                const other =
+                    'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPu5PO5Z8sZQhq3H0m+XWyn9dlpTDvb3Ghnn0qc0SA1s';
+                const bad = showing(other);
+                const error = await failure(() =>
+                    bad.fake.connect(undefined, { ...options, runner: bad.runner }).home(),
+                );
+                expect(error?.message.includes('nothing was sent')).toBe(true);
+                expect(bad.fake.commands).toStrictEqual(['true']);
+                expect(readFileSync(knownHostsFile, 'utf8')).toBe(pin);
+                // Strict, as for an agent: the error does not name the key the phone shows.
+                expect(error?.message.includes('SHA256:')).toBe(false);
+                const loose = showing(other);
+                const told = await failure(() =>
+                    loose.fake
+                        .connect(undefined, { ...options, strictHostKey: false, runner: loose.runner })
+                        .home(),
+                );
+                expect(told?.message.includes('ssh-ed25519 SHA256:')).toBe(true);
+
+                const good = showing(KEY);
+                good.fake.connect(undefined, { ...options, runner: good.runner }).home();
+                expect(good.fake.commands).toStrictEqual(['true', 'printf %s "$HOME"']);
+                expect(readFileSync(knownHostsFile, 'utf8')).toBe(`phone-bench-fajita ${KEY}\n`);
+                expect(mode(knownHostsFile)).toBe(0o600);
+                for (const probe of probes) {
+                    expect(probe.includes('StrictHostKeyChecking=accept-new')).toBe(true);
+                    expect(probe.includes(`UserKnownHostsFile="${knownHostsFile}"`)).toBe(false);
+                }
+                expect(good.fake.argv[1]?.includes('StrictHostKeyChecking=yes')).toBe(true);
+            });
+        });
+
+        await it('trusts no key on first contact when strict, and forgets none without a fingerprint', async () => {
+            await inDirectory(async (directory) => {
+                const fake = new FakePhone({ 'printf %s "$HOME"': '/home/user' });
+                const strict = { knownHostsDirectory: directory, strictHostKey: true };
+                fake.connect(undefined, strict).home();
+                expect(fake.argv[0]?.includes('StrictHostKeyChecking=yes')).toBe(true);
+                const pin = 'phone-bench-fajita ssh-ed25519 AAAAold\n';
+                writeFileSync(join(directory, 'fajita'), pin);
+                const error = await failure(() =>
+                    fake.connect(undefined, { ...strict, acceptNewHostKey: true }).home(),
+                );
+                expect(error?.message.includes('fingerprint')).toBe(true);
+                expect(readFileSync(join(directory, 'fajita'), 'utf8')).toBe(pin);
+                expect(fake.argv.length).toBe(1);
+            });
+        });
+
         await it('is the layout of the Python prototype, private and covered by the manifest', async () => {
             await inDirectory(async (directory) => {
                 const fake = new FakePhone({ ...BASE_ANSWERS, ...COUNTED });
@@ -282,7 +461,7 @@ export default async () => {
                 });
                 const target = join(directory, 'snap');
                 await takeSnapshot(fake.connect(passwordFile(directory)), target);
-                expect(fake.transcript).toBe(
+                expect(fake.transcript()).toBe(
                     '26f373d29500f8c9caf298afd78f8a8475fce92396d2fba34ac15f3059254fa9',
                 );
                 const digest = (name: string) => sha256Hex(readFileSync(join(target, name)));
@@ -344,8 +523,10 @@ export default async () => {
         const restore = async (
             directory: string,
             {
-                fetch = debsOnly,
+                fetch = debsWithSums,
                 sources,
+                ownSources,
+                allowUnverified,
                 ...snapshot
             }: Parameters<typeof makeSnapshot>[1] & Partial<RestoreOptions> = {},
             answers: Record<string, string | ProgramResult> = RESTORE_ANSWERS,
@@ -353,7 +534,13 @@ export default async () => {
             const fake = new FakePhone(answers);
             const phone = fake.connect(passwordFile(directory));
             const path = makeSnapshot(directory, snapshot);
-            return { fake, path, report: await restoreSnapshot(phone, path, { fetch, sources }) };
+            const report = await restoreSnapshot(phone, path, {
+                fetch,
+                sources,
+                ownSources,
+                allowUnverified,
+            });
+            return { fake, path, report };
         };
 
         await it('does every step', async () => {
@@ -363,27 +550,114 @@ export default async () => {
                     fake.commands.some((command) => parts.every((part) => command.includes(part)));
                 expect(sent('--transform', 'atollrestored.keyring')).toBe(true);
                 expect(sent('apt-get', 'install', 'vim')).toBe(true);
-                expect(sent('phone-bench-curlew.deb', 'apt-get')).toBe(true);
+                expect(sent(`${UPLOADS}/curlew.deb`, 'apt-get')).toBe(true);
+                expect(sent(`cat > ${UPLOADS}/curlew.deb`)).toBe(true);
+                expect(sent(`sh ${UPLOADS}/system.tar /`)).toBe(true);
+                expect(fake.commands.filter((command) => command === `rm -rf ${UPLOADS}`).length).toBe(2);
+                expect(fake.commands.some((command) => /(^|[\s'])\/tmp\/phone-bench-/.test(command))).toBe(
+                    false,
+                );
                 expect(sent('flatpak install --system')).toBe(true);
                 expect(sent('systemctl --user enable')).toBe(true);
                 expect(report.outside).toStrictEqual([
-                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: false },
+                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: true },
                 ]);
                 expect(report.compare.ok).toBe(true);
-                expect(report.problems.some((problem) => problem.includes('no SHA-256'))).toBe(true);
+                expect(report.problems).toStrictEqual([]);
                 expect(fake.holds.map((hold) => hold.released)).toStrictEqual([true]);
                 expect(mode(join(path, 'counts-restored.txt'))).toBe(0o600);
                 expect(verifyManifest(path)).toStrictEqual([]);
             });
         });
 
-        await it('sends the commands the Python prototype does', async () => {
+        // Python's transcript was a8184f2c…797ee. The uploads now go through a
+        // private folder, so it differs on purpose; this pins the new one.
+        await it('sends the commands of the Python prototype, but uploads into a private folder', async () => {
             await inDirectory(async (directory) => {
                 const answers = { ...RESTORE_ANSWERS, 'printf %s "$HOME"': '/home/my user' };
                 const { fake } = await restore(directory, {}, answers);
-                expect(fake.transcript).toBe(
-                    'a8184f2c943a2a09415f26bf8bf86e419d7ed2555f37334b1b571610131797ee',
+                expect(fake.transcript([HOST_KEYS_COMMAND])).toBe(
+                    'e1aad47221a8602e6b3481ce6aa3d1d834796e0fc6c28e28fec6f40be1fee105',
                 );
+            });
+        });
+
+        await it('trusts the host keys it put back, next to the current one', async () => {
+            await inDirectory(async (directory) => {
+                const knownHostsFile = join(directory, 'fajita');
+                writeFileSync(knownHostsFile, 'phone-bench-fajita ssh-ed25519 AAAAfresh\n');
+                const fake = new FakePhone(RESTORE_ANSWERS);
+                const phone = fake.connect(passwordFile(directory), { knownHostsDirectory: directory });
+                const path = makeSnapshot(directory);
+                const report = await restoreSnapshot(phone, path, { fetch: debsOnly });
+                expect(report.host_keys_trusted).toBe(1);
+                expect(readFileSync(knownHostsFile, 'utf8')).toBe(
+                    'phone-bench-fajita ssh-ed25519 AAAAfresh\nphone-bench-fajita ssh-ed25519 AAAArestored\n',
+                );
+                expect(mode(knownHostsFile)).toBe(0o600);
+                const again = await restoreSnapshot(phone, path, { fetch: debsOnly, noVerify: true });
+                expect(again.host_keys_trusted).toBe(0);
+            });
+        });
+
+        await it('uploads nothing when mktemp answers no private folder', async () => {
+            for (const answer of ['', '/tmp/phone-bench-system.tar', '/tmp/phone-bench.x;rm', '/home/x']) {
+                await inDirectory(async (directory) => {
+                    const fake = new FakePhone({ ...RESTORE_ANSWERS, 'mktemp -d': answer });
+                    const phone = fake.connect(passwordFile(directory));
+                    const path = makeSnapshot(directory);
+                    const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
+                    expect(error?.message.includes('mktemp')).toBe(true);
+                    expect(fake.calls.some((call) => call.options.stdinPath?.endsWith('system.tar'))).toBe(
+                        false,
+                    );
+                });
+            }
+        });
+
+        await it('installs no deb that no checksum vouches for, unless that is allowed', async () => {
+            await inDirectory(async (directory) => {
+                const { fake, report } = await restore(directory, { fetch: debsOnly });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('no SHA-256'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+            await inDirectory(async (directory) => {
+                const { fake, report } = await restore(directory, { fetch: debsOnly, allowUnverified: true });
+                expect(report.outside).toStrictEqual([
+                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: false },
+                ]);
+                expect(report.problems.some((problem) => problem.includes('no checksum vouches'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(true);
+            });
+        });
+
+        await it('takes the pin a person passed now over the source the snapshot recorded', async () => {
+            const wrongPin = { curlew: { ...KNOWN_SOURCES.curlew, sha256: '1'.repeat(64) } };
+            await inDirectory(async (directory) => {
+                // The published checksum matches, but the person's pin does not.
+                const { fake, report } = await restore(directory, { ownSources: wrongPin });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('mismatch'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+            await inDirectory(async (directory) => {
+                const recorded = { ...KNOWN_SOURCES.curlew, sha256: '2'.repeat(64) };
+                const { fake, report } = await restore(directory, { source: recorded, ownSources: wrongPin });
+                expect(report.problems.some((problem) => problem.includes('another sha256'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+        });
+
+        await it('keeps the recorded pin when the sources map names the package without one', async () => {
+            await inDirectory(async (directory) => {
+                const recorded = { ...KNOWN_SOURCES.curlew, sha256: '2'.repeat(64) };
+                const unpinned = { curlew: { ...KNOWN_SOURCES.curlew } };
+                // The published checksum matches the deb, but the recorded pin does not.
+                const { fake, report } = await restore(directory, { source: recorded, ownSources: unpinned });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('mismatch'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
             });
         });
 
@@ -458,9 +732,52 @@ export default async () => {
                 const path = makeSnapshot(directory);
                 const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
                 expect(error?.message.includes('broken')).toBe(true);
-                expect(fake.commands.at(-1)).toBe('rm -f /tmp/phone-bench-system.tar');
+                expect(fake.commands.at(-1)).toBe(`rm -rf ${UPLOADS}`);
                 expect(fake.holds[0]?.released).toBe(true);
             });
+        });
+    });
+
+    await describe('the download of a package', async () => {
+        const answer = (status: number, location?: string, body = ''): HttpResponse => ({
+            status,
+            headers: location === undefined ? {} : { location },
+            rawHeaders: [],
+            body: utf8(body),
+        });
+        const server = (answers: Record<string, HttpResponse>) => {
+            const asked: HttpRequest[] = [];
+            const request = async (request: HttpRequest) => {
+                asked.push(request);
+                return answers[request.url] ?? answer(404);
+            };
+            return { asked, fetch: packageDownloader(request) };
+        };
+
+        await it('follows https redirects by hand, also relative ones', async () => {
+            const { asked, fetch } = server({
+                'https://a.example/x.deb': answer(302, 'https://b.example/y/x.deb'),
+                'https://b.example/y/x.deb': answer(301, '../z.deb'),
+                'https://b.example/z.deb': answer(200, undefined, 'deb'),
+            });
+            expect(new TextDecoder().decode(await fetch('https://a.example/x.deb'))).toBe('deb');
+            expect(asked.every((request) => request.noRedirect === true)).toBe(true);
+            expect(asked.length).toBe(3);
+        });
+
+        await it('refuses a redirect from https to plain http, and endless ones', async () => {
+            const down = server({ 'https://a.example/x.deb': answer(302, 'http://evil.example/x.deb') });
+            const error = await failure(() => down.fetch('https://a.example/x.deb'));
+            expect(error?.message.includes('not https')).toBe(true);
+            expect(down.asked.length).toBe(1);
+            const loop = server({ 'https://a.example/x.deb': answer(307, '/x.deb') });
+            expect(
+                (await failure(() => loop.fetch('https://a.example/x.deb')))?.message.includes('redirects'),
+            ).toBe(true);
+            const missing = server({});
+            expect((await failure(() => missing.fetch('https://a.example/none'))) instanceof NotFound).toBe(
+                true,
+            );
         });
     });
 
@@ -475,7 +792,7 @@ export default async () => {
                 const call = fake.calls.at(-1);
                 expect(new TextDecoder().decode(call?.options.stdin as Uint8Array)).toBe('oldpw\nnewpw\n');
                 expect(/oldpw|newpw|--unlock/.test(JSON.stringify(fake.argv))).toBe(false);
-                expect(fake.transcript).toBe(
+                expect(fake.transcript()).toBe(
                     'a872b7cfb9785cbc43f47fe83a94a6fc69f00ab42e9957067352c471e103f683',
                 );
                 expect(record.output).toStrictEqual(['copy rewritten']);
@@ -501,6 +818,60 @@ export default async () => {
                     expect(error instanceof BackupError).toBe(true);
                     expect(fake.calls.length).toBe(0);
                 }
+            });
+        });
+    });
+
+    await describe('the Linux phones the MCP tools may reach', async () => {
+        const write = (directory: string, text: string, fileMode = 0o600): string => {
+            const path = join(directory, 'linux-phones.json');
+            writeFileSync(path, text);
+            chmodSync(path, fileMode);
+            return path;
+        };
+
+        await it('are read by device name, with their host and password files', async () => {
+            await inDirectory((directory) => {
+                const path = write(
+                    directory,
+                    JSON.stringify({
+                        fajita: {
+                            host: 'user@phone.local',
+                            sudo_password_file: '/pw',
+                            old_password_file: '/old',
+                        },
+                        other: { host: 'u@o' },
+                    }),
+                    0o644,
+                );
+                expect(linuxDevice('fajita', path)).toStrictEqual({
+                    host: 'user@phone.local',
+                    sudo_password_file: '/pw',
+                    old_password_file: '/old',
+                });
+                expect(linuxDevice('other', path)).toStrictEqual({ host: 'u@o' });
+            });
+        });
+
+        await it('come only from a file nobody else can change, with well-formed entries', async () => {
+            await inDirectory((directory) => {
+                const good = JSON.stringify({ fajita: { host: 'u@h' } });
+                expect(() => linuxDevice('fajita', join(directory, 'none.json'))).toThrow(/missing/);
+                expect(() => linuxDevice('fajita', write(directory, good, 0o664))).toThrow(/nobody else/);
+                expect(() => linuxDevice('fajita', write(directory, good, 0o602))).toThrow(/nobody else/);
+                const bad = [
+                    '{',
+                    '{}',
+                    '{"fajita": "u@h"}',
+                    '{"fajita": {"host": "-oProxyCommand=x"}}',
+                    '{"fajita": {"host": "u@h", "sudo_password_file": "relative"}}',
+                    '{"constructor": {"host": "u@h"}}',
+                    '{"fajita": {"host": "u@h", "host_key_fingerprint": "MD5:x"}}',
+                ];
+                for (const text of bad) {
+                    expect(() => linuxDevice('fajita', write(directory, text))).toThrow();
+                }
+                expect(() => linuxDevice('constructor', write(directory, '{}'))).toThrow(/not in/);
             });
         });
     });
@@ -542,7 +913,12 @@ export default async () => {
                     path,
                     sudo_password_file: passwordFile(directory),
                 });
-                const seams = { runner: fake.runner, holder: fake.holder, lease };
+                const seams = {
+                    runner: fake.runner,
+                    holder: fake.holder,
+                    lease,
+                    knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
+                };
                 const record = await runLinux(params, seams);
                 expect(events).toStrictEqual([
                     'fajita: phone-bench linux-snapshot',
@@ -562,6 +938,16 @@ export default async () => {
                 { action: 'snapshot', host: 'u@h', path: '/x' },
             ];
             for (const request of bad) expect(() => linuxParams(request as LinuxRequest)).toThrow();
+        });
+
+        await it('takes a fingerprint only with accept_new_host_key, and only a well-formed one', async () => {
+            const request = { ...host, action: 'restore', path: '/x' } as const;
+            const accept = { ...request, accept_new_host_key: true };
+            expect(linuxParams({ ...accept, host_key_fingerprint: FINGERPRINT }).host_key_fingerprint).toBe(
+                FINGERPRINT,
+            );
+            expect(() => linuxParams({ ...request, host_key_fingerprint: FINGERPRINT })).toThrow();
+            expect(() => linuxParams({ ...accept, host_key_fingerprint: 'SHA256:x' })).toThrow();
         });
 
         await it('takes the sudo password file from the environment', async () => {
@@ -606,6 +992,7 @@ export default async () => {
                     runner: fake.runner,
                     holder: fake.holder,
                     lease: async (_device, _purpose, work) => work(),
+                    knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
                 };
                 await finishJob(join(jobs, started.job), (spec) => linuxWorker(spec, seams));
                 const ended = jobStatus(jobs, started.job) as JobRecord & { report: { files: number } };
@@ -613,23 +1000,75 @@ export default async () => {
             });
         });
 
+        await it('restores only with the confirmation its dry run returned, before touching the phone', async () => {
+            await inDirectory(async (directory) => {
+                const path = makeSnapshot(directory);
+                const request = {
+                    ...host,
+                    action: 'restore',
+                    path,
+                    sudo_password_file: passwordFile(directory),
+                } as const;
+                const plan = await runLinux(linuxParams({ ...request, dry_run: true }));
+                expect(/^RESTORE fajita [0-9a-f]{12}$/.test(String(plan.confirm))).toBe(true);
+                expect(plan.confirm).toBe(restoreConfirmationOf('fajita', path));
+                expect(restoreConfirmationOf('other', path) === plan.confirm).toBe(false);
+                const fake = new FakePhone(RESTORE_ANSWERS);
+                const seams: LinuxSeams = {
+                    runner: fake.runner,
+                    holder: fake.holder,
+                    fetch: debsWithSums,
+                    lease: async (_device, _purpose, work) => work(),
+                    knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
+                };
+                for (const confirm of [
+                    undefined,
+                    '',
+                    'RESTORE fajita',
+                    restoreConfirmationOf('other', path),
+                ]) {
+                    const error = await failure(() => runLinux(linuxParams({ ...request, confirm }), seams));
+                    expect(error?.message.includes('not confirmed')).toBe(true);
+                    const jobs = join(directory, 'jobs');
+                    const refused = await failure(() =>
+                        startLinuxJob(linuxParams({ ...request, confirm }), jobs),
+                    );
+                    expect(refused?.message.includes('not confirmed')).toBe(true);
+                    expect(existsSync(jobs)).toBe(false);
+                }
+                expect(fake.argv.length).toBe(0);
+                // Another snapshot in the same place needs another confirmation.
+                writeFileSync(join(path, 'units.txt'), 'other.service\n');
+                writeManifest(path);
+                expect(restoreConfirmationOf('fajita', path) === plan.confirm).toBe(false);
+                const done = await runLinux(
+                    linuxParams({ ...request, confirm: restoreConfirmationOf('fajita', path) }),
+                    seams,
+                );
+                expect(done.dry_run).toBe(false);
+            });
+        });
+
         await it('fails as a job when the restore reports problems', async () => {
             await inDirectory(async (directory) => {
                 const fake = new FakePhone(RESTORE_ANSWERS);
+                const path = makeSnapshot(directory);
                 const params = linuxParams({
                     ...host,
                     action: 'restore',
-                    path: makeSnapshot(directory),
+                    path,
                     sudo_password_file: passwordFile(directory),
+                    confirm: restoreConfirmationOf('fajita', path),
                 });
                 const seams: LinuxSeams = {
                     runner: fake.runner,
                     holder: fake.holder,
                     fetch: debsOnly,
                     lease: async (_device, _purpose, work) => work(),
+                    knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
                 };
                 expect((await linuxWorker({ worker: 'linux', params }, seams)).state).toBe('failed');
             });
         });
     });
-};
+}

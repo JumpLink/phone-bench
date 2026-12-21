@@ -1,5 +1,7 @@
-// The HTC One M7. Only m7_status is read-only; m7_flash_boot names the image
-// by its SHA-256, which is the confirmation it asks for.
+// The HTC One M7. Only m7_status is read-only. m7_console, m7_restart and
+// m7_flash_boot can lose data on the phone; m7_flash_boot names the image by
+// its SHA-256, which is the confirmation it asks for. m7_pstore only writes a
+// new host directory and m7_netroot only starts or stops a host export.
 
 import {
     M7_RESTARTS,
@@ -34,6 +36,8 @@ export const m7Tools: readonly Tool[] = [
             ['command'],
         ),
         readOnly: false,
+        // Any command runs as root, so it can delete anything on the phone.
+        destructive: true,
         handler: (args) => m7Console(String(args.command), Number(args.timeout) || undefined),
     },
     {
@@ -48,6 +52,8 @@ export const m7Tools: readonly Tool[] = [
             ['how'],
         ),
         readOnly: false,
+        // A crash restart drops whatever the phone had not written yet.
+        destructive: true,
         handler: (args) => m7Restart(args.how as M7Restart, Number(args.wait_seconds) || undefined),
     },
     {

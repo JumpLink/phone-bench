@@ -4,12 +4,13 @@
 // problem is collected and reported at the end: a person fixes three packages
 // by hand, but does not want to unpack the home directory again.
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
     BackupError,
+    HOST_KEYS_COMMAND,
     KNOWN_SOURCES,
     RESTORE_SYSTEM_SCRIPT,
     _,
@@ -22,6 +23,7 @@ import {
     homeUntarCommand,
     parseCounts,
     parsePolicy,
+    restoreConfirmation,
     sha256Hex,
     shellQuote,
     sourceOf,
@@ -29,6 +31,7 @@ import {
 import type { CountRow, FetchBytes, PackageSource, PackageSources } from '@phone-bench/core';
 
 import { writePrivate } from '../private-files.js';
+import { trustHostKeys } from './known-hosts.js';
 import type { Phone } from './phone.js';
 import { countFiles } from './snapshot.js';
 import { loadSnapshot, unlistedFiles, verifyManifest, writeRestoredCounts } from './store.js';
@@ -36,10 +39,16 @@ import type { FlatpakApp, OutsidePackage, Snapshot } from './store.js';
 
 const APT_CHUNK = 150;
 const NONINTERACTIVE = { DEBIAN_FRONTEND: 'noninteractive' };
-const REMOTE_TAR = '/tmp/phone-bench-system.tar';
+/** What `mktemp -d` answers: a fresh folder only the phone's user can enter. */
+const UPLOAD_DIRECTORY = /^\/tmp\/phone-bench\.[A-Za-z0-9]{6,}$/;
 
 export interface RestoreOptions {
     readonly noVerify?: boolean;
+    /** Install a deb from outside apt that no checksum vouches for. */
+    readonly allowUnverified?: boolean;
+    /** The sources a person passed now; they win over the one the snapshot recorded. */
+    readonly ownSources?: PackageSources;
+    /** For a package the snapshot recorded no source for. */
     readonly sources?: PackageSources;
     readonly fetch: FetchBytes;
 }
@@ -57,14 +66,38 @@ export interface RestoreRecord {
     readonly flatpaks: readonly { application: string; status: string }[];
     readonly units: Readonly<Record<string, string>>;
     readonly apt: { missing: number; unavailable: readonly string[] };
+    /** Host keys from the snapshot added to known_hosts: sshd shows them once it restarts. */
+    readonly host_keys_trusted: number;
     readonly compare: { ok: boolean; rows: readonly CountRow[] };
     readonly problems: readonly string[];
     readonly ok: boolean;
     readonly next: string;
 }
 
+/** The confirmation of a restore of the snapshot in `path` onto `device`. */
+export function restoreConfirmationOf(device: string, path: string): string {
+    const manifest = join(path, 'MANIFEST.sha256');
+    return restoreConfirmation(device, existsSync(manifest) ? readFileSync(manifest) : new Uint8Array());
+}
+
+/** Refuses a restore whose confirmation is not the one its dry run showed. */
+export function requireRestoreConfirmation(device: string, path: string, confirm: string | undefined): void {
+    if (confirm !== restoreConfirmationOf(device, path)) {
+        throw new BackupError(
+            _(
+                'not confirmed: a restore overwrites files, host keys and packages on the phone; run it as a dry run first and pass the confirm text it returns',
+            ),
+        );
+    }
+}
+
 /** The steps, for a dry run. Reads the snapshot, not the phone. */
-export function planRestore(device: string, path: string, noVerify = false): string[] {
+export function planRestore(
+    device: string,
+    path: string,
+    noVerify = false,
+    allowUnverified = false,
+): string[] {
     const snapshot = loadSnapshot(path);
     return [
         fmt(_('lease {device} while the phone is written'), { device }),
@@ -76,6 +109,7 @@ export function planRestore(device: string, path: string, noVerify = false): str
             'home.tar into the home directory (login.keyring is placed as atollrestored.keyring for the keyring step)',
         ),
         _('system.tar: connections, host keys, pairings, accounts (sudo, staged, only the known paths)'),
+        _('known_hosts: trust the host keys system.tar put back, next to the current one'),
         fmt(_('apt: install the {count} recorded packages the phone lacks and an apt source offers'), {
             count: snapshot.apt.length,
         }),
@@ -88,6 +122,9 @@ export function planRestore(device: string, path: string, noVerify = false): str
                     : _('no recorded source (will be reported)'),
             }),
         ),
+        allowUnverified
+            ? _('outside apt: a deb without a checksum is installed anyway (allowed)')
+            : _('outside apt: a deb is installed only when a pinned or published SHA-256 matches'),
         fmt(_('flatpak: install the {count} recorded apps the phone lacks'), {
             count: snapshot.flatpaks.length,
         }),
@@ -100,7 +137,13 @@ export function planRestore(device: string, path: string, noVerify = false): str
 export async function restoreSnapshot(
     phone: Phone,
     directory: string,
-    { noVerify = false, sources = KNOWN_SOURCES, fetch }: RestoreOptions,
+    {
+        noVerify = false,
+        allowUnverified = false,
+        ownSources = {},
+        sources = KNOWN_SOURCES,
+        fetch,
+    }: RestoreOptions,
 ): Promise<RestoreRecord> {
     const snapshot = loadSnapshot(directory);
     if (!noVerify) {
@@ -117,19 +160,43 @@ export async function restoreSnapshot(
     const problems: string[] = [];
     const home = phone.home();
     const { after, ...report } = await phone.withInhibitor('phone-bench restore', async () => {
-        restoreFiles(phone, directory, home);
+        const host_keys_trusted = restoreFiles(phone, directory, home);
         const packages = phone.installedPackages();
         const installed = new Map(packages.map((pkg) => [pkg.name, pkg.version]));
         const apt = restoreApt(phone, snapshot, installed, problems);
         const outside: OutsideResult[] = [];
         for (const pkg of snapshot.outside) {
-            const source = pkg.source ?? sourceOf(sources, pkg.name);
-            outside.push(await restoreOutside(phone, pkg, source, installed, fetch, problems));
+            const own = sourceOf(ownSources, pkg.name);
+            const pins = new Set(
+                [own?.sha256, pkg.source?.sha256]
+                    .filter((pin) => pin !== undefined)
+                    .map((pin) => String(pin).toLowerCase()),
+            );
+            if (pins.size > 1) {
+                problems.push(
+                    fmt(
+                        _('{name}: the sources map pins another sha256 than the snapshot; nothing installed'),
+                        {
+                            name: pkg.name,
+                        },
+                    ),
+                );
+                outside.push({ name: pkg.name, version: pkg.version, status: 'failed' });
+                continue;
+            }
+            // An entry without a pin keeps the pin the snapshot recorded.
+            const pin = own?.sha256 ?? pkg.source?.sha256;
+            const chosen = own ?? pkg.source ?? sourceOf(sources, pkg.name);
+            const source = chosen !== undefined && pin !== undefined ? { ...chosen, sha256: pin } : chosen;
+            outside.push(
+                await restoreOutside(phone, pkg, source, installed, { fetch, allowUnverified }, problems),
+            );
         }
         const flatpaks = restoreFlatpaks(phone, snapshot.flatpaks, problems);
         const units = enableUnits(phone, snapshot.units, problems);
         phone.say(_('restore: counting'));
-        return { outside, flatpaks, units, apt, after: countFiles(phone, home, snapshot.excludes) };
+        const after = countFiles(phone, home, snapshot.excludes);
+        return { outside, flatpaks, units, apt, host_keys_trusted, after };
     });
     writeRestoredCounts(directory, after);
     const compare = compareCounts(snapshot.counts, parseCounts(after));
@@ -148,29 +215,64 @@ export async function restoreSnapshot(
     };
 }
 
-function restoreFiles(phone: Phone, directory: string, home: string): void {
+/** Returns how many host keys from the snapshot are trusted now. */
+function restoreFiles(phone: Phone, directory: string, home: string): number {
     phone.say('restore: home.tar');
     phone.ssh(homeUntarCommand(home), {
         what: _('unpacking the home directory'),
         stdinPath: join(directory, 'home.tar'),
     });
     phone.say('restore: system.tar');
-    withUpload(phone, join(directory, 'system.tar'), REMOTE_TAR, _('uploading system.tar'), () => {
+    withUpload(phone, join(directory, 'system.tar'), 'system.tar', _('uploading system.tar'), (remote) => {
         const answer = phone.sudo(RESTORE_SYSTEM_SCRIPT, {
             what: _('restoring the system files'),
-            args: [REMOTE_TAR, '/'],
+            args: [remote, '/'],
         });
         phone.say(answer.trim());
     });
+    return trustRestoredKeys(phone);
 }
 
-/** Copies a file to the phone for the time `work` runs. */
-function withUpload(phone: Phone, local: string, remote: string, what: string, work: () => void): void {
+/**
+ * Trusts the host keys system.tar put back.
+ *
+ * sshd still shows the fresh install's key until it restarts, then the old
+ * one. Both stay in known_hosts, so neither connection is refused. The keys
+ * are read over the connection the current key vouches for.
+ */
+function trustRestoredKeys(phone: Phone): number {
+    const keys = phone.ssh(HOST_KEYS_COMMAND, { what: _('reading the restored host keys') });
+    const { knownHostsFile, alias } = phone.target;
+    const added = trustHostKeys(knownHostsFile, alias, keys);
+    phone.say(fmt(_('restore: {count} restored host keys trusted'), { count: added }));
+    return added;
+}
+
+/**
+ * Copies a file to the phone for the time `work` runs.
+ *
+ * It goes into a fresh private folder. Python used a fixed name in /tmp, which
+ * another account on the phone could create first and swap before root reads it.
+ */
+function withUpload(
+    phone: Phone,
+    local: string,
+    name: string,
+    what: string,
+    work: (remote: string) => void,
+): void {
+    const folder = phone.ssh('mktemp -d /tmp/phone-bench.XXXXXXXX', { what }).trim();
+    if (!UPLOAD_DIRECTORY.test(folder)) {
+        throw new BackupError(
+            fmt(_('mktemp on the phone answered no usable folder: {answer}'), { answer: folder }),
+        );
+    }
     try {
-        phone.ssh(`umask 077; cat > ${remote}`, { what, stdinPath: local });
-        work();
+        const remote = `${folder}/${name}`;
+        phone.ssh(`umask 077; cat > ${shellQuote(remote)}`, { what, stdinPath: local });
+        work(remote);
     } finally {
-        phone.try(`rm -f ${remote}`);
+        phone.try(`rm -rf ${shellQuote(folder)}`);
     }
 }
 
@@ -228,7 +330,7 @@ async function restoreOutside(
     pkg: OutsidePackage,
     source: PackageSource | undefined,
     installed: ReadonlyMap<string, string>,
-    fetch: FetchBytes,
+    { fetch, allowUnverified }: { fetch: FetchBytes; allowUnverified: boolean },
     problems: string[],
 ): Promise<OutsideResult> {
     const { name, version } = pkg;
@@ -239,10 +341,10 @@ async function restoreOutside(
     }
     try {
         phone.say(fmt(_('restore: {name} from its source'), { name }));
-        const deb = await downloadDeb(source, pkg, fetch, sha256Hex);
+        const deb = await downloadDeb(source, pkg, fetch, sha256Hex, { allowUnverified });
         installDeb(phone, name, deb.data);
         if (!deb.verified) {
-            problems.push(fmt(_('{name}: installed, but its source publishes no SHA-256'), { name }));
+            problems.push(fmt(_('{name}: installed as allowed, but no checksum vouches for it'), { name }));
         }
         return { name, version, status: 'installed', sha256_verified: deb.verified };
     } catch (error) {
@@ -256,8 +358,8 @@ function installDeb(phone: Phone, name: string, deb: Uint8Array): void {
     const directory = mkdtempSync(join(tmpdir(), 'phone-bench-deb-'));
     try {
         const local = writePrivate(join(directory, 'package.deb'), deb);
-        const remote = `/tmp/phone-bench-${name.replace(/[^A-Za-z0-9.+-]/g, '_')}.deb`;
-        withUpload(phone, local, remote, _('uploading a deb'), () => {
+        const file = `${name.replace(/[^A-Za-z0-9.+-]/g, '_')}.deb`;
+        withUpload(phone, local, file, _('uploading a deb'), (remote) => {
             phone.sudo('apt-get install -y "$1"', {
                 what: _('installing a deb'),
                 args: [remote],
