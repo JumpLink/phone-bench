@@ -104,3 +104,6 @@ export type { OibConsoleHost, OibDevice, OibFile, OibUpload } from './oib-consol
 // and the meaning of an unlock answer. Pure, like the rest of this
 // package; the account and the fastboot link live in @phone-bench/host.
 export * from './xiaomi/index.js';
+
+// The links to a running Switch: protocols and pure logic, without a socket or a file.
+export * from './switch-link/index.js';

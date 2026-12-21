@@ -580,7 +580,7 @@ export function sha256Hex(data: Uint8Array): string {
     const w = new Uint32Array(64);
 
     const bitLength = data.length * 8;
-    const paddedLength = (((data.length + 9) >> 6) + 1) << 6;
+    const paddedLength = (((data.length + 8) >> 6) + 1) << 6;
     const padded = new Uint8Array(paddedLength);
     padded.set(data);
     padded[data.length] = 0x80;
