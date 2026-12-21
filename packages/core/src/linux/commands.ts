@@ -1,14 +1,23 @@
 // The command lines that run on the phone.
 //
-// They are those of the Python prototype, byte for byte: the archives a
-// snapshot holds depend on every tar flag. linux.spec.ts pins them.
+// The tar and dpkg commands are those of the Python prototype, byte for byte:
+// the archives a snapshot holds depend on every tar flag. linux.spec.ts pins
+// them. The ssh options are not: Python trusted any host key.
 
+import { sha256Hex } from '../apple-dfu.js';
+import { _, fmt } from '../i18n.js';
 import { shellQuote } from '../shell.js';
+import { base64Decode, base64Encode } from '../xiaomi/base64.js';
+import { BackupError } from './errors.js';
 
+// A changed host key is refused, and only the file phone-bench owns is read or
+// written. Without `strict`, a phone never seen before is trusted on first
+// contact; with it, only a key already stored is.
 const SSH_OPTIONS = [
     'BatchMode=yes',
-    'StrictHostKeyChecking=no',
-    'UserKnownHostsFile=/dev/null',
+    'GlobalKnownHostsFile=/dev/null',
+    'HashKnownHosts=no',
+    'CheckHostIP=no',
     'LogLevel=ERROR',
     'ConnectTimeout=10',
     'ServerAliveInterval=15',
@@ -16,6 +25,18 @@ const SSH_OPTIONS = [
 ].flatMap((option) => ['-o', option]);
 
 const HOST = /^[A-Za-z0-9_][A-Za-z0-9._@:-]*$/;
+/** The lease names of host/lease.ts. */
+const DEVICE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+
+/** Where ssh finds the host key of one phone. */
+export interface SshTarget {
+    readonly host: string;
+    /** The name the key is filed under, from the lease name: a phone keeps it when its address changes. */
+    readonly alias: string;
+    readonly knownHostsFile: string;
+    /** Trust no key on first contact. */
+    readonly strict?: boolean;
+}
 
 /** What a snapshot leaves out: everything the phone can build or download again. */
 export const HOME_EXCLUDES: readonly string[] = [
@@ -55,7 +76,88 @@ export const USER_ENV = 'XDG_RUNTIME_DIR=/run/user/$(id -u)';
 /** Whether this can be an ssh target; one that starts with `-` would be an option. */
 export const isSshHost = (host: string): boolean => HOST.test(host);
 
-export const sshArgv = (host: string, command: string): string[] => ['ssh', ...SSH_OPTIONS, host, command];
+/** The host key alias of a phone. */
+export function hostKeyAlias(device: string): string {
+    if (!DEVICE.test(device)) throw new BackupError(fmt(_('invalid device identity: {id}'), { id: device }));
+    return `phone-bench-${device}`;
+}
+
+/** The `-o` value that names the known_hosts file. ssh splits it at blanks and expands `%` and `~`. */
+function knownHostsOption(path: string): string {
+    if (!path.startsWith('/') || /["\\\p{Cc}]/u.test(path)) {
+        throw new BackupError(fmt(_('unusable known_hosts path: {path}'), { path }));
+    }
+    return `UserKnownHostsFile="${path.replaceAll('%', '%%')}"`;
+}
+
+export function sshArgv(target: SshTarget, command: string): string[] {
+    const own = [
+        `StrictHostKeyChecking=${target.strict ? 'yes' : 'accept-new'}`,
+        knownHostsOption(target.knownHostsFile),
+        `HostKeyAlias=${target.alias}`,
+    ].flatMap((option) => ['-o', option]);
+    return ['ssh', ...SSH_OPTIONS, ...own, target.host, command];
+}
+
+/** What ssh prints when a known host shows another key. */
+export const isHostKeyRefusal = (stderr: string): boolean =>
+    /Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED/.test(stderr);
+
+/** Prints the host keys the phone has on disk; after a restore they are the snapshot's. */
+export const HOST_KEYS_COMMAND = 'cat /etc/ssh/ssh_host_*_key.pub 2> /dev/null || true';
+
+const KEY =
+    /^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(?:256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) ([A-Za-z0-9+/]+={0,3})(?: .*)?$/;
+
+/** known_hosts lines for the public keys in `text`, filed under `alias`. Anything else is dropped. */
+export function knownHostsLines(alias: string, text: string): string[] {
+    const lines: string[] = [];
+    for (const line of text.split('\n')) {
+        const match = KEY.exec(line.trim());
+        if (match) lines.push(`${alias} ${match[1]} ${match[2]}`);
+    }
+    return lines;
+}
+
+/** Runs nothing: the first connection to a new key, before anything else is sent. */
+export const PROBE_COMMAND = 'true';
+
+const FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{43}$/;
+
+/** Whether this is a fingerprint as `ssh-keygen -lf` prints it. */
+export const isFingerprint = (text: string): boolean => FINGERPRINT.test(text);
+
+/** One stored host key: its known_hosts line, its type and its `SHA256:` fingerprint. */
+export interface HostKey {
+    readonly line: string;
+    readonly type: string;
+    readonly fingerprint: string;
+}
+
+/** The keys filed under `alias`. */
+export function hostKeyFingerprints(text: string, alias: string): HostKey[] {
+    const found: HostKey[] = [];
+    for (const line of text.split('\n')) {
+        const [name, type, blob] = line.split(/\s+/);
+        if (name !== alias || type === undefined || blob === undefined) continue;
+        let key: Uint8Array;
+        try {
+            key = base64Decode(blob);
+        } catch {
+            continue;
+        }
+        const digest = Uint8Array.from(sha256Hex(key).match(/../g) ?? [], (byte) => parseInt(byte, 16));
+        const fingerprint = `SHA256:${base64Encode(digest).replace(/=+$/, '')}`;
+        found.push({ line: `${alias} ${type} ${blob}`, type, fingerprint });
+    }
+    return found;
+}
+
+/** A known_hosts text without the lines of `alias`. */
+export function forgetHost(text: string, alias: string): string {
+    const kept = text.split('\n').filter((line) => line !== '' && line.split(/\s+/)[0] !== alias);
+    return kept.map((line) => `${line}\n`).join('');
+}
 
 /** `sh -c SCRIPT sh ARGS` as root; sudo reads the password as the first line of stdin. */
 export function sudoCommand(

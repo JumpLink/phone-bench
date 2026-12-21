@@ -4,7 +4,7 @@
 import GLib from 'gi://GLib';
 import { readFileSync } from 'node:fs';
 
-import { BackupError, KNOWN_SOURCES, NotFound, _, fmt, mergeSources } from '@phone-bench/core';
+import { BackupError, KNOWN_SOURCES, NotFound, _, fmt, isFingerprint, mergeSources } from '@phone-bench/core';
 import type { FetchBytes, PackageSources } from '@phone-bench/core';
 
 import { httpRequest } from '../http.js';
@@ -36,6 +36,10 @@ export interface LinuxParams {
     readonly old_password_file?: string;
     readonly new_password_file?: string;
     readonly sudo_password_file?: string | null;
+    readonly accept_new_host_key?: boolean;
+    readonly host_key_fingerprint?: string;
+    /** Trust no host key on first contact; the MCP tools set it. */
+    readonly strict_host_key?: boolean;
 }
 
 /** The parameters as a caller gives them, before the check. */
@@ -52,6 +56,12 @@ export function linuxParams(request: LinuxRequest): LinuxParams {
         if (!request[name as keyof LinuxRequest]) {
             throw new BackupError(fmt(_('{name} is required'), { name }));
         }
+    }
+    const fingerprint = request.host_key_fingerprint;
+    if (fingerprint !== undefined && (!request.accept_new_host_key || !isFingerprint(fingerprint))) {
+        throw new BackupError(
+            _('host_key_fingerprint goes with accept_new_host_key and reads SHA256: and 43 characters'),
+        );
     }
     if (request.path && !request.path.startsWith('/')) {
         throw new BackupError(fmt(_('path must be absolute: {path}'), { path: request.path }));
@@ -70,6 +80,8 @@ export interface LinuxSeams {
     readonly fetch?: FetchBytes;
     readonly say?: Say;
     readonly lease?: typeof withLease;
+    /** Default: `~/.config/phone-bench/known_hosts.d`. */
+    readonly knownHostsDirectory?: string;
 }
 
 /** The record of a run: the plan of a dry run, or what the action did. */
@@ -83,9 +95,12 @@ export interface LinuxRecord {
 
 function planOf(params: LinuxParams): string[] {
     const { action, device, path = '' } = params;
-    if (action === 'snapshot') return planSnapshot(device, path, params.excludes);
-    if (action === 'restore') return planRestore(device, path, params.no_verify);
-    return planKeyring(device);
+    const forget = params.accept_new_host_key
+        ? [fmt(_('forget the stored host key of {device} and store the one the phone shows'), { device })]
+        : [];
+    if (action === 'snapshot') return [...forget, ...planSnapshot(device, path, params.excludes)];
+    if (action === 'restore') return [...forget, ...planRestore(device, path, params.no_verify)];
+    return [...forget, ...planKeyring(device)];
 }
 
 function loadSources(path: string | undefined): PackageSources {
@@ -127,7 +142,15 @@ export async function runLinux(params: LinuxParams, seams: LinuxSeams = {}): Pro
     const plan = planOf(params);
     if (params.dry_run) return { action, dry_run: true, plan };
     const { lease = withLease, fetch = downloadBytes } = seams;
-    const phone = new Phone({ ...seams, host: params.host, sudoPasswordFile: params.sudo_password_file });
+    const phone = new Phone({
+        ...seams,
+        host: params.host,
+        device: params.device,
+        sudoPasswordFile: params.sudo_password_file,
+        acceptNewHostKey: params.accept_new_host_key,
+        hostKeyFingerprint: params.host_key_fingerprint,
+        strictHostKey: params.strict_host_key,
+    });
     const sources = loadSources(params.sources_file);
     const result = await lease<object>(params.device, `phone-bench linux-${action}`, () => {
         if (action === 'snapshot') return takeSnapshot(phone, path, { excludes: params.excludes, sources });

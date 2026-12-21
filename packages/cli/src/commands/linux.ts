@@ -50,6 +50,17 @@ const phoneOptions = {
         describe: _("file with the phone user's sudo password (default: $SUDO_PW_FILE)"),
     },
     sources: { type: 'string', describe: _('JSON map: package name to its download source') },
+    'accept-new-host-key': {
+        type: 'boolean',
+        default: false,
+        describe: _("forget the phone's stored SSH host key and store the one it shows (after a reinstall)"),
+    },
+    'host-key-fingerprint': {
+        type: 'string',
+        describe: _(
+            'with --accept-new-host-key: the SHA256: fingerprint read on the phone; another key is refused',
+        ),
+    },
     'dry-run': {
         type: 'boolean',
         default: false,
@@ -71,12 +82,16 @@ const common = (args: {
     sudoPasswordFile?: string;
     sources?: string;
     dryRun: boolean;
+    acceptNewHostKey: boolean;
+    hostKeyFingerprint?: string;
 }) => ({
     host: args.host,
     device: args.device,
     dry_run: args.dryRun,
     sudo_password_file: args.sudoPasswordFile,
     sources_file: args.sources,
+    accept_new_host_key: args.acceptNewHostKey || undefined,
+    host_key_fingerprint: args.hostKeyFingerprint,
 });
 
 export const linuxCommands: readonly CommandModule[] = [

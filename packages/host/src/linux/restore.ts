@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import {
     BackupError,
+    HOST_KEYS_COMMAND,
     KNOWN_SOURCES,
     RESTORE_SYSTEM_SCRIPT,
     _,
@@ -29,6 +30,7 @@ import {
 import type { CountRow, FetchBytes, PackageSource, PackageSources } from '@phone-bench/core';
 
 import { writePrivate } from '../private-files.js';
+import { trustHostKeys } from './known-hosts.js';
 import type { Phone } from './phone.js';
 import { countFiles } from './snapshot.js';
 import { loadSnapshot, unlistedFiles, verifyManifest, writeRestoredCounts } from './store.js';
@@ -57,6 +59,8 @@ export interface RestoreRecord {
     readonly flatpaks: readonly { application: string; status: string }[];
     readonly units: Readonly<Record<string, string>>;
     readonly apt: { missing: number; unavailable: readonly string[] };
+    /** Host keys from the snapshot added to known_hosts: sshd shows them once it restarts. */
+    readonly host_keys_trusted: number;
     readonly compare: { ok: boolean; rows: readonly CountRow[] };
     readonly problems: readonly string[];
     readonly ok: boolean;
@@ -76,6 +80,7 @@ export function planRestore(device: string, path: string, noVerify = false): str
             'home.tar into the home directory (login.keyring is placed as atollrestored.keyring for the keyring step)',
         ),
         _('system.tar: connections, host keys, pairings, accounts (sudo, staged, only the known paths)'),
+        _('known_hosts: trust the host keys system.tar put back, next to the current one'),
         fmt(_('apt: install the {count} recorded packages the phone lacks and an apt source offers'), {
             count: snapshot.apt.length,
         }),
@@ -117,7 +122,7 @@ export async function restoreSnapshot(
     const problems: string[] = [];
     const home = phone.home();
     const { after, ...report } = await phone.withInhibitor('phone-bench restore', async () => {
-        restoreFiles(phone, directory, home);
+        const host_keys_trusted = restoreFiles(phone, directory, home);
         const packages = phone.installedPackages();
         const installed = new Map(packages.map((pkg) => [pkg.name, pkg.version]));
         const apt = restoreApt(phone, snapshot, installed, problems);
@@ -129,7 +134,8 @@ export async function restoreSnapshot(
         const flatpaks = restoreFlatpaks(phone, snapshot.flatpaks, problems);
         const units = enableUnits(phone, snapshot.units, problems);
         phone.say(_('restore: counting'));
-        return { outside, flatpaks, units, apt, after: countFiles(phone, home, snapshot.excludes) };
+        const after = countFiles(phone, home, snapshot.excludes);
+        return { outside, flatpaks, units, apt, host_keys_trusted, after };
     });
     writeRestoredCounts(directory, after);
     const compare = compareCounts(snapshot.counts, parseCounts(after));
@@ -148,7 +154,8 @@ export async function restoreSnapshot(
     };
 }
 
-function restoreFiles(phone: Phone, directory: string, home: string): void {
+/** Returns how many host keys from the snapshot are trusted now. */
+function restoreFiles(phone: Phone, directory: string, home: string): number {
     phone.say('restore: home.tar');
     phone.ssh(homeUntarCommand(home), {
         what: _('unpacking the home directory'),
@@ -162,6 +169,22 @@ function restoreFiles(phone: Phone, directory: string, home: string): void {
         });
         phone.say(answer.trim());
     });
+    return trustRestoredKeys(phone);
+}
+
+/**
+ * Trusts the host keys system.tar put back.
+ *
+ * sshd still shows the fresh install's key until it restarts, then the old
+ * one. Both stay in known_hosts, so neither connection is refused. The keys
+ * are read over the connection the current key vouches for.
+ */
+function trustRestoredKeys(phone: Phone): number {
+    const keys = phone.ssh(HOST_KEYS_COMMAND, { what: _('reading the restored host keys') });
+    const { knownHostsFile, alias } = phone.target;
+    const added = trustHostKeys(knownHostsFile, alias, keys);
+    phone.say(fmt(_('restore: {count} restored host keys trusted'), { count: added }));
+    return added;
 }
 
 /** Copies a file to the phone for the time `work` runs. */

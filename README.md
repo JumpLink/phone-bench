@@ -72,6 +72,13 @@ phone-bench linux-keyring  --host user@phone.local --device fajita --old-passwor
 
 - The sudo password is read from a file of mode 600 (`--sudo-password-file` or `$SUDO_PW_FILE`) and
   goes to sudo's stdin only.
+- The phone's SSH host key is stored on first contact in `~/.config/phone-bench/known_hosts.d/<device>`,
+  under the name `phone-bench-<device>`. A changed key is refused. After a reinstall, read the new
+  fingerprint on the phone (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) and pass
+  `--accept-new-host-key --host-key-fingerprint SHA256:...` once. The new key is checked in a scratch
+  file first; on a mismatch the stored one stays. The MCP tools trust no key on first contact: a phone
+  they do not know yet needs `accept_new_host_key` with `host_key_fingerprint`. A restore adds the host keys it puts back, so
+  the phone is still known after sshd restarts.
 - A snapshot is a new directory: `home.tar` (without caches, npm, user Flatpaks and the trash),
   `system.tar`, `packages.json` (each package from outside apt with its source), `flatpaks.json`,
   `units.txt`, `counts.txt`, `snapshot.json` and `MANIFEST.sha256`. It holds private data.

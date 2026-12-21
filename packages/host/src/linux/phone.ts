@@ -3,23 +3,35 @@
 // THE SUDO PASSWORD is read from a private file right before each command and
 // goes to sudo's stdin only: never into an argument list, a log or an error.
 
-import { readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import {
     BackupError,
     INSTALLED_COMMAND,
     _,
     fmt,
+    PROBE_COMMAND,
+    hostKeyAlias,
     inhibitCommand,
+    isHostKeyRefusal,
     isSshHost,
     parseInstalled,
     sshArgv,
     sudoCommand,
 } from '@phone-bench/core';
-import type { DebPackage } from '@phone-bench/core';
+import type { DebPackage, SshTarget } from '@phone-bench/core';
 
 import { holdProgram, runProgram } from '../program.js';
 import type { HeldProgram, ProgramOptions, ProgramResult } from '../program.js';
+import {
+    defaultKnownHostsDirectory,
+    forgetHostKey,
+    pinHostKeys,
+    prepareKnownHosts,
+    storedKeys,
+} from './known-hosts.js';
 
 /** Runs an ssh command line; a test passes a fake phone. */
 export type Runner = (argv: readonly string[], options: ProgramOptions) => ProgramResult;
@@ -30,6 +42,16 @@ export type Say = (text: string) => void;
 
 export interface PhoneOptions {
     readonly host: string;
+    /** The lease name; the phone's host key is filed under it. */
+    readonly device: string;
+    /** Holds one known_hosts file per device. Default: `~/.config/phone-bench/known_hosts.d`. */
+    readonly knownHostsDirectory?: string;
+    /** Forget the stored key first, for the first connection after a reinstall. */
+    readonly acceptNewHostKey?: boolean;
+    /** With `acceptNewHostKey`: the `SHA256:` fingerprint a person read on the phone; another key is refused. */
+    readonly hostKeyFingerprint?: string;
+    /** Trust no key on first contact: only a stored one, or one with `hostKeyFingerprint`. */
+    readonly strictHostKey?: boolean;
     readonly sudoPasswordFile?: string | null;
     readonly runner?: Runner;
     readonly holder?: Holder;
@@ -64,7 +86,9 @@ export function readPasswordFile(path: string): Uint8Array {
 export class Phone {
     readonly say: Say;
     private readonly options: PhoneOptions;
+    readonly target: SshTarget;
     private homeDirectory: string | undefined;
+    private prepared = false;
 
     constructor(options: PhoneOptions) {
         if (!isSshHost(options.host)) {
@@ -72,6 +96,64 @@ export class Phone {
         }
         this.options = options;
         this.say = options.say ?? (() => undefined);
+        this.target = {
+            host: options.host,
+            alias: hostKeyAlias(options.device),
+            knownHostsFile: join(options.knownHostsDirectory ?? defaultKnownHostsDirectory(), options.device),
+            strict: options.strictHostKey === true,
+        };
+    }
+
+    /** The ssh command line; the first one forgets the old key when asked to. */
+    private argv(command: string): string[] {
+        if (!this.prepared) {
+            prepareKnownHosts(this.target.knownHostsFile);
+            this.prepared = true;
+            if (this.options.acceptNewHostKey) this.acceptNewKey();
+        }
+        return sshArgv(this.target, command);
+    }
+
+    /**
+     * Stores the key the phone shows now in place of the stored one.
+     *
+     * With a fingerprint, a connection that runs nothing writes the key into
+     * a scratch file. Only a key with that fingerprint replaces the stored
+     * one; on a mismatch the stored key stays. Without a fingerprint the old
+     * key is forgotten and the next connection trusts the one it sees.
+     */
+    private acceptNewKey(): void {
+        const { knownHostsFile, alias } = this.target;
+        const expected = this.options.hostKeyFingerprint;
+        if (expected === undefined) {
+            if (this.target.strict) {
+                throw new BackupError(_('a new host key needs the fingerprint read on the phone'));
+            }
+            forgetHostKey(knownHostsFile, alias);
+            this.say(_('forgot the stored host key; the next connection stores the one the phone shows'));
+            return;
+        }
+        const scratch = mkdtempSync(join(tmpdir(), 'phone-bench-hostkey-'));
+        try {
+            const probe = { ...this.target, knownHostsFile: join(scratch, 'known_hosts'), strict: false };
+            const run = this.options.runner ?? runProgram;
+            const { status } = run(sshArgv(probe, PROBE_COMMAND), { timeoutMs: 0 });
+            const shown = storedKeys(probe.knownHostsFile, alias);
+            const matching = shown.filter(({ fingerprint }) => fingerprint === expected);
+            if (status !== 0 || matching.length === 0) {
+                const keys = shown.map(({ type, fingerprint }) => `${type} ${fingerprint}`).join(', ');
+                throw new BackupError(
+                    fmt(_('the phone shows the host key {keys}, not {expected}; nothing was sent to it'), {
+                        keys: keys || _('none'),
+                        expected,
+                    }),
+                );
+            }
+            pinHostKeys(knownHostsFile, alias, matching);
+        } finally {
+            rmSync(scratch, { recursive: true, force: true });
+        }
+        this.say(fmt(_('stored the new host key {fingerprint}'), { fingerprint: expected }));
     }
 
     /** The sudo password. A file that others can read is refused. */
@@ -99,12 +181,19 @@ export class Phone {
     /** Runs a command, whatever its exit code. A backup takes as long as it takes: there is no timeout. */
     try(command: string, options: Omit<CallOptions, 'what'> = {}): ProgramResult {
         const run = this.options.runner ?? runProgram;
-        return run(sshArgv(this.options.host, command), { ...options, timeoutMs: 0 });
+        return run(this.argv(command), { ...options, timeoutMs: 0 });
     }
 
     /** Runs a command and returns its output; a failure is an error. */
     ssh(command: string, { what, ...options }: CallOptions): string {
         const result = this.try(command, options);
+        if (result.status !== 0 && isHostKeyRefusal(result.stderr)) {
+            throw new BackupError(
+                _(
+                    "the phone's SSH host key is not the stored one, or none is stored. If the phone is new or was reinstalled, read its fingerprint on the phone (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub) and run again with --accept-new-host-key --host-key-fingerprint SHA256:...",
+                ),
+            );
+        }
         if (result.status !== 0) {
             const detail = result.stderr.trim().slice(-400);
             throw new BackupError(
@@ -146,7 +235,7 @@ export class Phone {
      * inhibitor lives as long as its SSH session.
      */
     async withInhibitor<T>(why: string, work: () => Promise<T> | T): Promise<T> {
-        const held = (this.options.holder ?? holdProgram)(sshArgv(this.options.host, inhibitCommand(why)));
+        const held = (this.options.holder ?? holdProgram)(this.argv(inhibitCommand(why)));
         try {
             if (held.firstLine.trim() !== 'held') {
                 throw new BackupError(

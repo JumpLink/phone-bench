@@ -55,6 +55,12 @@ export default async () => {
                 unknown
             >;
             expect([restore.path, restore.verify, restore.dryRun]).toStrictEqual(['/s', false, false]);
+            expect(restore.acceptNewHostKey).toBe(false);
+            const fresh = (await parse(['linux-restore', ...phone, '--accept-new-host-key', '/s'])) as Record<
+                string,
+                unknown
+            >;
+            expect(fresh.acceptNewHostKey).toBe(true);
             expect((await parse(['linux-snapshot', '/s'])) instanceof Error).toBe(true);
             expect((await parse(['linux-snapshot', ...phone])) instanceof Error).toBe(true);
             expect((await parse(['linux-keyring', ...phone])) instanceof Error).toBe(true);
@@ -168,10 +174,32 @@ export default async () => {
             // A password is only ever named by its file.
             for (const tool of own) {
                 const inputs = Object.keys(tool.inputSchema.properties as object);
+                if (tool.name.startsWith('linux_')) {
+                    expect(
+                        inputs.includes('accept_new_host_key') && inputs.includes('host_key_fingerprint'),
+                    ).toBe(true);
+                }
                 expect(inputs.every((name) => !name.includes('password') || name.endsWith('_file'))).toBe(
                     true,
                 );
             }
+        });
+
+        await it('lets no MCP caller drop the host key pin without a fingerprint', async () => {
+            const restore = TOOLS.find((tool) => tool.name === 'linux_restore') as Tool;
+            let caught: unknown;
+            try {
+                await restore.handler({
+                    host: 'u@h',
+                    device: 'fajita',
+                    path: '/s',
+                    dry_run: true,
+                    accept_new_host_key: true,
+                });
+            } catch (error) {
+                caught = error;
+            }
+            expect(String(caught).includes('host_key_fingerprint')).toBe(true);
         });
 
         await it('offers no way to unlock a phone and takes no password', async () => {
