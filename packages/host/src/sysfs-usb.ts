@@ -26,6 +26,9 @@ export interface BusDevice {
     readonly bus: number;
     readonly address: number;
     readonly serial: string;
+    /** The labels the device gives itself; empty when it has none. */
+    readonly manufacturer: string;
+    readonly product: string;
 }
 
 const DEVICE_NAME = /^[0-9]+(?:-[0-9]+)?(?:\.[0-9]+)*$/;
@@ -47,6 +50,8 @@ export function listUsb(root: string = SYSFS_USB): BusDevice[] {
     for (const name of names.filter((entry) => DEVICE_NAME.test(entry)).sort()) {
         const path = join(root, name);
         const text = (attribute: string): string => readFileSync(join(path, attribute), 'utf8').trim();
+        const label = (attribute: string): string =>
+            existsSync(join(path, attribute)) ? text(attribute) : '';
         try {
             devices.push({
                 name,
@@ -55,7 +60,9 @@ export function listUsb(root: string = SYSFS_USB): BusDevice[] {
                 productId: Number.parseInt(text('idProduct'), 16),
                 bus: Number.parseInt(text('busnum'), 10),
                 address: Number.parseInt(text('devnum'), 10),
-                serial: existsSync(join(path, 'serial')) ? text('serial') : '',
+                serial: label('serial'),
+                manufacturer: label('manufacturer'),
+                product: label('product'),
             });
         } catch {
             continue;

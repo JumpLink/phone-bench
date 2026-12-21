@@ -6,17 +6,21 @@
 // the stdin pipe the login keyring needs: the secret goes in on stdin,
 // never into argv where the process list would show it.
 //
-// A timeout is a Cancellable that a GLib timeout fires: a fastboot that
-// hangs on a half-dead phone must not hang the bench.
+// THE TIMEOUT NEEDS A LOOP. A blocking `communicate` runs no main loop, so a
+// GLib timeout next to it never fires, and a fastboot that hangs on a
+// half-dead phone hangs the bench. So the program runs asynchronously on a
+// main context of its own, which this file iterates: the caller still waits,
+// and nothing else of the bench runs in between.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import { closeSync, openSync } from 'node:fs';
 
 /** What a program did. */
 export interface ProgramResult {
     /** Whether it exited with status 0. */
     readonly ok: boolean;
-    /** Its exit status, or -1 when it was killed. */
+    /** Its exit status, or -1 when it was killed or did not start. */
     readonly status: number;
     /** What it wrote to stdout. */
     readonly stdout: string;
@@ -26,12 +30,56 @@ export interface ProgramResult {
 
 /** How to run a program. */
 export interface ProgramOptions {
-    /** Text for stdin; the stdin pipe is only opened when it is given. */
-    readonly stdin?: string;
+    /** Data for stdin; the stdin pipe is only opened when it is given. */
+    readonly stdin?: string | Uint8Array;
+    /** A file as stdin, instead of `stdin`. */
+    readonly stdinPath?: string;
+    /** A file for stdout, for output too large for memory; `stdout` is empty then. A new file is 0600. */
+    readonly stdoutPath?: string;
     /** The working directory. */
     readonly cwd?: string;
     /** How long to wait before it is killed, in milliseconds (0 waits forever). */
     readonly timeoutMs?: number;
+}
+
+const decode = (bytes: GLib.Bytes | null): string => new TextDecoder().decode(bytes?.toArray());
+
+/** Waits for one asynchronous call, or returns `undefined` after the timeout (0 waits forever). */
+function waitFor<T>(
+    timeoutMs: number,
+    start: (cancellable: Gio.Cancellable, done: Gio.AsyncReadyCallback) => void,
+    finish: (result: Gio.AsyncResult) => T,
+): T | undefined {
+    const context = new GLib.MainContext();
+    const cancellable = new Gio.Cancellable();
+    let answer: Gio.AsyncResult | undefined;
+    let timedOut = false;
+    let timer: GLib.Source | undefined;
+    context.push_thread_default();
+    try {
+        if (timeoutMs > 0) {
+            timer = GLib.timeout_source_new(timeoutMs);
+            timer.set_callback(() => {
+                timedOut = true;
+                cancellable.cancel();
+                return GLib.SOURCE_REMOVE;
+            });
+            timer.attach(context);
+        }
+        start(cancellable, (_source, result) => {
+            answer = result;
+        });
+        while (answer === undefined) context.iteration(true);
+    } finally {
+        timer?.destroy();
+        context.pop_thread_default();
+    }
+    try {
+        return finish(answer);
+    } catch (error) {
+        if (timedOut) return undefined;
+        throw error;
+    }
 }
 
 /**
@@ -43,53 +91,89 @@ export interface ProgramOptions {
  * questions with one.
  */
 export function runProgram(argv: readonly string[], options: ProgramOptions = {}): ProgramResult {
+    const failure = (stderr: string): ProgramResult => ({ ok: false, status: -1, stdout: '', stderr });
     const [program, ...args] = argv;
-    if (program === undefined) {
-        return { ok: false, status: -1, stdout: '', stderr: 'no program to run' };
-    }
-    const flags =
-        Gio.SubprocessFlags.STDOUT_PIPE |
-        Gio.SubprocessFlags.STDERR_PIPE |
-        (options.stdin !== undefined ? Gio.SubprocessFlags.STDIN_PIPE : Gio.SubprocessFlags.NONE);
-    const launcher = new Gio.SubprocessLauncher({ flags });
+    if (program === undefined) return failure('no program to run');
+    const launcher = new Gio.SubprocessLauncher({
+        flags:
+            Gio.SubprocessFlags.STDERR_PIPE |
+            (options.stdoutPath === undefined ? Gio.SubprocessFlags.STDOUT_PIPE : 0) |
+            (options.stdin === undefined ? 0 : Gio.SubprocessFlags.STDIN_PIPE),
+    });
     if (options.cwd !== undefined) launcher.set_cwd(options.cwd);
+    if (options.stdinPath !== undefined) launcher.set_stdin_file_path(options.stdinPath);
 
     let subprocess: Gio.Subprocess;
     try {
+        if (options.stdoutPath !== undefined) {
+            // GLib opens the file without truncating it, and creates it readable by others.
+            closeSync(openSync(options.stdoutPath, 'w', 0o600));
+            launcher.set_stdout_file_path(options.stdoutPath);
+        }
         subprocess = launcher.spawnv([program, ...args]);
     } catch (error) {
-        return {
-            ok: false,
-            status: -1,
-            stdout: '',
-            stderr: error instanceof Error ? error.message : String(error),
-        };
+        return failure(error instanceof Error ? error.message : String(error));
     }
 
+    const { stdin } = options;
+    const input = typeof stdin === 'string' ? new TextEncoder().encode(stdin) : stdin;
     const timeoutMs = options.timeoutMs ?? 30_000;
-    const cancellable = new Gio.Cancellable();
-    let sourceId = 0;
-    if (timeoutMs > 0) {
-        sourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, timeoutMs, () => {
-            cancellable.cancel();
-            subprocess.force_exit();
-            return false;
-        });
-    }
-    try {
-        const [ok, stdout, stderr] = subprocess.communicate_utf8(options.stdin ?? null, cancellable);
-        return {
-            ok: ok && subprocess.get_successful(),
-            status: subprocess.get_exit_status(),
-            stdout,
-            stderr,
-        };
-    } catch {
+    const output = waitFor(
+        timeoutMs,
+        (cancellable, done) =>
+            subprocess.communicate_async(
+                input === undefined ? null : new GLib.Bytes(input),
+                cancellable,
+                done as Gio.AsyncReadyCallback<Gio.Subprocess>,
+            ),
+        (result) => subprocess.communicate_finish(result),
+    );
+    if (output === undefined) {
+        subprocess.force_exit();
         subprocess.wait(null);
-        return { ok: false, status: -1, stdout: '', stderr: `timed out after ${timeoutMs} ms` };
-    } finally {
-        if (sourceId !== 0) GLib.source_remove(sourceId);
+        return failure(`timed out after ${timeoutMs} ms`);
     }
+    const [, stdout, stderr] = output;
+    return {
+        ok: subprocess.get_successful(),
+        status: subprocess.get_if_exited() ? subprocess.get_exit_status() : -1,
+        stdout: decode(stdout),
+        stderr: decode(stderr),
+    };
+}
+
+/** A program that holds something for as long as its stdin is open. */
+export interface HeldProgram {
+    /** The first line it printed; empty when it ended without one. */
+    readonly firstLine: string;
+    /** Closes its stdin and waits for it to end; one that does not is killed. */
+    release(): void;
+}
+
+/** Starts a program that prints a line once it holds what it was asked for. */
+export function holdProgram(argv: readonly string[]): HeldProgram {
+    const child = Gio.Subprocess.new(
+        [...argv],
+        Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE,
+    );
+    const output = new Gio.DataInputStream({ base_stream: child.get_stdout_pipe() as Gio.InputStream });
+    return {
+        firstLine: output.read_line_utf8(null)[0] ?? '',
+        release(): void {
+            try {
+                child.get_stdin_pipe()?.close(null);
+            } catch {
+                // It ended first and took the pipe with it.
+            }
+            const ended = waitFor(
+                15_000,
+                (cancellable, done) =>
+                    child.wait_async(cancellable, done as Gio.AsyncReadyCallback<Gio.Subprocess>),
+                (result) => child.wait_finish(result),
+            );
+            if (ended === undefined) child.force_exit();
+        },
+    };
 }
 
 /** The path of a program on the PATH, or `undefined`. */

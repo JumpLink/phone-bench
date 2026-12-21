@@ -2,7 +2,16 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 import GLib from 'gi://GLib';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    statSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,7 +20,7 @@ import { LeaseBusy } from '@phone-bench/core';
 import { finishJob, jobStatus as anyJobStatus, pidAlive, runningJobs, startJob } from './jobs.js';
 import type { JobRecord } from './jobs.js';
 import { deviceLease, leaseHolder } from './lease.js';
-import { runProgram } from './program.js';
+import { holdProgram, runProgram } from './program.js';
 import { listUsb } from './sysfs-usb.js';
 
 /** Runs `fn` in a fresh directory that is also $XDG_RUNTIME_DIR. */
@@ -110,6 +119,50 @@ export default async () => {
                 expect(jobStatus(root, first.job).error).toBe('no card');
                 expect(() => jobStatus(root, '../x')).toThrow();
                 expect(pidAlive(-1)).toBe(false);
+            });
+        });
+    });
+
+    await describe('a program', async () => {
+        await it('gets its input from bytes or a file and writes into a private file', async () => {
+            await inDirectory((directory) => {
+                const input = join(directory, 'in');
+                const output = join(directory, 'out');
+                writeFileSync(input, 'from a file');
+
+                expect(runProgram(['cat'], { stdin: 'text' }).stdout).toBe('text');
+                expect(runProgram(['cat'], { stdin: Uint8Array.of(0x41, 0xff) }).stdout).toBe('A\ufffd');
+                runProgram(['echo', 'a longer text from before'], { stdoutPath: output });
+                const result = runProgram(['cat'], { stdinPath: input, stdoutPath: output });
+                expect([result.ok, result.stdout]).toStrictEqual([true, '']);
+                expect(readFileSync(output, 'utf8')).toBe('from a file');
+                expect(statSync(output).mode & 0o777).toBe(0o600);
+            });
+        });
+
+        await it('reports its exit code, a signal and a program that does not exist', async () => {
+            const script = (text: string) => runProgram(['sh', '-c', text]);
+            expect([script('echo x >&2; exit 3').status, script('kill -9 $$').status]).toStrictEqual([3, -1]);
+            expect(script('echo x >&2').stderr).toBe('x\n');
+            expect(runProgram(['phone-bench-no-such-program']).status).toBe(-1);
+        });
+
+        await it('is killed after its timeout, also when a child of it holds the output', async () => {
+            const start = Date.now();
+            const result = runProgram(['sh', '-c', 'sleep 5; true'], { timeoutMs: 200 });
+            expect(result.stderr).toBe('timed out after 200 ms');
+            expect(Date.now() - start < 3000).toBe(true);
+        });
+
+        await it('can hold something until it is released', async () => {
+            await inDirectory((directory) => {
+                const mark = join(directory, 'released');
+                const held = holdProgram(['sh', '-c', 'echo held; cat; touch "$0"', mark]);
+                expect(held.firstLine).toBe('held');
+                expect(existsSync(mark)).toBe(false);
+                held.release();
+                expect(existsSync(mark)).toBe(true);
+                expect(holdProgram(['false']).firstLine).toBe('');
             });
         });
     });

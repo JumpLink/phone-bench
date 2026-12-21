@@ -34,19 +34,14 @@ export {
     DEFAULT_PRODUCT,
     LEASE_ID,
     XiaomiDeviceError,
-    fastbootSerials,
     findDevice,
-    getvar,
-    lines,
     readDeviceToken,
-    realFastboot,
     stageAndUnlock,
     status as phoneStatus,
     statusRecord,
     truthy,
-    value,
 } from './fastboot.js';
-export type { Fastboot, XiaomiStatus } from './fastboot.js';
+export type { XiaomiStatus } from './fastboot.js';
 
 export {
     KEYRING_SERVICE,

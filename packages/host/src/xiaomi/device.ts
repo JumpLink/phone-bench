@@ -51,16 +51,15 @@ import {
     DEFAULT_PRODUCT,
     LEASE_ID,
     XiaomiDeviceError,
-    fastbootSerials,
     findDevice,
-    getvar,
     readDeviceToken,
-    realFastboot,
     stageAndUnlock,
     status as phoneStatus,
     truthy,
 } from './fastboot.js';
-import type { Fastboot, XiaomiStatus } from './fastboot.js';
+import type { XiaomiStatus } from './fastboot.js';
+import { getvar, realFastboot } from '../fastboot.js';
+import type { Fastboot } from '../fastboot.js';
 import { KEYRING_SERVICE, keyringClear, keyringCredentials, keyringStore } from './keyring.js';
 import { deviceLease } from '../lease.js';
 import type { Lease } from '../lease.js';
@@ -592,8 +591,6 @@ export function status(serial?: string, product?: string, fastboot: Fastboot = r
 export function attached(serials: readonly string[]): string {
     return serials.length === 0 ? 'none' : serials.join(', ');
 }
-
-export { fastbootSerials };
 
 /** The service for the account's phone binding: `passportapi`. */
 async function bindService(httpFactory: HttpFactory): Promise<PassportApi> {
