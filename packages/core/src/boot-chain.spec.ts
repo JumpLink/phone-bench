@@ -719,7 +719,7 @@ export default async () => {
                     { ...IMAGES, ibssDfu: new Uint8Array(3) },
                     {
                         ...host(device),
-                        verifyPayload(payload: Uint8Array, pin: { bytes: 10; sha256: 'x'; fileName: 'x' }) {
+                        verifyPayload() {
                             throw new AppleDfuError('the payload does not match its pin');
                         },
                     },

@@ -17,7 +17,7 @@
 
 import { base64Decode, base64Encode } from './base64.js';
 import { aesCbcDecrypt, aesCbcEncrypt } from './aes.js';
-import { concatBytes, fromUtf8, hex, hmacSha1, sha1, utf8 } from './digest.js';
+import { fromUtf8, hex, hmacSha1, sha1, utf8 } from './digest.js';
 import { XiaomiError } from './errors.js';
 
 /** The prefix the account server puts in front of its JSON. */
@@ -94,7 +94,8 @@ export function encryptValue(value: string, key: Uint8Array): string {
  *
  * The separators are `", "` and `": "`, and non-ASCII characters become
  * `\uXXXX` escapes. The captured MiUnlockTool vector was made with that
- * serialiser, so this one has to agree with it byte for byte.
+ * serialiser, so this one has to agree with it byte for byte. One gap: a
+ * whole float prints as `1`, where Python prints `1.0`; no request carries one.
  */
 export function pythonJson(value: unknown): string {
     if (value === null) return 'null';
@@ -127,7 +128,7 @@ function pythonString(text: string): string {
         else if (character === '\b') out += '\\b';
         else if (character === '\f') out += '\\f';
         else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`;
-        else if (code < 0x7f) out += character;
+        else if (code < 0x80) out += character;
         else if (code <= 0xffff) out += `\\u${code.toString(16).padStart(4, '0')}`;
         else {
             const shifted = code - 0x10000;
@@ -181,7 +182,7 @@ export function decodeResponse(text: string, ssecurity: string): Record<string, 
     try {
         const inner = base64Decode(fromUtf8(aesCbcDecrypt(base64Decode(text.trim()), key)));
         answer = JSON.parse(fromUtf8(inner));
-    } catch (error) {
+    } catch {
         throw new XiaomiError("the unlock server's answer could not be read");
     }
     if (answer === null || typeof answer !== 'object' || Array.isArray(answer) || !('code' in answer)) {

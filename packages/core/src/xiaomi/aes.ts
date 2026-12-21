@@ -111,7 +111,7 @@ function encryptBlock(block: Uint8Array, keys: number[][]): Uint8Array {
 function decryptBlock(block: Uint8Array, keys: number[][]): Uint8Array {
     let state = add(Array.from(block), keys[keys.length - 1] as number[]);
     for (let r = keys.length - 2; r >= 0; r -= 1) {
-        const shifted = new Array<number>(16).fill(0);
+        const shifted = Array.from({ length: 16 }, () => 0);
         for (let c = 0; c < 4; c += 1) {
             for (let row = 0; row < 4; row += 1) {
                 shifted[4 * ((c + row) % 4) + row] = state[4 * c + row] as number;

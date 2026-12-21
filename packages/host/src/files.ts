@@ -32,7 +32,7 @@ export function readPinned(path: string, pin: Pin, what: string): Uint8Array<Arr
     let data: Uint8Array;
     try {
         data = readFileSync(path);
-    } catch (error) {
+    } catch {
         throw new PayloadError(`${what} is missing at ${path}; run 'phone-bench apple-fetch' first`);
     }
     const bytes = Uint8Array.from(data);

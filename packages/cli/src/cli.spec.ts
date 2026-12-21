@@ -18,7 +18,7 @@ import {
     shatterPlan,
     usbId,
 } from './apple-plan.js';
-import { deviceJson, formatDevice, formatFetches, formatPlan, formatSteps } from './report.js';
+import { deviceJson, formatFetches, formatPlan, formatSteps } from './report.js';
 
 import { parseDfuSerial } from '@phone-bench/core';
 import type { DfuDevice } from '@phone-bench/core';

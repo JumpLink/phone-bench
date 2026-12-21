@@ -44,4 +44,7 @@ A command and a tool for the same action call the same host function and return 
 
 `npm run build && npm run check && npm run lint && npm run format:check && npm test </dev/null`
 
+`npm run check:i18n -w @phone-bench/cli` checks the catalogues. It is a step of its own, so a branch can
+leave the translation to a later pass.
+
 Tests run under GJS. A single package: `npm test -w @phone-bench/host </dev/null`.

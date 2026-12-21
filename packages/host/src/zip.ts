@@ -44,7 +44,7 @@ export async function zipMember(read: RangeReader, total: number, member: string
     // archive carries a comment. The comment's length is in the record, so
     // the record may start earlier.
     const tail = await read(Math.max(0, total - 22 - 0xffff), total - 1);
-    const eocd = findEocd(tail, total);
+    const eocd = findEocd(tail);
     if (eocd === undefined) {
         throw new ArchiveError('the archive has no plain ZIP directory at its end');
     }
@@ -117,7 +117,7 @@ interface Eocd {
  * the comment's length is in the record — so the search walks BACKWARD
  * from the end until the signature appears.
  */
-function findEocd(tail: Uint8Array, total: number): Eocd | undefined {
+function findEocd(tail: Uint8Array): Eocd | undefined {
     const view = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
     for (let offset = tail.length - 22; offset >= 0; offset--) {
         if (view.getUint32(offset, true) !== EOCD_SIGNATURE) continue;

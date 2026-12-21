@@ -31,33 +31,16 @@ import {
     Http,
     PassportApi,
     PassportCaptcha,
-    PassportError,
-    PassportIdentity,
     SecondStepRequired,
     UnlockApi,
     Verification,
-    bindPendingPath,
-    deletePending,
-    loadBindPending,
     loadPending,
     openService,
     passwordLogin,
-    saveBindPending,
-    savePending,
 } from './xiaomi/index.js';
-import type { HttpLike, ServiceSession, XiaomiSession } from './xiaomi/index.js';
+import type { HttpLike, ServiceSession, XiaomiSession, PassportError } from './xiaomi/index.js';
 import { loadSession, saveSession, sessionPath } from './xiaomi/index.js';
-import {
-    bindPhoneSend,
-    bindPhoneVerify,
-    credentials,
-    defaultContext,
-    loginSendCode,
-    loginVerify,
-    status as phoneStatus,
-    unlock,
-    unlockCheck,
-} from './xiaomi/index.js';
+import { loginSendCode, loginVerify, status as phoneStatus, unlock, unlockCheck } from './xiaomi/index.js';
 import type { DeviceContext, Fastboot, UnlockApiLike } from './xiaomi/index.js';
 import { writePrivate } from './private-files.js';
 import type { ProgramResult } from './program.js';

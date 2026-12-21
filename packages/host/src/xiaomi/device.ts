@@ -658,10 +658,10 @@ export async function bindPhoneSend(
             captcha_url: error.url ?? null,
             next: picture
                 ? `the picture check (from /pass/getCode?icodeType=antispam) is enough: a person reads the ` +
-                  `image and answers with \`xiaomi bind-phone --send-code --phone ${cleaned} --captcha TEXT\` ` +
+                  `image and answers with \`xiaomi bind-phone --send-code --phone NUMBER --captcha TEXT\` ` +
                   'within ten minutes; the answer is case-sensitive'
                 : `the picture check (from /pass/getCode?icodeType=antispam) is enough: a person reads the ` +
-                  `image and answers with \`xiaomi bind-phone --send-code --phone ${cleaned} --captcha TEXT\`; ` +
+                  `image and answers with \`xiaomi bind-phone --send-code --phone NUMBER --captcha TEXT\`; ` +
                   "the answer is case-sensitive. Only as a fallback: --vtoken with the result of Xiaomi's " +
                   "slider check (it can only come from the app's captcha SDK)",
         };

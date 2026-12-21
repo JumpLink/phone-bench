@@ -180,7 +180,7 @@ export class Verification {
         if (!onAccountHost(notificationUrl)) {
             // The jar holds the login cookies; they go to account.xiaomi.com only.
             throw new XiaomiError(
-                `the second step points to ${notificationUrl.replace(/^[a-z]+:\/\/[^/]*/i, '') || '?'}, not account.xiaomi.com`,
+                `the second step points to ${/^[a-z]+:\/\/([^/?#]*)/i.exec(notificationUrl)?.[1]?.replace(/^.*@/, '') || '?'}, not account.xiaomi.com`,
             );
         }
         this.http = http;

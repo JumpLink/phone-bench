@@ -84,10 +84,10 @@ export default async () => {
             (await server.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }))) as Answer;
 
         await it('lists the writing tools only when they are allowed', async () => {
-            const names = async (allow: boolean) =>
-                (
-                    (await ask(new McpServer(tools, allow), 'tools/list')).result?.tools as { name: string }[]
-                ).map((tool) => tool.name);
+            const names = async (allow: boolean) => {
+                const { result } = await ask(new McpServer(tools, allow), 'tools/list');
+                return (result as { tools: { name: string }[] }).tools.map((tool) => tool.name);
+            };
             expect(await names(false)).toStrictEqual(['look']);
             expect(await names(true)).toStrictEqual(['look', 'wipe']);
             expect((await ask(new McpServer(tools, false), 'tools/call', { name: 'wipe' })).error?.code).toBe(

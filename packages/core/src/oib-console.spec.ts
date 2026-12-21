@@ -66,7 +66,7 @@ class MockOibDevice implements OibDevice {
 
     async transferIn(
         endpointNumber: number,
-        length: number,
+        _length: number,
     ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
         const data = this.incoming.shift() ?? new Uint8Array(0);
         this.transfers.push({

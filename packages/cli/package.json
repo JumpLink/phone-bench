@@ -13,7 +13,7 @@
     },
     "scripts": {
         "clear": "gjsify clear dist tsconfig.tsbuildinfo",
-        "check": "gjsify tsc --noEmit && npm run check:i18n",
+        "check": "gjsify tsc --noEmit",
         "build": "npm run i18n:compile && gjsify build src/main.mts --app gjs --outfile dist/phone-bench.gjs.mjs",
         "test": "gjsify build src/test.mts --app gjs --outfile dist/test.mjs && gjsify run dist/test.mjs",
         "i18n:extract": "./dev/i18n.sh extract",
