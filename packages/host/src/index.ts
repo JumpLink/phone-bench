@@ -152,6 +152,11 @@ export * from './linux/index.js';
 
 export { fastbootSerials, getvar, lines, realFastboot, value } from './fastboot.js';
 export type { Fastboot } from './fastboot.js';
+
+// The Switch RCM side: RCM injection over WebUSB, the SD card through UDisks,
+// and the background copy and root-install jobs.
+export * from './switch/index.js';
+
 export { deviceLease, leaseHolder, withLease } from './lease.js';
 export type { Lease } from './lease.js';
 export { holdProgram, programPath, runProgram } from './program.js';
