@@ -33,7 +33,7 @@ import type { JobRecord } from './jobs.js';
 import { rekeyKeyring } from './linux/keyring.js';
 import { Phone } from './linux/phone.js';
 import type { PhoneOptions, Runner } from './linux/phone.js';
-import { restoreSnapshot } from './linux/restore.js';
+import { restoreConfirmationOf, restoreSnapshot } from './linux/restore.js';
 import type { RestoreOptions } from './linux/restore.js';
 import { linuxParams, linuxWorker, packageDownloader, runLinux, startLinuxJob } from './linux/run.js';
 import type { LinuxRequest, LinuxSeams } from './linux/run.js';
@@ -1000,14 +1000,65 @@ async function tests(): Promise<void> {
             });
         });
 
+        await it('restores only with the confirmation its dry run returned, before touching the phone', async () => {
+            await inDirectory(async (directory) => {
+                const path = makeSnapshot(directory);
+                const request = {
+                    ...host,
+                    action: 'restore',
+                    path,
+                    sudo_password_file: passwordFile(directory),
+                } as const;
+                const plan = await runLinux(linuxParams({ ...request, dry_run: true }));
+                expect(/^RESTORE fajita [0-9a-f]{12}$/.test(String(plan.confirm))).toBe(true);
+                expect(plan.confirm).toBe(restoreConfirmationOf('fajita', path));
+                expect(restoreConfirmationOf('other', path) === plan.confirm).toBe(false);
+                const fake = new FakePhone(RESTORE_ANSWERS);
+                const seams: LinuxSeams = {
+                    runner: fake.runner,
+                    holder: fake.holder,
+                    fetch: debsWithSums,
+                    lease: async (_device, _purpose, work) => work(),
+                    knownHostsDirectory: KNOWN_HOSTS_DIRECTORY,
+                };
+                for (const confirm of [
+                    undefined,
+                    '',
+                    'RESTORE fajita',
+                    restoreConfirmationOf('other', path),
+                ]) {
+                    const error = await failure(() => runLinux(linuxParams({ ...request, confirm }), seams));
+                    expect(error?.message.includes('not confirmed')).toBe(true);
+                    const jobs = join(directory, 'jobs');
+                    const refused = await failure(() =>
+                        startLinuxJob(linuxParams({ ...request, confirm }), jobs),
+                    );
+                    expect(refused?.message.includes('not confirmed')).toBe(true);
+                    expect(existsSync(jobs)).toBe(false);
+                }
+                expect(fake.argv.length).toBe(0);
+                // Another snapshot in the same place needs another confirmation.
+                writeFileSync(join(path, 'units.txt'), 'other.service\n');
+                writeManifest(path);
+                expect(restoreConfirmationOf('fajita', path) === plan.confirm).toBe(false);
+                const done = await runLinux(
+                    linuxParams({ ...request, confirm: restoreConfirmationOf('fajita', path) }),
+                    seams,
+                );
+                expect(done.dry_run).toBe(false);
+            });
+        });
+
         await it('fails as a job when the restore reports problems', async () => {
             await inDirectory(async (directory) => {
                 const fake = new FakePhone(RESTORE_ANSWERS);
+                const path = makeSnapshot(directory);
                 const params = linuxParams({
                     ...host,
                     action: 'restore',
-                    path: makeSnapshot(directory),
+                    path,
                     sudo_password_file: passwordFile(directory),
+                    confirm: restoreConfirmationOf('fajita', path),
                 });
                 const seams: LinuxSeams = {
                     runner: fake.runner,

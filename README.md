@@ -96,6 +96,9 @@ phone-bench linux-keyring  --host user@phone.local --device fajita --old-passwor
 - A snapshot is a new directory: `home.tar` (without caches, npm, user Flatpaks and the trash),
   `system.tar`, `packages.json` (each package from outside apt with its source), `flatpaks.json`,
   `units.txt`, `counts.txt`, `snapshot.json` and `MANIFEST.sha256`. It holds private data.
+- A restore must be confirmed with `RESTORE <device> <manifest id>`: `--dry-run` (MCP: `dry_run`)
+  prints it, and the real run takes it as `--confirm` (MCP: `confirm`) or asks for it at a terminal.
+  Another snapshot or another phone needs another confirmation.
 - A restore checks the manifest, keeps the phone awake, puts the files, packages, Flatpaks and user
   units back and compares the file counts. `login.keyring` lands as `atollrestored.keyring`.
 - `linux-keyring` gives that copy the new password through the running keyring daemon, then replaces

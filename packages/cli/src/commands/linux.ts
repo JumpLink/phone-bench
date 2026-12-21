@@ -2,9 +2,9 @@
 
 import type { CommandModule } from 'yargs';
 
-import { _, fmt } from '@phone-bench/core';
+import { UsageError, _, fmt } from '@phone-bench/core';
 import type { CountRow } from '@phone-bench/core';
-import { linuxParams, runLinux } from '@phone-bench/host';
+import { isInteractive, linuxParams, readLine, restoreConfirmationOf, runLinux } from '@phone-bench/host';
 import type { LinuxRecord, LinuxRequest } from '@phone-bench/host';
 
 import { command, emit, jsonOption } from '../command.js';
@@ -19,16 +19,50 @@ function countLine({ name, before, after, ok }: CountRow): string {
 export function linuxText(record: LinuxRecord): string {
     if (record.dry_run) {
         const steps = (record.plan ?? []).map((step) => `  - ${step}`);
-        return [fmt(_('Plan for {action}:'), { action: record.action }), ...steps].join('\n');
+        const confirm =
+            typeof record.confirm === 'string'
+                ? [fmt(_('Confirmation: {confirm}'), { confirm: record.confirm })]
+                : [];
+        return [fmt(_('Plan for {action}:'), { action: record.action }), ...steps, ...confirm].join('\n');
     }
     const { compare, ...rest } = record;
     const rows = (compare as { rows: readonly CountRow[] } | undefined)?.rows ?? [];
     return [JSON.stringify(rest, null, 2), ...rows.map(countLine)].join('\n');
 }
 
+/**
+ * The confirmation of a restore: `--confirm`, else typed at a terminal after
+ * the plan. Without either the restore does not start.
+ */
+function confirmRestore(request: LinuxRequest): string {
+    if (request.confirm !== undefined) return request.confirm;
+    const device = request.device ?? '';
+    const phrase = restoreConfirmationOf(device, request.path ?? '');
+    if (!isInteractive()) {
+        throw new UsageError(
+            _(
+                'a restore must be confirmed: pass --confirm with the text its --dry-run prints, or run it at a terminal',
+            ),
+        );
+    }
+    console.log(
+        fmt(
+            _(
+                "This restores {path} onto {device}: it overwrites files, host keys and packages on the phone.\nType exactly '{phrase}' to go on, anything else aborts.",
+            ),
+            { path: request.path ?? '', device, phrase },
+        ),
+    );
+    return readLine('> ').trim();
+}
+
 async function run(request: LinuxRequest, json: boolean): Promise<number> {
     const say = json ? undefined : (text: string): void => console.log(text);
-    const record = await runLinux(linuxParams(request), { say });
+    const confirmed =
+        request.action === 'restore' && !request.dry_run
+            ? { ...request, confirm: confirmRestore(request) }
+            : request;
+    const record = await runLinux(linuxParams(confirmed), { say });
     emit(record, json, linuxText);
     return record.ok === false ? EXIT.readOnly : EXIT.ok;
 }
@@ -114,6 +148,10 @@ export const linuxCommands: readonly CommandModule[] = [
                 default: true,
                 describe: _('check MANIFEST.sha256 first; --no-verify skips it'),
             },
+            confirm: {
+                type: 'string',
+                describe: _('the confirmation --dry-run prints; without it the restore asks at a terminal'),
+            },
             'allow-unverified-packages': {
                 type: 'boolean',
                 default: false,
@@ -128,6 +166,7 @@ export const linuxCommands: readonly CommandModule[] = [
                     path: args.path,
                     no_verify: !args.verify,
                     allow_unverified_packages: args.allowUnverifiedPackages || undefined,
+                    confirm: args.confirm,
                 },
                 args.json,
             ),

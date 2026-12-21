@@ -49,6 +49,7 @@ function params(action: LinuxAction, args: Record<string, unknown>): LinuxParams
         dry_run: args.dry_run === true || undefined,
         no_verify: args.no_verify === true || undefined,
         sources_file: optionalText(args.sources_file),
+        confirm: optionalText(args.confirm),
         accept_new_host_key: accept || undefined,
         host_key_fingerprint: accept ? host_key_fingerprint : undefined,
         // An agent never trusts a host key on first use: a person reads it on the phone.
@@ -77,7 +78,7 @@ export const linuxTools: readonly Tool[] = [
     {
         name: 'linux_restore',
         description:
-            'Restore a linux_snapshot onto a freshly installed phone, as a background job (follow it with sd_job): manifest check, home and system files under a sleep inhibitor, apt packages, outside-apt packages from their recorded source (installed only when a pinned or published SHA-256 matches, over https unless pinned; an entry in sources_file wins over the recorded source), Flatpaks, user units, then the counts compared with the snapshot. The host keys the snapshot puts back are added to known_hosts. A freshly installed phone shows a new host key: its owner writes the new host_key_fingerprint into linux-phones.json, then pass accept_new_host_key. Log out and in afterwards, then run linux_keyring.',
+            'OVERWRITES FILES, HOST KEYS AND PACKAGES ON THE PHONE. Run it with dry_run first: that returns the plan and a confirm text, which the real run needs. Restore a linux_snapshot onto a freshly installed phone, as a background job (follow it with sd_job): manifest check, home and system files under a sleep inhibitor, apt packages, outside-apt packages from their recorded source (installed only when a pinned or published SHA-256 matches, over https unless pinned; an entry in sources_file wins over the recorded source), Flatpaks, user units, then the counts compared with the snapshot. The host keys the snapshot puts back are added to known_hosts. A freshly installed phone shows a new host key: its owner writes the new host_key_fingerprint into linux-phones.json, then pass accept_new_host_key. Log out and in afterwards, then run linux_keyring.',
         inputSchema: schema(
             {
                 device: PHONE.device,
@@ -86,6 +87,11 @@ export const linuxTools: readonly Tool[] = [
                 accept_new_host_key: PHONE.accept_new_host_key,
                 dry_run: PHONE.dry_run,
                 no_verify: { type: 'boolean', description: 'skip the manifest check' },
+                confirm: {
+                    type: 'string',
+                    description:
+                        'required unless dry_run: the confirm text a dry run of this snapshot onto this device returned',
+                },
             },
             ['device', 'path'],
         ),

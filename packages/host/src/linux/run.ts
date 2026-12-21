@@ -14,7 +14,12 @@ import { withLease } from '../lease.js';
 import { planKeyring, rekeyKeyring } from './keyring.js';
 import { Phone } from './phone.js';
 import type { Holder, Runner, Say } from './phone.js';
-import { planRestore, restoreSnapshot } from './restore.js';
+import {
+    planRestore,
+    requireRestoreConfirmation,
+    restoreConfirmationOf,
+    restoreSnapshot,
+} from './restore.js';
 import { planSnapshot, takeSnapshot } from './snapshot.js';
 
 /** The `worker` of a job that runs `linuxWorker`. */
@@ -41,6 +46,8 @@ export interface LinuxParams {
     readonly host_key_fingerprint?: string;
     /** Trust no host key on first contact; the MCP tools set it. */
     readonly strict_host_key?: boolean;
+    /** A restore: the `confirm` text of its dry run. */
+    readonly confirm?: string;
 }
 
 /** The parameters as a caller gives them, before the check. */
@@ -171,7 +178,11 @@ export const downloadBytes: FetchBytes = packageDownloader();
 export async function runLinux(params: LinuxParams, seams: LinuxSeams = {}): Promise<LinuxRecord> {
     const { action, path = '' } = params;
     const plan = planOf(params);
-    if (params.dry_run) return { action, dry_run: true, plan };
+    if (params.dry_run) {
+        if (action !== 'restore') return { action, dry_run: true, plan };
+        return { action, dry_run: true, plan, confirm: restoreConfirmationOf(params.device, path) };
+    }
+    if (action === 'restore') requireRestoreConfirmation(params.device, path, params.confirm);
     const { lease = withLease, fetch = downloadBytes } = seams;
     const phone = new Phone({
         ...seams,
@@ -206,6 +217,9 @@ export async function startLinuxJob(
     spawn?: SpawnWorker,
 ): Promise<object> {
     if (params.dry_run) return runLinux(params);
+    // Refused before the job starts, so the caller hears it at once.
+    if (params.action === 'restore')
+        requireRestoreConfirmation(params.device, params.path ?? '', params.confirm);
     const label = `linux-${params.action}`;
     const { device, path = '' } = params;
     const spec = { worker: LINUX_WORKER, direction: label, device, source: path, dest: path, params };

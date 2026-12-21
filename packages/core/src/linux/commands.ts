@@ -229,3 +229,11 @@ export function flatpakInstallation(installation: string): string {
     if (installation === 'system' || installation === 'user') return `--${installation}`;
     return shellQuote(`--installation=${installation}`);
 }
+
+/**
+ * The text a restore must be confirmed with: the device and the start of the
+ * SHA-256 of the snapshot's manifest. Its dry run shows it, so a caller has
+ * to read the plan of exactly this snapshot onto exactly this phone first.
+ */
+export const restoreConfirmation = (device: string, manifest: Uint8Array): string =>
+    `RESTORE ${device} ${sha256Hex(manifest).slice(0, 12)}`;

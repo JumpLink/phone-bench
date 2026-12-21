@@ -26,6 +26,7 @@ export {
     isHostKeyRefusal,
     isSshHost,
     knownHostsLines,
+    restoreConfirmation,
     sshArgv,
     sudoCommand,
 } from './commands.js';

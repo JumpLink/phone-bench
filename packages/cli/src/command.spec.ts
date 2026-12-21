@@ -73,6 +73,14 @@ export default async () => {
                 '/s',
             ])) as Record<string, unknown>;
             expect(loose.allowUnverifiedPackages).toBe(true);
+            const confirmed = (await parse([
+                'linux-restore',
+                ...phone,
+                '--confirm',
+                'RESTORE fajita 0',
+                '/s',
+            ])) as Record<string, unknown>;
+            expect(confirmed.confirm).toBe('RESTORE fajita 0');
             expect((await parse(['linux-snapshot', '/s'])) instanceof Error).toBe(true);
             expect((await parse(['linux-snapshot', ...phone])) instanceof Error).toBe(true);
             expect((await parse(['linux-keyring', ...phone])) instanceof Error).toBe(true);
@@ -86,6 +94,13 @@ export default async () => {
                 linuxParams({ action: 'snapshot', host: 'u@h', device: 'd', path: '/s', dry_run: true }),
             );
             expect(linuxText(plan).endsWith('\n  - MANIFEST.sha256 over every file')).toBe(true);
+            const restorePlan = {
+                action: 'restore',
+                dry_run: true,
+                plan: ['x'],
+                confirm: 'RESTORE d abc',
+            } as const;
+            expect(linuxText(restorePlan).endsWith('\nConfirmation: RESTORE d abc')).toBe(true);
             const rows = [{ name: 'keyrings', before: 2, after: null, ok: false }];
             const text = linuxText({ action: 'restore', dry_run: false, ok: false, compare: { rows } });
             expect(text.split('\n').at(-1)).toBe('keyrings                2        - SHORT');
@@ -238,6 +253,17 @@ export default async () => {
                 const plan = (await ask(request)) as { dry_run: boolean; plan: string[] };
                 expect(plan.dry_run && plan.plan.length > 0).toBe(true);
                 expect(String(await ask({ ...request, device: 'other' })).includes('not in')).toBe(true);
+                // A restore needs the confirm text of its dry run; without it no job starts.
+                const restore = linux.find((tool) => tool.name === 'linux_restore') as Tool;
+                const restoreRequest = { device: 'fajita', path: directory };
+                let refused: unknown;
+                try {
+                    await restore.handler(restoreRequest);
+                } catch (error) {
+                    refused = error;
+                }
+                expect(String(refused).includes('not confirmed')).toBe(true);
+                expect(restore.inputSchema.required).toStrictEqual(['device', 'path']);
                 // Accepting a new key needs the fingerprint from the owner's file, not from the caller.
                 const accept = { ...request, accept_new_host_key: true };
                 const fingerprint = 'SHA256:MSM5K1jQ3HJ4grfxjaRGr1o40qL2ds3+roJdIUJMTlQ';

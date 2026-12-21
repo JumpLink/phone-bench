@@ -4,7 +4,7 @@
 // problem is collected and reported at the end: a person fixes three packages
 // by hand, but does not want to unpack the home directory again.
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,6 +23,7 @@ import {
     homeUntarCommand,
     parseCounts,
     parsePolicy,
+    restoreConfirmation,
     sha256Hex,
     shellQuote,
     sourceOf,
@@ -71,6 +72,23 @@ export interface RestoreRecord {
     readonly problems: readonly string[];
     readonly ok: boolean;
     readonly next: string;
+}
+
+/** The confirmation of a restore of the snapshot in `path` onto `device`. */
+export function restoreConfirmationOf(device: string, path: string): string {
+    const manifest = join(path, 'MANIFEST.sha256');
+    return restoreConfirmation(device, existsSync(manifest) ? readFileSync(manifest) : new Uint8Array());
+}
+
+/** Refuses a restore whose confirmation is not the one its dry run showed. */
+export function requireRestoreConfirmation(device: string, path: string, confirm: string | undefined): void {
+    if (confirm !== restoreConfirmationOf(device, path)) {
+        throw new BackupError(
+            _(
+                'not confirmed: a restore overwrites files, host keys and packages on the phone; run it as a dry run first and pass the confirm text it returns',
+            ),
+        );
+    }
 }
 
 /** The steps, for a dry run. Reads the snapshot, not the phone. */
