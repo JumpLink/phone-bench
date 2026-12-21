@@ -179,3 +179,7 @@ export * from './switch-link/index.js';
 export * from './m7/index.js';
 export * from './linux/index.js';
 export { shellQuote } from './shell.js';
+
+// The Switch RCM protocols: the RCM payload envelope and the SD card layout.
+// The host runs them against USB and UDisks.
+export * from './switch/index.js';

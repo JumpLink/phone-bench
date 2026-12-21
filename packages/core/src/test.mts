@@ -9,6 +9,7 @@ import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
+import testSuiteSwitch from './switch.spec.js';
 import testSuiteSwitchLink from './switch-link.spec.js';
 import testSuiteWebcam from './webcam.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
@@ -23,6 +24,7 @@ run({
     testSuiteM7,
     testSuiteOibConsole,
     testSuiteSphaira,
+    testSuiteSwitch,
     testSuiteSwitchLink,
     testSuiteWebcam,
     testSuiteXiaomi,
