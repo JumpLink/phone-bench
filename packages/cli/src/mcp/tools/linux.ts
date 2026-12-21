@@ -82,7 +82,7 @@ export const linuxTools: readonly Tool[] = [
     {
         name: 'linux_restore',
         description:
-            'Restore a linux_snapshot onto a freshly installed phone, as a background job (follow it with sd_job): manifest check, home and system files under a sleep inhibitor, apt packages, outside-apt packages from their recorded source (SHA-256 checked when the source publishes one), Flatpaks, user units, then the counts compared with the snapshot. The host keys the snapshot puts back are added to known_hosts. A freshly installed phone shows a new host key: pass accept_new_host_key with the host_key_fingerprint a person read on the phone. Log out and in afterwards, then run linux_keyring.',
+            'Restore a linux_snapshot onto a freshly installed phone, as a background job (follow it with sd_job): manifest check, home and system files under a sleep inhibitor, apt packages, outside-apt packages from their recorded source (installed only when a pinned or published SHA-256 matches, over https unless pinned; an entry in sources_file wins over the recorded source), Flatpaks, user units, then the counts compared with the snapshot. The host keys the snapshot puts back are added to known_hosts. A freshly installed phone shows a new host key: pass accept_new_host_key with the host_key_fingerprint a person read on the phone. Log out and in afterwards, then run linux_keyring.',
         inputSchema: schema(
             {
                 host: PHONE.host,

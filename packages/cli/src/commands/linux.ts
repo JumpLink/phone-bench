@@ -114,9 +114,23 @@ export const linuxCommands: readonly CommandModule[] = [
                 default: true,
                 describe: _('check MANIFEST.sha256 first; --no-verify skips it'),
             },
+            'allow-unverified-packages': {
+                type: 'boolean',
+                default: false,
+                describe: _('install a deb from outside apt even when no checksum vouches for it'),
+            },
         },
         run: (args) =>
-            run({ ...common(args), action: 'restore', path: args.path, no_verify: !args.verify }, args.json),
+            run(
+                {
+                    ...common(args),
+                    action: 'restore',
+                    path: args.path,
+                    no_verify: !args.verify,
+                    allow_unverified_packages: args.allowUnverifiedPackages || undefined,
+                },
+                args.json,
+            ),
     }),
     command({
         name: 'linux-keyring',

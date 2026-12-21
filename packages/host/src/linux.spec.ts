@@ -34,10 +34,11 @@ import { Phone } from './linux/phone.js';
 import type { PhoneOptions, Runner } from './linux/phone.js';
 import { restoreSnapshot } from './linux/restore.js';
 import type { RestoreOptions } from './linux/restore.js';
-import { linuxParams, linuxWorker, runLinux, startLinuxJob } from './linux/run.js';
+import { linuxParams, linuxWorker, packageDownloader, runLinux, startLinuxJob } from './linux/run.js';
 import type { LinuxRequest, LinuxSeams } from './linux/run.js';
 import { takeSnapshot } from './linux/snapshot.js';
 import { SNAPSHOT_FILES, loadSnapshot, verifyManifest, writeManifest } from './linux/store.js';
+import type { HttpRequest, HttpResponse } from './http.js';
 import type { ProgramOptions, ProgramResult } from './program.js';
 
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -232,6 +233,11 @@ function makeSnapshot(
 const debsOnly: FetchBytes = async (url) => {
     if (url.endsWith('.deb')) return utf8('deb');
     throw new NotFound(url);
+};
+/** Each deb with the checksum file next to it. */
+const debsWithSums: FetchBytes = async (url) => {
+    if (url.endsWith('.deb.sha256')) return utf8(`${sha256Hex(utf8('deb'))}  x.deb\n`);
+    return debsOnly(url);
 };
 
 export default async () => {
@@ -487,8 +493,10 @@ async function tests(): Promise<void> {
         const restore = async (
             directory: string,
             {
-                fetch = debsOnly,
+                fetch = debsWithSums,
                 sources,
+                ownSources,
+                allowUnverified,
                 ...snapshot
             }: Parameters<typeof makeSnapshot>[1] & Partial<RestoreOptions> = {},
             answers: Record<string, string | ProgramResult> = RESTORE_ANSWERS,
@@ -496,7 +504,13 @@ async function tests(): Promise<void> {
             const fake = new FakePhone(answers);
             const phone = fake.connect(passwordFile(directory));
             const path = makeSnapshot(directory, snapshot);
-            return { fake, path, report: await restoreSnapshot(phone, path, { fetch, sources }) };
+            const report = await restoreSnapshot(phone, path, {
+                fetch,
+                sources,
+                ownSources,
+                allowUnverified,
+            });
+            return { fake, path, report };
         };
 
         await it('does every step', async () => {
@@ -516,10 +530,10 @@ async function tests(): Promise<void> {
                 expect(sent('flatpak install --system')).toBe(true);
                 expect(sent('systemctl --user enable')).toBe(true);
                 expect(report.outside).toStrictEqual([
-                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: false },
+                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: true },
                 ]);
                 expect(report.compare.ok).toBe(true);
-                expect(report.problems.some((problem) => problem.includes('no SHA-256'))).toBe(true);
+                expect(report.problems).toStrictEqual([]);
                 expect(fake.holds.map((hold) => hold.released)).toStrictEqual([true]);
                 expect(mode(join(path, 'counts-restored.txt'))).toBe(0o600);
                 expect(verifyManifest(path)).toStrictEqual([]);
@@ -569,6 +583,40 @@ async function tests(): Promise<void> {
                     );
                 });
             }
+        });
+
+        await it('installs no deb that no checksum vouches for, unless that is allowed', async () => {
+            await inDirectory(async (directory) => {
+                const { fake, report } = await restore(directory, { fetch: debsOnly });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('no SHA-256'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+            await inDirectory(async (directory) => {
+                const { fake, report } = await restore(directory, { fetch: debsOnly, allowUnverified: true });
+                expect(report.outside).toStrictEqual([
+                    { name: 'curlew', version: '1.2.3', status: 'installed', sha256_verified: false },
+                ]);
+                expect(report.problems.some((problem) => problem.includes('no checksum vouches'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(true);
+            });
+        });
+
+        await it('takes the pin a person passed now over the source the snapshot recorded', async () => {
+            const wrongPin = { curlew: { ...KNOWN_SOURCES.curlew, sha256: '1'.repeat(64) } };
+            await inDirectory(async (directory) => {
+                // The published checksum matches, but the person's pin does not.
+                const { fake, report } = await restore(directory, { ownSources: wrongPin });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('mismatch'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+            await inDirectory(async (directory) => {
+                const recorded = { ...KNOWN_SOURCES.curlew, sha256: '2'.repeat(64) };
+                const { fake, report } = await restore(directory, { source: recorded, ownSources: wrongPin });
+                expect(report.problems.some((problem) => problem.includes('another sha256'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
         });
 
         await it('neither restarts nor unlocks the keyring', async () => {
@@ -645,6 +693,49 @@ async function tests(): Promise<void> {
                 expect(fake.commands.at(-1)).toBe(`rm -rf ${UPLOADS}`);
                 expect(fake.holds[0]?.released).toBe(true);
             });
+        });
+    });
+
+    await describe('the download of a package', async () => {
+        const answer = (status: number, location?: string, body = ''): HttpResponse => ({
+            status,
+            headers: location === undefined ? {} : { location },
+            rawHeaders: [],
+            body: utf8(body),
+        });
+        const server = (answers: Record<string, HttpResponse>) => {
+            const asked: HttpRequest[] = [];
+            const request = async (request: HttpRequest) => {
+                asked.push(request);
+                return answers[request.url] ?? answer(404);
+            };
+            return { asked, fetch: packageDownloader(request) };
+        };
+
+        await it('follows https redirects by hand, also relative ones', async () => {
+            const { asked, fetch } = server({
+                'https://a.example/x.deb': answer(302, 'https://b.example/y/x.deb'),
+                'https://b.example/y/x.deb': answer(301, '../z.deb'),
+                'https://b.example/z.deb': answer(200, undefined, 'deb'),
+            });
+            expect(new TextDecoder().decode(await fetch('https://a.example/x.deb'))).toBe('deb');
+            expect(asked.every((request) => request.noRedirect === true)).toBe(true);
+            expect(asked.length).toBe(3);
+        });
+
+        await it('refuses a redirect from https to plain http, and endless ones', async () => {
+            const down = server({ 'https://a.example/x.deb': answer(302, 'http://evil.example/x.deb') });
+            const error = await failure(() => down.fetch('https://a.example/x.deb'));
+            expect(error?.message.includes('not https')).toBe(true);
+            expect(down.asked.length).toBe(1);
+            const loop = server({ 'https://a.example/x.deb': answer(307, '/x.deb') });
+            expect(
+                (await failure(() => loop.fetch('https://a.example/x.deb')))?.message.includes('redirects'),
+            ).toBe(true);
+            const missing = server({});
+            expect((await failure(() => missing.fetch('https://a.example/none'))) instanceof NotFound).toBe(
+                true,
+            );
         });
     });
 

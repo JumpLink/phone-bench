@@ -43,6 +43,11 @@ const UPLOAD_DIRECTORY = /^\/tmp\/phone-bench\.[A-Za-z0-9]{6,}$/;
 
 export interface RestoreOptions {
     readonly noVerify?: boolean;
+    /** Install a deb from outside apt that no checksum vouches for. */
+    readonly allowUnverified?: boolean;
+    /** The sources a person passed now; they win over the one the snapshot recorded. */
+    readonly ownSources?: PackageSources;
+    /** For a package the snapshot recorded no source for. */
     readonly sources?: PackageSources;
     readonly fetch: FetchBytes;
 }
@@ -69,7 +74,12 @@ export interface RestoreRecord {
 }
 
 /** The steps, for a dry run. Reads the snapshot, not the phone. */
-export function planRestore(device: string, path: string, noVerify = false): string[] {
+export function planRestore(
+    device: string,
+    path: string,
+    noVerify = false,
+    allowUnverified = false,
+): string[] {
     const snapshot = loadSnapshot(path);
     return [
         fmt(_('lease {device} while the phone is written'), { device }),
@@ -94,6 +104,9 @@ export function planRestore(device: string, path: string, noVerify = false): str
                     : _('no recorded source (will be reported)'),
             }),
         ),
+        allowUnverified
+            ? _('outside apt: a deb without a checksum is installed anyway (allowed)')
+            : _('outside apt: a deb is installed only when a pinned or published SHA-256 matches'),
         fmt(_('flatpak: install the {count} recorded apps the phone lacks'), {
             count: snapshot.flatpaks.length,
         }),
@@ -106,7 +119,13 @@ export function planRestore(device: string, path: string, noVerify = false): str
 export async function restoreSnapshot(
     phone: Phone,
     directory: string,
-    { noVerify = false, sources = KNOWN_SOURCES, fetch }: RestoreOptions,
+    {
+        noVerify = false,
+        allowUnverified = false,
+        ownSources = {},
+        sources = KNOWN_SOURCES,
+        fetch,
+    }: RestoreOptions,
 ): Promise<RestoreRecord> {
     const snapshot = loadSnapshot(directory);
     if (!noVerify) {
@@ -129,8 +148,28 @@ export async function restoreSnapshot(
         const apt = restoreApt(phone, snapshot, installed, problems);
         const outside: OutsideResult[] = [];
         for (const pkg of snapshot.outside) {
-            const source = pkg.source ?? sourceOf(sources, pkg.name);
-            outside.push(await restoreOutside(phone, pkg, source, installed, fetch, problems));
+            const own = sourceOf(ownSources, pkg.name);
+            const pins = new Set(
+                [own?.sha256, pkg.source?.sha256]
+                    .filter((pin) => pin !== undefined)
+                    .map((pin) => String(pin).toLowerCase()),
+            );
+            if (pins.size > 1) {
+                problems.push(
+                    fmt(
+                        _('{name}: the sources map pins another sha256 than the snapshot; nothing installed'),
+                        {
+                            name: pkg.name,
+                        },
+                    ),
+                );
+                outside.push({ name: pkg.name, version: pkg.version, status: 'failed' });
+                continue;
+            }
+            const source = own ?? pkg.source ?? sourceOf(sources, pkg.name);
+            outside.push(
+                await restoreOutside(phone, pkg, source, installed, { fetch, allowUnverified }, problems),
+            );
         }
         const flatpaks = restoreFlatpaks(phone, snapshot.flatpaks, problems);
         const units = enableUnits(phone, snapshot.units, problems);
@@ -270,7 +309,7 @@ async function restoreOutside(
     pkg: OutsidePackage,
     source: PackageSource | undefined,
     installed: ReadonlyMap<string, string>,
-    fetch: FetchBytes,
+    { fetch, allowUnverified }: { fetch: FetchBytes; allowUnverified: boolean },
     problems: string[],
 ): Promise<OutsideResult> {
     const { name, version } = pkg;
@@ -281,10 +320,10 @@ async function restoreOutside(
     }
     try {
         phone.say(fmt(_('restore: {name} from its source'), { name }));
-        const deb = await downloadDeb(source, pkg, fetch, sha256Hex);
+        const deb = await downloadDeb(source, pkg, fetch, sha256Hex, { allowUnverified });
         installDeb(phone, name, deb.data);
         if (!deb.verified) {
-            problems.push(fmt(_('{name}: installed, but its source publishes no SHA-256'), { name }));
+            problems.push(fmt(_('{name}: installed as allowed, but no checksum vouches for it'), { name }));
         }
         return { name, version, status: 'installed', sha256_verified: deb.verified };
     } catch (error) {

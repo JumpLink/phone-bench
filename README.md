@@ -88,7 +88,11 @@ phone-bench linux-keyring  --host user@phone.local --device fajita --old-passwor
   `login.keyring`. Log in on the phone first.
 - `--sources FILE` adds sources for packages from outside apt:
   `{"name": {"type": "github-release", "repo": "...", "asset": "..._{version}_{arch}.deb"}}` or
-  `{"type": "url", "url": "..."}`, each with an optional `sha256`.
+  `{"type": "url", "url": "..."}`, each with an optional `sha256`. A deb is installed only when a
+  pinned `sha256` or one the source publishes (`FILE.sha256` or `SHA256SUMS`) matches, and a plain
+  `http://` URL needs a pinned one; a redirect from https to http is refused. An entry in `--sources`
+  wins over the source the snapshot recorded. `--allow-unverified-packages` installs a deb without
+  any checksum and reports it; the MCP tools have no such switch.
 
 ## HTC One M7 (m7ul)
 

@@ -61,6 +61,14 @@ export default async () => {
                 unknown
             >;
             expect(fresh.acceptNewHostKey).toBe(true);
+            expect(restore.allowUnverifiedPackages).toBe(false);
+            const loose = (await parse([
+                'linux-restore',
+                ...phone,
+                '--allow-unverified-packages',
+                '/s',
+            ])) as Record<string, unknown>;
+            expect(loose.allowUnverifiedPackages).toBe(true);
             expect((await parse(['linux-snapshot', '/s'])) instanceof Error).toBe(true);
             expect((await parse(['linux-snapshot', ...phone])) instanceof Error).toBe(true);
             expect((await parse(['linux-keyring', ...phone])) instanceof Error).toBe(true);
@@ -174,6 +182,8 @@ export default async () => {
             // A password is only ever named by its file.
             for (const tool of own) {
                 const inputs = Object.keys(tool.inputSchema.properties as object);
+                // Only a person on the command line may install a deb no checksum vouches for.
+                expect(inputs.includes('allow_unverified_packages')).toBe(false);
                 if (tool.name.startsWith('linux_')) {
                     expect(
                         inputs.includes('accept_new_host_key') && inputs.includes('host_key_fingerprint'),

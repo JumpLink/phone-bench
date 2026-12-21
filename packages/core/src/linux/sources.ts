@@ -105,21 +105,37 @@ export async function publishedSha256(url: string, fetch: FetchBytes): Promise<s
     return undefined;
 }
 
-/** A downloaded deb; `verified` only when a SHA-256 is pinned or published. */
+/** A downloaded deb; `verified` is false only when unverified packages were allowed. */
 export interface DownloadedDeb {
     readonly data: Uint8Array;
     readonly verified: boolean;
 }
 
-/** Downloads a package's deb and checks it; a SHA-256 mismatch is an error. */
+/**
+ * Downloads a package's deb and checks it; a SHA-256 mismatch is an error.
+ *
+ * Root installs the deb, so it must be the one its source vouches for: a
+ * plain http URL needs a pinned `sha256`, and a deb without any checksum is
+ * refused unless `allowUnverified`. Python installed both and only said so.
+ */
 export async function downloadDeb(
     source: PackageSource,
     pkg: DebPackage,
     fetch: FetchBytes,
     sha256: (data: Uint8Array) => string,
+    { allowUnverified = false }: { allowUnverified?: boolean } = {},
 ): Promise<DownloadedDeb> {
     let missing = '';
+    const pinned = source.sha256 === undefined ? undefined : String(source.sha256);
+    if (pinned !== undefined && !SHA256.test(pinned)) {
+        throw new BackupError(fmt(_('{name}: the pinned sha256 is not 64 hex digits'), { name: pkg.name }));
+    }
     for (const url of sourceUrls(source, pkg)) {
+        if (!url.startsWith('https://') && pinned === undefined) {
+            throw new BackupError(
+                fmt(_('{name}: {url} is not https and its source pins no sha256'), { name: pkg.name, url }),
+            );
+        }
         let data: Uint8Array;
         try {
             data = await fetch(url);
@@ -128,8 +144,15 @@ export async function downloadDeb(
             missing = url;
             continue;
         }
-        const expected = source.sha256 ? String(source.sha256) : await publishedSha256(url, fetch);
-        if (expected === undefined) return { data, verified: false };
+        const expected = pinned ?? (await publishedSha256(url, fetch));
+        if (expected === undefined) {
+            if (allowUnverified) return { data, verified: false };
+            throw new BackupError(
+                fmt(_('{name}: its source publishes no SHA-256; pin its sha256 in the sources map'), {
+                    name: pkg.name,
+                }),
+            );
+        }
         const actual = sha256(data);
         if (actual !== expected.toLowerCase()) {
             throw new BackupError(

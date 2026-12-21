@@ -31,6 +31,7 @@ export interface LinuxParams {
     readonly path?: string;
     readonly dry_run?: boolean;
     readonly no_verify?: boolean;
+    readonly allow_unverified_packages?: boolean;
     readonly excludes?: readonly string[];
     readonly sources_file?: string;
     readonly old_password_file?: string;
@@ -99,12 +100,14 @@ function planOf(params: LinuxParams): string[] {
         ? [fmt(_('forget the stored host key of {device} and store the one the phone shows'), { device })]
         : [];
     if (action === 'snapshot') return [...forget, ...planSnapshot(device, path, params.excludes)];
-    if (action === 'restore') return [...forget, ...planRestore(device, path, params.no_verify)];
+    if (action === 'restore')
+        return [...forget, ...planRestore(device, path, params.no_verify, params.allow_unverified_packages)];
     return [...forget, ...planKeyring(device)];
 }
 
-function loadSources(path: string | undefined): PackageSources {
-    if (!path) return KNOWN_SOURCES;
+/** The sources map a person passed now, checked; empty without one. */
+function loadOwnSources(path: string | undefined): PackageSources {
+    if (!path) return {};
     let extra: unknown;
     try {
         extra = JSON.parse(readFileSync(path, 'utf8'));
@@ -113,28 +116,56 @@ function loadSources(path: string | undefined): PackageSources {
             fmt(_('cannot read the sources map {path}: {error}'), { path, error: String(error) }),
         );
     }
-    return mergeSources(extra);
+    mergeSources(extra);
+    return extra as PackageSources;
+}
+
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 5;
+
+/**
+ * Downloads the files of package sources with `request`.
+ *
+ * Redirects are followed by hand: an https URL must not end on plain http,
+ * where anyone on the path could swap the deb or its checksum.
+ */
+export function packageDownloader(request: typeof httpRequest = httpRequest): FetchBytes {
+    return async (url) => {
+        const failed = (error: string): BackupError =>
+            new BackupError(fmt(_('download of {url} failed: {error}'), { url, error }));
+        let current = url;
+        for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+            let response;
+            try {
+                response = await request({
+                    method: 'GET',
+                    url: current,
+                    headers: { 'User-Agent': 'phone-bench' },
+                    timeoutMs: 60_000,
+                    noRedirect: true,
+                });
+            } catch (error) {
+                throw failed(error instanceof Error ? error.message : String(error));
+            }
+            const location = response.headers.location;
+            if (REDIRECTS.has(response.status) && location !== undefined) {
+                const next = GLib.Uri.resolve_relative(current, location, GLib.UriFlags.NONE);
+                if (url.startsWith('https://') && !next.startsWith('https://')) {
+                    throw failed(fmt(_('it redirects to {target}, which is not https'), { target: next }));
+                }
+                current = next;
+                continue;
+            }
+            if (response.status === 404) throw new NotFound(url);
+            if (response.status < 200 || response.status >= 300) throw failed(`HTTP ${response.status}`);
+            return response.body;
+        }
+        throw failed(_('too many redirects'));
+    };
 }
 
 /** Downloads a file of a package source. */
-export const downloadBytes: FetchBytes = async (url) => {
-    const failed = (error: string): BackupError =>
-        new BackupError(fmt(_('download of {url} failed: {error}'), { url, error }));
-    let response;
-    try {
-        response = await httpRequest({
-            method: 'GET',
-            url,
-            headers: { 'User-Agent': 'phone-bench' },
-            timeoutMs: 60_000,
-        });
-    } catch (error) {
-        throw failed(error instanceof Error ? error.message : String(error));
-    }
-    if (response.status === 404) throw new NotFound(url);
-    if (response.status < 200 || response.status >= 300) throw failed(`HTTP ${response.status}`);
-    return response.body;
-};
+export const downloadBytes: FetchBytes = packageDownloader();
 
 /** Runs one action, or answers its plan. Holds the phone's lease while it touches it. */
 export async function runLinux(params: LinuxParams, seams: LinuxSeams = {}): Promise<LinuxRecord> {
@@ -151,11 +182,17 @@ export async function runLinux(params: LinuxParams, seams: LinuxSeams = {}): Pro
         hostKeyFingerprint: params.host_key_fingerprint,
         strictHostKey: params.strict_host_key,
     });
-    const sources = loadSources(params.sources_file);
+    const ownSources = loadOwnSources(params.sources_file);
+    const sources = { ...KNOWN_SOURCES, ...ownSources };
     const result = await lease<object>(params.device, `phone-bench linux-${action}`, () => {
         if (action === 'snapshot') return takeSnapshot(phone, path, { excludes: params.excludes, sources });
         if (action === 'restore') {
-            return restoreSnapshot(phone, path, { noVerify: params.no_verify, sources, fetch });
+            return restoreSnapshot(phone, path, {
+                noVerify: params.no_verify,
+                allowUnverified: params.allow_unverified_packages,
+                ownSources,
+                fetch,
+            });
         }
         return rekeyKeyring(phone, params.old_password_file as string, params.new_password_file);
     });

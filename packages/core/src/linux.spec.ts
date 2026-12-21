@@ -136,9 +136,31 @@ export default async () => {
             expect((await failure(() => downloadDeb(pinned, PKG, plain, sha256Hex))) instanceof Error).toBe(
                 true,
             );
-            expect((await downloadDeb(CURLEW, PKG, plain, sha256Hex)).verified).toBe(false);
+            const unverified = await failure(() => downloadDeb(CURLEW, PKG, plain, sha256Hex));
+            expect((unverified as Error).message.includes('no SHA-256')).toBe(true);
+            const allowed = await downloadDeb(CURLEW, PKG, plain, sha256Hex, { allowUnverified: true });
+            expect(allowed.verified).toBe(false);
             const missing = await failure(() => downloadDeb(CURLEW, PKG, serve({}), sha256Hex));
             expect((missing as Error).message.includes('not found')).toBe(true);
+        });
+
+        await it('is fetched over plain http only with a pinned checksum, and never with a bad pin', async () => {
+            const digest = sha256Hex(utf8('deb'));
+            const http = { type: 'url', url: 'http://deb.example/{name}.deb' };
+            const files = serve({ 'http://deb.example/curlew.deb': 'deb' });
+            for (const allowUnverified of [false, true]) {
+                const error = await failure(() =>
+                    downloadDeb(http, PKG, files, sha256Hex, { allowUnverified }),
+                );
+                expect((error as Error).message.includes('not https')).toBe(true);
+            }
+            expect((await downloadDeb({ ...http, sha256: digest }, PKG, files, sha256Hex)).verified).toBe(
+                true,
+            );
+            const short = await failure(() =>
+                downloadDeb({ ...CURLEW, sha256: 'abc' }, PKG, files, sha256Hex),
+            );
+            expect((short as Error).message.includes('64 hex')).toBe(true);
         });
 
         await it('can come from a map that extends the known ones', async () => {
