@@ -1,0 +1,29 @@
+#!/bin/sh
+# phone-bench-app: starts the app as one process.
+#
+# The native parts are npm packages with a GObject typelib and a library
+# under `prebuilds/`; GJS finds them through these two variables.
+set -eu
+
+here=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+bundle="$here/../dist/phone-bench-app.gjs.mjs"
+if [ ! -f "$bundle" ]; then
+    echo "phone-bench-app: $bundle is missing; run 'npm run build' first" >&2
+    exit 2
+fi
+
+case "$(uname -m)" in
+    x86_64) arch=x64 ;;
+    aarch64) arch=arm64 ;;
+    *) arch=$(uname -m) ;;
+esac
+for dir in "$here"/../../../node_modules/@gjsify/*/prebuilds/linux-"$arch"; do
+    [ -d "$dir" ] || continue
+    GI_TYPELIB_PATH="$dir${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"
+    LD_LIBRARY_PATH="$dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+done
+# The app shares the catalogue of the CLI.
+GJSIFY_LOCALE_DIR=${GJSIFY_LOCALE_DIR:-"$here/../../cli/dist/locale"}
+export GJSIFY_LOCALE_DIR
+export GI_TYPELIB_PATH LD_LIBRARY_PATH
+exec gjs -m "$(readlink -f -- "$bundle")" "$@"

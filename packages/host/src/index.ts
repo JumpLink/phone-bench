@@ -169,3 +169,4 @@ export { findUsbDevice, listUsb } from './sysfs-usb.js';
 export type { BusDevice } from './sysfs-usb.js';
 
 export * from './switch-link/index.js';
+export { TEXT_DOMAIN, defaultLocaleDir, initI18n } from './i18n.js';

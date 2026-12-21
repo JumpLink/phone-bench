@@ -6,15 +6,17 @@
     "description": "phone-bench: devices on the bench, driven over the WebUSB API",
     "license": "AGPL-3.0-or-later",
     "scripts": {
-        "build": "npm run build:core && npm run build:host && npm run build:cli",
+        "build": "npm run build:core && npm run build:host && npm run build:cli && npm run build:app",
         "build:core": "npm run build --workspace @phone-bench/core",
         "build:host": "npm run build --workspace @phone-bench/host",
         "build:cli": "npm run build --workspace @phone-bench/cli",
+        "build:app": "npm run build --workspace @phone-bench/app",
         "check": "npm run check --workspaces --if-present",
         "test": "npm run test --workspaces --if-present",
         "test:core": "npm run test --workspace @phone-bench/core",
         "test:host": "npm run test --workspace @phone-bench/host",
         "test:cli": "npm run test --workspace @phone-bench/cli",
+        "test:app": "npm run test --workspace @phone-bench/app",
         "format": "gjsify format --write .",
         "format:check": "gjsify format --check .",
         "lint": "gjsify lint ."
@@ -22,7 +24,8 @@
     "workspaces": [
         "packages/core",
         "packages/host",
-        "packages/cli"
+        "packages/cli",
+        "packages/app"
     ],
     "devDependencies": {
         "@gjsify/cli": "^0.64.73",

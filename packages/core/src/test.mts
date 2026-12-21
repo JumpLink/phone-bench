@@ -5,6 +5,7 @@ import testSuiteAppleDfu from './apple-dfu.spec.js';
 import testSuiteAppleLinux from './apple-linux.spec.js';
 import testSuiteApplePwn from './apple-pwn.spec.js';
 import testSuiteBootChain from './boot-chain.spec.js';
+import testSuiteGuide from './guide.spec.js';
 import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
@@ -21,6 +22,7 @@ run({
     testSuiteAppleLinux,
     testSuiteApplePwn,
     testSuiteBootChain,
+    testSuiteGuide,
     testSuiteLinux,
     testSuiteM7,
     testSuiteOibConsole,
