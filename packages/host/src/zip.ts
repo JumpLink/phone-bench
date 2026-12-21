@@ -11,18 +11,14 @@
 // deflate stream returns what it has instead of failing, so the end of the
 // stream has to be checked separately — the CRC alone would not catch it.
 
+import { BenchError } from '@phone-bench/core';
 import { inflateRawSync } from 'node:zlib';
 
 /** The reader a ZIP is read with: an inclusive byte range of the archive. */
 export type RangeReader = (start: number, end: number) => Promise<Uint8Array>;
 
 /** The error a broken archive raises. */
-export class ArchiveError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'ArchiveError';
-    }
-}
+export class ArchiveError extends BenchError {}
 
 /** The signature of a ZIP's end-of-central-directory record. */
 const EOCD_SIGNATURE = 0x06054b50;
@@ -39,11 +35,7 @@ const LOCAL_SIGNATURE = 0x04034b50;
  * The member's name is matched exactly, and the bytes are checked against
  * the CRC-32 and the size the central directory holds.
  */
-export async function zipMember(
-    read: RangeReader,
-    total: number,
-    member: string,
-): Promise<Uint8Array> {
+export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
     if (total < 22) {
         throw new ArchiveError('the archive is too small to be a ZIP');
     }
@@ -52,7 +44,7 @@ export async function zipMember(
     // archive carries a comment. The comment's length is in the record, so
     // the record may start earlier.
     const tail = await read(Math.max(0, total - 22 - 0xffff), total - 1);
-    const eocd = findEocd(tail, total);
+    const eocd = findEocd(tail);
     if (eocd === undefined) {
         throw new ArchiveError('the archive has no plain ZIP directory at its end');
     }
@@ -125,7 +117,7 @@ interface Eocd {
  * the comment's length is in the record — so the search walks BACKWARD
  * from the end until the signature appears.
  */
-function findEocd(tail: Uint8Array, total: number): Eocd | undefined {
+function findEocd(tail: Uint8Array): Eocd | undefined {
     const view = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
     for (let offset = tail.length - 22; offset >= 0; offset--) {
         if (view.getUint32(offset, true) !== EOCD_SIGNATURE) continue;
@@ -144,7 +136,7 @@ function findEocd(tail: Uint8Array, total: number): Eocd | undefined {
 export function crc32(data: Uint8Array): number {
     let crc = 0xffffffff;
     for (const byte of data) {
-        crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ byte) & 0xff] as number;
+        crc = (crc >>> 8) ^ (CRC_TABLE[(crc ^ byte) & 0xff] as number);
     }
     return (crc ^ 0xffffffff) >>> 0;
 }

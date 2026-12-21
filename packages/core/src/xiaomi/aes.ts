@@ -111,7 +111,7 @@ function encryptBlock(block: Uint8Array, keys: number[][]): Uint8Array {
 function decryptBlock(block: Uint8Array, keys: number[][]): Uint8Array {
     let state = add(Array.from(block), keys[keys.length - 1] as number[]);
     for (let r = keys.length - 2; r >= 0; r -= 1) {
-        const shifted = new Array<number>(16).fill(0);
+        const shifted = Array.from({ length: 16 }, () => 0);
         for (let c = 0; c < 4; c += 1) {
             for (let row = 0; row < 4; row += 1) {
                 shifted[4 * ((c + row) % 4) + row] = state[4 * c + row] as number;
@@ -136,11 +136,7 @@ function unpad(data: Uint8Array): Uint8Array {
     const n = data.length > 0 ? (data[data.length - 1] as number) : 0;
     const tail = data.slice(data.length - n);
     const valid =
-        data.length > 0 &&
-        data.length % 16 === 0 &&
-        n >= 1 &&
-        n <= 16 &&
-        tail.every((byte) => byte === n);
+        data.length > 0 && data.length % 16 === 0 && n >= 1 && n <= 16 && tail.every((byte) => byte === n);
     if (!valid) {
         throw new XiaomiError("the server's answer did not decrypt (wrong session key?)");
     }
@@ -195,7 +191,10 @@ export function aesCbcDecrypt(
     for (let i = 0; i < cipher.length; i += 16) {
         const block = cipher.slice(i, i + 16);
         const decrypted = decryptBlock(block, keys);
-        out.set(decrypted.map((value, index) => value ^ (previous[index] as number)), i);
+        out.set(
+            decrypted.map((value, index) => value ^ (previous[index] as number)),
+            i,
+        );
         previous = block;
     }
     return unpadText ? unpad(out) : out;

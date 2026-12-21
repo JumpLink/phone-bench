@@ -16,16 +16,11 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { sha256Hex } from '@phone-bench/core';
+import { BenchError, sha256Hex } from '@phone-bench/core';
 import type { Pin } from '@phone-bench/core';
 
 /** The error a file problem raises. */
-export class PayloadError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'PayloadError';
-    }
-}
+export class PayloadError extends BenchError {}
 
 /**
  * Reads a file and checks it against its pin.
@@ -37,16 +32,12 @@ export function readPinned(path: string, pin: Pin, what: string): Uint8Array<Arr
     let data: Uint8Array;
     try {
         data = readFileSync(path);
-    } catch (error) {
-        throw new PayloadError(
-            `${what} is missing at ${path}; run 'phone-bench apple-fetch' first`,
-        );
+    } catch {
+        throw new PayloadError(`${what} is missing at ${path}; run 'phone-bench apple-fetch' first`);
     }
     const bytes = Uint8Array.from(data);
     if (bytes.length !== pin.bytes) {
-        throw new PayloadError(
-            `${what} at ${path} is ${bytes.length} bytes, but the pin says ${pin.bytes}`,
-        );
+        throw new PayloadError(`${what} at ${path} is ${bytes.length} bytes, but the pin says ${pin.bytes}`);
     }
     const digest = sha256Hex(bytes);
     if (digest !== pin.sha256) {
@@ -66,15 +57,11 @@ export function readPinned(path: string, pin: Pin, what: string): Uint8Array<Arr
  */
 export function writePinned(path: string, data: Uint8Array, pin: Pin, what: string): void {
     if (data.length !== pin.bytes) {
-        throw new PayloadError(
-            `${what} is ${data.length} bytes, but the pin says ${pin.bytes}`,
-        );
+        throw new PayloadError(`${what} is ${data.length} bytes, but the pin says ${pin.bytes}`);
     }
     const digest = sha256Hex(data);
     if (digest !== pin.sha256) {
-        throw new PayloadError(
-            `${what} has the SHA-256 ${digest}, but the pin says ${pin.sha256}`,
-        );
+        throw new PayloadError(`${what} has the SHA-256 ${digest}, but the pin says ${pin.sha256}`);
     }
 
     mkdirSync(dirname(path), { recursive: true });
@@ -104,8 +91,5 @@ export function existingPath(paths: readonly string[]): string | undefined {
 /** The paths a payload may live at, with the hash-named directory first. */
 export function candidatePaths(root: string, kind: string, pin: Pin): string[] {
     const sha16 = pin.sha256.slice(0, 16);
-    return [
-        join(root, kind, sha16, pin.fileName),
-        join(root, kind, pin.fileName),
-    ];
+    return [join(root, kind, sha16, pin.fileName), join(root, kind, pin.fileName)];
 }

@@ -11,7 +11,7 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 
 /** The value of each character, or -1. */
 const VALUES: number[] = (() => {
-    const table = new Array<number>(256).fill(-1);
+    const table = Array.from({ length: 256 }, () => -1);
     for (let i = 0; i < ALPHABET.length; i += 1) table[ALPHABET.charCodeAt(i)] = i;
     return table;
 })();

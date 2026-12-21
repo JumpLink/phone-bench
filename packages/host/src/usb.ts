@@ -44,15 +44,11 @@ export interface UsbNamespace {
  * An empty ECID matches the FIRST device: the caller has not read the
  * serial yet and has nothing to match on.
  */
-export async function findAppleDevice(
-    usb: UsbNamespace,
-    ecid: string,
-): Promise<DfuDevice | undefined> {
+export async function findAppleDevice(usb: UsbNamespace, ecid: string): Promise<DfuDevice | undefined> {
     const found = (await usb.getDevices()).filter(
         (candidate) =>
             candidate.vendorId === APPLE_VENDOR_ID &&
-            (candidate.productId === DFU_PRODUCT_ID ||
-                candidate.productId === RECOVERY_PRODUCT_ID),
+            (candidate.productId === DFU_PRODUCT_ID || candidate.productId === RECOVERY_PRODUCT_ID),
     );
     if (found.length === 0) return undefined;
     if (ecid === '') return found[0];
@@ -72,8 +68,7 @@ export async function findAppleDevice(
 export async function findOibConsole(usb: UsbNamespace): Promise<DfuDevice | undefined> {
     return (await usb.getDevices()).find(
         (candidate) =>
-            candidate.vendorId === OPENIBOOT_VENDOR_ID &&
-            candidate.productId === OPENIBOOT_PRODUCT_ID,
+            candidate.vendorId === OPENIBOOT_VENDOR_ID && candidate.productId === OPENIBOOT_PRODUCT_ID,
     );
 }
 

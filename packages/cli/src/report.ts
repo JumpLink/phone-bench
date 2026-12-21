@@ -65,12 +65,8 @@ export function formatDevice(device: DeviceReport): string {
     } else {
         lines.push('pwned     no');
     }
-    lines.push(
-        `exploits  ${device.exploits.length > 0 ? device.exploits.join(', ') : 'none'}`,
-    );
-    lines.push(
-        `mode      ${device.secureRom ? 'SecureROM DFU' : 'not SecureROM DFU'}`,
-    );
+    lines.push(`exploits  ${device.exploits.length > 0 ? device.exploits.join(', ') : 'none'}`);
+    lines.push(`mode      ${device.secureRom ? 'SecureROM DFU' : 'not SecureROM DFU'}`);
     return lines.join('\n');
 }
 
@@ -113,7 +109,5 @@ export function formatSteps(steps: readonly StepReport[]): string {
 export function formatFetches(
     records: readonly { readonly name: string; readonly path: string; readonly action: string }[],
 ): string {
-    return records
-        .map((record) => `${record.action.padEnd(10)}\t${record.name}\t${record.path}`)
-        .join('\n');
+    return records.map((record) => `${record.action.padEnd(10)}\t${record.name}\t${record.path}`).join('\n');
 }

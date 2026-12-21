@@ -25,18 +25,18 @@
         "test": "gjsify run build:test && gjsify run test.mjs"
     },
     "dependencies": {
-        "@gjsify/node-globals": "^0.64.61",
-        "@gjsify/webusb": "file:./vendor/webusb",
+        "@gjsify/node-globals": "^0.64.73",
+        "@gjsify/webusb": "^0.64.73",
         "@phone-bench/core": "^0.1.0"
     },
     "devDependencies": {
         "@girs/gio-2.0": "^5.6.0",
         "@girs/glib-2.0": "^5.6.0",
         "@girs/soup-3.0": "^5.6.0",
-        "@gjsify/cli": "^0.64.61",
-        "@gjsify/fs": "^0.64.61",
-        "@gjsify/os": "^0.64.61",
-        "@gjsify/unit": "^0.64.61",
+        "@gjsify/cli": "^0.64.73",
+        "@gjsify/fs": "^0.64.73",
+        "@gjsify/os": "^0.64.73",
+        "@gjsify/unit": "^0.64.73",
         "@types/node": "^22.10.0",
         "typescript": "^5.6.0"
     },

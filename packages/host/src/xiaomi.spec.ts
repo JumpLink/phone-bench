@@ -31,35 +31,19 @@ import {
     Http,
     PassportApi,
     PassportCaptcha,
-    PassportError,
-    PassportIdentity,
     SecondStepRequired,
     UnlockApi,
     Verification,
-    bindPendingPath,
-    deletePending,
-    loadBindPending,
     loadPending,
     openService,
     passwordLogin,
-    saveBindPending,
-    savePending,
 } from './xiaomi/index.js';
-import type { HttpLike, ServiceSession, XiaomiSession } from './xiaomi/index.js';
-import { loadSession, saveSession, sessionPath, writePrivate } from './xiaomi/index.js';
-import {
-    bindPhoneSend,
-    bindPhoneVerify,
-    credentials,
-    defaultContext,
-    loginSendCode,
-    loginVerify,
-    status as phoneStatus,
-    unlock,
-    unlockCheck,
-} from './xiaomi/index.js';
+import type { HttpLike, ServiceSession, XiaomiSession, PassportError } from './xiaomi/index.js';
+import { loadSession, saveSession, sessionPath } from './xiaomi/index.js';
+import { loginSendCode, loginVerify, status as phoneStatus, unlock, unlockCheck } from './xiaomi/index.js';
 import type { DeviceContext, Fastboot, UnlockApiLike } from './xiaomi/index.js';
-import type { ProgramResult } from './xiaomi/index.js';
+import { writePrivate } from './private-files.js';
+import type { ProgramResult } from './program.js';
 
 /** The shared session key: the bytes 0 to 15, base64. */
 export const SSECURITY = base64Encode(Uint8Array.from({ length: 16 }, (_, i) => i));
@@ -92,7 +76,14 @@ export async function withConfigDir<T>(fn: () => Promise<T> | T): Promise<T> {
 export class FakeHttp implements HttpLike {
     routes: Record<string, string | ((http: FakeHttp) => string)>;
     jar: Record<string, string>;
-    log: { method: string; url: string; params?: Record<string, string>; form?: Record<string, string>; cookies?: Record<string, string>; headers?: Record<string, string> }[];
+    log: {
+        method: string;
+        url: string;
+        params?: Record<string, string>;
+        form?: Record<string, string>;
+        cookies?: Record<string, string>;
+        headers?: Record<string, string>;
+    }[];
     fetched: string[] = [];
 
     constructor(
@@ -108,9 +99,21 @@ export class FakeHttp implements HttpLike {
     async request(
         method: string,
         url: string,
-        options: { params?: Record<string, string>; form?: Record<string, string>; cookies?: Record<string, string>; headers?: Record<string, string> } = {},
+        options: {
+            params?: Record<string, string>;
+            form?: Record<string, string>;
+            cookies?: Record<string, string>;
+            headers?: Record<string, string>;
+        } = {},
     ): Promise<string> {
-        this.log.push({ method, url, params: options.params, form: options.form, cookies: options.cookies, headers: options.headers });
+        this.log.push({
+            method,
+            url,
+            params: options.params,
+            form: options.form,
+            cookies: options.cookies,
+            headers: options.headers,
+        });
         for (const [prefix, answer] of Object.entries(this.routes)) {
             if (url.startsWith(prefix)) return typeof answer === 'function' ? answer(this) : answer;
         }
@@ -243,11 +246,18 @@ function fakePhone(options: { unlocked?: string; fail?: readonly string[] } = {}
                 if (name === 'product') {
                     return completed('', `product: ${serial === '0badc0de' ? 'apollo' : 'other'}\nFinished.`);
                 }
-                const values: Record<string, string> = { unlocked: state.unlocked, secure: 'yes', token: '0x1AB:cd' };
+                const values: Record<string, string> = {
+                    unlocked: state.unlocked,
+                    secure: 'yes',
+                    token: '0x1AB:cd',
+                };
                 return completed('', `${name}: ${values[name]}\nFinished.`);
             }
             if (rest[0] === 'oem' && rest[1] === 'device-info') {
-                return completed('', '(bootloader) Device unlocked: false\n(bootloader) Device critical unlocked: false\nOKAY');
+                return completed(
+                    '',
+                    '(bootloader) Device unlocked: false\n(bootloader) Device critical unlocked: false\nOKAY',
+                );
             }
             if (rest[0] === 'stage') {
                 phone.stagedPath = rest[1];
@@ -262,7 +272,8 @@ function fakePhone(options: { unlocked?: string; fail?: readonly string[] } = {}
         writes() {
             return calls.filter(
                 (call) =>
-                    (call[2] === 'stage' || (call[2] === 'oem' && call[3] !== 'device-info')) ||
+                    call[2] === 'stage' ||
+                    (call[2] === 'oem' && call[3] !== 'device-info') ||
                     ['flash', 'erase', 'reboot'].includes(call[2] as string),
             );
         },
@@ -356,8 +367,14 @@ export default async () => {
             const { http, requests } = scripted([
                 {
                     status: 302,
-                    headers: { location: 'https://account.xiaomi.com/next', 'set-cookie': 'passToken=SECRET; Path=/' },
-                    rawHeaders: [['Location', 'https://account.xiaomi.com/next'], ['Set-Cookie', 'passToken=SECRET; Path=/']],
+                    headers: {
+                        location: 'https://account.xiaomi.com/next',
+                        'set-cookie': 'passToken=SECRET; Path=/',
+                    },
+                    rawHeaders: [
+                        ['Location', 'https://account.xiaomi.com/next'],
+                        ['Set-Cookie', 'passToken=SECRET; Path=/'],
+                    ],
                     body: new Uint8Array(0),
                 },
                 { status: 200, headers: {}, rawHeaders: [], body: utf8('ok') },
@@ -386,7 +403,9 @@ export default async () => {
         });
 
         await it('does not echo the signed URL in an error', async () => {
-            const { http } = scripted([{ status: 403, headers: {}, rawHeaders: [], body: new Uint8Array(0) }]);
+            const { http } = scripted([
+                { status: 403, headers: {}, rawHeaders: [], body: new Uint8Array(0) },
+            ]);
             let message = '';
             try {
                 await http.request('POST', 'https://eu-unlock.update.intl.miui.com/p', {
@@ -417,7 +436,12 @@ export default async () => {
 
         await it('steps one redirect without following it, and errors without the URL', async () => {
             const { http, requests } = scripted([
-                { status: 302, headers: { location: '/auth/jump?x=1' }, rawHeaders: [], body: new Uint8Array(0) },
+                {
+                    status: 302,
+                    headers: { location: '/auth/jump?x=1' },
+                    rawHeaders: [],
+                    body: new Uint8Array(0),
+                },
                 { status: 401, headers: {}, rawHeaders: [], body: new Uint8Array(0) },
             ]);
             expect(await http.step(`${ACCOUNT}/identity/result/check`)).toBe(`${ACCOUNT}/auth/jump?x=1`);
@@ -559,11 +583,19 @@ export default async () => {
                 '/api/v2/nonce': () => ({ code: 0, nonce: 'N' }),
                 '/api/v3/ahaUnlock': () => ({ code: 20036, descEN: 'Please unlock 55 hours later' }),
             };
-            const service = { ssecurity: SSECURITY, cookies: { serviceToken: 'st' }, deviceId: 'd', userId: '42', cUserId: '' };
+            const service = {
+                ssecurity: SSECURITY,
+                cookies: { serviceToken: 'st' },
+                deviceId: 'd',
+                userId: '42',
+                cUserId: '',
+            };
             const api = new UnlockApi('Europe', service, (() => new FakeApiHttp(answers, log)) as never);
             const answer = await api.ahaUnlock('apollo', 'TOKEN');
             expect(answer.code).toBe(20036);
-            expect(log.every((entry) => entry.url.startsWith('https://eu-unlock.update.intl.miui.com/'))).toBe(true);
+            expect(
+                log.every((entry) => entry.url.startsWith('https://eu-unlock.update.intl.miui.com/')),
+            ).toBe(true);
             expect(log.map((entry) => entry.url.split('/').pop())).toStrictEqual(['nonce', 'ahaUnlock']);
             expect(log[1]?.cookies).toStrictEqual({ serviceToken: 'st' });
             expect(JSON.stringify(log[1]?.params).includes('TOKEN')).toBe(false);
@@ -644,7 +676,10 @@ export default async () => {
             const asked: [string, string][] = [];
             for (const phrase of ['', 'yes', 'erase apollo']) {
                 const record = await unlockCheck(
-                    { acceptTokenBurn: true, confirm: (serial, product) => (asked.push([serial, product]), phrase) },
+                    {
+                        acceptTokenBurn: true,
+                        confirm: (serial, product) => (asked.push([serial, product]), phrase),
+                    },
                     flowContext(phone),
                 );
                 expect(record.unlocked).toBe(false);
@@ -669,7 +704,12 @@ export default async () => {
             const phone = fakePhone();
             FakeApi.answer = { code: 20036, descEN: 'Please unlock 55 hours later' };
             const record = await unlockCheck(
-                { acceptTokenBurn: true, confirm: () => { throw new Error('asked'); } },
+                {
+                    acceptTokenBurn: true,
+                    confirm: () => {
+                        throw new Error('asked');
+                    },
+                },
                 flowContext(phone),
             );
             expect(record.state).toBe('waiting');
@@ -799,13 +839,20 @@ export default async () => {
             log: FakeHttp['log'] = [],
             over: Record<string, string | ((http: FakeHttp) => string)> = {},
         ): Verification {
-            const http = new FakeHttp(identityRoutes(over), { deviceId: 'dev1', identity_session: 'is' }, log);
+            const http = new FakeHttp(
+                identityRoutes(over),
+                { deviceId: 'dev1', identity_session: 'is' },
+                log,
+            );
             return new Verification(http, NOTIFY);
         }
 
         await it('makes the login hand the verification over', async () => {
             const routes = {
-                'https://account.xiaomi.com/pass/serviceLoginAuth2': start({ code: 0, notificationUrl: NOTIFY }),
+                'https://account.xiaomi.com/pass/serviceLoginAuth2': start({
+                    code: 0,
+                    notificationUrl: NOTIFY,
+                }),
                 'https://account.xiaomi.com/pass/serviceLogin': start({}),
             };
             let caught: unknown;
@@ -820,7 +867,10 @@ export default async () => {
         });
 
         await it('refuses a second step on a foreign host or scheme', () => {
-            for (const url of ['https://evil.example/identity/authStart?context=x', 'http://account.xiaomi.com/x']) {
+            for (const url of [
+                'https://evil.example/identity/authStart?context=x',
+                'http://account.xiaomi.com/x',
+            ]) {
                 let refused = false;
                 try {
                     new Verification(new FakeHttp({}), url);
@@ -886,7 +936,10 @@ export default async () => {
             }
             expect(caught instanceof CaptchaRequired).toBe(true);
             expect((caught as CaptchaRequired).url).toBe(`${ACCOUNT}/pass/getCode?icodeType=x`);
-            expect(Array.from((caught as CaptchaRequired).image)).toStrictEqual([0x89, ...utf8('PNGcaptcha')]);
+            expect(Array.from((caught as CaptchaRequired).image)).toStrictEqual([
+                0x89,
+                ...utf8('PNGcaptcha'),
+            ]);
             expect(log[log.length - 2]?.form?.icode).toBe('');
         });
 
@@ -896,11 +949,15 @@ export default async () => {
             await v.sendCode('sms');
             const session = await v.verify(` ${CODE}\n`);
             expect(session).toStrictEqual({ userId: '42', passToken: 'pt2', deviceId: 'dev1' });
-            const post = log.find((entry) => entry.url.endsWith('/auth/verifyPhone') && entry.method === 'POST');
+            const post = log.find(
+                (entry) => entry.url.endsWith('/auth/verifyPhone') && entry.method === 'POST',
+            );
             expect([post?.form?.ticket, post?.form?._flag]).toStrictEqual([CODE, '4']);
             expect(log[log.length - 1]?.url.startsWith(`${IDENTITY}/result/check`)).toBe(true);
 
-            const wrong = verification([], { [`${IDENTITY}/auth/verifyPhone`]: JSON.stringify({ code: 70014 }) });
+            const wrong = verification([], {
+                [`${IDENTITY}/auth/verifyPhone`]: JSON.stringify({ code: 70014 }),
+            });
             wrong.channel = 'sms';
             let message = '';
             try {
@@ -925,7 +982,10 @@ export default async () => {
             expect(log).toStrictEqual([]);
 
             const evil = verification([], {
-                [`${IDENTITY}/auth/verifyPhone`]: JSON.stringify({ code: 0, location: 'https://evil.example/x' }),
+                [`${IDENTITY}/auth/verifyPhone`]: JSON.stringify({
+                    code: 0,
+                    location: 'https://evil.example/x',
+                }),
             });
             evil.channel = 'sms';
             let refused = false;
@@ -940,10 +1000,19 @@ export default async () => {
         await it('round-trips the real jar through the state', () => {
             const http = new Http();
             http.importCookies([
-                { name: 'identity_session', value: 'is', domain: 'account.xiaomi.com', path: '/', secure: true, expires: null },
+                {
+                    name: 'identity_session',
+                    value: 'is',
+                    domain: 'account.xiaomi.com',
+                    path: '/',
+                    secure: true,
+                    expires: null,
+                },
             ]);
             const v = new Verification(http, NOTIFY, 'email', 5.0);
-            const again = Verification.fromState(JSON.parse(JSON.stringify(v.toState())) as Record<string, unknown>);
+            const again = Verification.fromState(
+                JSON.parse(JSON.stringify(v.toState())) as Record<string, unknown>,
+            );
             expect(again.http.cookies()).toStrictEqual({ identity_session: 'is' });
             expect([again.channel, again.created, again.context]).toStrictEqual(['email', 5, 'CTX1']);
         });
@@ -954,7 +1023,9 @@ export default async () => {
         const IDENTITY = `${ACCOUNT}/identity`;
         const CODE = '654321';
 
-        async function withAccountEnv<T>(fn: (jar: Record<string, string>, log: FakeHttp['log']) => Promise<T>): Promise<T> {
+        async function withAccountEnv<T>(
+            fn: (jar: Record<string, string>, log: FakeHttp['log']) => Promise<T>,
+        ): Promise<T> {
             return withConfigDir(async () => {
                 GLib.setenv('PHONE_BENCH_XIAOMI_USER', 'me', true);
                 GLib.setenv('PHONE_BENCH_XIAOMI_PASSWORD', 'hunter2', true);
@@ -971,7 +1042,10 @@ export default async () => {
 
         function factory(jar: Record<string, string>, log: FakeHttp['log']): () => FakeHttp {
             const routes = {
-                'https://account.xiaomi.com/pass/serviceLoginAuth2': start({ code: 0, notificationUrl: NOTIFY }),
+                'https://account.xiaomi.com/pass/serviceLoginAuth2': start({
+                    code: 0,
+                    notificationUrl: NOTIFY,
+                }),
                 'https://account.xiaomi.com/pass/serviceLogin': start({}),
                 [NOTIFY]: '',
                 [`${IDENTITY}/list`]: start({ code: 0, options: [4, 8] }),
@@ -981,7 +1055,10 @@ export default async () => {
                             ? { code: 0, location: `${IDENTITY}/result/check?x=1` }
                             : { code: 0, maskedPhone: '+49*****12' },
                     ),
-                [`${IDENTITY}/auth/verifyEmail`]: JSON.stringify({ code: 0, maskedEmail: 'p***@example.org' }),
+                [`${IDENTITY}/auth/verifyEmail`]: JSON.stringify({
+                    code: 0,
+                    maskedEmail: 'p***@example.org',
+                }),
                 [`${IDENTITY}/auth/sendPhoneTicket`]: JSON.stringify({ code: 0 }),
                 [`${IDENTITY}/auth/sendEmailTicket`]: JSON.stringify({ code: 0 }),
                 [`${IDENTITY}/result/check`]: (http: FakeHttp) => {
@@ -1006,10 +1083,17 @@ export default async () => {
         await it('saves a 0600 session over two steps and drops the pending login', async () => {
             await withAccountEnv(async (jar, log) => {
                 const sent = await loginSendCode('sms', undefined, factory(jar, log));
-                expect([sent.state, sent.channel, sent.target]).toStrictEqual(['code_sent', 'sms', '+49*****12']);
+                expect([sent.state, sent.channel, sent.target]).toStrictEqual([
+                    'code_sent',
+                    'sms',
+                    '+49*****12',
+                ]);
                 const pending = join(sessionPath(), '..', 'xiaomi-pending.json');
                 expect(statSync(pending).mode & 0o777).toBe(0o600);
-                expect(readFileSync(pending, 'utf-8').includes('hunter2') || JSON.stringify(sent).includes('hunter2')).toBe(false);
+                expect(
+                    readFileSync(pending, 'utf-8').includes('hunter2') ||
+                        JSON.stringify(sent).includes('hunter2'),
+                ).toBe(false);
                 const done = await loginVerify(CODE, factory(jar, log));
                 expect(done.state).toBe('logged_in');
                 expect(existsSync(pending)).toBe(false);
@@ -1049,18 +1133,25 @@ export default async () => {
                     const http = base();
                     http.routes[`${IDENTITY}/auth/sendPhoneTicket`] = () => {
                         sends += 1;
-                        return JSON.stringify(sends === 1 ? { code: 87001, captchaUrl: '/pass/getCode' } : { code: 0 });
+                        return JSON.stringify(
+                            sends === 1 ? { code: 87001, captchaUrl: '/pass/getCode' } : { code: 0 },
+                        );
                     };
                     return http;
                 };
                 const first = await loginSendCode('sms', undefined, make);
                 expect(first.state).toBe('captcha');
-                expect(Array.from(readFileSync(first.captcha_image as string))).toStrictEqual([0x89, ...utf8('PNGcaptcha')]);
+                expect(Array.from(readFileSync(first.captcha_image as string))).toStrictEqual([
+                    0x89,
+                    ...utf8('PNGcaptcha'),
+                ]);
                 expect(statSync(first.captcha_image as string).mode & 0o777).toBe(0o600);
                 const logins = log.filter((entry) => entry.url.endsWith('/pass/serviceLoginAuth2')).length;
                 const again = await loginSendCode(undefined, 'AbC12', make);
                 expect(again.state).toBe('code_sent');
-                expect(log.filter((entry) => entry.url.endsWith('/pass/serviceLoginAuth2')).length).toBe(logins);
+                expect(log.filter((entry) => entry.url.endsWith('/pass/serviceLoginAuth2')).length).toBe(
+                    logins,
+                );
                 expect(log[log.length - 1]?.form?.icode).toBe('AbC12');
             });
         });
@@ -1082,10 +1173,20 @@ export default async () => {
 
         class FakePassportHttp {
             answers: Record<string, string>;
-            log: { method: string; url: string; form?: Record<string, string>; cookies?: Record<string, string>; headers?: Record<string, string> }[];
+            log: {
+                method: string;
+                url: string;
+                form?: Record<string, string>;
+                cookies?: Record<string, string>;
+                headers?: Record<string, string>;
+            }[];
             jar: Record<string, string>;
 
-            constructor(answers: Record<string, string>, log: FakePassportHttp['log'], jar: Record<string, string> = {}) {
+            constructor(
+                answers: Record<string, string>,
+                log: FakePassportHttp['log'],
+                jar: Record<string, string> = {},
+            ) {
                 this.answers = answers;
                 this.log = log;
                 this.jar = jar;
@@ -1094,12 +1195,27 @@ export default async () => {
             async request(
                 method: string,
                 url: string,
-                options: { form?: Record<string, string>; cookies?: Record<string, string>; headers?: Record<string, string> } = {},
+                options: {
+                    form?: Record<string, string>;
+                    cookies?: Record<string, string>;
+                    headers?: Record<string, string>;
+                } = {},
             ): Promise<string> {
-                this.log.push({ method, url, form: options.form, cookies: options.cookies, headers: options.headers });
-                if (url.startsWith(SAFE)) return this.answers[url.split('/pass/v2/safe')[1] as string] as string;
+                this.log.push({
+                    method,
+                    url,
+                    form: options.form,
+                    cookies: options.cookies,
+                    headers: options.headers,
+                });
+                if (url.startsWith(SAFE))
+                    return this.answers[url.split('/pass/v2/safe')[1] as string] as string;
                 if (url.includes('/pass/serviceLogin')) {
-                    return start({ nonce: 'n', ssecurity: SSECURITY, location: 'https://account.xiaomi.com/cb' });
+                    return start({
+                        nonce: 'n',
+                        ssecurity: SSECURITY,
+                        location: 'https://account.xiaomi.com/cb',
+                    });
                 }
                 if (url.startsWith('https://account.xiaomi.com/cb')) {
                     this.jar.serviceToken = 'st';
@@ -1120,43 +1236,65 @@ export default async () => {
 
             exportCookies() {
                 return Object.entries(this.jar).map(([name, value]) => ({
-                    name, value, domain: '', path: '/', secure: false, expires: null,
+                    name,
+                    value,
+                    domain: '',
+                    path: '/',
+                    secure: false,
+                    expires: null,
                 }));
             }
 
             importCookies(cookies: readonly { name?: string; value?: string }[]): void {
                 for (const cookie of cookies) {
-                    if (cookie.name !== undefined && cookie.value !== undefined) this.jar[cookie.name] = cookie.value;
+                    if (cookie.name !== undefined && cookie.value !== undefined)
+                        this.jar[cookie.name] = cookie.value;
                 }
             }
         }
 
-        function api(answers: Record<string, string>, log: FakePassportHttp['log'], jar?: Record<string, string>): PassportApi {
+        function api(
+            answers: Record<string, string>,
+            log: FakePassportHttp['log'],
+            jar?: Record<string, string>,
+        ): PassportApi {
             return new PassportApi(SAFE_SERVICE, (() => new FakePassportHttp(answers, log, jar)) as never);
         }
 
         await it('posts the ticket as an encrypted form with the service cookies', async () => {
             const log: FakePassportHttp['log'] = [];
-            await api({ '/user/sendModifySafePhoneTicket': passportAnswer({ code: 0, description: 'OK' }) }, log)
-                .sendPhoneTicket('+491701234567');
+            await api(
+                { '/user/sendModifySafePhoneTicket': passportAnswer({ code: 0, description: 'OK' }) },
+                log,
+            ).sendPhoneTicket('+491701234567');
             const sent = log[0] as NonNullable<FakePassportHttp['log'][number]>;
             expect(sent.cookies).toStrictEqual({ serviceToken: 'st', cUserId: 'cu' });
             expect(sent.headers).toBe(undefined);
             const key = base64Decode(SSECURITY);
-            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(sent.form?.sid as string), key))).toBe('passportapi');
-            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(sent.form?.userId as string), key))).toBe('42');
+            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(sent.form?.sid as string), key))).toBe(
+                'passportapi',
+            );
+            expect(
+                new TextDecoder().decode(aesCbcDecrypt(base64Decode(sent.form?.userId as string), key)),
+            ).toBe('42');
             expect('signature' in (sent.form ?? {})).toBe(true);
             expect(JSON.stringify(sent.form).includes('serviceToken')).toBe(false);
         });
 
         await it('carries the CAPTCHA as icode, ick cookie and vToken header', async () => {
             const log: FakePassportHttp['log'] = [];
-            await api({ '/user/sendModifySafePhoneTicket': passportAnswer({ code: 0 }) }, log)
-                .sendPhoneTicket('+491701234567', 'abcd', 'ick-1', 'VT');
+            await api(
+                { '/user/sendModifySafePhoneTicket': passportAnswer({ code: 0 }) },
+                log,
+            ).sendPhoneTicket('+491701234567', 'abcd', 'ick-1', 'VT');
             const sent = log[0] as NonNullable<FakePassportHttp['log'][number]>;
             expect(sent.cookies?.ick).toBe('ick-1');
             expect(sent.headers).toStrictEqual({ vToken: 'VT' });
-            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(sent.form?.icode as string), base64Decode(SSECURITY)))).toBe('abcd');
+            expect(
+                new TextDecoder().decode(
+                    aesCbcDecrypt(base64Decode(sent.form?.icode as string), base64Decode(SSECURITY)),
+                ),
+            ).toBe('abcd');
         });
 
         await it('reports a CAPTCHA code with its type and absolute URL', async () => {
@@ -1178,7 +1316,10 @@ export default async () => {
                     caught = error;
                 }
                 expect(caught instanceof PassportCaptcha).toBe(true);
-                expect([(caught as PassportCaptcha).code, (caught as PassportCaptcha).kind]).toStrictEqual([code, 'captcha']);
+                expect([(caught as PassportCaptcha).code, (caught as PassportCaptcha).kind]).toStrictEqual([
+                    code,
+                    'captcha',
+                ]);
                 expect((caught as PassportCaptcha).url).toBe(`${ACCOUNT}/pass/getCode?icodeType=antispam`);
             }
         });
@@ -1186,8 +1327,10 @@ export default async () => {
         await it('defaults the CAPTCHA type to the slider', async () => {
             let caught: unknown;
             try {
-                await api({ '/user/sendModifySafePhoneTicket': passportAnswer({ code: 87001, description: 'd' }) }, [])
-                    .sendPhoneTicket('+491701234567');
+                await api(
+                    { '/user/sendModifySafePhoneTicket': passportAnswer({ code: 87001, description: 'd' }) },
+                    [],
+                ).sendPhoneTicket('+491701234567');
             } catch (error) {
                 caught = error;
             }
@@ -1199,13 +1342,21 @@ export default async () => {
             let caught: unknown;
             try {
                 await api(
-                    { '/user/sendModifySafePhoneTicket': passportAnswer({ code: 21017, description: 'phone in use' }) },
+                    {
+                        '/user/sendModifySafePhoneTicket': passportAnswer({
+                            code: 21017,
+                            description: 'phone in use',
+                        }),
+                    },
                     [],
                 ).sendPhoneTicket('+491701234567');
             } catch (error) {
                 caught = error;
             }
-            expect([(caught as PassportError).code, (caught as PassportError).description]).toStrictEqual([21017, 'phone in use']);
+            expect([(caught as PassportError).code, (caught as PassportError).description]).toStrictEqual([
+                21017,
+                'phone in use',
+            ]);
             expect((caught as Error).message.includes('21017')).toBe(true);
             expect((caught as Error).message.includes('phone in use')).toBe(true);
         });
@@ -1214,16 +1365,22 @@ export default async () => {
             const log: FakePassportHttp['log'] = [];
             let caught: unknown;
             try {
-                await api({ '/user/modifySafePhone': passportAnswer({ code: 70014, description: 'wrong ticket' }) }, log)
-                    .bindPhone('+491701234567', ' 123456 ', true);
+                await api(
+                    { '/user/modifySafePhone': passportAnswer({ code: 70014, description: 'wrong ticket' }) },
+                    log,
+                ).bindPhone('+491701234567', ' 123456 ', true);
             } catch (error) {
                 caught = error;
             }
             expect((caught as Error).message.includes('123456')).toBe(false);
             const form = log[0]?.form as Record<string, string>;
             const key = base64Decode(SSECURITY);
-            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(form.ticket as string), key))).toBe('123456');
-            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(form.replace as string), key))).toBe('true');
+            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(form.ticket as string), key))).toBe(
+                '123456',
+            );
+            expect(new TextDecoder().decode(aesCbcDecrypt(base64Decode(form.replace as string), key))).toBe(
+                'true',
+            );
             expect('authST' in form).toBe(false);
         });
 
@@ -1249,5 +1406,4 @@ export default async () => {
             expect(refused).toBe(true);
         });
     });
-
 };

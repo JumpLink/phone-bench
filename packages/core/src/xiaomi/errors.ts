@@ -7,10 +7,7 @@
 // server's own words, never a parameter: the signed requests carry the
 // session key, and an exception ends up in logs.
 
+import { BenchError } from '../errors.js';
+
 /** The account, the unlock server or the phone did not do what the step needs. */
-export class XiaomiError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'XiaomiError';
-    }
-}
+export class XiaomiError extends BenchError {}

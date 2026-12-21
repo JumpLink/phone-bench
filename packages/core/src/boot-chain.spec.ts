@@ -205,14 +205,9 @@ class MockDevice implements DfuDevice {
      * whose answer never comes are told apart by their timeout and by
      * their data, and that is how the mock is aimed at them.
      */
-    failWhen:
-        | ((setup: { request: number; timeout?: number }, data: Uint8Array) => boolean)
-        | undefined;
+    failWhen: ((setup: { request: number; timeout?: number }, data: Uint8Array) => boolean) | undefined;
 
-    #shouldFail(
-        setup: { request: number; timeout?: number },
-        data: Uint8Array,
-    ): boolean {
+    #shouldFail(setup: { request: number; timeout?: number }, data: Uint8Array): boolean {
         return this.failWhen?.(setup, data) === true;
     }
 }
@@ -254,22 +249,9 @@ const IMAGES = {
  * with one stage at a time — but the tests that look at the WHOLE sequence
  * need both halves.
  */
-async function runWholeChain(
-    device: MockDevice,
-    onStep?: (step: string) => void,
-): Promise<void> {
-    await runBootChain(
-        { cpid: '8930', ecid: 'ECID' },
-        IMAGES,
-        host(device, onStep),
-        'ibss',
-    );
-    await runBootChain(
-        { cpid: '8930', ecid: 'ECID' },
-        IMAGES,
-        host(device, onStep),
-        'payload',
-    );
+async function runWholeChain(device: MockDevice, onStep?: (step: string) => void): Promise<void> {
+    await runBootChain({ cpid: '8930', ecid: 'ECID' }, IMAGES, host(device, onStep), 'ibss');
+    await runBootChain({ cpid: '8930', ecid: 'ECID' }, IMAGES, host(device, onStep), 'payload');
 }
 
 export default async () => {
@@ -614,9 +596,7 @@ export default async () => {
             const device = new MockDevice();
             await runWholeChain(device);
 
-            const commands = device.transfers.filter(
-                (transfer) => transfer.requestType === 'vendor',
-            );
+            const commands = device.transfers.filter((transfer) => transfer.requestType === 'vendor');
             // `go` and the jump.
             expect(commands.length).toBe(2);
             // The vendor requests go to the DEVICE recipient, not the
@@ -673,12 +653,7 @@ export default async () => {
             const device = new MockDevice();
             let thrown: unknown;
             try {
-                await runBootChain(
-                    { cpid: '8920', ecid: 'ECID' },
-                    IMAGES,
-                    host(device),
-                    'ibss',
-                );
+                await runBootChain({ cpid: '8920', ecid: 'ECID' }, IMAGES, host(device), 'ibss');
             } catch (error) {
                 thrown = error;
             }
@@ -735,7 +710,8 @@ export default async () => {
             expect(sleeps[0]).toBe(50);
         });
 
-        await it('refuses a payload that does not match its pin', async () => {            const device = new MockDevice();
+        await it('refuses a payload that does not match its pin', async () => {
+            const device = new MockDevice();
             let thrown: unknown;
             try {
                 await runBootChain(
@@ -743,7 +719,7 @@ export default async () => {
                     { ...IMAGES, ibssDfu: new Uint8Array(3) },
                     {
                         ...host(device),
-                        verifyPayload(payload: Uint8Array, pin: { bytes: 10, sha256: 'x', fileName: 'x' }) {
+                        verifyPayload() {
                             throw new AppleDfuError('the payload does not match its pin');
                         },
                     },
@@ -760,18 +736,14 @@ export default async () => {
             // The pins themselves: the sizes and the SHA-256 of the files the
             // bench fetched.
             expect(IBSS_DFU.bytes).toBe(153988);
-            expect(IBSS_DFU.sha256).toBe(
-                'fe45bf803a01277936c77276037c583022d180a4056d7a5a28b03a3fcd58a849',
-            );
+            expect(IBSS_DFU.sha256).toBe('fe45bf803a01277936c77276037c583022d180a4056d7a5a28b03a3fcd58a849');
             expect(SYRINGE_PAYLOADS.ibss.bytes).toBe(104192);
             expect(SYRINGE_PAYLOADS.ibss.sha256).toBe(
                 'a8e1fe0039a72668a301160837a0e8d703544f454a0a11736a6ed9386fca5f9f',
             );
             expect(SYRINGE_PAYLOADS.limera1n.bytes).toBe(576);
             expect(OPENIBOOT.bytes).toBe(442756);
-            expect(OPENIBOOT.sha256).toBe(
-                '61000ea6407bc554f8adf7b8e283d2b126ce34e2f04ac75d7cd61f3a92b2af2c',
-            );
+            expect(OPENIBOOT.sha256).toBe('61000ea6407bc554f8adf7b8e283d2b126ce34e2f04ac75d7cd61f3a92b2af2c');
         });
     });
 

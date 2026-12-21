@@ -5,17 +5,13 @@
 // password; the pending files hold half-finished logins. A file that
 // others can read is refused, not silently re-chmodded: someone may have
 // copied it, and the answer has to say so.
-//
-// Every write goes to a 0600 staging file that is renamed into place, so a
-// crash never leaves a half-written session that parses as a shorter one.
 
-import { chmodSync, existsSync, mkdirSync, openSync, closeSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { existsSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
 
-import GLib from 'gi://GLib';
+import { BenchError, XiaomiError } from '@phone-bench/core';
 
-import { XiaomiError } from '@phone-bench/core';
+import { configDir, readPrivate, removeFile, writePrivate } from '../private-files.js';
 
 /** How long a half-finished login or bind waits for its code, in seconds. */
 export const PENDING_TTL = 600;
@@ -25,12 +21,6 @@ export interface StoredSession {
     readonly userId: string;
     readonly passToken: string;
     readonly deviceId: string;
-}
-
-/** The configuration directory of the bench. */
-function configDir(): string {
-    const base = GLib.getenv('XDG_CONFIG_HOME');
-    return join(base !== null && base !== '' ? base : join(homedir(), '.config'), 'phone-bench');
 }
 
 /** Where the saved session lives. */
@@ -51,49 +41,6 @@ export function captchaPath(): string {
 /** Where the half-finished phone binding waits. */
 export function bindPendingPath(): string {
     return join(configDir(), 'xiaomi-bind-phone.json');
-}
-
-/**
- * Writes a private file: 0600, in a directory created as 0700, atomically.
- *
- * An existing directory keeps its mode (it may be the user's own), but the
- * file is always 0600 and always moved into place.
- */
-export function writePrivate(path: string, data: Uint8Array | string): string {
-    const directory = dirname(path);
-    if (!existsSync(directory)) mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const temp = `${path}.tmp`;
-    const fd = openSync(temp, 'w', 0o600);
-    try {
-        writeSync(fd, typeof data === 'string' ? new TextEncoder().encode(data) : data);
-    } finally {
-        closeSync(fd);
-    }
-    chmodSync(temp, 0o600);
-    renameSync(temp, path);
-    return path;
-}
-
-/** Reads a private file; a file readable by others is an error. */
-export function readPrivate(path: string): string | undefined {
-    try {
-        if ((statSync(path).mode & 0o077) !== 0) {
-            throw new XiaomiError(`${path} is readable by others; chmod 600 it or delete it`);
-        }
-        return readFileSync(path, 'utf-8');
-    } catch (error) {
-        if ((error as { code?: string }).code === 'ENOENT') return undefined;
-        throw error;
-    }
-}
-
-/** Deletes a file, ignoring a missing one. */
-export function removeFile(path: string): void {
-    try {
-        unlinkSync(path);
-    } catch (error) {
-        if ((error as { code?: string }).code !== 'ENOENT') throw error;
-    }
 }
 
 /** Writes the session (only the three fields that matter), 0600. */
@@ -122,7 +69,11 @@ export function loadSession(path: string = sessionPath()): StoredSession | undef
     if (!fields.every((field) => typeof record[field] === 'string' && record[field] !== '')) {
         throw new XiaomiError(`${path} lacks userId, passToken or deviceId`);
     }
-    return { userId: record.userId as string, passToken: record.passToken as string, deviceId: record.deviceId as string };
+    return {
+        userId: record.userId as string,
+        passToken: record.passToken as string,
+        deviceId: record.deviceId as string,
+    };
 }
 
 /** Deletes the session; whether there was one. */
@@ -167,7 +118,7 @@ export function loadBindPending(
     try {
         text = readPrivate(path);
     } catch (error) {
-        if (error instanceof XiaomiError) throw error;
+        if (error instanceof BenchError) throw error;
         return undefined;
     }
     if (text === undefined) return undefined;

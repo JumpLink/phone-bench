@@ -14,7 +14,10 @@
         "test": "npm run test --workspaces --if-present",
         "test:core": "npm run test --workspace @phone-bench/core",
         "test:host": "npm run test --workspace @phone-bench/host",
-        "test:cli": "npm run test --workspace @phone-bench/cli"
+        "test:cli": "npm run test --workspace @phone-bench/cli",
+        "format": "gjsify format --write .",
+        "format:check": "gjsify format --check .",
+        "lint": "gjsify lint ."
     },
     "workspaces": [
         "packages/core",
@@ -22,7 +25,9 @@
         "packages/cli"
     ],
     "devDependencies": {
-        "@gjsify/cli": "^0.64.61",
-        "typescript": "^5.6.0"
+        "@gjsify/cli": "^0.64.73",
+        "typescript": "^5.6.0",
+        "oxfmt": "^0.64.0",
+        "oxlint": "^1.79.0"
     }
 }

@@ -25,6 +25,7 @@
 // assembled bytes are pinned, so a different binutils that assembles the
 // same source differently is refused — that is the point of the pin.
 
+import { BenchError } from '@phone-bench/core';
 import Gio from 'gi://Gio';
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -41,12 +42,7 @@ export const SYRINGE_REPOSITORY = 'https://github.com/archeYR/syringe';
 export const SYRINGE_LIMITERA1N_SOURCE = 'syringe/exploits/limera1n/limera1n.S';
 
 /** The error a failed build raises. */
-export class SyringeBuildError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'SyringeBuildError';
-    }
-}
+export class SyringeBuildError extends BenchError {}
 
 /** What a build did. */
 export interface SyringeBuild {
@@ -172,9 +168,7 @@ export function assembleLimera1nPayload(): SyringeBuild {
         cloneSyringe(workDir);
         const head = run(['git', '-C', workDir, 'rev-parse', 'HEAD']).trim();
         if (head !== SYRINGE_COMMIT) {
-            throw new SyringeBuildError(
-                `syringe is at ${head}, but the pin says ${SYRINGE_COMMIT}`,
-            );
+            throw new SyringeBuildError(`syringe is at ${head}, but the pin says ${SYRINGE_COMMIT}`);
         }
         return { data: assembleFromCheckout(workDir), workDir };
     } finally {

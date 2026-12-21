@@ -17,7 +17,7 @@
 
 import { base64Decode, base64Encode } from './base64.js';
 import { aesCbcDecrypt, aesCbcEncrypt } from './aes.js';
-import { concatBytes, fromUtf8, hex, hmacSha1, sha1, utf8 } from './digest.js';
+import { fromUtf8, hex, hmacSha1, sha1, utf8 } from './digest.js';
 import { XiaomiError } from './errors.js';
 
 /** The prefix the account server puts in front of its JSON. */
@@ -52,7 +52,9 @@ export type Zone = keyof typeof ZONES;
 
 /** The account region codes that map to the European server. */
 export const EUROPE = new Set(
-    'AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE UK GB'.split(' '),
+    'AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE UK GB'.split(
+        ' ',
+    ),
 );
 
 /** The answer code that says the waiting period still runs. */
@@ -92,7 +94,8 @@ export function encryptValue(value: string, key: Uint8Array): string {
  *
  * The separators are `", "` and `": "`, and non-ASCII characters become
  * `\uXXXX` escapes. The captured MiUnlockTool vector was made with that
- * serialiser, so this one has to agree with it byte for byte.
+ * serialiser, so this one has to agree with it byte for byte. One gap: a
+ * whole float prints as `1`, where Python prints `1.0`; no request carries one.
  */
 export function pythonJson(value: unknown): string {
     if (value === null) return 'null';
@@ -125,7 +128,7 @@ function pythonString(text: string): string {
         else if (character === '\b') out += '\\b';
         else if (character === '\f') out += '\\f';
         else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`;
-        else if (code < 0x7f) out += character;
+        else if (code < 0x80) out += character;
         else if (code <= 0xffff) out += `\\u${code.toString(16).padStart(4, '0')}`;
         else {
             const shifted = code - 0x10000;
@@ -143,7 +146,11 @@ function pythonString(text: string): string {
  * The caller's object is not changed: the `sid` and the encoded `data`
  * belong to the copy this makes.
  */
-export function signRequest(path: string, params: Record<string, unknown>, ssecurity: string): Record<string, string> {
+export function signRequest(
+    path: string,
+    params: Record<string, unknown>,
+    ssecurity: string,
+): Record<string, string> {
     const key = base64Decode(ssecurity);
     const raw: Record<string, string> = {};
     for (const [name, value] of Object.entries(params)) raw[name] = String(value);
@@ -175,7 +182,7 @@ export function decodeResponse(text: string, ssecurity: string): Record<string, 
     try {
         const inner = base64Decode(fromUtf8(aesCbcDecrypt(base64Decode(text.trim()), key)));
         answer = JSON.parse(fromUtf8(inner));
-    } catch (error) {
+    } catch {
         throw new XiaomiError("the unlock server's answer could not be read");
     }
     if (answer === null || typeof answer !== 'object' || Array.isArray(answer) || !('code' in answer)) {
@@ -191,7 +198,11 @@ export function decodeResponse(text: string, ssecurity: string): Record<string, 
  * (the server reads those in clear), and `signature` is the SHA-1 over the
  * encrypted values plus the session key.
  */
-export function signPassport(url: string, params: Record<string, unknown>, ssecurity: string): Record<string, string> {
+export function signPassport(
+    url: string,
+    params: Record<string, unknown>,
+    ssecurity: string,
+): Record<string, string> {
     const key = base64Decode(ssecurity);
     const sent: Record<string, string> = {};
     for (const [name, value] of Object.entries(params)) {
@@ -199,7 +210,14 @@ export function signPassport(url: string, params: Record<string, unknown>, ssecu
         sent[name] = name.startsWith('_') ? String(value) : encryptValue(String(value), key);
     }
     const path = urlPath(url);
-    const chain = ['POST', path, ...Object.keys(sent).sort().map((name) => `${name}=${sent[name]}`), ssecurity];
+    const chain = [
+        'POST',
+        path,
+        ...Object.keys(sent)
+            .sort()
+            .map((name) => `${name}=${sent[name]}`),
+        ssecurity,
+    ];
     sent.signature = base64Encode(sha1(utf8(chain.join('&'))));
     return sent;
 }

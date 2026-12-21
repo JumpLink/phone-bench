@@ -27,11 +27,11 @@
     "devDependencies": {
         "@girs/gio-2.0": "^5.6.0",
         "@girs/glib-2.0": "^5.6.0",
-        "@gjsify/cli": "^0.64.61",
-        "@gjsify/fs": "^0.64.61",
-        "@gjsify/node-globals": "^0.64.61",
-        "@gjsify/os": "^0.64.61",
-        "@gjsify/unit": "^0.64.61",
+        "@gjsify/cli": "^0.64.73",
+        "@gjsify/fs": "^0.64.73",
+        "@gjsify/node-globals": "^0.64.73",
+        "@gjsify/os": "^0.64.73",
+        "@gjsify/unit": "^0.64.73",
         "@types/node": "^22.10.0",
         "typescript": "^5.6.0"
     },
@@ -49,6 +49,6 @@
         "tier": 1
     },
     "dependencies": {
-        "@gjsify/node-globals": "^0.64.61"
+        "@gjsify/node-globals": "^0.64.73"
     }
 }

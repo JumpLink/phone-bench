@@ -15,9 +15,12 @@
  * form, byte for byte.
  */
 export function quotePlus(text: string): string {
-    return encodeURIComponent(text).replace(/[!'()*]/g, (character) =>
-        `%${(character.codePointAt(0) as number).toString(16).toUpperCase()}`,
-    ).replace(/%20/g, '+');
+    return encodeURIComponent(text)
+        .replace(
+            /[!'()*]/g,
+            (character) => `%${(character.codePointAt(0) as number).toString(16).toUpperCase()}`,
+        )
+        .replace(/%20/g, '+');
 }
 
 /** Encodes parameters as a query string, in the object's order, like `urlencode`. */

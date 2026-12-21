@@ -62,8 +62,8 @@ import {
 } from './fastboot.js';
 import type { Fastboot, XiaomiStatus } from './fastboot.js';
 import { KEYRING_SERVICE, keyringClear, keyringCredentials, keyringStore } from './keyring.js';
-import { deviceLease } from './lease.js';
-import type { Lease } from './lease.js';
+import { deviceLease } from '../lease.js';
+import type { Lease } from '../lease.js';
 import {
     deleteBindPending,
     loadBindPending,
@@ -74,7 +74,7 @@ import {
     sessionPath,
     deleteSession,
 } from './session.js';
-import { isInteractive, readLine, readSecret } from './terminal.js';
+import { isInteractive, readLine, readSecret } from '../terminal.js';
 
 /** The environment variable with the account name. */
 export const ENV_USER = 'PHONE_BENCH_XIAOMI_USER';
@@ -92,12 +92,20 @@ export interface DeviceContext {
     readonly fastboot: Fastboot;
     readonly httpFactory: HttpFactory;
     readonly lease: (deviceId: string, purpose: string) => Lease;
-    readonly obtainService: (allowPrompt: boolean, save: boolean, httpFactory: HttpFactory) => Promise<{
+    readonly obtainService: (
+        allowPrompt: boolean,
+        save: boolean,
+        httpFactory: HttpFactory,
+    ) => Promise<{
         session: XiaomiSession;
         service: ServiceSession;
     }>;
     readonly region: typeof accountRegion;
-    readonly unlockApi: new (zone: string, service: ServiceSession, httpFactory: HttpFactory) => UnlockApiLike;
+    readonly unlockApi: new (
+        zone: string,
+        service: ServiceSession,
+        httpFactory: HttpFactory,
+    ) => UnlockApiLike;
 }
 
 /** The production seams. */
@@ -209,7 +217,10 @@ function choose(
 }
 
 /** At a terminal: asks where the code should go when Xiaomi offers more than one way. */
-function ask(options: readonly { channel: Channel; target?: string }[]): { channel: Channel; target?: string } {
+function ask(options: readonly { channel: Channel; target?: string }[]): {
+    channel: Channel;
+    target?: string;
+} {
     printToStderr('Xiaomi wants a second step. Where should the code go?');
     options.forEach((option, index) => printToStderr(`  ${index + 1}) ${channelLabel(option)}`));
     const answer = readLine('Choice [1]: ').trim() || '1';
@@ -230,7 +241,10 @@ function printToStderr(text: string): void {
  * A CAPTCHA is never guessed: the picture is saved for a person to read,
  * and the text they type is the answer.
  */
-export async function verifyAtTerminal(verification: Verification, channel?: Channel): Promise<XiaomiSession> {
+export async function verifyAtTerminal(
+    verification: Verification,
+    channel?: Channel,
+): Promise<XiaomiSession> {
     const options = await verification.options();
     const option = channel === undefined && options.length > 1 ? ask(options) : choose(options, channel);
     let captcha = '';
@@ -351,7 +365,9 @@ export async function resolveZone(
     if (zone !== undefined && zone !== '') return zone;
     const guessed = zoneForRegion(await region(session, httpFactory));
     if (guessed === undefined) {
-        throw new XiaomiError('the account\'s region is unknown; pass --zone (Singapore, China, India, Russia, Europe)');
+        throw new XiaomiError(
+            "the account's region is unknown; pass --zone (Singapore, China, India, Russia, Europe)",
+        );
     }
     return guessed;
 }
@@ -375,7 +391,11 @@ async function askServer(
     saveSessionFlag: boolean,
     withClear = false,
 ): Promise<{ zone: string; clear: Record<string, unknown>; answer: Record<string, unknown> }> {
-    const { session, service } = await context.obtainService(allowPrompt, saveSessionFlag, context.httpFactory);
+    const { session, service } = await context.obtainService(
+        allowPrompt,
+        saveSessionFlag,
+        context.httpFactory,
+    );
     const resolved = await resolveZone(session, zone, context.httpFactory, context.region);
     const api = new context.unlockApi(resolved, service, context.httpFactory);
     const clear = withClear ? await api.deviceClear(product) : {};
@@ -450,7 +470,7 @@ export async function unlockCheck(
 ): Promise<UnlockCheckRecord> {
     if (options.acceptTokenBurn !== true) {
         throw new XiaomiDeviceError(
-            'unlock-check needs accept_token_burn: if the waiting period is over, the server\'s answer is ' +
+            "unlock-check needs accept_token_burn: if the waiting period is over, the server's answer is " +
                 "this month's unlock token and the check discards it",
         );
     }
@@ -464,7 +484,9 @@ export async function unlockCheck(
         throw new XiaomiDeviceError('the bootloader is already unlocked');
     }
     const lease =
-        options.confirm !== undefined ? seams.lease(LEASE_ID, `phone-bench xiaomi unlock-check ${product}`) : undefined;
+        options.confirm !== undefined
+            ? seams.lease(LEASE_ID, `phone-bench xiaomi unlock-check ${product}`)
+            : undefined;
     try {
         const { zone, answer } = await askServer(
             seams,
@@ -477,8 +499,14 @@ export async function unlockCheck(
         const result = interpret(answer);
         const record: UnlockCheckRecord = { serial, product, zone, ...result };
         if (result.state !== 'ready') return record;
-        if (options.confirm !== undefined && options.confirm(serial, product) === confirmationPhrase(product)) {
-            return { ...record, ...unlocked(seams.fastboot, serial, unlockBlob(answer)) } as UnlockCheckRecord;
+        if (
+            options.confirm !== undefined &&
+            options.confirm(serial, product) === confirmationPhrase(product)
+        ) {
+            return {
+                ...record,
+                ...unlocked(seams.fastboot, serial, unlockBlob(answer)),
+            } as UnlockCheckRecord;
         }
         return {
             ...record,
@@ -514,7 +542,11 @@ export async function unlock(
     context: Partial<DeviceContext> = {},
 ): Promise<Record<string, unknown>> {
     const seams = withContext(context);
-    const { serial, product } = findDevice(seams.fastboot, options.serial, options.product ?? DEFAULT_PRODUCT);
+    const { serial, product } = findDevice(
+        seams.fastboot,
+        options.serial,
+        options.product ?? DEFAULT_PRODUCT,
+    );
     if (truthy(getvar(seams.fastboot, serial, 'unlocked')) === true) {
         throw new XiaomiDeviceError('the bootloader is already unlocked');
     }
@@ -552,11 +584,7 @@ export async function unlock(
 }
 
 /** Reads the phone (fastboot only). */
-export function status(
-    serial?: string,
-    product?: string,
-    fastboot: Fastboot = realFastboot,
-): XiaomiStatus {
+export function status(serial?: string, product?: string, fastboot: Fastboot = realFastboot): XiaomiStatus {
     return phoneStatus(fastboot, serial, product);
 }
 
@@ -571,7 +599,9 @@ export { fastbootSerials };
 async function bindService(httpFactory: HttpFactory): Promise<PassportApi> {
     const session = loadSession();
     if (session === undefined) {
-        throw new XiaomiError('no saved Xiaomi session; log in first (`phone-bench xiaomi login --send-code`)');
+        throw new XiaomiError(
+            'no saved Xiaomi session; log in first (`phone-bench xiaomi login --send-code`)',
+        );
     }
     return new PassportApi(await openService(session, httpFactory, 'passportapi'), httpFactory);
 }
@@ -628,11 +658,11 @@ export async function bindPhoneSend(
             captcha_url: error.url ?? null,
             next: picture
                 ? `the picture check (from /pass/getCode?icodeType=antispam) is enough: a person reads the ` +
-                  `image and answers with \`xiaomi bind-phone --send-code --phone ${cleaned} --captcha TEXT\` ` +
+                  `image and answers with \`xiaomi bind-phone --send-code --phone NUMBER --captcha TEXT\` ` +
                   'within ten minutes; the answer is case-sensitive'
                 : `the picture check (from /pass/getCode?icodeType=antispam) is enough: a person reads the ` +
-                  `image and answers with \`xiaomi bind-phone --send-code --phone ${cleaned} --captcha TEXT\`; ` +
-                  'the answer is case-sensitive. Only as a fallback: --vtoken with the result of Xiaomi\'s ' +
+                  `image and answers with \`xiaomi bind-phone --send-code --phone NUMBER --captcha TEXT\`; ` +
+                  "the answer is case-sensitive. Only as a fallback: --vtoken with the result of Xiaomi's " +
                   "slider check (it can only come from the app's captcha SDK)",
         };
     }
@@ -663,7 +693,8 @@ async function identityStart(
     const option =
         channel !== undefined
             ? choose(options, channel)
-            : (options.find((entry) => entry.channel === 'email') ?? (options[0] as { channel: Channel; target?: string }));
+            : (options.find((entry) => entry.channel === 'email') ??
+              (options[0] as { channel: Channel; target?: string }));
     const record: Record<string, unknown> = {
         state: 'identity_code_sent',
         channel: option.channel,
@@ -724,7 +755,10 @@ export async function bindPhoneVerify(
     const api = await bindService(httpFactory);
     const identity = pending.identity as Record<string, unknown> | undefined;
     let authSt = '';
-    if ((emailCode !== undefined && emailCode !== '') || (captcha !== undefined && captcha !== '' && identity !== undefined)) {
+    if (
+        (emailCode !== undefined && emailCode !== '') ||
+        (captcha !== undefined && captcha !== '' && identity !== undefined)
+    ) {
         if (identity === undefined) {
             throw new XiaomiError('no identity check is pending; run `xiaomi bind-phone --code SMS` first');
         }
@@ -755,7 +789,16 @@ export async function bindPhoneVerify(
             if (authSt !== '') {
                 throw new XiaomiError('Xiaomi asks for an identity check again after it was done');
             }
-            return identityStart(error, session, pending, cleaned, ticket, channel, captcha ?? '', httpFactory);
+            return identityStart(
+                error,
+                session,
+                pending,
+                cleaned,
+                ticket,
+                channel,
+                captcha ?? '',
+                httpFactory,
+            );
         }
         if (error instanceof PassportError && error.code === CODE_WRONG_TICKET) {
             throw new XiaomiError(
@@ -783,5 +826,3 @@ export function loginStore(user: string, password: string): Record<string, unkno
     keyringStore(user, password);
     return { stored: true, service: KEYRING_SERVICE };
 }
-
-

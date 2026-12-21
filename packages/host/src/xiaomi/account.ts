@@ -12,6 +12,7 @@
 
 import {
     ACCOUNT,
+    BenchError,
     CLIENT_VERSION,
     CODE_CAPTCHA,
     CODE_PATTERN,
@@ -41,7 +42,8 @@ import { XiaomiError } from '@phone-bench/core';
 
 import { Http } from './http.js';
 import type { HttpLike } from './http.js';
-import { pendingPath, captchaPath, PENDING_TTL, readPrivate, removeFile, writePrivate } from './session.js';
+import { readPrivate, removeFile, writePrivate } from '../private-files.js';
+import { PENDING_TTL, captchaPath, pendingPath } from './session.js';
 
 /** A function that makes a fresh HTTP client; a test passes a scripted one. */
 export type HttpFactory = () => HttpLike;
@@ -178,7 +180,7 @@ export class Verification {
         if (!onAccountHost(notificationUrl)) {
             // The jar holds the login cookies; they go to account.xiaomi.com only.
             throw new XiaomiError(
-                `the second step points to ${notificationUrl.replace(/^[a-z]+:\/\/[^/]*/i, '') || '?'}, not account.xiaomi.com`,
+                `the second step points to ${/^[a-z]+:\/\/([^/?#]*)/i.exec(notificationUrl)?.[1]?.replace(/^.*@/, '') || '?'}, not account.xiaomi.com`,
             );
         }
         this.http = http;
@@ -198,7 +200,9 @@ export class Verification {
     /** The channels Xiaomi offers, with their masked targets, in its order. */
     async options(): Promise<{ channel: Channel; target: string | undefined }[]> {
         await this.http.request('GET', this.notificationUrl);
-        const listing = lenientJson(await this.http.request('GET', `${IDENTITY}/list`, { params: this.params() }));
+        const listing = lenientJson(
+            await this.http.request('GET', `${IDENTITY}/list`, { params: this.params() }),
+        );
         const flags: unknown[] = Array.isArray(listing.options) ? listing.options : [listing.flag];
         const found: { channel: Channel; target: string | undefined }[] = [];
         for (const flag of flags) {
@@ -208,7 +212,9 @@ export class Verification {
             }
         }
         if (found.length === 0) {
-            throw new XiaomiError(`Xiaomi offers no SMS or e-mail code for this login (options ${JSON.stringify(flags)})`);
+            throw new XiaomiError(
+                `Xiaomi offers no SMS or e-mail code for this login (options ${JSON.stringify(flags)})`,
+            );
         }
         return found;
     }
@@ -274,7 +280,13 @@ export class Verification {
         }
         const spec = CHANNELS[this.channel];
         const flag = String(spec.flag);
-        const form = { _flag: flag, ticket: trimmed, trust: 'true', _json: 'true', ick: this.http.cookies().ick ?? '' };
+        const form = {
+            _flag: flag,
+            ticket: trimmed,
+            trust: 'true',
+            _json: 'true',
+            ick: this.http.cookies().ick ?? '',
+        };
         const answer = lenientJson(
             await this.http.request('POST', `${IDENTITY}/auth/${spec.verify}`, {
                 params: this.params({ _flag: flag, _json: 'true', mask: '0' }),
@@ -285,7 +297,8 @@ export class Verification {
         if (result === CODE_WRONG_TICKET) {
             throw new XiaomiError('Xiaomi did not accept the code; check it or request a new one');
         }
-        const absolute = typeof answer.location === 'string' ? absoluteAccountUrl(answer.location) : undefined;
+        const absolute =
+            typeof answer.location === 'string' ? absoluteAccountUrl(answer.location) : undefined;
         if (result !== 0 || absolute === undefined || !onAccountHost(absolute)) {
             throw new XiaomiError(`Xiaomi did not accept the code (result code ${String(result)})`);
         }
@@ -336,7 +349,10 @@ export class Verification {
     }
 
     /** Rebuilds an attempt from `toState`. */
-    static fromState(state: Record<string, unknown>, httpFactory: HttpFactory = () => new Http()): Verification {
+    static fromState(
+        state: Record<string, unknown>,
+        httpFactory: HttpFactory = () => new Http(),
+    ): Verification {
         const http = httpFactory();
         http.importCookies(Array.isArray(state.cookies) ? (state.cookies as Partial<Cookie>[]) : []);
         const channel = state.channel;
@@ -369,7 +385,7 @@ export function loadPending(
     try {
         text = readPrivate(path);
     } catch (error) {
-        if (error instanceof XiaomiError) throw error;
+        if (error instanceof BenchError) throw error;
         throw new XiaomiError('the pending Xiaomi login could not be read; send a new code');
     }
     if (text === undefined) {
@@ -452,7 +468,8 @@ export async function accountRegion(
     try {
         const answer = startJson(await httpFactory().request('GET', REGION_URL, { cookies }));
         const data = answer.data;
-        const region = data !== null && typeof data === 'object' ? (data as Record<string, unknown>).region : undefined;
+        const region =
+            data !== null && typeof data === 'object' ? (data as Record<string, unknown>).region : undefined;
         return typeof region === 'string' && region !== '' ? region : undefined;
     } catch (error) {
         if (error instanceof XiaomiError) return undefined;
@@ -466,7 +483,12 @@ export class UnlockApi {
     readonly service: ServiceSession;
     readonly httpFactory: HttpFactory;
 
-    constructor(zone: string, service: ServiceSession, httpFactory: HttpFactory = () => new Http(), domain?: string) {
+    constructor(
+        zone: string,
+        service: ServiceSession,
+        httpFactory: HttpFactory = () => new Http(),
+        domain?: string,
+    ) {
         if (domain === undefined && !(zone in ZONES)) {
             throw new XiaomiError(`unknown data centre zone ${zone}`);
         }
@@ -635,8 +657,18 @@ export class PassportApi {
     }
 
     /** Has Xiaomi text a code to `phone` (international form). Sends an SMS. */
-    async sendPhoneTicket(phone: string, captcha = '', ick = '', vtoken = ''): Promise<Record<string, unknown>> {
-        return this.call('/user/sendModifySafePhoneTicket', { phone: phoneForServer(phone), icode: captcha }, ick, vtoken);
+    async sendPhoneTicket(
+        phone: string,
+        captcha = '',
+        ick = '',
+        vtoken = '',
+    ): Promise<Record<string, unknown>> {
+        return this.call(
+            '/user/sendModifySafePhoneTicket',
+            { phone: phoneForServer(phone), icode: captcha },
+            ick,
+            vtoken,
+        );
     }
 
     /** Binds `phone` to the account with the code that came by SMS. Changes the account. */

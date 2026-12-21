@@ -13,17 +13,13 @@
 // a tarball carries a timestamp, so its own hash says nothing about the
 // image.
 
+import { BenchError } from '@phone-bench/core';
 import { gunzipSync } from 'node:zlib';
 
 import { tarMember } from './tar.js';
 
 /** The error a broken archive raises. */
-export class GzipError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'GzipError';
-    }
-}
+export class GzipError extends BenchError {}
 
 /**
  * Unpacks one file of a gzipped tar archive.
