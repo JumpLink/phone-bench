@@ -166,7 +166,10 @@ export async function restoreSnapshot(
                 outside.push({ name: pkg.name, version: pkg.version, status: 'failed' });
                 continue;
             }
-            const source = own ?? pkg.source ?? sourceOf(sources, pkg.name);
+            // An entry without a pin keeps the pin the snapshot recorded.
+            const pin = own?.sha256 ?? pkg.source?.sha256;
+            const chosen = own ?? pkg.source ?? sourceOf(sources, pkg.name);
+            const source = chosen !== undefined && pin !== undefined ? { ...chosen, sha256: pin } : chosen;
             outside.push(
                 await restoreOutside(phone, pkg, source, installed, { fetch, allowUnverified }, problems),
             );

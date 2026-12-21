@@ -640,6 +640,18 @@ async function tests(): Promise<void> {
             });
         });
 
+        await it('keeps the recorded pin when the sources map names the package without one', async () => {
+            await inDirectory(async (directory) => {
+                const recorded = { ...KNOWN_SOURCES.curlew, sha256: '2'.repeat(64) };
+                const unpinned = { curlew: { ...KNOWN_SOURCES.curlew } };
+                // The published checksum matches the deb, but the recorded pin does not.
+                const { fake, report } = await restore(directory, { source: recorded, ownSources: unpinned });
+                expect(report.outside[0]?.status).toBe('failed');
+                expect(report.problems.some((problem) => problem.includes('mismatch'))).toBe(true);
+                expect(fake.commands.some((command) => command.includes('curlew.deb'))).toBe(false);
+            });
+        });
+
         await it('neither restarts nor unlocks the keyring', async () => {
             await inDirectory(async (directory) => {
                 const { fake } = await restore(directory);
