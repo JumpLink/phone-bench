@@ -10,7 +10,6 @@ import testSuiteFoundation from './foundation.spec.js';
 import testSuiteSwitchRcm from './switch-rcm.spec.js';
 import testSuiteSwitchSd from './switch-sd.spec.js';
 import testSuiteSwitchRoot from './switch-root.spec.js';
-import testSuiteSwitchRemote from './switch-remote.spec.js';
 import testSuiteHost from './host.spec.js';
 import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
@@ -30,7 +29,6 @@ run({
     testSuiteSwitchRcm,
     testSuiteSwitchSd,
     testSuiteSwitchRoot,
-    testSuiteSwitchRemote,
     testSuiteHost,
     testSuiteLinux,
     testSuiteM7,

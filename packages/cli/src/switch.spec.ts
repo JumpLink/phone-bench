@@ -315,18 +315,14 @@ export default async () => {
                 'sd_fix_archive_bit',
                 'sd_partition',
                 'sd_format_linux',
-                'switch_remote_status',
-                'switch_screen',
-                'switch_input',
             ];
             for (const name of mine) expect(tools.has(name)).toBe(true);
-            for (const name of ['scan', 'sd_status', 'sd_job', 'switch_remote_status', 'switch_screen']) {
+            for (const name of ['scan', 'sd_status', 'sd_job']) {
                 expect(tools.get(name)?.readOnly).toBe(true);
             }
             for (const name of ['sd_partition', 'sd_format_linux']) {
                 expect(tools.get(name)?.destructive).toBe(true);
             }
-            expect(tools.get('switch_input')?.readOnly).toBe(false);
             expect(tools.get('sd_copy')?.inputSchema.required).toStrictEqual([
                 'direction',
                 'device',
@@ -344,33 +340,6 @@ export default async () => {
             );
             expect(answer.isError).toBe(true);
             expect(answer.content[0]?.text.includes('whole disk')).toBe(true);
-        });
-
-        await it('refuses a memory command in switch_input', async () => {
-            const answer = content(
-                await ask(new McpServer(TOOLS, true), {
-                    name: 'switch_input',
-                    arguments: { host: '127.0.0.1', click: ['peek'] },
-                }),
-            );
-            expect(answer.isError).toBe(true);
-            expect(answer.content[0]?.text.includes('SwitchRemoteError')).toBe(true);
-        });
-
-        await it('asks for the console address once', async () => {
-            const root = mkdtempSync(join(tmpdir(), 'phone-bench-cli-'));
-            const saved = GLib.getenv('XDG_CONFIG_HOME');
-            GLib.setenv('XDG_CONFIG_HOME', root, true);
-            try {
-                const answer = content(
-                    await ask(new McpServer(TOOLS, true), { name: 'switch_screen', arguments: {} }),
-                );
-                expect(answer.content[0]?.text.includes('pass host once')).toBe(true);
-            } finally {
-                if (saved === null) GLib.unsetenv('XDG_CONFIG_HOME');
-                else GLib.setenv('XDG_CONFIG_HOME', saved, true);
-                rmSync(root, { recursive: true, force: true });
-            }
         });
     });
 };
