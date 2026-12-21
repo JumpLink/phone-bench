@@ -11,6 +11,7 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 import GLib from 'gi://GLib';
+import Soup from 'gi://Soup?version=3.0';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -61,10 +62,10 @@ import type { DeviceContext, Fastboot, UnlockApiLike } from './xiaomi/index.js';
 import type { ProgramResult } from './xiaomi/index.js';
 
 /** The shared session key: the bytes 0 to 15, base64. */
-const SSECURITY = base64Encode(Uint8Array.from({ length: 16 }, (_, i) => i));
+export const SSECURITY = base64Encode(Uint8Array.from({ length: 16 }, (_, i) => i));
 
 /** The `&&&START&&&` prefix the account server puts in front of its JSON. */
-function start(answer: Record<string, unknown>): string {
+export function start(answer: Record<string, unknown>): string {
     return START_PREFIX + JSON.stringify(answer);
 }
 
@@ -74,7 +75,7 @@ function completed(stdout = '', stderr = '', status = 0): ProgramResult {
 }
 
 /** Runs `fn` with XDG_CONFIG_HOME pointing at a fresh directory, then deletes it. */
-async function withConfigDir<T>(fn: () => Promise<T> | T): Promise<T> {
+export async function withConfigDir<T>(fn: () => Promise<T> | T): Promise<T> {
     const previous = GLib.getenv('XDG_CONFIG_HOME');
     const directory = mkdtempSync(join(tmpdir(), 'phone-bench-xiaomi-'));
     GLib.setenv('XDG_CONFIG_HOME', directory, true);
@@ -88,7 +89,7 @@ async function withConfigDir<T>(fn: () => Promise<T> | T): Promise<T> {
 }
 
 /** A scripted stand-in for the HTTP client: answers by URL prefix, records every request. */
-class FakeHttp implements HttpLike {
+export class FakeHttp implements HttpLike {
     routes: Record<string, string | ((http: FakeHttp) => string)>;
     jar: Record<string, string>;
     log: { method: string; url: string; params?: Record<string, string>; form?: Record<string, string>; cookies?: Record<string, string>; headers?: Record<string, string> }[];
@@ -412,6 +413,54 @@ export default async () => {
             expect(requests[0]?.method).toBe('POST');
             expect(requests[1]?.method).toBe('GET');
             expect(requests[1]?.body).toBe(undefined);
+        });
+
+        await it('steps one redirect without following it, and errors without the URL', async () => {
+            const { http, requests } = scripted([
+                { status: 302, headers: { location: '/auth/jump?x=1' }, rawHeaders: [], body: new Uint8Array(0) },
+                { status: 401, headers: {}, rawHeaders: [], body: new Uint8Array(0) },
+            ]);
+            expect(await http.step(`${ACCOUNT}/identity/result/check`)).toBe(`${ACCOUNT}/auth/jump?x=1`);
+            expect(requests.length).toBe(1);
+            let message = '';
+            try {
+                await http.step(`${ACCOUNT}/x?secret=1`);
+            } catch (error) {
+                message = error instanceof Error ? error.message : String(error);
+            }
+            expect(message.includes('401')).toBe(true);
+            expect(message.includes('secret')).toBe(false);
+        });
+
+        // A scripted transport cannot see libsoup following a redirect on its own.
+        await it('follows redirects itself over libsoup, seeing every hop', async () => {
+            const seen: (string | null)[] = [];
+            const other = new Soup.Server({});
+            other.add_handler(null, (_server, message) => {
+                seen.push(message.get_request_headers().get_one('Cookie'));
+                message.set_status(200, null);
+            });
+            other.listen_local(0, Soup.ServerListenOptions.IPV4_ONLY);
+            const elsewhere = `http://localhost:${other.get_uris()[0]?.get_port()}/end`;
+            const server = new Soup.Server({});
+            server.add_handler(null, (_server, message) => {
+                message.get_response_headers().append('Set-Cookie', 'hop=1; Path=/');
+                message.get_response_headers().append('Location', elsewhere);
+                message.set_status(302, null);
+            });
+            server.listen_local(0, Soup.ServerListenOptions.IPV4_ONLY);
+            const url = `http://127.0.0.1:${server.get_uris()[0]?.get_port()}/start`;
+            try {
+                const http = new Http(5000);
+                await http.request('GET', url, { cookies: { passToken: 'SECRET' } });
+                expect(http.cookies().hop).toBe('1');
+                expect(seen).toStrictEqual([null]);
+                expect(await new Http(5000).step(url)).toBe(elsewhere);
+                expect(seen.length).toBe(1);
+            } finally {
+                server.disconnect();
+                other.disconnect();
+            }
         });
     });
 

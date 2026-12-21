@@ -159,7 +159,9 @@ export class Http implements HttpLike {
                     headers,
                     body,
                     contentType: form !== undefined ? 'application/x-www-form-urlencoded' : undefined,
-                    noRedirect,
+                    // Always by hand: libsoup would swallow the cookies of the hops and
+                    // resend an explicit `Cookie` header to whatever host comes next.
+                    noRedirect: true,
                     timeoutMs: this.timeoutMs,
                 });
             } catch (error) {
@@ -173,7 +175,9 @@ export class Http implements HttpLike {
             }
 
             const location = answer.headers.location;
-            if (!noRedirect && answer.status >= 300 && answer.status < 400 && location !== undefined) {
+            const redirect = answer.status >= 300 && answer.status < 400;
+            if (noRedirect && redirect) return answer;
+            if (redirect && location !== undefined) {
                 const next = resolveUrl(current, location);
                 if (explicit !== undefined && urlHost(next) !== originHost) explicit = undefined;
                 // urllib turns a POST into a GET on 301/302/303 and drops its body.
