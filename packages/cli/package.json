@@ -24,24 +24,28 @@
         "build": "gjsify run build:lib && gjsify run build:types && gjsify run build:bin",
         "build:lib": "gjsify build --library 'src/**/*.{ts,js}' --exclude 'src/**/*.spec.{mts,ts}'",
         "build:types": "gjsify clear tsconfig.types.tsbuildinfo && gjsify tsc --project tsconfig.types.json",
-        "build:bin": "gjsify build src/main.mts --app gjs --outfile ../bin/phone-bench.mjs",        "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
+        "build:bin": "gjsify build src/main.mts --app gjs --outfile ../bin/phone-bench.mjs",
+        "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
         "test": "gjsify run build:test && gjsify run test.mjs"
     },
     "dependencies": {
-        "@gjsify/node-globals": "^0.64.61",
-        "@gjsify/webusb": "file:../host/vendor/webusb",
+        "@gjsify/node-globals": "^0.64.73",
+        "@gjsify/webusb": "^0.64.73",
         "@phone-bench/core": "^0.1.0",
-        "@phone-bench/host": "^0.1.0"
+        "@phone-bench/host": "^0.1.0",
+        "yargs": "^18.1.0"
     },
     "devDependencies": {
         "@girs/gio-2.0": "^5.6.0",
         "@girs/glib-2.0": "^5.6.0",
-        "@gjsify/cli": "^0.64.61",
-        "@gjsify/fs": "^0.64.61",
-        "@gjsify/os": "^0.64.61",
-        "@gjsify/unit": "^0.64.61",
+        "@gjsify/cli": "^0.64.73",
+        "@gjsify/fs": "^0.64.73",
+        "@gjsify/os": "^0.64.73",
+        "@gjsify/unit": "^0.64.73",
         "@types/node": "^22.10.0",
-        "typescript": "^5.6.0"
+        "typescript": "^5.6.0",
+        "@types/yargs": "^17.0.35",
+        "@gjsify/runtime": "^0.64.73"
     },
     "gjsify": {
         "runtimes": {

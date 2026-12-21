@@ -22,7 +22,9 @@
         "packages/cli"
     ],
     "devDependencies": {
-        "@gjsify/cli": "^0.64.61",
-        "typescript": "^5.6.0"
+        "@gjsify/cli": "^0.64.73",
+        "typescript": "^5.6.0",
+        "oxfmt": "^0.64.0",
+        "oxlint": "^1.79.0"
     }
 }
