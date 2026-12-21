@@ -13,12 +13,8 @@ import {
     unlockCheck,
 } from '@phone-bench/host';
 
-import { schema } from '../tool.js';
+import { optionalText as text, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
-
-/** An optional text argument; an empty one counts as missing. */
-const text = (value: unknown): string | undefined =>
-    value === undefined || value === null || value === '' ? undefined : String(value);
 
 export const xiaomiTools: readonly Tool[] = [
     {

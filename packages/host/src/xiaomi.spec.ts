@@ -41,7 +41,8 @@ import {
 import type { HttpLike, ServiceSession, XiaomiSession, PassportError } from './xiaomi/index.js';
 import { loadSession, saveSession, sessionPath } from './xiaomi/index.js';
 import { loginSendCode, loginVerify, status as phoneStatus, unlock, unlockCheck } from './xiaomi/index.js';
-import type { DeviceContext, Fastboot, UnlockApiLike } from './xiaomi/index.js';
+import type { DeviceContext, UnlockApiLike } from './xiaomi/index.js';
+import type { Fastboot } from './fastboot.js';
 import { writePrivate } from './private-files.js';
 import type { ProgramResult } from './program.js';
 

@@ -1,7 +1,7 @@
 // The hidden command a background job runs as; see host's jobs.ts.
 
 import { BenchError, _, fmt } from '@phone-bench/core';
-import { USB_JOB_WORKER, finishJob, runUsbJob } from '@phone-bench/host';
+import { LINUX_WORKER, USB_JOB_WORKER, finishJob, linuxWorker, runUsbJob } from '@phone-bench/host';
 import type { JobSpec, JobStatus } from '@phone-bench/host';
 
 import { command } from '../command.js';
@@ -11,6 +11,7 @@ import { EXIT } from '../exit.js';
 export const WORKERS: Record<string, (spec: JobSpec) => Promise<JobStatus>> = {
     // The worker's stdout is the job's log.
     [USB_JOB_WORKER]: (spec) => runUsbJob(spec, (line) => console.log(line)),
+    [LINUX_WORKER]: (spec) => linuxWorker(spec, { say: (text) => console.log(text) }),
 };
 
 export const jobCommands = [

@@ -18,3 +18,7 @@ export interface Tool {
 export function schema(properties: Record<string, Schema> = {}, required: readonly string[] = []): Schema {
     return { type: 'object', properties, required, additionalProperties: false };
 }
+
+/** An optional text argument; an empty one counts as missing. */
+export const optionalText = (value: unknown): string | undefined =>
+    value === undefined || value === null || value === '' ? undefined : String(value);

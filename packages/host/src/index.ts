@@ -79,10 +79,16 @@ export type { UsbNamespace } from './usb.js';
 // keyring and the private files. GJS only, like the rest of this package.
 export * from './xiaomi/index.js';
 
+// The HTC One M7 on its USB console, and the backup of Linux phones over SSH.
+export * from './m7/index.js';
+export * from './linux/index.js';
+
+export { fastbootSerials, getvar, lines, realFastboot, value } from './fastboot.js';
+export type { Fastboot } from './fastboot.js';
 export { deviceLease, leaseHolder, withLease } from './lease.js';
 export type { Lease } from './lease.js';
-export { programPath, runProgram } from './program.js';
-export type { ProgramOptions, ProgramResult } from './program.js';
+export { holdProgram, programPath, runProgram } from './program.js';
+export type { HeldProgram, ProgramOptions, ProgramResult } from './program.js';
 export { isInteractive, readLine, readSecret } from './terminal.js';
 export { cacheDir, configDir, dataDir, readPrivate, removeFile, writePrivate } from './private-files.js';
 export { finishJob, jobStatus, pidAlive, readJob, runningJobs, sdJobsRoot, startJob } from './jobs.js';

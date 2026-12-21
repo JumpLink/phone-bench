@@ -53,6 +53,55 @@ The chain starts from **plain** SecureROM DFU mode. A device that is
 already pwned has to be re-pwned first, and the bench refuses to run the
 exploit on it.
 
+## Linux phones: backup and restore
+
+`linux-snapshot`, `linux-restore` and `linux-keyring` back up and restore a Debian-based Linux
+phone over SSH (key auth). The MCP tools `linux_snapshot`, `linux_restore` and `linux_keyring` do
+the same; the first two are background jobs. Every step holds the lease named by `--device`, and
+`--dry-run` prints the plan.
+
+```
+phone-bench linux-snapshot --host user@phone.local --device fajita /abs/path/new-snapshot
+phone-bench linux-restore  --host user@phone.local --device fajita /abs/path/new-snapshot
+phone-bench linux-keyring  --host user@phone.local --device fajita --old-password-file FILE
+```
+
+- The sudo password is read from a file of mode 600 (`--sudo-password-file` or `$SUDO_PW_FILE`) and
+  goes to sudo's stdin only.
+- A snapshot is a new directory: `home.tar` (without caches, npm, user Flatpaks and the trash),
+  `system.tar`, `packages.json` (each package from outside apt with its source), `flatpaks.json`,
+  `units.txt`, `counts.txt`, `snapshot.json` and `MANIFEST.sha256`. It holds private data.
+- A restore checks the manifest, keeps the phone awake, puts the files, packages, Flatpaks and user
+  units back and compares the file counts. `login.keyring` lands as `atollrestored.keyring`.
+- `linux-keyring` gives that copy the new password through the running keyring daemon, then replaces
+  `login.keyring`. Log in on the phone first.
+- `--sources FILE` adds sources for packages from outside apt:
+  `{"name": {"type": "github-release", "repo": "...", "asset": "..._{version}_{arch}.deb"}}` or
+  `{"type": "url", "url": "..."}`, each with an optional `sha256`.
+
+## HTC One M7 (m7ul)
+
+The MCP tools drive the phone on mainline Linux. Each one that changes something holds the `m7` lease.
+
+| tool | what it does |
+|---|---|
+| `m7_status` | the USB state (`linux`, `fastboot`, `qdl` or `absent`), the lease and the NFS export |
+| `m7_console` | one shell command as root on the USB console, with its output and exit code |
+| `m7_restart` | `crash`, `bootloader` or `fastboot_reboot`; follows the USB state and reports every change |
+| `m7_pstore` | a hash-checked copy of the last crashed boot |
+| `m7_netroot` | starts, stops or reports the NFS export of the network root |
+| `m7_flash_boot` | `fastboot flash boot` and nothing else, on a phone that answers `product: m7_ul` |
+
+`M7_REPO` names the linux-m7 checkout that has `tools/m7/netroot/export.sh`; there is no default.
+
+A clean reboot from Linux lands in Qualcomm's QDL loader (`05c6:9008`), never in Linux again, while
+the kernel's restart after a panic boots Linux every time. So the restart is a crash, and it leaves
+the boot in the pstore. QDL looks the same for every Qualcomm phone, so it is only reported.
+
+The host's ModemManager opens every new `ttyACM*` for ~30 s. `m7_console` waits up to 45 s for the
+port; a udev rule with `ID_MM_DEVICE_IGNORE` for `0525:a4a7` ends the wait. A cold start needs a
+hand: hold Power ~15 s until the phone is off, then again for a few seconds.
+
 ## The layout
 
 ```

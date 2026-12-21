@@ -107,3 +107,8 @@ export * from './xiaomi/index.js';
 
 // The links to a running Switch: protocols and pure logic, without a socket or a file.
 export * from './switch-link/index.js';
+
+// The HTC One M7 and the backup of Debian-based Linux phones: the pure halves.
+export * from './m7/index.js';
+export * from './linux/index.js';
+export { shellQuote } from './shell.js';

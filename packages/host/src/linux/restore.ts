@@ -1,0 +1,317 @@
+// Putting a snapshot onto a freshly installed phone.
+//
+// ONE FAILED PACKAGE DOES NOT STOP THE REST. After the files are back, every
+// problem is collected and reported at the end: a person fixes three packages
+// by hand, but does not want to unpack the home directory again.
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import {
+    BackupError,
+    KNOWN_SOURCES,
+    RESTORE_SYSTEM_SCRIPT,
+    _,
+    compareCounts,
+    downloadDeb,
+    enableUnitCommand,
+    flatpakInstallation,
+    flatpakListCommand,
+    fmt,
+    homeUntarCommand,
+    parseCounts,
+    parsePolicy,
+    sha256Hex,
+    shellQuote,
+    sourceOf,
+} from '@phone-bench/core';
+import type { CountRow, FetchBytes, PackageSource, PackageSources } from '@phone-bench/core';
+
+import { writePrivate } from '../private-files.js';
+import type { Phone } from './phone.js';
+import { countFiles } from './snapshot.js';
+import { loadSnapshot, unlistedFiles, verifyManifest, writeRestoredCounts } from './store.js';
+import type { FlatpakApp, OutsidePackage, Snapshot } from './store.js';
+
+const APT_CHUNK = 150;
+const NONINTERACTIVE = { DEBIAN_FRONTEND: 'noninteractive' };
+const REMOTE_TAR = '/tmp/phone-bench-system.tar';
+
+export interface RestoreOptions {
+    readonly noVerify?: boolean;
+    readonly sources?: PackageSources;
+    readonly fetch: FetchBytes;
+}
+
+interface OutsideResult {
+    readonly name: string;
+    readonly version: string;
+    status: string;
+    sha256_verified?: boolean;
+}
+
+/** What a restore reports. */
+export interface RestoreRecord {
+    readonly outside: readonly OutsideResult[];
+    readonly flatpaks: readonly { application: string; status: string }[];
+    readonly units: Readonly<Record<string, string>>;
+    readonly apt: { missing: number; unavailable: readonly string[] };
+    readonly compare: { ok: boolean; rows: readonly CountRow[] };
+    readonly problems: readonly string[];
+    readonly ok: boolean;
+    readonly next: string;
+}
+
+/** The steps, for a dry run. Reads the snapshot, not the phone. */
+export function planRestore(device: string, path: string, noVerify = false): string[] {
+    const snapshot = loadSnapshot(path);
+    return [
+        fmt(_('lease {device} while the phone is written'), { device }),
+        noVerify
+            ? _('check the snapshot against MANIFEST.sha256 (skipped)')
+            : _('check the snapshot against MANIFEST.sha256'),
+        _('hold a sleep inhibitor on the phone until the end'),
+        _(
+            'home.tar into the home directory (login.keyring is placed as atollrestored.keyring for the keyring step)',
+        ),
+        _('system.tar: connections, host keys, pairings, accounts (sudo, staged, only the known paths)'),
+        fmt(_('apt: install the {count} recorded packages the phone lacks and an apt source offers'), {
+            count: snapshot.apt.length,
+        }),
+        ...snapshot.outside.map(({ name, version, source }) =>
+            fmt(_('outside apt: {name} {version} from {source}'), {
+                name,
+                version,
+                source: source
+                    ? String(source.repo ?? source.url ?? source.type)
+                    : _('no recorded source (will be reported)'),
+            }),
+        ),
+        fmt(_('flatpak: install the {count} recorded apps the phone lacks'), {
+            count: snapshot.flatpaks.length,
+        }),
+        fmt(_('systemd user units: enable the {count} recorded ones'), { count: snapshot.units.length }),
+        _('count the groups again and compare with counts.txt'),
+    ];
+}
+
+/** Puts the snapshot in `directory` onto the phone. */
+export async function restoreSnapshot(
+    phone: Phone,
+    directory: string,
+    { noVerify = false, sources = KNOWN_SOURCES, fetch }: RestoreOptions,
+): Promise<RestoreRecord> {
+    const snapshot = loadSnapshot(directory);
+    if (!noVerify) {
+        const bad = [...verifyManifest(directory), ...unlistedFiles(directory)];
+        if (bad.length > 0) {
+            throw new BackupError(
+                fmt(_('the snapshot does not match its manifest: {names}'), {
+                    names: bad.slice(0, 5).join(', '),
+                }),
+            );
+        }
+        phone.say(_('restore: manifest ok'));
+    }
+    const problems: string[] = [];
+    const home = phone.home();
+    const { after, ...report } = await phone.withInhibitor('phone-bench restore', async () => {
+        restoreFiles(phone, directory, home);
+        const packages = phone.installedPackages();
+        const installed = new Map(packages.map((pkg) => [pkg.name, pkg.version]));
+        const apt = restoreApt(phone, snapshot, installed, problems);
+        const outside: OutsideResult[] = [];
+        for (const pkg of snapshot.outside) {
+            const source = pkg.source ?? sourceOf(sources, pkg.name);
+            outside.push(await restoreOutside(phone, pkg, source, installed, fetch, problems));
+        }
+        const flatpaks = restoreFlatpaks(phone, snapshot.flatpaks, problems);
+        const units = enableUnits(phone, snapshot.units, problems);
+        phone.say(_('restore: counting'));
+        return { outside, flatpaks, units, apt, after: countFiles(phone, home, snapshot.excludes) };
+    });
+    writeRestoredCounts(directory, after);
+    const compare = compareCounts(snapshot.counts, parseCounts(after));
+    if (!compare.ok) {
+        const names = compare.rows.filter((row) => !row.ok).map((row) => row.name);
+        problems.push(fmt(_('counts short: {names}'), { names: names.join(', ') }));
+    }
+    return {
+        ...report,
+        compare,
+        problems,
+        ok: problems.length === 0,
+        next: _(
+            'log out and in (or reboot) so NetworkManager, sshd and bluetoothd read their files again, then run the keyring step',
+        ),
+    };
+}
+
+function restoreFiles(phone: Phone, directory: string, home: string): void {
+    phone.say('restore: home.tar');
+    phone.ssh(homeUntarCommand(home), {
+        what: _('unpacking the home directory'),
+        stdinPath: join(directory, 'home.tar'),
+    });
+    phone.say('restore: system.tar');
+    withUpload(phone, join(directory, 'system.tar'), REMOTE_TAR, _('uploading system.tar'), () => {
+        const answer = phone.sudo(RESTORE_SYSTEM_SCRIPT, {
+            what: _('restoring the system files'),
+            args: [REMOTE_TAR, '/'],
+        });
+        phone.say(answer.trim());
+    });
+}
+
+/** Copies a file to the phone for the time `work` runs. */
+function withUpload(phone: Phone, local: string, remote: string, what: string, work: () => void): void {
+    try {
+        phone.ssh(`umask 077; cat > ${remote}`, { what, stdinPath: local });
+        work();
+    } finally {
+        phone.try(`rm -f ${remote}`);
+    }
+}
+
+/** Runs one optional step; its failure becomes a problem in the report. */
+function attempt(name: string, problems: string[], work: () => void): boolean {
+    try {
+        work();
+        return true;
+    } catch (error) {
+        if (!(error instanceof BackupError)) throw error;
+        problems.push(`${name}: ${error.message}`);
+        return false;
+    }
+}
+
+function restoreApt(
+    phone: Phone,
+    snapshot: Snapshot,
+    installed: ReadonlyMap<string, string>,
+    problems: string[],
+): RestoreRecord['apt'] {
+    const wanted = snapshot.apt.map((pkg) => pkg.name).filter((name) => !installed.has(name));
+    let unavailable: string[] = [];
+    if (wanted.length === 0) return { missing: 0, unavailable };
+    attempt('apt', problems, () => {
+        phone.say(_('restore: apt update'));
+        phone.sudo('apt-get update', { what: 'apt-get update', env: NONINTERACTIVE });
+        const names = wanted.map(shellQuote).join(' ');
+        const policy = parsePolicy(
+            phone.ssh(`apt-cache policy ${names} 2> /dev/null`, { what: 'apt-cache policy' }),
+        );
+        const offered = (name: string): boolean => Boolean(policy.get(name)?.candidate);
+        unavailable = wanted.filter((name) => !offered(name));
+        if (unavailable.length > 0) {
+            problems.push(
+                fmt(_('apt offers no candidate for {count} packages'), { count: unavailable.length }),
+            );
+        }
+        const available = wanted.filter(offered);
+        for (let start = 0; start < available.length; start += APT_CHUNK) {
+            const chunk = available.slice(start, start + APT_CHUNK);
+            phone.say(fmt(_('restore: apt install {count} packages'), { count: chunk.length }));
+            phone.sudo('apt-get install -y --no-install-recommends "$@"', {
+                what: 'apt-get install',
+                args: chunk,
+                env: NONINTERACTIVE,
+            });
+        }
+    });
+    return { missing: wanted.length, unavailable };
+}
+
+async function restoreOutside(
+    phone: Phone,
+    pkg: OutsidePackage,
+    source: PackageSource | undefined,
+    installed: ReadonlyMap<string, string>,
+    fetch: FetchBytes,
+    problems: string[],
+): Promise<OutsideResult> {
+    const { name, version } = pkg;
+    if (installed.get(name) === version) return { name, version, status: 'already installed' };
+    if (source === undefined) {
+        problems.push(fmt(_('{name} {version}: no recorded source, install it by hand'), { name, version }));
+        return { name, version, status: 'no recorded source' };
+    }
+    try {
+        phone.say(fmt(_('restore: {name} from its source'), { name }));
+        const deb = await downloadDeb(source, pkg, fetch, sha256Hex);
+        installDeb(phone, name, deb.data);
+        if (!deb.verified) {
+            problems.push(fmt(_('{name}: installed, but its source publishes no SHA-256'), { name }));
+        }
+        return { name, version, status: 'installed', sha256_verified: deb.verified };
+    } catch (error) {
+        if (!(error instanceof BackupError)) throw error;
+        problems.push(`${name}: ${error.message}`);
+        return { name, version, status: 'failed' };
+    }
+}
+
+function installDeb(phone: Phone, name: string, deb: Uint8Array): void {
+    const directory = mkdtempSync(join(tmpdir(), 'phone-bench-deb-'));
+    try {
+        const local = writePrivate(join(directory, 'package.deb'), deb);
+        const remote = `/tmp/phone-bench-${name.replace(/[^A-Za-z0-9.+-]/g, '_')}.deb`;
+        withUpload(phone, local, remote, _('uploading a deb'), () => {
+            phone.sudo('apt-get install -y "$1"', {
+                what: _('installing a deb'),
+                args: [remote],
+                env: NONINTERACTIVE,
+            });
+        });
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+function restoreFlatpaks(
+    phone: Phone,
+    apps: readonly FlatpakApp[],
+    problems: string[],
+): { application: string; status: string }[] {
+    let have = new Set<string>();
+    attempt('flatpak', problems, () => {
+        const list = phone.ssh(flatpakListCommand('installation,application'), { what: 'flatpak list' });
+        have = new Set(list.split('\n'));
+    });
+    const results: { application: string; status: string }[] = [];
+    for (const app of apps) {
+        const { application, installation, origin, branch } = app;
+        if (have.has(`${installation}\t${application}`)) continue;
+        phone.say(fmt(_('restore: flatpak {application}'), { application }));
+        const flag = flatpakInstallation(installation);
+        // Only the system installation belongs to root.
+        const run = (command: string, what: string): string =>
+            installation === 'system' ? phone.sudo(command, { what }) : phone.ssh(command, { what });
+        const installed = attempt(`flatpak ${application}`, problems, () => {
+            if (origin === 'flathub') {
+                run(
+                    `flatpak remote-add ${flag} --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`,
+                    'flatpak remote-add',
+                );
+            }
+            const ref = branch ? `${application}//${branch}` : application;
+            run(
+                `flatpak install ${flag} -y --noninteractive ${shellQuote(origin)} ${shellQuote(ref)}`,
+                'flatpak install',
+            );
+        });
+        results.push({ application, status: installed ? 'installed' : 'failed' });
+    }
+    return results;
+}
+
+function enableUnits(phone: Phone, units: readonly string[], problems: string[]): Record<string, string> {
+    const results: Record<string, string> = {};
+    for (const unit of units) {
+        const { status } = phone.try(enableUnitCommand(unit));
+        results[unit] = status === 0 ? 'ok' : 'failed';
+        if (status !== 0) problems.push(fmt(_('user unit {unit} could not be enabled'), { unit }));
+    }
+    return results;
+}

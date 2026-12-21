@@ -39,7 +39,8 @@ let session: Soup.Session | undefined;
 function httpSession(): Soup.Session {
     if (session === undefined) {
         session = new Soup.Session();
-        session.timeout = REQUEST_TIMEOUT_MS;
+        // Soup counts in seconds.
+        session.timeout = REQUEST_TIMEOUT_MS / 1000;
     }
     return session;
 }
@@ -189,7 +190,7 @@ export async function httpRequest(request: HttpRequest): Promise<HttpResponse> {
     const session_ = httpSession();
     if (request.timeoutMs !== undefined) {
         // The session's timeout is shared; a one-off override goes on the message.
-        session_.timeout = request.timeoutMs;
+        session_.timeout = Math.ceil(request.timeoutMs / 1000);
     }
 
     const bytes = await new Promise<Uint8Array>((resolve, reject) => {
