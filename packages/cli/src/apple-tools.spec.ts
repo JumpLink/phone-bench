@@ -164,6 +164,18 @@ export default async () => {
             expect([boot.stage, boot.port]).toStrictEqual(['auto', undefined]);
         });
 
+        await it('keeps the keys and the box command as positionals', async () => {
+            const quiet = COMMANDS.map((module) => ({ ...module, handler: () => undefined }));
+            const parseLine = async (line: string[]) =>
+                (await yargs(line).command(quiet).exitProcess(false).parseAsync()) as Record<string, unknown>;
+            const key = await parseLine(['apple-key', 'home', 'power']);
+            expect(key.keys).toStrictEqual(['home', 'power']);
+            expect(key.hold).toEqual(100);
+            const box = await parseLine(['buttons', 'press', 'home', '500']);
+            expect(box.command).toStrictEqual(['press', 'home', '500']);
+            expect(box.timeout).toEqual(60);
+        });
+
         await it("keeps the camera's size default", async () => {
             const args = await parserFor('camera').parse([]);
             expect([args.device, args.size, args.output]).toStrictEqual([
