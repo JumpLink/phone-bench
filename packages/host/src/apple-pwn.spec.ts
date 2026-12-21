@@ -52,5 +52,32 @@ export default async () => {
             }
             expect(raised instanceof UsageError).toEqual(true);
         });
+
+        await it('refuses a chip no exploit is known for instead of crashing', async () => {
+            // apple.py indexes exploit_for(fields)["name"] and raises TypeError
+            // for an unknown chip; the port reports it as a bench error.
+            let raised: unknown;
+            try {
+                await pwn(
+                    { dryRun: true },
+                    {
+                        discoverDevices: () => [
+                            {
+                                sysfsName: '1-3',
+                                bus: 1,
+                                address: 67,
+                                vendor: 0x05ac,
+                                product: '1227',
+                                serial: 'CPID:0000',
+                            },
+                        ],
+                        loadShellcode: () => syntheticShellcode(),
+                    },
+                );
+            } catch (error) {
+                raised = error;
+            }
+            expect(String(raised)).toContain('no known bootrom exploit');
+        });
     });
 };

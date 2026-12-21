@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -79,6 +80,13 @@ export default async () => {
                 expect([view.getUint32(16), view.getUint32(20), png[24], png[25]]).toStrictEqual([
                     2, 2, 8, 2,
                 ]);
+                // The scanlines decode back to the converted frame: black and
+                // white, one filter byte per row.
+                const length = view.getUint32(33);
+                const raw = inflateSync(png.subarray(41, 41 + length));
+                expect(new Uint8Array(raw)).toStrictEqual(
+                    new Uint8Array([0, 0, 0, 0, 255, 255, 255, 0, 0, 0, 0, 255, 255, 255]),
+                );
             });
         });
     });
