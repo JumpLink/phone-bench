@@ -8,10 +8,12 @@ import { jobCommands } from './job.js';
 import { linuxCommands } from './linux.js';
 import { mcpCommands } from './mcp.js';
 import { switchCommands } from './switch.js';
+import { switchLinkCommands } from './switch-link.js';
 import { xiaomiCommands } from './xiaomi.js';
 
 export const COMMANDS: readonly CommandModule[] = [
     ...switchCommands,
+    ...switchLinkCommands,
     ...appleCommands,
     ...cameraCommands,
     ...linuxCommands,

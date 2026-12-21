@@ -313,6 +313,12 @@ export default async () => {
             );
         });
 
+        await it('hashes a 55-byte input, the longest that fits one block', async () => {
+            expect(sha256Hex(new Uint8Array(55).fill(0x61))).toBe(
+                '9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318',
+            );
+        });
+
         await it('hashes a 1000-byte input', async () => {
             expect(sha256Hex(new Uint8Array(1000).fill(0x61))).toBe(
                 '41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3',
