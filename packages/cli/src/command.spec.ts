@@ -181,7 +181,14 @@ export default async () => {
             expect(names((tool) => tool.destructive === true)).toStrictEqual([
                 'linux_keyring',
                 'linux_restore',
+                'm7_console',
                 'm7_flash_boot',
+                'm7_restart',
+            ]);
+            expect(names((tool) => !tool.readOnly && tool.destructive !== true)).toStrictEqual([
+                'linux_snapshot',
+                'm7_netroot',
+                'm7_pstore',
             ]);
             // A password is only ever named by its file.
             for (const tool of own) {
