@@ -189,7 +189,9 @@ const BASE_ANSWERS = {
     'list-unit-files': 'curlew-daemon.service enabled enabled\n',
 };
 const COUNTED = { 'sh -c': 'keyrings 1\nhome-files 7\n' };
+const UPLOADS = '/tmp/phone-bench.AbC12345';
 const RESTORE_ANSWERS = {
+    'mktemp -d': `${UPLOADS}\n`,
     'printf %s "$HOME"': '/home/user',
     'cat /etc/ssh/ssh_host_': 'ssh-ed25519 AAAArestored root@phone\n',
     "dpkg-query -W -f '${Package}\\t": 'bash\t5.2-1\tarm64\tii \n',
@@ -504,7 +506,13 @@ async function tests(): Promise<void> {
                     fake.commands.some((command) => parts.every((part) => command.includes(part)));
                 expect(sent('--transform', 'atollrestored.keyring')).toBe(true);
                 expect(sent('apt-get', 'install', 'vim')).toBe(true);
-                expect(sent('phone-bench-curlew.deb', 'apt-get')).toBe(true);
+                expect(sent(`${UPLOADS}/curlew.deb`, 'apt-get')).toBe(true);
+                expect(sent(`cat > ${UPLOADS}/curlew.deb`)).toBe(true);
+                expect(sent(`sh ${UPLOADS}/system.tar /`)).toBe(true);
+                expect(fake.commands.filter((command) => command === `rm -rf ${UPLOADS}`).length).toBe(2);
+                expect(fake.commands.some((command) => /(^|[\s'])\/tmp\/phone-bench-/.test(command))).toBe(
+                    false,
+                );
                 expect(sent('flatpak install --system')).toBe(true);
                 expect(sent('systemctl --user enable')).toBe(true);
                 expect(report.outside).toStrictEqual([
@@ -518,12 +526,14 @@ async function tests(): Promise<void> {
             });
         });
 
-        await it('sends the commands the Python prototype does', async () => {
+        // Python's transcript was a8184f2c…797ee. The uploads now go through a
+        // private folder, so it differs on purpose; this pins the new one.
+        await it('sends the commands of the Python prototype, but uploads into a private folder', async () => {
             await inDirectory(async (directory) => {
                 const answers = { ...RESTORE_ANSWERS, 'printf %s "$HOME"': '/home/my user' };
                 const { fake } = await restore(directory, {}, answers);
                 expect(fake.transcript([HOST_KEYS_COMMAND])).toBe(
-                    'a8184f2c943a2a09415f26bf8bf86e419d7ed2555f37334b1b571610131797ee',
+                    'e1aad47221a8602e6b3481ce6aa3d1d834796e0fc6c28e28fec6f40be1fee105',
                 );
             });
         });
@@ -544,6 +554,21 @@ async function tests(): Promise<void> {
                 const again = await restoreSnapshot(phone, path, { fetch: debsOnly, noVerify: true });
                 expect(again.host_keys_trusted).toBe(0);
             });
+        });
+
+        await it('uploads nothing when mktemp answers no private folder', async () => {
+            for (const answer of ['', '/tmp/phone-bench-system.tar', '/tmp/phone-bench.x;rm', '/home/x']) {
+                await inDirectory(async (directory) => {
+                    const fake = new FakePhone({ ...RESTORE_ANSWERS, 'mktemp -d': answer });
+                    const phone = fake.connect(passwordFile(directory));
+                    const path = makeSnapshot(directory);
+                    const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
+                    expect(error?.message.includes('mktemp')).toBe(true);
+                    expect(fake.calls.some((call) => call.options.stdinPath?.endsWith('system.tar'))).toBe(
+                        false,
+                    );
+                });
+            }
         });
 
         await it('neither restarts nor unlocks the keyring', async () => {
@@ -617,7 +642,7 @@ async function tests(): Promise<void> {
                 const path = makeSnapshot(directory);
                 const error = await failure(() => restoreSnapshot(phone, path, { fetch: debsOnly }));
                 expect(error?.message.includes('broken')).toBe(true);
-                expect(fake.commands.at(-1)).toBe('rm -f /tmp/phone-bench-system.tar');
+                expect(fake.commands.at(-1)).toBe(`rm -rf ${UPLOADS}`);
                 expect(fake.holds[0]?.released).toBe(true);
             });
         });

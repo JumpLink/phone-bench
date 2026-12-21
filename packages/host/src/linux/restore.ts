@@ -38,7 +38,8 @@ import type { FlatpakApp, OutsidePackage, Snapshot } from './store.js';
 
 const APT_CHUNK = 150;
 const NONINTERACTIVE = { DEBIAN_FRONTEND: 'noninteractive' };
-const REMOTE_TAR = '/tmp/phone-bench-system.tar';
+/** What `mktemp -d` answers: a fresh folder only the phone's user can enter. */
+const UPLOAD_DIRECTORY = /^\/tmp\/phone-bench\.[A-Za-z0-9]{6,}$/;
 
 export interface RestoreOptions {
     readonly noVerify?: boolean;
@@ -162,10 +163,10 @@ function restoreFiles(phone: Phone, directory: string, home: string): number {
         stdinPath: join(directory, 'home.tar'),
     });
     phone.say('restore: system.tar');
-    withUpload(phone, join(directory, 'system.tar'), REMOTE_TAR, _('uploading system.tar'), () => {
+    withUpload(phone, join(directory, 'system.tar'), 'system.tar', _('uploading system.tar'), (remote) => {
         const answer = phone.sudo(RESTORE_SYSTEM_SCRIPT, {
             what: _('restoring the system files'),
-            args: [REMOTE_TAR, '/'],
+            args: [remote, '/'],
         });
         phone.say(answer.trim());
     });
@@ -187,13 +188,31 @@ function trustRestoredKeys(phone: Phone): number {
     return added;
 }
 
-/** Copies a file to the phone for the time `work` runs. */
-function withUpload(phone: Phone, local: string, remote: string, what: string, work: () => void): void {
+/**
+ * Copies a file to the phone for the time `work` runs.
+ *
+ * It goes into a fresh private folder. Python used a fixed name in /tmp, which
+ * another account on the phone could create first and swap before root reads it.
+ */
+function withUpload(
+    phone: Phone,
+    local: string,
+    name: string,
+    what: string,
+    work: (remote: string) => void,
+): void {
+    const folder = phone.ssh('mktemp -d /tmp/phone-bench.XXXXXXXX', { what }).trim();
+    if (!UPLOAD_DIRECTORY.test(folder)) {
+        throw new BackupError(
+            fmt(_('mktemp on the phone answered no usable folder: {answer}'), { answer: folder }),
+        );
+    }
     try {
-        phone.ssh(`umask 077; cat > ${remote}`, { what, stdinPath: local });
-        work();
+        const remote = `${folder}/${name}`;
+        phone.ssh(`umask 077; cat > ${shellQuote(remote)}`, { what, stdinPath: local });
+        work(remote);
     } finally {
-        phone.try(`rm -f ${remote}`);
+        phone.try(`rm -rf ${shellQuote(folder)}`);
     }
 }
 
@@ -279,8 +298,8 @@ function installDeb(phone: Phone, name: string, deb: Uint8Array): void {
     const directory = mkdtempSync(join(tmpdir(), 'phone-bench-deb-'));
     try {
         const local = writePrivate(join(directory, 'package.deb'), deb);
-        const remote = `/tmp/phone-bench-${name.replace(/[^A-Za-z0-9.+-]/g, '_')}.deb`;
-        withUpload(phone, local, remote, _('uploading a deb'), () => {
+        const file = `${name.replace(/[^A-Za-z0-9.+-]/g, '_')}.deb`;
+        withUpload(phone, local, file, _('uploading a deb'), (remote) => {
             phone.sudo('apt-get install -y "$1"', {
                 what: _('installing a deb'),
                 args: [remote],
