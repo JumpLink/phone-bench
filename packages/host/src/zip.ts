@@ -1,4 +1,4 @@
-// One member of a ZIP archive, read over HTTP range requests.
+// One member of a ZIP archive, read over range requests.
 //
 // WHY THE ARCHIVE IS NOT DOWNLOADED. Apple's iBSS DFU image lives inside a
 // 590 MiB firmware archive, and the member is 154 KiB. Downloading the
@@ -20,6 +20,13 @@ export type RangeReader = (start: number, end: number) => Promise<Uint8Array>;
 /** The error a broken archive raises. */
 export class ArchiveError extends BenchError {}
 
+/** One entry of a ZIP's central directory. */
+export interface ZipEntry {
+    readonly name: string;
+    /** The uncompressed size. */
+    readonly size: number;
+}
+
 /** The signature of a ZIP's end-of-central-directory record. */
 const EOCD_SIGNATURE = 0x06054b50;
 
@@ -29,77 +36,12 @@ const CENTRAL_SIGNATURE = 0x02014b50;
 /** The signature of a local file header. */
 const LOCAL_SIGNATURE = 0x04034b50;
 
-/**
- * Reads one member of a ZIP archive.
- *
- * The member's name is matched exactly, and the bytes are checked against
- * the CRC-32 and the size the central directory holds.
- */
-export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
-    if (total < 22) {
-        throw new ArchiveError('the archive is too small to be a ZIP');
-    }
-
-    // The end-of-central-directory record is the last 22 bytes, unless the
-    // archive carries a comment. The comment's length is in the record, so
-    // the record may start earlier.
-    const tail = await read(Math.max(0, total - 22 - 0xffff), total - 1);
-    const eocd = findEocd(tail);
-    if (eocd === undefined) {
-        throw new ArchiveError('the archive has no plain ZIP directory at its end');
-    }
-
-    const directory = await read(eocd.directoryOffset, eocd.directoryOffset + eocd.directorySize - 1);
-    const view = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
-    const decoder = new TextDecoder('utf-8');
-
-    let position = 0;
-    while (position + 46 <= directory.length) {
-        if (view.getUint32(position, true) !== CENTRAL_SIGNATURE) break;
-        const method = view.getUint16(position + 10, true);
-        const crc = view.getUint32(position + 16, true);
-        const packedSize = view.getUint32(position + 20, true);
-        const size = view.getUint32(position + 24, true);
-        const nameLength = view.getUint16(position + 28, true);
-        const extraLength = view.getUint16(position + 30, true);
-        const commentLength = view.getUint16(position + 32, true);
-        const headerOffset = view.getUint32(position + 42, true);
-        const name = decoder.decode(directory.subarray(position + 46, position + 46 + nameLength));
-
-        if (name === member) {
-            // The local header says how much the name and the extra field
-            // are; the data starts after them.
-            const local = await read(headerOffset, headerOffset + 29);
-            const localView = new DataView(local.buffer, local.byteOffset, local.byteLength);
-            if (localView.getUint32(0, true) !== LOCAL_SIGNATURE) {
-                throw new ArchiveError(`the ZIP entry ${member} has no local header`);
-            }
-            const localNameLength = localView.getUint16(26, true);
-            const localExtraLength = localView.getUint16(28, true);
-            const start = headerOffset + 30 + localNameLength + localExtraLength;
-
-            const packed = await read(start, start + packedSize - 1);
-            let data: Uint8Array;
-            if (method === 8) {
-                data = new Uint8Array(inflateRawSync(packed));
-            } else if (method === 0) {
-                data = packed;
-            } else {
-                throw new ArchiveError(`the ZIP entry ${member} uses compression method ${method}`);
-            }
-            if (data.length !== size) {
-                throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
-            }
-            if (crc32(data) !== crc) {
-                throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
-            }
-            return data;
-        }
-
-        position += 46 + nameLength + extraLength + commentLength;
-    }
-
-    throw new ArchiveError(`the archive has no entry ${member}`);
+/** One central-directory entry, as far as the bench reads it. */
+interface CentralEntry extends ZipEntry {
+    readonly method: number;
+    readonly crc: number;
+    readonly packedSize: number;
+    readonly headerOffset: number;
 }
 
 /** The end-of-central-directory record, as the archive holds it. */
@@ -130,6 +72,84 @@ function findEocd(tail: Uint8Array): Eocd | undefined {
         };
     }
     return undefined;
+}
+
+/** The entries of the archive's central directory. */
+async function centralEntries(read: RangeReader, total: number): Promise<CentralEntry[]> {
+    if (total < 22) {
+        throw new ArchiveError('the archive is too small to be a ZIP');
+    }
+    const tail = await read(Math.max(0, total - 22 - 0xffff), total - 1);
+    const eocd = findEocd(tail);
+    if (eocd === undefined) {
+        throw new ArchiveError('the archive has no plain ZIP directory at its end');
+    }
+    const directory = await read(eocd.directoryOffset, eocd.directoryOffset + eocd.directorySize - 1);
+    const view = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
+    const decoder = new TextDecoder('utf-8');
+    const entries: CentralEntry[] = [];
+    let position = 0;
+    while (position + 46 <= directory.length) {
+        if (view.getUint32(position, true) !== CENTRAL_SIGNATURE) break;
+        const nameLength = view.getUint16(position + 28, true);
+        const extraLength = view.getUint16(position + 30, true);
+        const commentLength = view.getUint16(position + 32, true);
+        entries.push({
+            name: decoder.decode(directory.subarray(position + 46, position + 46 + nameLength)),
+            method: view.getUint16(position + 10, true),
+            crc: view.getUint32(position + 16, true),
+            packedSize: view.getUint32(position + 20, true),
+            size: view.getUint32(position + 24, true),
+            headerOffset: view.getUint32(position + 42, true),
+        });
+        position += 46 + nameLength + extraLength + commentLength;
+    }
+    return entries;
+}
+
+/** The names and uncompressed sizes of every entry, without reading their data. */
+export async function zipEntries(read: RangeReader, total: number): Promise<ZipEntry[]> {
+    return (await centralEntries(read, total)).map((entry) => ({ name: entry.name, size: entry.size }));
+}
+
+/**
+ * Reads one member of a ZIP archive.
+ *
+ * The member's name is matched exactly, and the bytes are checked against
+ * the CRC-32 and the size the central directory holds.
+ */
+export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
+    const entry = (await centralEntries(read, total)).find((candidate) => candidate.name === member);
+    if (entry === undefined) {
+        throw new ArchiveError(`the archive has no entry ${member}`);
+    }
+    // The local header says how much the name and the extra field
+    // are; the data starts after them.
+    const local = await read(entry.headerOffset, entry.headerOffset + 29);
+    const localView = new DataView(local.buffer, local.byteOffset, local.byteLength);
+    if (localView.getUint32(0, true) !== LOCAL_SIGNATURE) {
+        throw new ArchiveError(`the ZIP entry ${member} has no local header`);
+    }
+    const localNameLength = localView.getUint16(26, true);
+    const localExtraLength = localView.getUint16(28, true);
+    const start = entry.headerOffset + 30 + localNameLength + localExtraLength;
+
+    const packed = await read(start, start + entry.packedSize - 1);
+    let data: Uint8Array;
+    if (entry.method === 8) {
+        data = new Uint8Array(inflateRawSync(packed));
+    } else if (entry.method === 0) {
+        data = packed;
+    } else {
+        throw new ArchiveError(`the ZIP entry ${member} uses compression method ${entry.method}`);
+    }
+    if (data.length !== entry.size) {
+        throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
+    }
+    if (crc32(data) !== entry.crc) {
+        throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
+    }
+    return data;
 }
 
 /** The CRC-32 of a byte array, as the ZIP holds it. */
