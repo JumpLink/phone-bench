@@ -5,7 +5,10 @@ import yargs from 'yargs';
 
 import { BenchError, UsageError } from '@phone-bench/core';
 
+import { linuxParams, runLinux } from '@phone-bench/host';
+
 import { COMMANDS } from './commands/index.js';
+import { linuxText } from './commands/linux.js';
 import { cmdBindPhone } from './commands/xiaomi.js';
 import { McpServer } from './mcp/server.js';
 import { schema } from './mcp/tool.js';
@@ -43,6 +46,32 @@ export default async () => {
             const options = (await parse(['apple-boot', '--dry-run'])) as Record<string, unknown>;
             expect([options.exploit, options.dryRun, options.stage]).toStrictEqual([false, true, 'limera1n']);
             expect((await parse(['apple-boot', '--stage', 'x'])) instanceof Error).toBe(true);
+        });
+
+        await it('reads the flags of the Linux backup', async () => {
+            const phone = ['--host', 'u@h', '--device', 'fajita'];
+            const restore = (await parse(['linux-restore', ...phone, '--no-verify', '/s'])) as Record<
+                string,
+                unknown
+            >;
+            expect([restore.path, restore.verify, restore.dryRun]).toStrictEqual(['/s', false, false]);
+            expect((await parse(['linux-snapshot', '/s'])) instanceof Error).toBe(true);
+            expect((await parse(['linux-snapshot', ...phone])) instanceof Error).toBe(true);
+            expect((await parse(['linux-keyring', ...phone])) instanceof Error).toBe(true);
+            expect((await parse(['linux-snapshot', ...phone, '--no-verify', '/s'])) instanceof Error).toBe(
+                true,
+            );
+        });
+
+        await it('prints the plan and the short counts of the Linux backup', async () => {
+            const plan = await runLinux(
+                linuxParams({ action: 'snapshot', host: 'u@h', device: 'd', path: '/s', dry_run: true }),
+            );
+            expect(linuxText(plan).endsWith('\n  - MANIFEST.sha256 over every file')).toBe(true);
+            const rows = [{ name: 'keyrings', before: 2, after: null, ok: false }];
+            const text = linuxText({ action: 'restore', dry_run: false, ok: false, compare: { rows } });
+            expect(text.split('\n').at(-1)).toBe('keyrings                2        - SHORT');
+            expect(text.includes('compare')).toBe(false);
         });
 
         await it('refuses a bind without a step or a number, before any request', async () => {
@@ -120,6 +149,29 @@ export default async () => {
             expect(((await server.handleLine('{')) as Answer).error?.code).toBe(-32700);
             expect(((await server.handleLine('[]')) as Answer).error?.code).toBe(-32600);
             expect(await server.handleLine('{"method":"notifications/initialized"}')).toBe(undefined);
+        });
+
+        await it('marks the Linux and M7 tools as writing, all but the status', async () => {
+            const own = TOOLS.filter((tool) => /^(linux|m7)_/.test(tool.name));
+            const names = (keep: (tool: Tool) => boolean) =>
+                own
+                    .filter(keep)
+                    .map((tool) => tool.name)
+                    .sort();
+            expect(own.length).toBe(9);
+            expect(names((tool) => tool.readOnly)).toStrictEqual(['m7_status']);
+            expect(names((tool) => tool.destructive === true)).toStrictEqual([
+                'linux_keyring',
+                'linux_restore',
+                'm7_flash_boot',
+            ]);
+            // A password is only ever named by its file.
+            for (const tool of own) {
+                const inputs = Object.keys(tool.inputSchema.properties as object);
+                expect(inputs.every((name) => !name.includes('password') || name.endsWith('_file'))).toBe(
+                    true,
+                );
+            }
         });
 
         await it('offers no way to unlock a phone and takes no password', async () => {
