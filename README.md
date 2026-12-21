@@ -64,6 +64,18 @@ phone over SSH (key auth). The MCP tools `linux_snapshot`, `linux_restore` and `
 the same; the first two are background jobs. Every step holds the lease named by `--device`, and
 `--dry-run` prints the plan.
 
+The MCP tools take only the device name. The phone's host and password files come from
+`~/.config/phone-bench/linux-phones.json`, a file of yours that nobody else may change. An agent can
+then neither name another host nor send another file there as a password:
+
+```json
+{"fajita": {"host": "user@phone.local", "sudo_password_file": "/abs/path/pw",
+            "old_password_file": "/abs/path/old-pw", "new_password_file": "/abs/path/new-pw"}}
+```
+
+Only `host` is required; `sudo_password_file` falls back to `$SUDO_PW_FILE`, and `linux_keyring`
+needs `old_password_file`.
+
 ```
 phone-bench linux-snapshot --host user@phone.local --device fajita /abs/path/new-snapshot
 phone-bench linux-restore  --host user@phone.local --device fajita /abs/path/new-snapshot

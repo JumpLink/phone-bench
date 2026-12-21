@@ -28,6 +28,7 @@ import {
 import type { FetchBytes } from '@phone-bench/core';
 
 import { finishJob, jobStatus } from './jobs.js';
+import { linuxDevice } from './linux/devices.js';
 import type { JobRecord } from './jobs.js';
 import { rekeyKeyring } from './linux/keyring.js';
 import { Phone } from './linux/phone.js';
@@ -796,6 +797,59 @@ async function tests(): Promise<void> {
                     expect(error instanceof BackupError).toBe(true);
                     expect(fake.calls.length).toBe(0);
                 }
+            });
+        });
+    });
+
+    await describe('the Linux phones the MCP tools may reach', async () => {
+        const write = (directory: string, text: string, fileMode = 0o600): string => {
+            const path = join(directory, 'linux-phones.json');
+            writeFileSync(path, text);
+            chmodSync(path, fileMode);
+            return path;
+        };
+
+        await it('are read by device name, with their host and password files', async () => {
+            await inDirectory((directory) => {
+                const path = write(
+                    directory,
+                    JSON.stringify({
+                        fajita: {
+                            host: 'user@phone.local',
+                            sudo_password_file: '/pw',
+                            old_password_file: '/old',
+                        },
+                        other: { host: 'u@o' },
+                    }),
+                    0o644,
+                );
+                expect(linuxDevice('fajita', path)).toStrictEqual({
+                    host: 'user@phone.local',
+                    sudo_password_file: '/pw',
+                    old_password_file: '/old',
+                });
+                expect(linuxDevice('other', path)).toStrictEqual({ host: 'u@o' });
+            });
+        });
+
+        await it('come only from a file nobody else can change, with well-formed entries', async () => {
+            await inDirectory((directory) => {
+                const good = JSON.stringify({ fajita: { host: 'u@h' } });
+                expect(() => linuxDevice('fajita', join(directory, 'none.json'))).toThrow(/missing/);
+                expect(() => linuxDevice('fajita', write(directory, good, 0o664))).toThrow(/nobody else/);
+                expect(() => linuxDevice('fajita', write(directory, good, 0o602))).toThrow(/nobody else/);
+                const bad = [
+                    '{',
+                    '{}',
+                    '{"fajita": "u@h"}',
+                    '{"fajita": {"host": "-oProxyCommand=x"}}',
+                    '{"fajita": {"host": "u@h", "sudo_password_file": "relative"}}',
+                    '{"constructor": {"host": "u@h"}}',
+                ];
+                for (const text of bad) {
+                    expect(() => linuxDevice('fajita', write(directory, text))).toThrow();
+                }
+                expect(() => linuxDevice('constructor', write(directory, '{}'))).toThrow(/not in/);
             });
         });
     });

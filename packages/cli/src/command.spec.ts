@@ -1,6 +1,10 @@
 // The command line and the MCP server, without a device.
 
 import { describe, expect, it } from '@gjsify/unit';
+import GLib from 'gi://GLib';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import yargs from 'yargs';
 
 import { BenchError, UsageError } from '@phone-bench/core';
@@ -210,6 +214,45 @@ export default async () => {
                 caught = error;
             }
             expect(String(caught).includes('host_key_fingerprint')).toBe(true);
+        });
+
+        await it('takes a Linux phone only from the file its owner wrote, by device name', async () => {
+            const directory = mkdtempSync(join(tmpdir(), 'phone-bench-cli-'));
+            const previous = GLib.getenv('XDG_CONFIG_HOME');
+            try {
+                GLib.setenv('XDG_CONFIG_HOME', directory, true);
+                const linux = TOOLS.filter((tool) => tool.name.startsWith('linux_'));
+                for (const tool of linux) {
+                    const inputs = Object.keys(tool.inputSchema.properties as object);
+                    expect(inputs.some((name) => name === 'host' || name.endsWith('password_file'))).toBe(
+                        false,
+                    );
+                    expect(tool.inputSchema.required).toStrictEqual(
+                        tool.name === 'linux_keyring' ? ['device'] : ['device', 'path'],
+                    );
+                }
+                const snapshot = linux.find((tool) => tool.name === 'linux_snapshot') as Tool;
+                const ask = async (args: Record<string, unknown>): Promise<unknown> => {
+                    try {
+                        return await snapshot.handler(args);
+                    } catch (error) {
+                        return error;
+                    }
+                };
+                const request = { device: 'fajita', path: join(directory, 'snap'), dry_run: true };
+                expect(String(await ask(request)).includes('linux-phones.json')).toBe(true);
+                mkdirSync(join(directory, 'phone-bench'));
+                const file = join(directory, 'phone-bench', 'linux-phones.json');
+                writeFileSync(file, JSON.stringify({ fajita: { host: 'u@h' } }));
+                chmodSync(file, 0o600);
+                const plan = (await ask(request)) as { dry_run: boolean; plan: string[] };
+                expect(plan.dry_run && plan.plan.length > 0).toBe(true);
+                expect(String(await ask({ ...request, device: 'other' })).includes('not in')).toBe(true);
+            } finally {
+                if (previous === null) GLib.unsetenv('XDG_CONFIG_HOME');
+                else GLib.setenv('XDG_CONFIG_HOME', previous, true);
+                rmSync(directory, { recursive: true, force: true });
+            }
         });
 
         await it('offers no way to unlock a phone and takes no password', async () => {
