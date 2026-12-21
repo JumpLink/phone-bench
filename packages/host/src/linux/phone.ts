@@ -141,6 +141,15 @@ export class Phone {
             const shown = storedKeys(probe.knownHostsFile, alias);
             const matching = shown.filter(({ fingerprint }) => fingerprint === expected);
             if (status !== 0 || matching.length === 0) {
+                // An agent must not learn the key it would have to name: it could
+                // pass it back. Only a person on the command line sees it.
+                if (this.target.strict) {
+                    throw new BackupError(
+                        _(
+                            "the phone's host key does not have the fingerprint read on it; nothing was sent to it",
+                        ),
+                    );
+                }
                 const keys = shown.map(({ type, fingerprint }) => `${type} ${fingerprint}`).join(', ');
                 throw new BackupError(
                     fmt(_('the phone shows the host key {keys}, not {expected}; nothing was sent to it'), {

@@ -8,7 +8,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BackupError, _, fmt, isSshHost } from '@phone-bench/core';
+import { BackupError, _, fmt, isFingerprint, isSshHost } from '@phone-bench/core';
 
 import { configDir } from '../private-files.js';
 
@@ -21,6 +21,8 @@ export interface LinuxDevice {
     readonly sudo_password_file?: string;
     readonly old_password_file?: string;
     readonly new_password_file?: string;
+    /** The `SHA256:` fingerprint the owner read on the phone; an MCP caller can only accept a key with it. */
+    readonly host_key_fingerprint?: string;
 }
 
 const FILES = ['sudo_password_file', 'old_password_file', 'new_password_file'] as const;
@@ -71,6 +73,18 @@ export function linuxDevice(device: string, path: string = defaultLinuxDevicesFi
             );
         }
         found[name] = value;
+    }
+    const fingerprint = fields.host_key_fingerprint;
+    if (fingerprint !== undefined) {
+        if (typeof fingerprint !== 'string' || !isFingerprint(fingerprint)) {
+            throw new BackupError(
+                fmt(_('{device} in {path}: host_key_fingerprint reads SHA256: and 43 characters'), {
+                    device,
+                    path,
+                }),
+            );
+        }
+        found.host_key_fingerprint = fingerprint;
     }
     return found as unknown as LinuxDevice;
 }

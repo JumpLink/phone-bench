@@ -389,6 +389,15 @@ async function tests(): Promise<void> {
                 expect(error?.message.includes('nothing was sent')).toBe(true);
                 expect(bad.fake.commands).toStrictEqual(['true']);
                 expect(readFileSync(knownHostsFile, 'utf8')).toBe(pin);
+                // Strict, as for an agent: the error does not name the key the phone shows.
+                expect(error?.message.includes('SHA256:')).toBe(false);
+                const loose = showing(other);
+                const told = await failure(() =>
+                    loose.fake
+                        .connect(undefined, { ...options, strictHostKey: false, runner: loose.runner })
+                        .home(),
+                );
+                expect(told?.message.includes('ssh-ed25519 SHA256:')).toBe(true);
 
                 const good = showing(KEY);
                 good.fake.connect(undefined, { ...options, runner: good.runner }).home();
@@ -857,6 +866,7 @@ async function tests(): Promise<void> {
                     '{"fajita": {"host": "-oProxyCommand=x"}}',
                     '{"fajita": {"host": "u@h", "sudo_password_file": "relative"}}',
                     '{"constructor": {"host": "u@h"}}',
+                    '{"fajita": {"host": "u@h", "host_key_fingerprint": "MD5:x"}}',
                 ];
                 for (const text of bad) {
                     expect(() => linuxDevice('fajita', write(directory, text))).toThrow();

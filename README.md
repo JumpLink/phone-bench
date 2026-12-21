@@ -73,7 +73,7 @@ then neither name another host nor send another file there as a password:
             "old_password_file": "/abs/path/old-pw", "new_password_file": "/abs/path/new-pw"}}
 ```
 
-Only `host` is required; `sudo_password_file` falls back to `$SUDO_PW_FILE`, and `linux_keyring`
+Only `host` is required; `host_key_fingerprint` is the key a new phone may show, `sudo_password_file` falls back to `$SUDO_PW_FILE`, and `linux_keyring`
 needs `old_password_file`.
 
 ```
@@ -89,7 +89,9 @@ phone-bench linux-keyring  --host user@phone.local --device fajita --old-passwor
   fingerprint on the phone (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) and pass
   `--accept-new-host-key --host-key-fingerprint SHA256:...` once. The new key is checked in a scratch
   file first; on a mismatch the stored one stays. The MCP tools trust no key on first contact: a phone
-  they do not know yet needs `accept_new_host_key` with `host_key_fingerprint`. A restore adds the host keys it puts back, so
+  they do not know yet needs `"host_key_fingerprint": "SHA256:..."` in its `linux-phones.json`
+  entry and `accept_new_host_key`. The caller never names the key, and a mismatch does not tell it
+  which key the phone shows. A restore adds the host keys it puts back, so
   the phone is still known after sshd restarts.
 - A snapshot is a new directory: `home.tar` (without caches, npm, user Flatpaks and the trash),
   `system.tar`, `packages.json` (each package from outside apt with its source), `flatpaks.json`,

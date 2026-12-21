@@ -189,31 +189,14 @@ export default async () => {
                 // Only a person on the command line may install a deb no checksum vouches for.
                 expect(inputs.includes('allow_unverified_packages')).toBe(false);
                 if (tool.name.startsWith('linux_')) {
-                    expect(
-                        inputs.includes('accept_new_host_key') && inputs.includes('host_key_fingerprint'),
-                    ).toBe(true);
+                    // The caller may accept a new key, but never names it.
+                    expect(inputs.includes('accept_new_host_key')).toBe(true);
+                    expect(inputs.includes('host_key_fingerprint')).toBe(false);
                 }
                 expect(inputs.every((name) => !name.includes('password') || name.endsWith('_file'))).toBe(
                     true,
                 );
             }
-        });
-
-        await it('lets no MCP caller drop the host key pin without a fingerprint', async () => {
-            const restore = TOOLS.find((tool) => tool.name === 'linux_restore') as Tool;
-            let caught: unknown;
-            try {
-                await restore.handler({
-                    host: 'u@h',
-                    device: 'fajita',
-                    path: '/s',
-                    dry_run: true,
-                    accept_new_host_key: true,
-                });
-            } catch (error) {
-                caught = error;
-            }
-            expect(String(caught).includes('host_key_fingerprint')).toBe(true);
         });
 
         await it('takes a Linux phone only from the file its owner wrote, by device name', async () => {
@@ -248,6 +231,18 @@ export default async () => {
                 const plan = (await ask(request)) as { dry_run: boolean; plan: string[] };
                 expect(plan.dry_run && plan.plan.length > 0).toBe(true);
                 expect(String(await ask({ ...request, device: 'other' })).includes('not in')).toBe(true);
+                // Accepting a new key needs the fingerprint from the owner's file, not from the caller.
+                const accept = { ...request, accept_new_host_key: true };
+                const fingerprint = 'SHA256:MSM5K1jQ3HJ4grfxjaRGr1o40qL2ds3+roJdIUJMTlQ';
+                expect(
+                    String(await ask({ ...accept, host_key_fingerprint: fingerprint })).includes('owner'),
+                ).toBe(true);
+                writeFileSync(
+                    file,
+                    JSON.stringify({ fajita: { host: 'u@h', host_key_fingerprint: fingerprint } }),
+                );
+                const planned = (await ask(accept)) as { plan: string[] };
+                expect(planned.plan[0]?.includes('forget the stored host key')).toBe(true);
             } finally {
                 if (previous === null) GLib.unsetenv('XDG_CONFIG_HOME');
                 else GLib.setenv('XDG_CONFIG_HOME', previous, true);
