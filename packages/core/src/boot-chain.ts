@@ -262,11 +262,6 @@ export async function runBootChain(
 ): Promise<{ readonly steps: readonly BootStep[]; readonly device: DfuDevice }> {
     const verify = host.verifyPayload ?? defaultVerify;
 
-    // Every payload is checked against its pin BEFORE a byte goes out.
-    verify(images.ibssDfu, IBSS_DFU);
-    verify(images.ibss, SYRINGE_PAYLOADS.ibss);
-    verify(images.payload, OPENIBOOT);
-
     if (target.cpid !== IPHONE4_CPID) {
         throw new AppleDfuError(
             `the boot chain is built for the iPhone 4 (CPID ${IPHONE4_CPID}); this chip is CPID:${target.cpid}`,
@@ -335,6 +330,8 @@ export async function runBootChain(
     // image validation at the end of the download make the device load and
     // run it.
     const runIbssDfu = async (): Promise<void> => {
+        // The payload is checked against its pin BEFORE a byte goes out.
+        verify(images.ibssDfu, IBSS_DFU);
         const connection = await openOn(device);
         try {
             await connection.sendBuffer(images.ibssDfu);
@@ -348,6 +345,7 @@ export async function runBootChain(
     // apple.py's `ibss` stage, its own part: syringe's patched iBSS, then
     // the iBoot command `go`.
     const runIbss = async (): Promise<void> => {
+        verify(images.ibss, SYRINGE_PAYLOADS.ibss);
         const connection = await openOn(device);
         try {
             // The counters are reset only when the device is in DFU mode;
@@ -373,6 +371,7 @@ export async function runBootChain(
 
     // apple.py's `payload` stage: the raw file for iBoot, then the jump.
     const runPayload = async (): Promise<void> => {
+        verify(images.payload, OPENIBOOT);
         const connection = await openOn(device);
         try {
             await connection.sendFile(images.payload);
