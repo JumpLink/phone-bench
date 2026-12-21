@@ -17,6 +17,7 @@ import GLib from 'gi://GLib';
 import { writeSync } from 'node:fs';
 
 import {
+    CODE_WRONG_TICKET,
     XiaomiError,
     confirmationPhrase,
     interpret,
@@ -31,6 +32,7 @@ import {
     CaptchaRequired,
     PassportApi,
     PassportCaptcha,
+    PassportError,
     PassportIdentity,
     SecondStepRequired,
     UnlockApi,
@@ -755,7 +757,7 @@ export async function bindPhoneVerify(
             }
             return identityStart(error, session, pending, cleaned, ticket, channel, captcha ?? '', httpFactory);
         }
-        if (error instanceof XiaomiError && /70014/.test(error.message)) {
+        if (error instanceof PassportError && error.code === CODE_WRONG_TICKET) {
             throw new XiaomiError(
                 'Xiaomi refused the SMS code (70014): it is wrong or expired. The identity check before it ' +
                     'passed. Request a new SMS with `xiaomi bind-phone --send-code --phone ...`; an old code ' +

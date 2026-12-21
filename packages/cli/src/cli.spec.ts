@@ -19,6 +19,7 @@ import {
     shatterPlan,
     usbId,
 } from './commands.js';
+import { runXiaomi } from './xiaomi.js';
 import { deviceJson, formatDevice, formatFetches, formatPlan, formatSteps } from './report.js';
 
 import { parseDfuSerial } from '@phone-bench/core';
@@ -248,6 +249,23 @@ export default async () => {
             const options = parseOptions(['xiaomi', 'bind-phone', '--send-code', '--phone', '+491701234567']);
             expect(options.xiaomi?.command).toEqual('bind-phone');
             expect(options.xiaomi?.phone).toEqual('+491701234567');
+        });
+
+        await it('reads --email-code', () => {
+            const options = parseOptions(['xiaomi', 'bind-phone', '--code', '1234', '--email-code', '5678']);
+            expect(options.xiaomi?.emailCode).toEqual('5678');
+        });
+
+        await it('refuses a bind without a step or a number, before any request', async () => {
+            for (const argv of [['xiaomi', 'bind-phone'], ['xiaomi', 'bind-phone', '--send-code']]) {
+                let caught: unknown;
+                try {
+                    await runXiaomi(parseOptions(argv));
+                } catch (error) {
+                    caught = error;
+                }
+                expect(caught instanceof UsageError).toBe(true);
+            }
         });
 
         await it('accepts --code - as a value, not a flag', () => {
