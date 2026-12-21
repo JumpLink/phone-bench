@@ -189,7 +189,7 @@ export function channelLabel(option: { channel: string; target?: string }): stri
     return `${kind} (${option.target ?? 'target not shown'})`;
 }
 
-/** Picks a channel: the given one, or the first, or asks among several. */
+/** Picks a channel: the given one, or the first Xiaomi offers. Never asks. */
 function choose(
     options: readonly { channel: Channel; target?: string }[],
     channel: Channel | undefined,
@@ -203,17 +203,19 @@ function choose(
         }
         return found;
     }
-    if (options.length > 1) {
-        printToStderr('Xiaomi wants a second step. Where should the code go?');
-        options.forEach((option, index) => printToStderr(`  ${index + 1}) ${channelLabel(option)}`));
-        const answer = readLine('Choice [1]: ').trim() || '1';
-        const number = Number(answer);
-        if (!Number.isInteger(number) || number < 1 || number > options.length) {
-            throw new XiaomiError('no such choice');
-        }
-        return options[number - 1] as { channel: Channel; target?: string };
-    }
     return options[0] as { channel: Channel; target?: string };
+}
+
+/** At a terminal: asks where the code should go when Xiaomi offers more than one way. */
+function ask(options: readonly { channel: Channel; target?: string }[]): { channel: Channel; target?: string } {
+    printToStderr('Xiaomi wants a second step. Where should the code go?');
+    options.forEach((option, index) => printToStderr(`  ${index + 1}) ${channelLabel(option)}`));
+    const answer = readLine('Choice [1]: ').trim() || '1';
+    const number = Number(answer);
+    if (!Number.isInteger(number) || number < 1 || number > options.length) {
+        throw new XiaomiError('no such choice');
+    }
+    return options[number - 1] as { channel: Channel; target?: string };
 }
 
 function printToStderr(text: string): void {
@@ -228,7 +230,7 @@ function printToStderr(text: string): void {
  */
 export async function verifyAtTerminal(verification: Verification, channel?: Channel): Promise<XiaomiSession> {
     const options = await verification.options();
-    const option = choose(options, channel);
+    const option = channel === undefined && options.length > 1 ? ask(options) : choose(options, channel);
     let captcha = '';
     for (let attempt = 0; attempt < 3; attempt += 1) {
         try {

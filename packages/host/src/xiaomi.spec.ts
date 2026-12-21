@@ -996,6 +996,13 @@ export default async () => {
             };
         }
 
+        await it('takes the first channel without asking when none is named', async () => {
+            await withAccountEnv(async (jar, log) => {
+                const sent = await loginSendCode(undefined, undefined, factory(jar, log));
+                expect(sent.channel).toBe('sms');
+            });
+        });
+
         await it('saves a 0600 session over two steps and drops the pending login', async () => {
             await withAccountEnv(async (jar, log) => {
                 const sent = await loginSendCode('sms', undefined, factory(jar, log));
