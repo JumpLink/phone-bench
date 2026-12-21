@@ -37,8 +37,7 @@ const PWNED_DFU = `PWND:[SHAtter] ${IPHONE4_DFU}`;
 const IPHONE3GS_DFU =
     'CPID:8920 CPRV:20 CPFM:03 SCEP:03 BDID:00 ECID:00A2F90E40D2E2CE IBFL:3C SRTG:[iBoot-359.3]';
 const PWNED_LIMERA1N_DFU = `PWND:[limera1n] ${IPHONE3GS_DFU}`;
-const LLB_DFU =
-    'CPID:8930 CPRV:20 CPFM:03 SCEP:03 BDID:00 ECID:00A2F90E40D2E2CE IBFL:3C SRTG:[LLB-574.4]';
+const LLB_DFU = 'CPID:8930 CPRV:20 CPFM:03 SCEP:03 BDID:00 ECID:00A2F90E40D2E2CE IBFL:3C SRTG:[LLB-574.4]';
 
 /** The home directory of the user the bench runs as. */
 function homeDir(): string {
@@ -58,8 +57,7 @@ function dataDir(): string {
 }
 
 /** The SHA-256 of the pinned SHAtter shellcode. */
-const SHATTER_SHA256 =
-    'ce631bb2af80bdb820eddfcf9973c8c6f95cfa2e025991ad617605ca6cd411b3';
+const SHATTER_SHA256 = 'ce631bb2af80bdb820eddfcf9973c8c6f95cfa2e025991ad617605ca6cd411b3';
 
 /** One control transfer the mock device was asked for. */
 export interface RecordedTransfer {
@@ -214,14 +212,13 @@ class BrokenPipeDevice extends MockDevice {
         },
         data: BufferSource,
     ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
-        throw new Error(
-            'the USB control transfer failed: Broken pipe',
-        );
+        throw new Error('the USB control transfer failed: Broken pipe');
     }
 }
 
 /** The mock device, as the sequence's host finds it again. */
-function host(device: MockDevice, onStep?: (step: string) => void) {    return {
+function host(device: MockDevice, onStep?: (step: string) => void) {
+    return {
         async findDevice(): Promise<DfuDevice | undefined> {
             return device;
         },
@@ -412,12 +409,10 @@ export default async () => {
         // there, so the mapping from the ROLE to the FILE has to be
         // checked here, where it costs nothing.
 
-        await it('takes syringe\'s payload for the limera1n role', async () => {
+        await it("takes syringe's payload for the limera1n role", async () => {
             const role = CHAIN_PAYLOADS.limera1n;
             expect(role.pin.bytes).toBe(576);
-            expect(role.pin.sha256).toBe(
-                '9a2774ff8e1a5110459d30aeb8779d8f09831132c36a529d3bb75ae388aa5902',
-            );
+            expect(role.pin.sha256).toBe('9a2774ff8e1a5110459d30aeb8779d8f09831132c36a529d3bb75ae388aa5902');
             expect(role.pin.fileName).toBe('limera1n.bin');
         });
 
@@ -432,7 +427,7 @@ export default async () => {
             expect(CHAIN_PAYLOADS.limera1n.kind === CHAIN_PAYLOADS.ipwndfu.kind).toBe(false);
         });
 
-        await it('refuses ipwndfu\'s shellcode for the syringe payload', async () => {
+        await it("refuses ipwndfu's shellcode for the syringe payload", async () => {
             // The exact failure of the hardware run: the shellcode was
             // passed where the payload was expected.
             let raised: unknown;

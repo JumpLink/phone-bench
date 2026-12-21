@@ -8,6 +8,8 @@
 // THE EXIT CODES follow the bench's: 0 done, 1 read-only (the plan, or a
 // waiting period), 2 refused (a guard, or a step that needs a person).
 
+import type { CommandModule } from 'yargs';
+
 import {
     bindPhoneSend,
     bindPhoneVerify,
@@ -21,86 +23,71 @@ import {
     readSecret,
     realFastboot,
     status,
+    statusRecord,
     unlock,
     unlockCheck,
 } from '@phone-bench/host';
 import type { UnlockCheckRecord } from '@phone-bench/host';
 
-import { EXIT, UsageError } from './options.js';
-import type { Options, XiaomiOptions } from './options.js';
+import { UsageError, _ } from '@phone-bench/core';
 
-/**
- * Runs one `xiaomi` subcommand and returns its exit code.
- *
- * The subcommands that write to the phone ask a person at a terminal:
- * `unlock` needs `--erase-all-data` and the typed phrase, and `login` and
- * `bind-phone` ask for the password and the codes.
- */
-export async function runXiaomi(options: Options): Promise<number> {
-    const xiaomi = options.xiaomi;
-    if (xiaomi === undefined) throw new UsageError('no xiaomi subcommand');
-    try {
-        switch (xiaomi.command) {
-            case 'status':
-                return cmdStatus(xiaomi, options.json);
-            case 'unlock-check':
-                return await cmdUnlockCheck(xiaomi, options.json);
-            case 'unlock':
-                return await cmdUnlock(xiaomi, options);
-            case 'login':
-                return await cmdLogin(xiaomi, options.json);
-            case 'bind-phone':
-                return await cmdBindPhone(xiaomi, options.json);
-            case 'logout':
-                return cmdLogout(options.json);
-            default:
-                throw new UsageError(`unknown xiaomi command: ${String(xiaomi.command)}`);
-        }
-    } catch (error) {
-        if (error instanceof UsageError) throw error;
-        print(`error: ${error instanceof Error ? error.message : String(error)}`);
-        return EXIT.refused;
-    }
+import { command, emit, jsonOption } from '../command.js';
+import { EXIT } from '../exit.js';
+
+interface JsonOption {
+    readonly json: boolean;
 }
-
-/** Prints a record as JSON or as text. */
-function emit(record: Record<string, unknown>, json: boolean, text: (record: Record<string, unknown>) => string): void {
-    print(json ? JSON.stringify(record, null, 2) : text(record));
+interface PhoneOptions extends JsonOption {
+    readonly serial?: string;
+    readonly product?: string;
+}
+interface CheckOptions extends PhoneOptions {
+    readonly zone?: string;
+    readonly yes: boolean;
+    readonly saveSession: boolean;
+}
+interface UnlockFlags extends PhoneOptions {
+    readonly zone?: string;
+    readonly saveSession: boolean;
+    readonly eraseAllData: boolean;
+    readonly dryRun: boolean;
+}
+interface CodeOptions extends JsonOption {
+    readonly sendCode: boolean;
+    readonly channel?: 'sms' | 'email';
+    readonly code?: string;
+    readonly captcha?: string;
+}
+interface BindOptions extends CodeOptions {
+    readonly emailCode?: string;
+    readonly phone?: string;
+    readonly vtoken?: string;
+    readonly replace: boolean;
 }
 
 function tri(value: boolean | undefined): string {
     return value === undefined ? 'unknown' : value ? 'yes' : 'no';
 }
 
-function cmdStatus(options: XiaomiOptions, json: boolean): number {
+function cmdStatus(options: PhoneOptions): number {
     const record = status(options.serial, options.product);
-    emit(
-        {
-            serial: record.serial,
-            product: record.product,
-            unlocked: record.unlocked ?? null,
-            secure: record.secure ?? null,
-            device_info: record.deviceInfo,
-        },
-        json,
-        (r) => {
-            const lines = [
-                `${String(r.product)} (${String(r.serial)}): bootloader unlocked: ${tri(record.unlocked)}, ` +
-                    `secure: ${tri(record.secure)}`,
-            ];
-            for (const line of record.deviceInfo) lines.push(`  ${line}`);
-            return lines.join('\n');
-        },
-    );
+    emit(statusRecord(record), options.json, (r) => {
+        const lines = [
+            `${String(r.product)} (${String(r.serial)}): bootloader unlocked: ${tri(record.unlocked)}, ` +
+                `secure: ${tri(record.secure)}`,
+        ];
+        for (const line of record.deviceInfo) lines.push(`  ${line}`);
+        return lines.join('\n');
+    });
     return EXIT.ok;
 }
 
-async function cmdUnlockCheck(options: XiaomiOptions, json: boolean): Promise<number> {
+async function cmdUnlockCheck(options: CheckOptions): Promise<number> {
     if (!options.yes) {
         if (!isInteractive()) {
             throw new UsageError('unlock-check needs --yes when there is no terminal');
         }
-        print(
+        console.log(
             "If the waiting period is already over, the server's answer is this month's unlock token; " +
                 'you are then asked whether to unlock at once, otherwise it is discarded and the real ' +
                 'unlock can fail until next month.',
@@ -118,7 +105,9 @@ async function cmdUnlockCheck(options: XiaomiOptions, json: boolean): Promise<nu
         acceptTokenBurn: true,
         confirm: interactive ? askPhrase : undefined,
     });
-    emit(record as unknown as Record<string, unknown>, json, (r) => checkText(r as unknown as UnlockCheckRecord));
+    emit(record as unknown as Record<string, unknown>, options.json, (r) =>
+        checkText(r as unknown as UnlockCheckRecord),
+    );
     return record.state === 'refused' ? EXIT.readOnly : EXIT.ok;
 }
 
@@ -137,7 +126,7 @@ function refusedText(product: string, record: { code: unknown; description: stri
 }
 
 function askPhrase(serial: string, product: string): string {
-    print(
+    console.log(
         "The waiting period is over and the server sent this month's unlock token.\n" +
             `Type exactly 'ERASE ${product}' to unlock ${product} (${serial}) now; this ERASES ALL DATA on it.\n` +
             'Anything else discards the token.',
@@ -145,18 +134,20 @@ function askPhrase(serial: string, product: string): string {
     return readLine('> ').trim();
 }
 
-async function cmdUnlock(options: XiaomiOptions, all: Options): Promise<number> {
-    if (!all.dryRun) {
+async function cmdUnlock(options: UnlockFlags): Promise<number> {
+    if (!options.dryRun) {
         if (!isInteractive()) throw new UsageError('unlock must be confirmed at a terminal');
         if (!options.eraseAllData) {
-            throw new UsageError('unlock erases ALL data on the phone; repeat the command with --erase-all-data');
+            throw new UsageError(
+                'unlock erases ALL data on the phone; repeat the command with --erase-all-data',
+            );
         }
     }
     const found = findDevice(realFastboot, options.serial, options.product);
     let confirm = '';
-    if (!all.dryRun) {
+    if (!options.dryRun) {
         const phrase = `ERASE ${found.product}`;
-        print(
+        console.log(
             `This unlocks the bootloader of ${found.product} (${found.serial}) and ERASES ALL DATA on it.\n` +
                 `Type exactly '${phrase}' to go on, anything else aborts.`,
         );
@@ -169,9 +160,9 @@ async function cmdUnlock(options: XiaomiOptions, all: Options): Promise<number> 
         confirm,
         allowPrompt: true,
         saveSession: options.saveSession,
-        dryRun: all.dryRun,
+        dryRun: options.dryRun,
     });
-    emit(record, all.json, unlockText);
+    emit(record, options.json, unlockText);
     return record.unlocked === true || record.dry_run === true ? EXIT.ok : EXIT.readOnly;
 }
 
@@ -186,18 +177,21 @@ function unlockText(record: Record<string, unknown>): string {
     if (record.state === 'waiting') {
         return `not unlocked: ${record.hours === null ? '?' : String(record.hours)} hours of the waiting period left`;
     }
-    return refusedText(String(record.product), record as { code: unknown; description: string; hint?: string });
+    return refusedText(
+        String(record.product),
+        record as { code: unknown; description: string; hint?: string },
+    );
 }
 
-async function cmdLogin(options: XiaomiOptions, json: boolean): Promise<number> {
+async function cmdLogin(options: CodeOptions): Promise<number> {
     if (options.code !== undefined) {
         const code = options.code === '-' ? readLine('') : options.code;
-        emit(await loginVerify(code), json, loginText);
+        emit(await loginVerify(code), options.json, loginText);
         return EXIT.ok;
     }
     if (options.sendCode || (options.captcha !== undefined && options.captcha !== '')) {
         const record = await loginSendCode(options.channel, options.captcha);
-        emit(record, json, loginText);
+        emit(record, options.json, loginText);
         return record.state === 'captcha' ? EXIT.refused : EXIT.ok;
     }
     if (!isInteractive()) {
@@ -207,7 +201,11 @@ async function cmdLogin(options: XiaomiOptions, json: boolean): Promise<number> 
     const password = readSecret('Password: ');
     if (user === '' || password === '') throw new UsageError('account and password must not be empty');
     const record = loginStore(user, password);
-    emit(record, json, (r) => `stored the Xiaomi account in the login keyring (service ${String(r.service)})`);
+    emit(
+        record,
+        options.json,
+        (r) => `stored the Xiaomi account in the login keyring (service ${String(r.service)})`,
+    );
     return EXIT.ok;
 }
 
@@ -227,7 +225,7 @@ function loginText(record: Record<string, unknown>): string {
     );
 }
 
-async function cmdBindPhone(options: XiaomiOptions, json: boolean): Promise<number> {
+export async function cmdBindPhone(options: BindOptions): Promise<number> {
     if (options.code !== undefined || options.emailCode !== undefined) {
         const code = options.code === '-' ? readLine('') : options.code;
         const record = await bindPhoneVerify(
@@ -238,7 +236,7 @@ async function cmdBindPhone(options: XiaomiOptions, json: boolean): Promise<numb
             options.captcha,
             options.channel,
         );
-        emit(record, json, bindText);
+        emit(record, options.json, bindText);
         return record.state === 'bound' ? EXIT.ok : EXIT.refused;
     }
     if (!(options.sendCode || (options.captcha !== undefined && options.captcha !== ''))) {
@@ -248,7 +246,7 @@ async function cmdBindPhone(options: XiaomiOptions, json: boolean): Promise<numb
         throw new UsageError('--send-code needs --phone +49...');
     }
     const record = await bindPhoneSend(options.phone, options.captcha, options.vtoken);
-    emit(record, json, bindText);
+    emit(record, options.json, bindText);
     return record.state === 'captcha' ? EXIT.refused : EXIT.ok;
 }
 
@@ -280,7 +278,7 @@ function bindText(record: Record<string, unknown>): string {
     );
 }
 
-function cmdLogout(json: boolean): number {
+function cmdLogout({ json }: JsonOption): number {
     emit(logout(), json, (r) => {
         const lines = [r.removed === true ? `removed ${String(r.path)}` : 'no saved session'];
         lines.push(r.keyring_cleared === true ? 'removed the keyring entry' : 'no keyring entry');
@@ -288,3 +286,98 @@ function cmdLogout(json: boolean): number {
     });
     return EXIT.ok;
 }
+
+const phoneOptions = {
+    json: jsonOption(),
+    serial: { type: 'string', describe: _('the fastboot serial, with more than one phone attached') },
+    product: { type: 'string', describe: _('the fastboot product (default: apollo)') },
+} as const;
+const accountOptions = {
+    zone: { type: 'string', describe: _('the unlock server zone (default: from the account)') },
+    'save-session': { type: 'boolean', default: false, describe: _('keep the login in a private file') },
+} as const;
+const codeOptions = {
+    json: jsonOption(),
+    'send-code': { type: 'boolean', default: false, describe: _('have Xiaomi send a code') },
+    channel: { choices: ['sms', 'email'] as const, describe: _('where the code goes') },
+    code: { type: 'string', describe: _('the code that came; - reads it from stdin') },
+    captcha: { type: 'string', describe: _('the text a person read from the CAPTCHA picture') },
+} as const;
+
+const subcommands = [
+    command({
+        name: 'status',
+        describe: _('read the phone in fastboot; changes nothing'),
+        options: phoneOptions,
+        run: cmdStatus,
+    }),
+    command({
+        name: 'unlock-check',
+        describe: _('ask the server how long the waiting period still runs'),
+        options: {
+            ...phoneOptions,
+            ...accountOptions,
+            yes: {
+                type: 'boolean',
+                default: false,
+                describe: _("accept that a finished wait spends this month's token"),
+            },
+        },
+        run: cmdUnlockCheck,
+    }),
+    command({
+        name: 'unlock',
+        describe: _('unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal'),
+        options: {
+            ...phoneOptions,
+            ...accountOptions,
+            'erase-all-data': {
+                type: 'boolean',
+                default: false,
+                describe: _('accept that the phone is erased'),
+            },
+            'dry-run': { type: 'boolean', default: false, describe: _('print the plan and stop') },
+        },
+        run: cmdUnlock,
+    }),
+    command({
+        name: 'login',
+        describe: _('store the account in the login keyring, or log in with a code'),
+        options: codeOptions,
+        run: cmdLogin,
+    }),
+    command({
+        name: 'bind-phone',
+        describe: _('bind a phone number to the Xiaomi account'),
+        options: {
+            ...codeOptions,
+            'email-code': {
+                type: 'string',
+                describe: _('the code of the identity check, from the recovery e-mail'),
+            },
+            phone: { type: 'string', describe: _('the number, international, e.g. +49...') },
+            vtoken: { type: 'string', describe: _("the result of Xiaomi's slider check (fallback)") },
+            replace: {
+                type: 'boolean',
+                default: false,
+                describe: _('replace the number already on the account'),
+            },
+        },
+        run: cmdBindPhone,
+    }),
+    command({
+        name: 'logout',
+        describe: _('delete the saved session and the keyring entry'),
+        options: { json: jsonOption() },
+        run: cmdLogout,
+    }),
+];
+
+export const xiaomiCommands: CommandModule[] = [
+    {
+        command: 'xiaomi',
+        describe: _('the Xiaomi account and the bootloader unlock'),
+        builder: (yargs) => yargs.command(subcommands).demandCommand(1),
+        handler: () => undefined,
+    },
+];

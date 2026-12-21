@@ -10,7 +10,7 @@
 // URL: the URL of a signed call carries the session key and the encrypted
 // parameters.
 
-import { USER_AGENT, resolveUrl, urlHost, withParams } from '@phone-bench/core';
+import { USER_AGENT, XiaomiError, resolveUrl, urlHost, withParams } from '@phone-bench/core';
 import type { Cookie, CookieJar } from '@phone-bench/core';
 import { CookieJar as Jar } from '@phone-bench/core';
 
@@ -18,12 +18,7 @@ import { httpRequest } from '../http.js';
 import type { HttpRequest, HttpResponse } from '../http.js';
 
 /** The error a failed HTTP step raises. */
-export class XiaomiHttpError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'XiaomiHttpError';
-    }
-}
+export class XiaomiHttpError extends XiaomiError {}
 
 /** What one request takes, besides the method and the URL. */
 export interface RequestOptions {
@@ -89,7 +84,11 @@ export class Http implements HttpLike {
     }
 
     /** A request that follows redirects; the body as bytes, cut at `limit`. */
-    async fetch(method: string, url: string, options: RequestOptions & { limit?: number } = {}): Promise<Uint8Array> {
+    async fetch(
+        method: string,
+        url: string,
+        options: RequestOptions & { limit?: number } = {},
+    ): Promise<Uint8Array> {
         const answer = await this.exchange(method, url, options, false);
         return options.limit !== undefined ? answer.body.slice(0, options.limit) : answer.body;
     }

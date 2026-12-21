@@ -134,15 +134,11 @@ export interface BootImages {
  */
 function defaultVerify(payload: Uint8Array, pin: Pin): void {
     if (payload.length !== pin.bytes) {
-        throw new AppleDfuError(
-            `${pin.fileName} is ${payload.length} bytes, but the pin says ${pin.bytes}`,
-        );
+        throw new AppleDfuError(`${pin.fileName} is ${payload.length} bytes, but the pin says ${pin.bytes}`);
     }
     const digest = sha256Hex(payload);
     if (digest !== pin.sha256) {
-        throw new AppleDfuError(
-            `${pin.fileName} has the SHA-256 ${digest}, but the pin says ${pin.sha256}`,
-        );
+        throw new AppleDfuError(`${pin.fileName} has the SHA-256 ${digest}, but the pin says ${pin.sha256}`);
     }
 }
 
@@ -161,10 +157,7 @@ function defaultVerify(payload: Uint8Array, pin: Pin): void {
  *
  * The heap layout depends on the SecureROM build, so the chip id selects it.
  */
-export function buildSyringeChunks(
-    shellcode: Uint8Array,
-    cpid: string,
-): Uint8Array<ArrayBuffer>[] {
+export function buildSyringeChunks(shellcode: Uint8Array, cpid: string): Uint8Array<ArrayBuffer>[] {
     const layout = SYRINGE_LIMERA1N[cpid];
     if (layout === undefined) {
         throw new AppleDfuError(`syringe has no heap layout for CPID:${cpid}`);

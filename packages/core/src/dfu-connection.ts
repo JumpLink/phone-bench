@@ -58,11 +58,25 @@ export interface DfuDevice {
     releaseInterface(interfaceNumber: number): Promise<void>;
     clearHalt(endpoint: number): Promise<void>;
     controlTransferIn(
-        setup: { requestType: 'standard' | 'class' | 'vendor'; recipient: 'device' | 'interface' | 'endpoint' | 'other'; request: number; value: number; index?: number; timeout?: number },
+        setup: {
+            requestType: 'standard' | 'class' | 'vendor';
+            recipient: 'device' | 'interface' | 'endpoint' | 'other';
+            request: number;
+            value: number;
+            index?: number;
+            timeout?: number;
+        },
         length: number,
     ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
     controlTransferOut(
-        setup: { requestType: 'standard' | 'class' | 'vendor'; recipient: 'device' | 'interface' | 'endpoint' | 'other'; request: number; value: number; index?: number; timeout?: number },
+        setup: {
+            requestType: 'standard' | 'class' | 'vendor';
+            recipient: 'device' | 'interface' | 'endpoint' | 'other';
+            request: number;
+            value: number;
+            index?: number;
+            timeout?: number;
+        },
         data: BufferSource,
     ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
     /**
@@ -74,14 +88,27 @@ export interface DfuDevice {
      * part of the sequence that needs it.
      */
     controlTransferOutSubmit?(
-        setup: { requestType: 'standard' | 'class' | 'vendor'; recipient: 'device' | 'interface' | 'endpoint' | 'other'; request: number; value: number; index?: number; timeout?: number },
+        setup: {
+            requestType: 'standard' | 'class' | 'vendor';
+            recipient: 'device' | 'interface' | 'endpoint' | 'other';
+            request: number;
+            value: number;
+            index?: number;
+            timeout?: number;
+        },
         data: BufferSource,
         options: { fill?: number; wait?: number; deadline?: number },
     ): Promise<{ status: number; pending: boolean }>;
     /** Writes to a bulk or interrupt endpoint. */
-    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
+    transferOut?(
+        endpointNumber: number,
+        data: BufferSource,
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
     /** Reads from a bulk or interrupt endpoint. */
-    transferIn?(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
+    transferIn?(
+        endpointNumber: number,
+        length: number,
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
 }
 
 /**
@@ -209,9 +236,7 @@ export class DfuConnection {
         // catches that, together with a device that answered short.
         const data = result.data;
         if (data === undefined) {
-            throw new AppleDfuError(
-                `DFU request ${hex(requestType)}/${request} read no data at all`,
-            );
+            throw new AppleDfuError(`DFU request ${hex(requestType)}/${request} read no data at all`);
         }
         const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         if (bytes.length !== length) {
@@ -518,14 +543,19 @@ export class DfuConnection {
         // fills it — the device copies the stage towards its own buffer and
         // the pattern is what lands there.
         const data = new Uint8Array(length).fill(0x41);
-        return submit.call(this.#device, {
-            requestType: 'class',
-            recipient: 'interface',
-            request: DFU.DNLOAD,
-            value: 0,
-            index: 0,
-            timeout: waitMs,
-        }, data, { fill: 0x41, wait: waitMs, deadline: deadlineMs });
+        return submit.call(
+            this.#device,
+            {
+                requestType: 'class',
+                recipient: 'interface',
+                request: DFU.DNLOAD,
+                value: 0,
+                index: 0,
+                timeout: waitMs,
+            },
+            data,
+            { fill: 0x41, wait: waitMs, deadline: deadlineMs },
+        );
     }
 }
 

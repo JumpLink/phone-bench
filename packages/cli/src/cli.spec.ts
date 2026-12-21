@@ -7,7 +7,6 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 
-import { parseOptions, UsageError } from './options.js';
 import {
     bootPlan,
     describeDevice,
@@ -18,8 +17,7 @@ import {
     readIdentity,
     shatterPlan,
     usbId,
-} from './commands.js';
-import { runXiaomi } from './xiaomi.js';
+} from './apple-plan.js';
 import { deviceJson, formatDevice, formatFetches, formatPlan, formatSteps } from './report.js';
 
 import { parseDfuSerial } from '@phone-bench/core';
@@ -48,65 +46,6 @@ const IPHONE4_SERIAL =
     'SRTG:[iBoot-574.4] ECID:0000010200131D6D';
 
 export default async () => {
-    await describe('the command line', async () => {
-        await it('takes the command and the flags', async () => {
-            const options = parseOptions(['apple-boot', '--exploit', '--stage', 'ibss']);
-            expect(options.command).toEqual('apple-boot');
-            expect(options.exploit).toEqual(true);
-            expect(options.stage).toEqual('ibss');
-        });
-
-        await it('takes a flag before the command', async () => {
-            const options = parseOptions(['--json', 'apple-status']);
-            expect(options.command).toEqual('apple-status');
-            expect(options.json).toEqual(true);
-        });
-
-        await it('does not mistake the value of a flag for the command', async () => {
-            const options = parseOptions(['apple-boot', '--stage', 'payload']);
-            expect(options.command).toEqual('apple-boot');
-            expect(options.stage).toEqual('payload');
-        });
-
-        await it('refuses an unknown command', async () => {
-            let refused = false;
-            try {
-                parseOptions(['apple-nonsense']);
-            } catch (error) {
-                refused = error instanceof UsageError;
-            }
-            expect(refused).toEqual(true);
-        });
-
-        await it('refuses an unknown stage', async () => {
-            let refused = false;
-            try {
-                parseOptions(['apple-boot', '--stage', 'nonsense']);
-            } catch (error) {
-                refused = error instanceof UsageError;
-            }
-            expect(refused).toEqual(true);
-        });
-
-        await it('refuses a flag without a value', async () => {
-            let refused = false;
-            try {
-                parseOptions(['apple-boot', '--stage']);
-            } catch (error) {
-                refused = error instanceof UsageError;
-            }
-            expect(refused).toEqual(true);
-        });
-
-        await it('defaults to the help', async () => {
-            expect(parseOptions([]).command).toEqual('help');
-        });
-
-        await it('keeps the gate shut by default', async () => {
-            expect(parseOptions(['apple-pwn']).exploit).toEqual(false);
-        });
-    });
-
     await describe('the device', async () => {
         await it('reads the identity out of the serial', async () => {
             const identity = readIdentity(fakeDevice(IPHONE4_SERIAL));
@@ -129,7 +68,7 @@ export default async () => {
             expect(usbId(fakeDevice(IPHONE4_SERIAL))).toEqual('05ac:1227');
         });
 
-        await it('takes Apple\'s DFU and recovery modes only', async () => {
+        await it("takes Apple's DFU and recovery modes only", async () => {
             expect(isAppleDfu(fakeDevice(IPHONE4_SERIAL, 0x1227))).toEqual(true);
             expect(isAppleDfu(fakeDevice(IPHONE4_SERIAL, 0x1281))).toEqual(true);
             expect(isAppleDfu(fakeDevice(IPHONE4_SERIAL, 0x1280))).toEqual(false);
@@ -220,9 +159,7 @@ export default async () => {
         });
 
         await it('prints the fetches', async () => {
-            const text = formatFetches([
-                { name: 'ibss', path: '/lib/ibss.bin', action: 'present' },
-            ]);
+            const text = formatFetches([{ name: 'ibss', path: '/lib/ibss.bin', action: 'present' }]);
             expect(text.includes('present')).toEqual(true);
             expect(text.includes('/lib/ibss.bin')).toEqual(true);
         });
@@ -235,52 +172,4 @@ export default async () => {
             expect(identity.pwned).toEqual('shatter');
         });
     });
-    await describe('the xiaomi command line', async () => {
-        await it('reads the subcommand and its flags', () => {
-            const options = parseOptions(['xiaomi', 'login', '--send-code', '--channel', 'email', '--json']);
-            expect(options.command).toEqual('xiaomi');
-            expect(options.xiaomi?.command).toEqual('login');
-            expect(options.xiaomi?.sendCode).toEqual(true);
-            expect(options.xiaomi?.channel).toEqual('email');
-            expect(options.json).toEqual(true);
-        });
-
-        await it('keeps a phone number and a code apart from the command', () => {
-            const options = parseOptions(['xiaomi', 'bind-phone', '--send-code', '--phone', '+491701234567']);
-            expect(options.xiaomi?.command).toEqual('bind-phone');
-            expect(options.xiaomi?.phone).toEqual('+491701234567');
-        });
-
-        await it('reads --email-code', () => {
-            const options = parseOptions(['xiaomi', 'bind-phone', '--code', '1234', '--email-code', '5678']);
-            expect(options.xiaomi?.emailCode).toEqual('5678');
-        });
-
-        await it('refuses a bind without a step or a number, before any request', async () => {
-            for (const argv of [['xiaomi', 'bind-phone'], ['xiaomi', 'bind-phone', '--send-code']]) {
-                let caught: unknown;
-                try {
-                    await runXiaomi(parseOptions(argv));
-                } catch (error) {
-                    caught = error;
-                }
-                expect(caught instanceof UsageError).toBe(true);
-            }
-        });
-
-        await it('accepts --code - as a value, not a flag', () => {
-            const options = parseOptions(['xiaomi', 'login', '--code', '-']);
-            expect(options.xiaomi?.code).toEqual('-');
-        });
-
-        await it('refuses an unknown subcommand or channel', () => {
-            expect(() => parseOptions(['xiaomi', 'nope'])).toThrow(/unknown xiaomi command/);
-            expect(() => parseOptions(['xiaomi', 'login', '--channel', 'fax'])).toThrow(/unknown channel/);
-        });
-
-        await it('defaults to status', () => {
-            expect(parseOptions(['xiaomi']).xiaomi?.command).toEqual('status');
-        });
-    });
-
 };

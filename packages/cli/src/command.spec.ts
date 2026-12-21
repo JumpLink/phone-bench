@@ -1,0 +1,135 @@
+// The command line and the MCP server, without a device.
+
+import { describe, expect, it } from '@gjsify/unit';
+import yargs from 'yargs';
+
+import { BenchError, UsageError } from '@phone-bench/core';
+
+import { COMMANDS } from './commands/index.js';
+import { cmdBindPhone } from './commands/xiaomi.js';
+import { McpServer } from './mcp/server.js';
+import { schema } from './mcp/tool.js';
+import type { Tool } from './mcp/tool.js';
+import { TOOLS } from './mcp/tools/index.js';
+
+/** Parses a line without running the command; returns the arguments or the error. */
+async function parse(line: string[]): Promise<Record<string, unknown> | Error> {
+    const quiet = (command: (typeof COMMANDS)[number]): typeof command => ({
+        ...command,
+        handler: () => undefined,
+    });
+    try {
+        return (await yargs(line)
+            .command(COMMANDS.map(quiet))
+            .strict()
+            .exitProcess(false)
+            .fail((message, error) => {
+                throw error ?? new UsageError(message);
+            })
+            .parseAsync()) as Record<string, unknown>;
+    } catch (error) {
+        return error as Error;
+    }
+}
+
+export default async () => {
+    await describe('the command line', async () => {
+        await it('refuses a mistyped flag instead of ignoring it', async () => {
+            expect((await parse(['apple-pwn', '--exploit', '--dryrun'])) instanceof Error).toBe(true);
+            expect((await parse(['nope'])) instanceof Error).toBe(true);
+        });
+
+        await it('reads the gate and refuses an unknown stage', async () => {
+            const options = (await parse(['apple-boot', '--dry-run'])) as Record<string, unknown>;
+            expect([options.exploit, options.dryRun, options.stage]).toStrictEqual([false, true, 'limera1n']);
+            expect((await parse(['apple-boot', '--stage', 'x'])) instanceof Error).toBe(true);
+        });
+
+        await it('refuses a bind without a step or a number, before any request', async () => {
+            const base = { json: false, replace: false };
+            for (const sendCode of [false, true]) {
+                let caught: unknown;
+                try {
+                    await cmdBindPhone({ ...base, sendCode });
+                } catch (error) {
+                    caught = error;
+                }
+                expect(caught instanceof UsageError).toBe(true);
+            }
+        });
+    });
+
+    await describe('the MCP server', async () => {
+        const tools: Tool[] = [
+            {
+                name: 'look',
+                description: 'd',
+                inputSchema: schema({ n: { type: 'integer' } }, ['n']),
+                readOnly: true,
+                handler: ({ n }) => ({ n }),
+            },
+            {
+                name: 'wipe',
+                description: 'd',
+                inputSchema: schema(),
+                readOnly: false,
+                destructive: true,
+                handler: () => {
+                    throw new BenchError('refused');
+                },
+            },
+        ];
+        type Answer = { result?: Record<string, unknown>; error?: { code: number } };
+        const ask = async (server: McpServer, method: string, params: object = {}) =>
+            (await server.handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }))) as Answer;
+
+        await it('lists the writing tools only when they are allowed', async () => {
+            const names = async (allow: boolean) =>
+                (
+                    (await ask(new McpServer(tools, allow), 'tools/list')).result?.tools as { name: string }[]
+                ).map((tool) => tool.name);
+            expect(await names(false)).toStrictEqual(['look']);
+            expect(await names(true)).toStrictEqual(['look', 'wipe']);
+            expect((await ask(new McpServer(tools, false), 'tools/call', { name: 'wipe' })).error?.code).toBe(
+                -32602,
+            );
+        });
+
+        await it('answers a call as JSON text and a failure as a tool error', async () => {
+            const server = new McpServer(tools, true);
+            const content = async (params: object) =>
+                (await ask(server, 'tools/call', params)).result as {
+                    content: { text: string }[];
+                    isError?: boolean;
+                };
+            expect((await content({ name: 'look', arguments: { n: 2 } })).content[0]?.text).toBe('{"n":2}');
+            expect((await content({ name: 'look' })).isError).toBe(true);
+            expect((await content({ name: 'look', arguments: { n: 1, x: 1 } })).isError).toBe(true);
+            expect((await content({ name: 'wipe' })).content[0]?.text).toBe('BenchError: refused');
+        });
+
+        await it('speaks the protocol', async () => {
+            const server = new McpServer(tools, true);
+            expect(
+                (await ask(server, 'initialize', { protocolVersion: '2025-03-26' })).result?.protocolVersion,
+            ).toBe('2025-03-26');
+            expect((await ask(server, 'initialize', { protocolVersion: 'x' })).result?.protocolVersion).toBe(
+                '2025-06-18',
+            );
+            expect((await ask(server, 'nope')).error?.code).toBe(-32601);
+            expect(((await server.handleLine('{')) as Answer).error?.code).toBe(-32700);
+            expect(((await server.handleLine('[]')) as Answer).error?.code).toBe(-32600);
+            expect(await server.handleLine('{"method":"notifications/initialized"}')).toBe(undefined);
+        });
+
+        await it('offers no way to unlock a phone and takes no password', async () => {
+            const names = TOOLS.map((tool) => tool.name);
+            expect(new Set(names).size).toBe(names.length);
+            expect(names.includes('xiaomi_unlock')).toBe(false);
+            for (const tool of TOOLS.filter((entry) => entry.name.startsWith('xiaomi_'))) {
+                const inputs = Object.keys(tool.inputSchema.properties as object);
+                expect(inputs.some((name) => /password|token$|user/.test(name))).toBe(false);
+            }
+        });
+    });
+};

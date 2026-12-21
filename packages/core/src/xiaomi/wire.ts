@@ -52,7 +52,9 @@ export type Zone = keyof typeof ZONES;
 
 /** The account region codes that map to the European server. */
 export const EUROPE = new Set(
-    'AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE UK GB'.split(' '),
+    'AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE UK GB'.split(
+        ' ',
+    ),
 );
 
 /** The answer code that says the waiting period still runs. */
@@ -143,7 +145,11 @@ function pythonString(text: string): string {
  * The caller's object is not changed: the `sid` and the encoded `data`
  * belong to the copy this makes.
  */
-export function signRequest(path: string, params: Record<string, unknown>, ssecurity: string): Record<string, string> {
+export function signRequest(
+    path: string,
+    params: Record<string, unknown>,
+    ssecurity: string,
+): Record<string, string> {
     const key = base64Decode(ssecurity);
     const raw: Record<string, string> = {};
     for (const [name, value] of Object.entries(params)) raw[name] = String(value);
@@ -191,7 +197,11 @@ export function decodeResponse(text: string, ssecurity: string): Record<string, 
  * (the server reads those in clear), and `signature` is the SHA-1 over the
  * encrypted values plus the session key.
  */
-export function signPassport(url: string, params: Record<string, unknown>, ssecurity: string): Record<string, string> {
+export function signPassport(
+    url: string,
+    params: Record<string, unknown>,
+    ssecurity: string,
+): Record<string, string> {
     const key = base64Decode(ssecurity);
     const sent: Record<string, string> = {};
     for (const [name, value] of Object.entries(params)) {
@@ -199,7 +209,14 @@ export function signPassport(url: string, params: Record<string, unknown>, ssecu
         sent[name] = name.startsWith('_') ? String(value) : encryptValue(String(value), key);
     }
     const path = urlPath(url);
-    const chain = ['POST', path, ...Object.keys(sent).sort().map((name) => `${name}=${sent[name]}`), ssecurity];
+    const chain = [
+        'POST',
+        path,
+        ...Object.keys(sent)
+            .sort()
+            .map((name) => `${name}=${sent[name]}`),
+        ssecurity,
+    ];
     sent.signature = base64Encode(sha1(utf8(chain.join('&'))));
     return sent;
 }

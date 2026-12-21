@@ -39,13 +39,14 @@ export function fromUtf8(data: Uint8Array): string {
 }
 
 const MD5_SHIFTS = [
-    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14,
-    20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6,
-    10, 15, 21,
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5,
+    9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6,
+    10, 15, 21, 6, 10, 15, 21,
 ];
 
-const MD5_CONSTANTS: number[] = Array.from({ length: 64 }, (_, i) =>
-    Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0,
+const MD5_CONSTANTS: number[] = Array.from(
+    { length: 64 },
+    (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0,
 );
 
 /** The MD5 of bytes (RFC 1321). */
@@ -127,7 +128,11 @@ export function sha1(data: Uint8Array): Uint8Array {
         const words: number[] = [];
         for (let i = 0; i < 16; i += 1) words.push(view.getUint32(offset + i * 4));
         for (let i = 16; i < 80; i += 1) {
-            const w = (words[i - 3] as number) ^ (words[i - 8] as number) ^ (words[i - 14] as number) ^ (words[i - 16] as number);
+            const w =
+                (words[i - 3] as number) ^
+                (words[i - 8] as number) ^
+                (words[i - 14] as number) ^
+                (words[i - 16] as number);
             words.push((w << 1) | (w >>> 31));
         }
         let a = h0;

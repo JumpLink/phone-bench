@@ -136,11 +136,7 @@ function unpad(data: Uint8Array): Uint8Array {
     const n = data.length > 0 ? (data[data.length - 1] as number) : 0;
     const tail = data.slice(data.length - n);
     const valid =
-        data.length > 0 &&
-        data.length % 16 === 0 &&
-        n >= 1 &&
-        n <= 16 &&
-        tail.every((byte) => byte === n);
+        data.length > 0 && data.length % 16 === 0 && n >= 1 && n <= 16 && tail.every((byte) => byte === n);
     if (!valid) {
         throw new XiaomiError("the server's answer did not decrypt (wrong session key?)");
     }
@@ -195,7 +191,10 @@ export function aesCbcDecrypt(
     for (let i = 0; i < cipher.length; i += 16) {
         const block = cipher.slice(i, i + 16);
         const decrypted = decryptBlock(block, keys);
-        out.set(decrypted.map((value, index) => value ^ (previous[index] as number)), i);
+        out.set(
+            decrypted.map((value, index) => value ^ (previous[index] as number)),
+            i,
+        );
         previous = block;
     }
     return unpadText ? unpad(out) : out;

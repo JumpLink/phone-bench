@@ -65,10 +65,7 @@ export function payloadPaths(
     fileName: string = pin.fileName,
 ): string[] {
     const sha16 = pin.sha256.slice(0, 16);
-    return [
-        join(root, kind, sha16, fileName),
-        join(root, kind, fileName),
-    ];
+    return [join(root, kind, sha16, fileName), join(root, kind, fileName)];
 }
 
 /**
@@ -77,7 +74,12 @@ export function payloadPaths(
  * The hash-named directory: the name of the directory is the promise about
  * the content.
  */
-export function payloadTarget(root: string, kind: PayloadKind, pin: Pin, fileName: string = pin.fileName): string {
+export function payloadTarget(
+    root: string,
+    kind: PayloadKind,
+    pin: Pin,
+    fileName: string = pin.fileName,
+): string {
     return join(root, kind, pin.sha256.slice(0, 16), fileName);
 }
 

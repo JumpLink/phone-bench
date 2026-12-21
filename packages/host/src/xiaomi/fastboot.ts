@@ -18,8 +18,8 @@ import { join } from 'node:path';
 
 import { XiaomiError } from '@phone-bench/core';
 
-import { programPath, runProgram } from './program.js';
-import type { ProgramResult } from './program.js';
+import { programPath, runProgram } from '../program.js';
+import type { ProgramResult } from '../program.js';
 
 /** The product of the phone this profile was built for: the Mi 10T Pro. */
 export const DEFAULT_PRODUCT = 'apollo';
@@ -106,7 +106,9 @@ export function findDevice(
         }
     }
     if (matches.length !== 1) {
-        throw new XiaomiDeviceError(`expected one fastboot device with product ${product}, found ${matches.length}`);
+        throw new XiaomiDeviceError(
+            `expected one fastboot device with product ${product}, found ${matches.length}`,
+        );
     }
     return { serial: matches[0] as string, product };
 }
@@ -130,8 +132,13 @@ export interface XiaomiStatus {
 export function status(fastboot: Fastboot = realFastboot, serial?: string, product?: string): XiaomiStatus {
     const found = findDevice(fastboot, serial, product);
     const info = lines(fastboot(['-s', found.serial, 'oem', 'device-info'], 15_000)).filter(
-        (line) => !line.startsWith('OKAY') && !line.startsWith('Finished') && !line.startsWith('FAILED') &&
-            !line.startsWith('Unknown') && !line.startsWith('unknown') && !line.startsWith('< waiting'),
+        (line) =>
+            !line.startsWith('OKAY') &&
+            !line.startsWith('Finished') &&
+            !line.startsWith('FAILED') &&
+            !line.startsWith('Unknown') &&
+            !line.startsWith('unknown') &&
+            !line.startsWith('< waiting'),
     );
     return {
         serial: found.serial,
@@ -172,7 +179,10 @@ export function stageAndUnlock(fastboot: Fastboot, serial: string, blob: Uint8Ar
         } finally {
             closeSync(fd);
         }
-        for (const step of [['stage', path], ['oem', 'unlock']] as const) {
+        for (const step of [
+            ['stage', path],
+            ['oem', 'unlock'],
+        ] as const) {
             const result = fastboot(['-s', serial, ...step], 60_000);
             if (result.status !== 0) {
                 throw new XiaomiDeviceError(
@@ -183,4 +193,15 @@ export function stageAndUnlock(fastboot: Fastboot, serial: string, blob: Uint8Ar
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }
+}
+
+/** The status as the CLI and the MCP tool report it. */
+export function statusRecord(status: XiaomiStatus) {
+    return {
+        serial: status.serial,
+        product: status.product,
+        unlocked: status.unlocked ?? null,
+        secure: status.secure ?? null,
+        device_info: status.deviceInfo,
+    };
 }

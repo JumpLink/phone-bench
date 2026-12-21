@@ -21,6 +21,7 @@
 // still running. The session lives in a module-level variable, so it is
 // never collected.
 
+import { BenchError } from '@phone-bench/core';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
@@ -56,7 +57,7 @@ export interface HttpResponse {
 }
 
 /** The error a failed request raises. */
-export class HttpError extends Error {
+export class HttpError extends BenchError {
     /** The status code the server answered with, or 0 when there was none. */
     readonly status: number;
     /** The URL that was asked for. */
@@ -88,19 +89,14 @@ export async function httpGet(
 
     const bytes = await new Promise<Uint8Array>((resolve, reject) => {
         const cancellable = new Gio.Cancellable();
-        httpSession().send_and_read_async(
-            message,
-            GLib.PRIORITY_DEFAULT,
-            cancellable,
-            (_source, result) => {
-                try {
-                    const data = httpSession().send_and_read_finish(result);
-                    resolve(new Uint8Array(data.get_data() ?? new Uint8Array(0)));
-                } catch (error) {
-                    reject(error);
-                }
-            },
-        );
+        httpSession().send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (_source, result) => {
+            try {
+                const data = httpSession().send_and_read_finish(result);
+                resolve(new Uint8Array(data.get_data() ?? new Uint8Array(0)));
+            } catch (error) {
+                reject(error);
+            }
+        });
     });
 
     const status = message.get_status();
@@ -134,19 +130,11 @@ export async function httpSize(url: string): Promise<number> {
     }
     const slash = contentRange.lastIndexOf('/');
     if (slash < 0) {
-        throw new HttpError(
-            url,
-            response.status,
-            `the Content-Range ${contentRange} names no total size`,
-        );
+        throw new HttpError(url, response.status, `the Content-Range ${contentRange} names no total size`);
     }
     const total = Number.parseInt(contentRange.slice(slash + 1).trim(), 10);
     if (!Number.isFinite(total)) {
-        throw new HttpError(
-            url,
-            response.status,
-            `the Content-Range ${contentRange} names no total size`,
-        );
+        throw new HttpError(url, response.status, `the Content-Range ${contentRange} names no total size`);
     }
     return total;
 }
@@ -192,10 +180,7 @@ export async function httpRequest(request: HttpRequest): Promise<HttpResponse> {
         message.set_flags(Soup.MessageFlags.NO_REDIRECT);
     }
     if (request.body !== undefined) {
-        message.set_request_body_from_bytes(
-            request.contentType ?? null,
-            new GLib.Bytes(request.body),
-        );
+        message.set_request_body_from_bytes(request.contentType ?? null, new GLib.Bytes(request.body));
     }
     for (const [name, value] of Object.entries(request.headers ?? {})) {
         message.request_headers.replace(name, value);

@@ -13,8 +13,8 @@
 
 import { XiaomiError } from '@phone-bench/core';
 
-import { programPath, runProgram } from './program.js';
-import type { ProgramResult } from './program.js';
+import { programPath, runProgram } from '../program.js';
+import type { ProgramResult } from '../program.js';
 
 /** The libsecret service attribute both items share. */
 export const KEYRING_SERVICE = 'phone-bench-xiaomi';
@@ -42,7 +42,10 @@ export function keyringCredentials(secretTool: SecretTool = realSecretTool): [st
 
 /** Stores the account and the password in the keyring. */
 export function keyringStore(user: string, password: string, secretTool: SecretTool = realSecretTool): void {
-    for (const [kind, secret] of [['user', user], ['password', password]] as const) {
+    for (const [kind, secret] of [
+        ['user', user],
+        ['password', password],
+    ] as const) {
         const result = secretTool(
             ['store', `--label=phone-bench Xiaomi ${kind}`, 'service', KEYRING_SERVICE, 'kind', kind],
             secret,

@@ -46,8 +46,14 @@ export interface OibDevice {
     close(): Promise<void>;
     claimInterface(interfaceNumber: number): Promise<void>;
     releaseInterface(interfaceNumber: number): Promise<void>;
-    transferIn?(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
-    transferOut?(endpointNumber: number, data: BufferSource): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
+    transferIn?(
+        endpointNumber: number,
+        length: number,
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }>;
+    transferOut?(
+        endpointNumber: number,
+        data: BufferSource,
+    ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }>;
 }
 
 /** What went into the console. */
@@ -95,11 +101,26 @@ export interface OibFile {
  *   bx r3                e12fff13
  */
 export const OIB_KEXEC_STUB = new Uint8Array([
-    0x00, 0x00, 0xa0, 0xe3, // mov r0, #0
-    0x00, 0x10, 0xa0, 0xe3, // mov r1, #0
-    0x0f, 0x24, 0xa0, 0xe3, // mov r2, #0x0f000000
-    0x01, 0x33, 0xa0, 0xe3, // mov r3, #0x04000000
-    0x13, 0xff, 0x2f, 0xe1, // bx r3
+    0x00,
+    0x00,
+    0xa0,
+    0xe3, // mov r0, #0
+    0x00,
+    0x10,
+    0xa0,
+    0xe3, // mov r1, #0
+    0x0f,
+    0x24,
+    0xa0,
+    0xe3, // mov r2, #0x0f000000
+    0x01,
+    0x33,
+    0xa0,
+    0xe3, // mov r3, #0x04000000
+    0x13,
+    0xff,
+    0x2f,
+    0xe1, // bx r3
 ]);
 
 /** Where the device tree goes. */
@@ -166,7 +187,7 @@ function encodeMovImmediate(value: number, destination: number): number | undefi
         const byte = rotateLeft32(value, rotation * 2) & 0xff;
         // The rotation has to be the SMALLEST one that gives the value
         // back: a bigger rotation of the same byte gives the same number.
-        if (rotateRight32(byte, rotation * 2) !== (value >>> 0)) continue;
+        if (rotateRight32(byte, rotation * 2) !== value >>> 0) continue;
         return 0xe3a00000 | (destination << 12) | (rotation << 8) | byte;
     }
     return undefined;
@@ -265,9 +286,7 @@ export class OibConsole {
             const chunk = data.slice(start, start + OIB_CHUNK_SIZE);
             const result = await transferOut.call(this.#device, OIB_SEND_ENDPOINT, chunk);
             if (result.bytesWritten !== chunk.length) {
-                throw new Error(
-                    `the openiBoot console took ${result.bytesWritten} of ${chunk.length} bytes`,
-                );
+                throw new Error(`the openiBoot console took ${result.bytesWritten} of ${chunk.length} bytes`);
             }
         }
     }
@@ -323,7 +342,10 @@ export class OibConsole {
     async sendFile(data: Uint8Array<ArrayBuffer>, address: number): Promise<OibUpload> {
         await this.command(`sendfile 0x${address.toString(16).padStart(8, '0')} ${data.length}`);
         await this.write(data);
-        this.#host.onStep?.({ step: 'sendfile', result: `ok (${data.length} bytes to 0x${address.toString(16)})` });
+        this.#host.onStep?.({
+            step: 'sendfile',
+            result: `ok (${data.length} bytes to 0x${address.toString(16)})`,
+        });
         return { bytes: data.length, address };
     }
 

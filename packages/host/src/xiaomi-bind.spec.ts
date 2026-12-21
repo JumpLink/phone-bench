@@ -42,7 +42,9 @@ function passportAnswer(answer: Record<string, unknown>): string {
 
 /** One decrypted value of a posted form. */
 function sent(form: Record<string, string> | undefined, name: string): string {
-    return new TextDecoder().decode(aesCbcDecrypt(base64Decode(form?.[name] as string), base64Decode(SSECURITY)));
+    return new TextDecoder().decode(
+        aesCbcDecrypt(base64Decode(form?.[name] as string), base64Decode(SSECURITY)),
+    );
 }
 
 interface Script {
@@ -67,7 +69,11 @@ class BindHttp extends FakeHttp {
             );
         super(
             {
-                [`${ACCOUNT}/pass/serviceLogin`]: start({ nonce: 'n', ssecurity: SSECURITY, location: `${ACCOUNT}/cb?a=1` }),
+                [`${ACCOUNT}/pass/serviceLogin`]: start({
+                    nonce: 'n',
+                    ssecurity: SSECURITY,
+                    location: `${ACCOUNT}/cb?a=1`,
+                }),
                 [`${ACCOUNT}/cb`]: (http: FakeHttp) => {
                     http.jar.serviceToken = 'st';
                     http.jar.cUserId = 'cu';
@@ -92,7 +98,13 @@ class BindHttp extends FakeHttp {
         options: Parameters<FakeHttp['request']>[2] = {},
     ): Promise<string> {
         if (!url.startsWith(SAFE)) return super.request(method, url, options);
-        this.log.push({ method, url, form: options.form, cookies: options.cookies, headers: options.headers });
+        this.log.push({
+            method,
+            url,
+            form: options.form,
+            cookies: options.cookies,
+            headers: options.headers,
+        });
         const reply = this.script.replies.shift();
         if (reply === undefined) throw new Error(`no scripted answer for ${url}`);
         return passportAnswer(reply);
@@ -136,13 +148,19 @@ async function thrown(fn: () => Promise<unknown>): Promise<Error | undefined> {
 
 const mode = (path: string): number => statSync(path).mode & 0o777;
 const apiCalls = (log: FakeHttp['log']) => log.filter((entry) => entry.url.startsWith(SAFE));
-const stepped = (log: FakeHttp['log']) => log.filter((entry) => entry.method === 'STEP').map((entry) => entry.url);
+const stepped = (log: FakeHttp['log']) =>
+    log.filter((entry) => entry.method === 'STEP').map((entry) => entry.url);
 
 export default async () => {
     await describe('the phone bind flows', async () => {
         await it('asks for the passportapi service and leaves a private pending file', async () => {
             await withSession(async (log) => {
-                const record = await bindPhoneSend(PHONE, undefined, undefined, factory(log, { replies: [{ code: 0 }] }));
+                const record = await bindPhoneSend(
+                    PHONE,
+                    undefined,
+                    undefined,
+                    factory(log, { replies: [{ code: 0 }] }),
+                );
                 expect(log[0]?.params?.sid).toBe('passportapi');
                 expect(record.state).toBe('code_sent');
                 expect(JSON.stringify(record).includes('1701234567')).toBe(false);
@@ -158,13 +176,27 @@ export default async () => {
                     type: 'captcha',
                     info: '/pass/getCode?icodeType=antispam',
                 };
-                const first = await bindPhoneSend(PHONE, undefined, undefined, factory(log, { replies: [captcha] }));
-                expect([first.state, first.code, first.captcha_type]).toStrictEqual(['captcha', 87001, 'captcha']);
+                const first = await bindPhoneSend(
+                    PHONE,
+                    undefined,
+                    undefined,
+                    factory(log, { replies: [captcha] }),
+                );
+                expect([first.state, first.code, first.captcha_type]).toStrictEqual([
+                    'captcha',
+                    87001,
+                    'captcha',
+                ]);
                 const picture = first.captcha_image as string;
                 expect(mode(picture)).toBe(0o600);
                 expect(Array.from(readFileSync(picture))).toStrictEqual([0x89, ...utf8('PNGcaptcha')]);
                 log.length = 0;
-                const second = await bindPhoneSend(PHONE, 'Xy7k', undefined, factory(log, { replies: [{ code: 0 }] }));
+                const second = await bindPhoneSend(
+                    PHONE,
+                    'Xy7k',
+                    undefined,
+                    factory(log, { replies: [{ code: 0 }] }),
+                );
                 expect(second.state).toBe('code_sent');
                 expect(apiCalls(log)[0]?.cookies?.ick).toBe('ick-1');
                 expect(existsSync(bindPendingPath())).toBe(true);
@@ -238,7 +270,15 @@ export default async () => {
         await it('refuses to bind without a number', async () => {
             await withSession(async (log) => {
                 const error = await thrown(() =>
-                    bindPhoneVerify('123456', undefined, false, undefined, undefined, undefined, factory(log, { replies: [] })),
+                    bindPhoneVerify(
+                        '123456',
+                        undefined,
+                        false,
+                        undefined,
+                        undefined,
+                        undefined,
+                        factory(log, { replies: [] }),
+                    ),
                 );
                 expect(error?.message.includes('no phone number')).toBe(true);
             });
@@ -352,11 +392,17 @@ export default async () => {
             cUserId: 'cu',
         };
         const bind = (reply: Record<string, unknown>) =>
-            thrown(() => new PassportApi(service, factory([], { replies: [reply] })).bindPhone(PHONE, '123456'));
+            thrown(() =>
+                new PassportApi(service, factory([], { replies: [reply] })).bindPhone(PHONE, '123456'),
+            );
 
         await it('is an identity request with url or notificationUrl', async () => {
             for (const key of ['url', 'notificationUrl']) {
-                const error = await bind({ code: 2, description: 'need auth', [key]: '/identity/authStart?sid=passportapi' });
+                const error = await bind({
+                    code: 2,
+                    description: 'need auth',
+                    [key]: '/identity/authStart?sid=passportapi',
+                });
                 expect(error instanceof PassportIdentity).toBe(true);
                 expect((error as PassportIdentity).url).toBe(`${IDENTITY}/authStart?sid=passportapi`);
             }
@@ -371,9 +417,25 @@ export default async () => {
 
     await describe('the identity check before a bind', async () => {
         const first = (log: FakeHttp['log']) =>
-            bindPhoneVerify('123456', PHONE, false, undefined, undefined, undefined, factory(log, { replies: [CODE2] }));
+            bindPhoneVerify(
+                '123456',
+                PHONE,
+                false,
+                undefined,
+                undefined,
+                undefined,
+                factory(log, { replies: [CODE2] }),
+            );
         const second = (log: FakeHttp['log'], replies: Record<string, unknown>[]) =>
-            bindPhoneVerify(undefined, undefined, false, '654321', undefined, undefined, factory(log, { replies }));
+            bindPhoneVerify(
+                undefined,
+                undefined,
+                false,
+                '654321',
+                undefined,
+                undefined,
+                factory(log, { replies }),
+            );
 
         await it('sends the e-mail code and parks everything 0600', async () => {
             await withSession(async (log) => {
@@ -404,7 +466,15 @@ export default async () => {
         await it('refuses an e-mail code without a pending check, before the account API', async () => {
             await withSession(async (log) => {
                 const error = await thrown(() =>
-                    bindPhoneVerify('123456', PHONE, false, '654321', undefined, undefined, factory(log, { replies: [] })),
+                    bindPhoneVerify(
+                        '123456',
+                        PHONE,
+                        false,
+                        '654321',
+                        undefined,
+                        undefined,
+                        factory(log, { replies: [] }),
+                    ),
                 );
                 expect(error?.message.includes('no identity check is pending')).toBe(true);
                 expect(apiCalls(log)).toStrictEqual([]);

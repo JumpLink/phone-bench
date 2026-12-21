@@ -1,0 +1,228 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the phone-bench package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: phone-bench\n"
+"Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
+"POT-Creation-Date: 2026-12-21 19:20+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../host/src/jobs.ts:101
+msgid "no such job: {job}"
+msgstr ""
+
+#: ../host/src/jobs.ts:113
+msgid "cannot start a background job: the program path is unknown"
+msgstr ""
+
+#: ../host/src/jobs.ts:132
+msgid "a background job is still running"
+msgstr ""
+
+#: ../host/src/lease.ts:37
+msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgstr ""
+
+#: ../host/src/lease.ts:43
+msgid "invalid device identity: {id}"
+msgstr ""
+
+#: ../host/src/lease.ts:59
+msgid "the lease path is not a private {kind}: {path}"
+msgstr ""
+
+#: ../host/src/lease.ts:67
+msgid "unknown session"
+msgstr ""
+
+#: ../host/src/lease.ts:74
+msgid "the lease purpose must not be empty"
+msgstr ""
+
+#: ../host/src/lease.ts:100
+msgid "{device} is leased: {holder}"
+msgstr ""
+
+#: ../host/src/lease.ts:103
+msgid "cannot take the lease of {device}"
+msgstr ""
+
+#: ../host/src/private-files.ts:58
+msgid "{path} is readable by others; chmod 600 it or delete it"
+msgstr ""
+
+#: ../host/src/sysfs-usb.ts:40
+msgid "cannot read the USB device inventory at {path}: {error}"
+msgstr ""
+
+#: ../host/src/sysfs-usb.ts:84
+msgid "the selected USB device disappeared or changed; replug and retry"
+msgstr ""
+
+#: ../host/src/sysfs-usb.ts:87
+msgid "several identical USB devices are attached; unplug all but one"
+msgstr ""
+
+#: src/command.ts:26
+msgid "phone-bench: {error}"
+msgstr ""
+
+#: src/command.ts:75
+msgid "print JSON"
+msgstr ""
+
+#: src/commands/apple.ts:447
+msgid "allow a run that writes to the device"
+msgstr ""
+
+#: src/commands/apple.ts:448 src/commands/xiaomi.ts:339
+msgid "print the plan and stop"
+msgstr ""
+
+#: src/commands/apple.ts:454
+msgid "read the identity of the attached device; nothing is sent"
+msgstr ""
+
+#: src/commands/apple.ts:460
+msgid "run the bootrom exploit that fits the chip"
+msgstr ""
+
+#: src/commands/apple.ts:466
+msgid "run the boot chain, up to a stage"
+msgstr ""
+
+#: src/commands/apple.ts:469
+msgid "the stage to run"
+msgstr ""
+
+#: src/commands/apple.ts:473
+msgid "fetch the payloads into the library"
+msgstr ""
+
+#: src/commands/apple.ts:476
+msgid "upload a kernel and a device tree over the openiBoot console"
+msgstr ""
+
+#: src/commands/apple.ts:479
+msgid "the kernel image"
+msgstr ""
+
+#: src/commands/apple.ts:480
+msgid "the device tree"
+msgstr ""
+
+#: src/commands/apple.ts:481
+msgid "the entry stub (default: built in)"
+msgstr ""
+
+#: src/commands/job.ts:22
+msgid "unknown background job: {worker}"
+msgstr ""
+
+#: src/commands/mcp.ts:10
+msgid "serve the bench as an MCP server on stdio"
+msgstr ""
+
+#: src/commands/mcp.ts:15
+msgid "also offer the tools that change a device or an account"
+msgstr ""
+
+#: src/commands/xiaomi.ts:292
+msgid "the fastboot serial, with more than one phone attached"
+msgstr ""
+
+#: src/commands/xiaomi.ts:293
+msgid "the fastboot product (default: apollo)"
+msgstr ""
+
+#: src/commands/xiaomi.ts:296
+msgid "the unlock server zone (default: from the account)"
+msgstr ""
+
+#: src/commands/xiaomi.ts:297
+msgid "keep the login in a private file"
+msgstr ""
+
+#: src/commands/xiaomi.ts:301
+msgid "have Xiaomi send a code"
+msgstr ""
+
+#: src/commands/xiaomi.ts:302
+msgid "where the code goes"
+msgstr ""
+
+#: src/commands/xiaomi.ts:303
+msgid "the code that came; - reads it from stdin"
+msgstr ""
+
+#: src/commands/xiaomi.ts:304
+msgid "the text a person read from the CAPTCHA picture"
+msgstr ""
+
+#: src/commands/xiaomi.ts:310
+msgid "read the phone in fastboot; changes nothing"
+msgstr ""
+
+#: src/commands/xiaomi.ts:316
+msgid "ask the server how long the waiting period still runs"
+msgstr ""
+
+#: src/commands/xiaomi.ts:323
+msgid "accept that a finished wait spends this month's token"
+msgstr ""
+
+#: src/commands/xiaomi.ts:330
+msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
+msgstr ""
+
+#: src/commands/xiaomi.ts:337
+msgid "accept that the phone is erased"
+msgstr ""
+
+#: src/commands/xiaomi.ts:345
+msgid "store the account in the login keyring, or log in with a code"
+msgstr ""
+
+#: src/commands/xiaomi.ts:351
+msgid "bind a phone number to the Xiaomi account"
+msgstr ""
+
+#: src/commands/xiaomi.ts:356
+msgid "the code of the identity check, from the recovery e-mail"
+msgstr ""
+
+#: src/commands/xiaomi.ts:358
+msgid "the number, international, e.g. +49..."
+msgstr ""
+
+#: src/commands/xiaomi.ts:359
+msgid "the result of Xiaomi's slider check (fallback)"
+msgstr ""
+
+#: src/commands/xiaomi.ts:363
+msgid "replace the number already on the account"
+msgstr ""
+
+#: src/commands/xiaomi.ts:370
+msgid "delete the saved session and the keyring entry"
+msgstr ""
+
+#: src/commands/xiaomi.ts:379
+msgid "the Xiaomi account and the bootloader unlock"
+msgstr ""
+
+#. TRANSLATORS: Not shown. The language code of THIS catalogue ("de" in de.po); it selects the
+#. language of the --help chrome ("Options:", "Commands:").
+#: src/i18n.ts:68
+msgid "en"
+msgstr ""

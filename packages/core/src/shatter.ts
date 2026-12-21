@@ -12,12 +12,7 @@
 // USB reset makes the device re-enumerate, and the WebUSB API's device
 // object does not survive that. `waitForDevice` is what finds it again.
 
-import {
-    buildShatterPayload,
-    IPHONE4_CPID,
-    SHATTER_UPLOAD,
-    verifyShellcode,
-} from './apple-dfu.js';
+import { buildShatterPayload, IPHONE4_CPID, SHATTER_UPLOAD, verifyShellcode } from './apple-dfu.js';
 import { AppleDfuError } from './apple-dfu.js';
 import { DfuConnection } from './dfu-connection.js';
 import type { DfuDevice } from './dfu-connection.js';
@@ -84,9 +79,7 @@ export async function runShatter(
     verify(shellcode);
 
     if (target.cpid !== IPHONE4_CPID) {
-        throw new AppleDfuError(
-            `SHAtter is for S5L8930 devices only; this chip is CPID:${target.cpid}`,
-        );
+        throw new AppleDfuError(`SHAtter is for S5L8930 devices only; this chip is CPID:${target.cpid}`);
     }
 
     const steps: ShatterStep[] = [];

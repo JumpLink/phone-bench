@@ -12,12 +12,7 @@ import { base64Decode, base64Encode } from './xiaomi/base64.js';
 import { aesCbcDecrypt, aesCbcEncrypt } from './xiaomi/aes.js';
 import { fromUtf8, hex, hmacSha1, md5, sha1, utf8 } from './xiaomi/digest.js';
 import { CookieJar } from './xiaomi/cookies.js';
-import {
-    confirmationPhrase,
-    interpret,
-    maskPhone,
-    phoneForServer,
-} from './xiaomi/answers.js';
+import { confirmationPhrase, interpret, maskPhone, phoneForServer } from './xiaomi/answers.js';
 import {
     decodePassport,
     decodeResponse,
@@ -68,9 +63,14 @@ export default async () => {
 
         it('HMAC-SHA1 matches RFC 2202', () => {
             // RFC 2202, test case 1.
-            expect(hex(hmacSha1(Uint8Array.from({ length: 20 }, () => 0x0b), utf8('Hi There')))).toBe(
-                'b617318655057264e28bc0b6fb378c8ef146be00',
-            );
+            expect(
+                hex(
+                    hmacSha1(
+                        Uint8Array.from({ length: 20 }, () => 0x0b),
+                        utf8('Hi There'),
+                    ),
+                ),
+            ).toBe('b617318655057264e28bc0b6fb378c8ef146be00');
             // Test case 2: a key shorter than the block.
             expect(hex(hmacSha1(utf8('Jefe'), utf8('what do ya want for nothing?')))).toBe(
                 'effcdf6ae5eb2fa2d27416d5f184df9c259a7c79',
@@ -151,8 +151,11 @@ export default async () => {
 
     await describe('the account API form', async () => {
         it('encrypts values, keeps underscore keys and signs the chain', () => {
-            const form = signPassport('https://api.account.xiaomi.com/pass/v2/safe/user/modifySafePhone',
-                { userId: '42', _locale: 'en_US', empty: '' }, SSECURITY);
+            const form = signPassport(
+                'https://api.account.xiaomi.com/pass/v2/safe/user/modifySafePhone',
+                { userId: '42', _locale: 'en_US', empty: '' },
+                SSECURITY,
+            );
             expect(form._locale).toBe('en_US');
             expect('empty' in form).toBe(false);
             expect(form.userId).not.toBe('42');
@@ -160,8 +163,9 @@ export default async () => {
         });
 
         it('reads an encrypted answer and a plain error page alike', () => {
-            const encrypted = base64Encode(aesCbcEncrypt(utf8(JSON.stringify({ code: 0, ok: true })),
-                base64Decode(SSECURITY)));
+            const encrypted = base64Encode(
+                aesCbcEncrypt(utf8(JSON.stringify({ code: 0, ok: true })), base64Decode(SSECURITY)),
+            );
             expect(decodePassport(encrypted, SSECURITY).ok).toBe(true);
             expect(decodePassport('{"code": 401, "description": "no"}', SSECURITY).code).toBe(401);
             expect(() => decodePassport('not json', SSECURITY)).toThrow(/could not be read/);
@@ -171,7 +175,10 @@ export default async () => {
     await describe('the cookie jar', async () => {
         it('keeps a cookie on its domain, path and scheme', () => {
             const jar = new CookieJar();
-            jar.setCookie('passToken=pt; Domain=.account.xiaomi.com; Path=/; Secure', 'https://account.xiaomi.com/pass/serviceLogin');
+            jar.setCookie(
+                'passToken=pt; Domain=.account.xiaomi.com; Path=/; Secure',
+                'https://account.xiaomi.com/pass/serviceLogin',
+            );
             expect(jar.asRecord()).toStrictEqual({ passToken: 'pt' });
             expect(jar.header('https://account.xiaomi.com/identity/list')).toContain('passToken=pt');
             expect(jar.header('http://account.xiaomi.com/identity/list')).toBe('');

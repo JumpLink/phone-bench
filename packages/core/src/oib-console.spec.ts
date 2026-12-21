@@ -64,7 +64,10 @@ class MockOibDevice implements OibDevice {
         this.released.push(interfaceNumber);
     }
 
-    async transferIn(endpointNumber: number, length: number): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
+    async transferIn(
+        endpointNumber: number,
+        length: number,
+    ): Promise<{ data?: DataView; status: 'ok' | 'stall' | 'babble' }> {
         const data = this.incoming.shift() ?? new Uint8Array(0);
         this.transfers.push({
             direction: 'in',
@@ -81,9 +84,7 @@ class MockOibDevice implements OibDevice {
         endpointNumber: number,
         data: BufferSource,
     ): Promise<{ bytesWritten: number; status: 'ok' | 'stall' | 'babble' }> {
-        const bytes = new Uint8Array(
-            data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
-        );
+        const bytes = new Uint8Array(data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer));
         this.transfers.push({
             direction: 'out',
             endpoint: endpointNumber,
@@ -245,10 +246,7 @@ export default async () => {
 
         await it('reads the console output until the console is quiet', async () => {
             const device = new MockOibDevice();
-            device.incoming = [
-                new Uint8Array([0x41, 0x42, 0x0a]),
-                new Uint8Array(0),
-            ];
+            device.incoming = [new Uint8Array([0x41, 0x42, 0x0a]), new Uint8Array(0)];
             const console_ = new OibConsole(device, host());
             await console_.open();
             const output = await console_.drain();

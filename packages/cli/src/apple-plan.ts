@@ -27,16 +27,14 @@ import {
     findBootrom,
     parseDfuSerial,
 } from '@phone-bench/core';
+import { BenchError } from '@phone-bench/core';
 import type { DfuDevice } from '@phone-bench/core';
 
 import type { DeviceReport } from './report.js';
 
 /** The error a command raises when the device is not what it must be. */
-export class CommandError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'CommandError';
-    }
+export class CommandError extends BenchError {
+    override readonly exitCode = 2;
 }
 
 /** The identity of a device, as the commands need it. */
@@ -147,7 +145,7 @@ export function limera1nPlan(identity: DeviceIdentity): string[] {
         // Syringe's payload, not ipwndfu's shellcode: the chain runs
         // greenpois0n's variant of the exploit.
         `payload     ${SYRINGE_PAYLOADS.limera1n.fileName} (${SYRINGE_PAYLOADS.limera1n.bytes} bytes)`,
-        'then        Apple\'s iBSS DFU image',
+        "then        Apple's iBSS DFU image",
         'then        syringe\'s patched iBSS and the iBoot command "go"',
         `then        openiBoot (${OPENIBOOT.bytes} bytes) at 0x41000000`,
         'effect      the device comes back as the openiBoot console (0525:1280)',
@@ -186,19 +184,22 @@ export function bootPlan(identity: DeviceIdentity, stage: string): string[] {
     }
 }
 
+/** The files a kexec run uploads. */
+export interface KexecFiles {
+    readonly zimage: string;
+    readonly dtb?: string;
+    readonly stub?: string;
+}
+
 /**
  * The plan of the kexec run: what would go to the console.
  *
  * The three files go to three fixed addresses, and the stub that goes with
  * them sets the registers the Linux kernel wants.
  */
-export function kexecPlan(options: {
-    readonly zimage?: string;
-    readonly dtb?: string;
-    readonly stub?: string;
-}): string[] {
+export function kexecPlan(options: KexecFiles): string[] {
     return [
-        `zimage      ${options.zimage ?? '(none)'} at 0x04000000`,
+        `zimage      ${options.zimage} at 0x04000000`,
         `dtb         ${options.dtb ?? '(none)'} at 0x0f000000`,
         `stub        ${options.stub ?? '(built-in, 20 bytes)'} at 0x0d000000`,
         'command     the openiBoot command "go 0x0d000000"',

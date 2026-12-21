@@ -4,29 +4,21 @@
     "description": "The phone-bench command line: the device status, the bootrom exploits and the boot chain",
     "type": "module",
     "license": "AGPL-3.0-or-later",
-    "main": "lib/esm/index.js",
-    "types": "lib/types/index.d.ts",
-    "exports": {
-        ".": {
-            "types": "./lib/types/index.d.ts",
-            "default": "./lib/esm/index.js"
-        }
-    },
     "files": [
-        "lib"
+        "bin",
+        "dist"
     ],
     "bin": {
         "phone-bench": "./bin/phone-bench"
     },
     "scripts": {
-        "clear": "gjsify clear lib tsconfig.tsbuildinfo tsconfig.types.tsbuildinfo",
-        "check": "gjsify tsc --noEmit",
-        "build": "gjsify run build:lib && gjsify run build:types && gjsify run build:bin",
-        "build:lib": "gjsify build --library 'src/**/*.{ts,js}' --exclude 'src/**/*.spec.{mts,ts}'",
-        "build:types": "gjsify clear tsconfig.types.tsbuildinfo && gjsify tsc --project tsconfig.types.json",
-        "build:bin": "gjsify build src/main.mts --app gjs --outfile ../bin/phone-bench.mjs",
-        "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
-        "test": "gjsify run build:test && gjsify run test.mjs"
+        "clear": "gjsify clear dist tsconfig.tsbuildinfo",
+        "check": "gjsify tsc --noEmit && npm run check:i18n",
+        "build": "npm run i18n:compile && gjsify build src/main.mts --app gjs --outfile dist/phone-bench.gjs.mjs",
+        "test": "gjsify build src/test.mts --app gjs --outfile dist/test.mjs && gjsify run dist/test.mjs",
+        "i18n:extract": "./dev/i18n.sh extract",
+        "i18n:compile": "./dev/i18n.sh compile",
+        "check:i18n": "node dev/check-i18n.mjs"
     },
     "dependencies": {
         "@gjsify/node-globals": "^0.64.73",
@@ -37,15 +29,16 @@
     },
     "devDependencies": {
         "@girs/gio-2.0": "^5.6.0",
+        "@girs/giounix-2.0": "^5.6.0",
         "@girs/glib-2.0": "^5.6.0",
         "@gjsify/cli": "^0.64.73",
         "@gjsify/fs": "^0.64.73",
         "@gjsify/os": "^0.64.73",
+        "@gjsify/runtime": "^0.64.73",
         "@gjsify/unit": "^0.64.73",
         "@types/node": "^22.10.0",
-        "typescript": "^5.6.0",
         "@types/yargs": "^17.0.35",
-        "@gjsify/runtime": "^0.64.73"
+        "typescript": "^5.6.0"
     },
     "gjsify": {
         "runtimes": {
@@ -59,5 +52,6 @@
             "win32": "none"
         },
         "tier": 1
-    }
+    },
+    "private": true
 }

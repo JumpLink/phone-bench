@@ -22,7 +22,14 @@
 
 import { join } from 'node:path';
 
-import { IBSS_DFU, LIMERA1N_SHELLCODE, OPENIBOOT, SHATTER_SHELLCODE, SYRINGE_PAYLOADS } from '@phone-bench/core';
+import {
+    BenchError,
+    IBSS_DFU,
+    LIMERA1N_SHELLCODE,
+    OPENIBOOT,
+    SHATTER_SHELLCODE,
+    SYRINGE_PAYLOADS,
+} from '@phone-bench/core';
 import type { Pin } from '@phone-bench/core';
 
 import { fileExists, writePinned } from './files.js';
@@ -36,11 +43,7 @@ import {
     parseCArray,
 } from './sources.js';
 import { gzippedTarMember } from './gzip.js';
-import {
-    TOOLCHAIN_HINT,
-    assembleLimera1nPayload,
-    hasSyringeToolchain,
-} from './syringe.js';
+import { TOOLCHAIN_HINT, assembleLimera1nPayload, hasSyringeToolchain } from './syringe.js';
 import { zipMember } from './zip.js';
 
 /** What a fetch did with one payload. */
@@ -54,12 +57,7 @@ export interface FetchRecord {
 }
 
 /** The error a failed fetch raises. */
-export class FetchError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'FetchError';
-    }
-}
+export class FetchError extends BenchError {}
 
 /**
  * Fetches every payload the boot chain needs.
@@ -102,9 +100,7 @@ export async function fetchSyringeLimera1n(root: string): Promise<FetchRecord> {
     }
 
     if (!hasSyringeToolchain()) {
-        throw new FetchError(
-            `syringe's limera1n payload has to be assembled, and ${TOOLCHAIN_HINT}`,
-        );
+        throw new FetchError(`syringe's limera1n payload has to be assembled, and ${TOOLCHAIN_HINT}`);
     }
 
     const built = assembleLimera1nPayload();

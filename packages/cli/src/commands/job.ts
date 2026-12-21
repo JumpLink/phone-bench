@@ -1,0 +1,29 @@
+// The hidden command a background job runs as; see host's jobs.ts.
+
+import { BenchError, _, fmt } from '@phone-bench/core';
+import { finishJob } from '@phone-bench/host';
+import type { JobSpec, JobStatus } from '@phone-bench/host';
+
+import { command } from '../command.js';
+import { EXIT } from '../exit.js';
+
+/** The code that runs a job, by `spec.worker`. */
+export const WORKERS: Record<string, (spec: JobSpec) => Promise<JobStatus>> = {};
+
+export const jobCommands = [
+    command({
+        name: 'job <directory>',
+        describe: false,
+        positionals: { directory: { type: 'string', demandOption: true } },
+        run: async ({ directory }) => {
+            const status = await finishJob(directory, (spec) => {
+                const worker = WORKERS[spec.worker];
+                if (worker === undefined) {
+                    throw new BenchError(fmt(_('unknown background job: {worker}'), { worker: spec.worker }));
+                }
+                return worker(spec);
+            });
+            return status.state === 'done' ? EXIT.ok : EXIT.readOnly;
+        },
+    }),
+];

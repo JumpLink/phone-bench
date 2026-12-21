@@ -8,13 +8,10 @@
 // archive must hold it completely — a tarball that was cut short must not
 // yield a half image.
 
+import { BenchError } from '@phone-bench/core';
+
 /** The error a broken tarball raises. */
-export class TarError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'TarError';
-    }
-}
+export class TarError extends BenchError {}
 
 /**
  * Reads one file of a tar archive.

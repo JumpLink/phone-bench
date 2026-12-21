@@ -1,0 +1,2238 @@
+# German translation for phone-bench.
+# Copyright (C) 2026 Pascal Garber
+# This file is distributed under the same license as the phone-bench package.
+msgid ""
+msgstr ""
+"Project-Id-Version: phone-bench 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
+"POT-Creation-Date: 2026-12-21 19:20+0100\n"
+"PO-Revision-Date: 2026-11-27 15:03+0100\n"
+"Last-Translator: Pascal Garber\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../host/src/jobs.ts:101
+msgid "no such job: {job}"
+msgstr ""
+
+#: ../host/src/jobs.ts:113
+msgid "cannot start a background job: the program path is unknown"
+msgstr ""
+
+#: ../host/src/jobs.ts:132
+msgid "a background job is still running"
+msgstr ""
+
+#: ../host/src/lease.ts:37
+msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+
+#: ../host/src/lease.ts:43
+#, fuzzy
+#| msgid "invalid device identity: %s"
+msgid "invalid device identity: {id}"
+msgstr "Ungültige Geräteidentität: %s"
+
+#: ../host/src/lease.ts:59
+#, fuzzy
+#| msgid "the lease path is not a real directory: %s"
+msgid "the lease path is not a private {kind}: {path}"
+msgstr "Der Sperrpfad ist kein echtes Verzeichnis: %s"
+
+#: ../host/src/lease.ts:67
+msgid "unknown session"
+msgstr "unbekannte Sitzung"
+
+#: ../host/src/lease.ts:74
+msgid "the lease purpose must not be empty"
+msgstr "Der Zweck der Sperre darf nicht leer sein"
+
+#: ../host/src/lease.ts:100
+#, fuzzy
+#| msgid "{device_id} is leased: {holder}"
+msgid "{device} is leased: {holder}"
+msgstr "{device_id} ist belegt: {holder}"
+
+#: ../host/src/lease.ts:103
+#, fuzzy
+#| msgid "cannot open the lease for {device_id}: {error}"
+msgid "cannot take the lease of {device}"
+msgstr "Sperre für {device_id} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/private-files.ts:58
+#, fuzzy
+#| msgid "%s is readable by others; chmod 600 it or delete it"
+msgid "{path} is readable by others; chmod 600 it or delete it"
+msgstr "%s ist für andere lesbar; chmod 600 oder löschen"
+
+#: ../host/src/sysfs-usb.ts:40
+msgid "cannot read the USB device inventory at {path}: {error}"
+msgstr "USB-Geräteliste unter {path} kann nicht gelesen werden: {error}"
+
+#: ../host/src/sysfs-usb.ts:84
+msgid "the selected USB device disappeared or changed; replug and retry"
+msgstr ""
+"Das ausgewählte USB-Gerät ist verschwunden oder wurde geändert; neu "
+"anstecken und erneut versuchen"
+
+#: ../host/src/sysfs-usb.ts:87
+msgid "several identical USB devices are attached; unplug all but one"
+msgstr ""
+
+#: src/command.ts:26
+#, fuzzy
+#| msgid "phone-bench: I/O error: %s"
+msgid "phone-bench: {error}"
+msgstr "phone-bench: E/A-Fehler: %s"
+
+#: src/command.ts:75
+#, fuzzy
+#| msgid "emit JSON"
+msgid "print JSON"
+msgstr "JSON ausgeben"
+
+#: src/commands/apple.ts:447
+msgid "allow a run that writes to the device"
+msgstr ""
+
+#: src/commands/apple.ts:448 src/commands/xiaomi.ts:339
+msgid "print the plan and stop"
+msgstr ""
+
+#: src/commands/apple.ts:454
+msgid "read the identity of the attached device; nothing is sent"
+msgstr ""
+
+#: src/commands/apple.ts:460
+#, fuzzy
+#| msgid "bootrom exploit; the default is the one for the chip"
+msgid "run the bootrom exploit that fits the chip"
+msgstr "Bootrom-Exploit; standardmäßig der für den Chip passende"
+
+#: src/commands/apple.ts:466
+msgid "run the boot chain, up to a stage"
+msgstr ""
+
+#: src/commands/apple.ts:469
+msgid "the stage to run"
+msgstr ""
+
+#: src/commands/apple.ts:473
+msgid "fetch the payloads into the library"
+msgstr ""
+
+#: src/commands/apple.ts:476
+msgid "upload a kernel and a device tree over the openiBoot console"
+msgstr ""
+
+#: src/commands/apple.ts:479
+#, fuzzy
+#| msgid "kernel zImage"
+msgid "the kernel image"
+msgstr "Kernel-zImage"
+
+#: src/commands/apple.ts:480
+#, fuzzy
+#| msgid "device tree blob"
+msgid "the device tree"
+msgstr "Device-Tree-Blob"
+
+#: src/commands/apple.ts:481
+msgid "the entry stub (default: built in)"
+msgstr ""
+
+#: src/commands/job.ts:22
+msgid "unknown background job: {worker}"
+msgstr ""
+
+#: src/commands/mcp.ts:10
+msgid "serve the bench as an MCP server on stdio"
+msgstr "die Werkbank als MCP-Server über stdio anbieten"
+
+#: src/commands/mcp.ts:15
+#, fuzzy
+#| msgid "also offer the tools that reboot the console or write the SD card"
+msgid "also offer the tools that change a device or an account"
+msgstr ""
+"auch die Werkzeuge anbieten, die die Konsole neu starten oder die SD-Karte "
+"beschreiben"
+
+#: src/commands/xiaomi.ts:292
+msgid "the fastboot serial, with more than one phone attached"
+msgstr ""
+
+#: src/commands/xiaomi.ts:293
+#, fuzzy
+#| msgid "expected fastboot product (default: apollo, the Mi 10T Pro)"
+msgid "the fastboot product (default: apollo)"
+msgstr "erwartetes Fastboot-Produkt (Standard: apollo, das Mi 10T Pro)"
+
+#: src/commands/xiaomi.ts:296
+#, fuzzy
+#| msgid "unlock server zone (default: from the account's region)"
+msgid "the unlock server zone (default: from the account)"
+msgstr "Zone des Unlock-Servers (Standard: aus der Region des Kontos)"
+
+#: src/commands/xiaomi.ts:297
+#, fuzzy
+#| msgid "the lease file is not a private regular file: %s"
+msgid "keep the login in a private file"
+msgstr "Die Sperrdatei ist keine private reguläre Datei: %s"
+
+#: src/commands/xiaomi.ts:301
+#, fuzzy
+#| msgid "Xiaomi sent a code by %s."
+msgid "have Xiaomi send a code"
+msgstr "Xiaomi hat einen Code per %s gesendet."
+
+#: src/commands/xiaomi.ts:302
+msgid "where the code goes"
+msgstr ""
+
+#: src/commands/xiaomi.ts:303
+#, fuzzy
+#| msgid "bind with the SMS code ('-' reads it from stdin)"
+msgid "the code that came; - reads it from stdin"
+msgstr "mit dem SMS-Code binden ('-' liest ihn von stdin)"
+
+#: src/commands/xiaomi.ts:304
+msgid "the text a person read from the CAPTCHA picture"
+msgstr ""
+
+#: src/commands/xiaomi.ts:310
+msgid "read the phone in fastboot; changes nothing"
+msgstr ""
+
+#: src/commands/xiaomi.ts:316
+msgid "ask the server how long the waiting period still runs"
+msgstr ""
+
+#: src/commands/xiaomi.ts:323
+msgid "accept that a finished wait spends this month's token"
+msgstr ""
+
+#: src/commands/xiaomi.ts:330
+#, fuzzy
+#| msgid ""
+#| "unlock the bootloader; ERASES ALL DATA, asks for confirmation at a "
+#| "terminal"
+msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
+msgstr ""
+"Bootloader entsperren; LÖSCHT ALLE DATEN, fragt am Terminal nach Bestätigung"
+
+#: src/commands/xiaomi.ts:337
+#, fuzzy
+#| msgid "acknowledge that all data on the phone is erased"
+msgid "accept that the phone is erased"
+msgstr "bestätigen, dass alle Daten auf dem Telefon gelöscht werden"
+
+#: src/commands/xiaomi.ts:345
+#, fuzzy
+#| msgid "stored the Xiaomi account in the login keyring (service %s)"
+msgid "store the account in the login keyring, or log in with a code"
+msgstr "Xiaomi-Konto im Anmeldeschlüsselbund gespeichert (Dienst %s)"
+
+#: src/commands/xiaomi.ts:351
+#, fuzzy
+#| msgid "phone %s is bound to the Xiaomi account"
+msgid "bind a phone number to the Xiaomi account"
+msgstr "Telefonnummer %s ist an das Xiaomi-Konto gebunden"
+
+#: src/commands/xiaomi.ts:356
+#, fuzzy
+#| msgid ""
+#| "with --code: the identity code Xiaomi sent after the SMS code (to the "
+#| "recovery e-mail)"
+msgid "the code of the identity check, from the recovery e-mail"
+msgstr ""
+"mit --code: der Identitätscode, den Xiaomi nach dem SMS-Code schickt (an die "
+"Wiederherstellungs-E-Mail)"
+
+#: src/commands/xiaomi.ts:358
+#, fuzzy
+#| msgid "the number, international form"
+msgid "the number, international, e.g. +49..."
+msgstr "die Nummer in internationaler Form"
+
+#: src/commands/xiaomi.ts:359
+#, fuzzy
+#| msgid "result of Xiaomi's slider check, if it asked for one"
+msgid "the result of Xiaomi's slider check (fallback)"
+msgstr ""
+"Ergebnis der Schieberegler-Prüfung von Xiaomi, falls sie verlangt wurde"
+
+#: src/commands/xiaomi.ts:363
+#, fuzzy
+#| msgid "replace a number the account already has"
+msgid "replace the number already on the account"
+msgstr "eine Nummer ersetzen, die das Konto schon hat"
+
+#: src/commands/xiaomi.ts:370
+#, fuzzy
+#| msgid "delete the saved Xiaomi session file and keyring entry"
+msgid "delete the saved session and the keyring entry"
+msgstr ""
+"die gespeicherte Xiaomi-Sitzungsdatei und den Schlüsselbund-Eintrag löschen"
+
+#: src/commands/xiaomi.ts:379
+#, fuzzy
+#| msgid "stored the Xiaomi account in the login keyring (service %s)"
+msgid "the Xiaomi account and the bootloader unlock"
+msgstr "Xiaomi-Konto im Anmeldeschlüsselbund gespeichert (Dienst %s)"
+
+#. TRANSLATORS: Not shown. The language code of THIS catalogue ("de" in de.po); it selects the
+#. language of the --help chrome ("Options:", "Commands:").
+#: src/i18n.ts:68
+msgid "en"
+msgstr ""
+
+#~ msgid ""
+#~ "found an RCM USB device with incomplete sysfs data at %s; refusing to "
+#~ "choose a target"
+#~ msgstr ""
+#~ "RCM-USB-Gerät unter %s hat unvollständige sysfs-Daten; kein Ziel wird "
+#~ "ausgewählt"
+
+#~ msgid "duplicate RCM device identity: %s"
+#~ msgstr "Doppelte RCM-Geräteidentität: %s"
+
+#~ msgid "no RCM device matches %s"
+#~ msgstr "Kein RCM-Gerät passt zu %s"
+
+#~ msgid ""
+#~ "no Nintendo Switch in RCM mode found; check the cable, RCM jig and USB "
+#~ "port"
+#~ msgstr ""
+#~ "Kein Nintendo Switch im RCM-Modus gefunden; Kabel, RCM-Jig und USB-"
+#~ "Anschluss prüfen"
+
+#~ msgid "multiple RCM devices match: %s; select one with --device or --port"
+#~ msgstr ""
+#~ "Mehrere RCM-Geräte passen: %s; mit --device oder --port eines auswählen"
+
+#~ msgid ""
+#~ "RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
+#~ "%s. Try a USB 3 port."
+#~ msgstr ""
+#~ "RCM-Injektion benötigt einen xHCI- oder dwc_otg-USB-Controller; dieses "
+#~ "Gerät verwendet %s. Einen USB-3-Anschluss verwenden."
+
+#~ msgid "an unknown controller"
+#~ msgstr "einen unbekannten Controller"
+
+#~ msgid "RCM wait timeout must be between 1 and {limit} seconds"
+#~ msgstr "Das RCM-Wartezeitlimit muss zwischen 1 und {limit} Sekunden liegen"
+
+#~ msgid ""
+#~ "no Nintendo Switch in RCM mode matching {target} appeared within "
+#~ "{timeout} seconds"
+#~ msgstr ""
+#~ "Kein Nintendo Switch im RCM-Modus, der zu {target} passt, erschien "
+#~ "innerhalb von {timeout} Sekunden"
+
+#~ msgid "no Nintendo Switch in RCM mode appeared within {timeout} seconds"
+#~ msgstr ""
+#~ "Kein Nintendo Switch im RCM-Modus erschien innerhalb von {timeout} "
+#~ "Sekunden"
+
+#~ msgid "cannot create the lease directory {path}: {error}"
+#~ msgstr "Sperrverzeichnis {path} kann nicht angelegt werden: {error}"
+
+#~ msgid "cannot open the lease directory {path}: {error}"
+#~ msgstr "Sperrverzeichnis {path} kann nicht geöffnet werden: {error}"
+
+#~ msgid "the lease directory belongs to another user: %s"
+#~ msgstr "Das Sperrverzeichnis gehört einem anderen Benutzer: %s"
+
+#~ msgid "cannot open the lease for %s"
+#~ msgstr "Sperre für %s kann nicht geöffnet werden"
+
+#~ msgid "cannot record the lease for {device_id}: {error}"
+#~ msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+
+#~ msgid "cannot open payload {path}: {error}"
+#~ msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+
+#~ msgid "payload is not a regular file: %s"
+#~ msgstr "Payload ist keine reguläre Datei: %s"
+
+#~ msgid "payload is empty: %s"
+#~ msgstr "Payload ist leer: %s"
+
+#~ msgid "payload is {size} bytes; the workbench limit is {limit} bytes"
+#~ msgstr ""
+#~ "Payload hat {size} Bytes; das Workbench-Limit liegt bei {limit} Bytes"
+
+#~ msgid "payload changed while it was being read: %s"
+#~ msgstr "Payload %s wurde während des Lesens geändert"
+
+#~ msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
+#~ msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
+
+#~ msgid "payload SHA-256 mismatch: expected {expected}, got {actual}"
+#~ msgstr ""
+#~ "SHA-256 der Payload stimmt nicht: erwartet {expected}, erhalten {actual}"
+
+#~ msgid "choose exactly one of a hekate entry ID or UMS"
+#~ msgstr "genau eines wählen: hekate-Eintrags-ID oder UMS"
+
+#~ msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
+#~ msgstr ""
+#~ "eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder "
+#~ "'_': %s"
+
+#~ msgid "unsupported hekate UMS target: %s"
+#~ msgstr "nicht unterstütztes hekate-UMS-Ziel: %s"
+
+#~ msgid "the hekate boot config has the wrong size"
+#~ msgstr "die hekate-Bootkonfiguration hat die falsche Größe"
+
+#~ msgid "the payload is not a hekate image with a boot config block"
+#~ msgstr "die Payload ist kein hekate-Abbild mit Bootkonfigurationsblock"
+
+#~ msgid "the hekate payload already carries a boot config"
+#~ msgstr "die hekate-Payload enthält bereits eine Bootkonfiguration"
+
+#~ msgid "payload is empty"
+#~ msgstr "Payload ist leer"
+
+#~ msgid "the embedded RCM relocator has the wrong size"
+#~ msgstr "Die eingebettete RCM-Relocator-Routine hat die falsche Größe"
+
+#~ msgid "the embedded RCM relocator failed its checksum"
+#~ msgstr "Die Prüfsumme der eingebetteten RCM-Relocator-Routine stimmt nicht"
+
+#~ msgid "the RCM relocator overlaps the final payload area"
+#~ msgstr "Der RCM-Relocator überlappt den endgültigen Payload-Bereich"
+
+#~ msgid "the padded RCM envelope exceeds the workbench limit"
+#~ msgstr "Das aufgefüllte RCM-Paket überschreitet das Workbench-Limit"
+
+#~ msgid "the opened USB device does not match %s; replug and retry"
+#~ msgstr ""
+#~ "Das geöffnete USB-Gerät passt nicht zu %s; neu anstecken und erneut "
+#~ "versuchen"
+
+#~ msgid "USB timeout must be between 100 and 10000 milliseconds"
+#~ msgstr "Das USB-Zeitlimit muss zwischen 100 und 10000 Millisekunden liegen"
+
+#~ msgid ""
+#~ "permission denied for %s; install the uaccess udev rule from 'phone-bench "
+#~ "udev-rule' and replug the Switch"
+#~ msgstr ""
+#~ "Zugriff verweigert für %s; die uaccess-udev-Regel aus 'phone-bench udev-"
+#~ "rule' installieren und den Switch neu anstecken"
+
+#~ msgid "cannot open RCM device {path}: {error}"
+#~ msgstr "RCM-Gerät {path} kann nicht geöffnet werden: {error}"
+
+#~ msgid ""
+#~ "another USB driver has claimed the RCM interface; unplug other RCM tools"
+#~ msgstr ""
+#~ "Ein anderer USB-Treiber hat die RCM-Schnittstelle belegt; andere RCM-"
+#~ "Werkzeuge trennen"
+
+#~ msgid "cannot claim the RCM USB interface: %s"
+#~ msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+
+#~ msgid "internal USB buffer length mismatch"
+#~ msgstr "Interne USB-Puffergröße stimmt nicht"
+
+#~ msgid "RCM USB transfer on endpoint %(endpoint)#x failed: {error}"
+#~ msgstr ""
+#~ "RCM-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: {error}"
+
+#~ msgid "RCM returned a short device ID: %s of 16 bytes"
+#~ msgstr "RCM lieferte eine zu kurze Geräte-ID: %s von 16 Bytes"
+
+#~ msgid "RCM chunks must contain 1 to 4096 bytes"
+#~ msgstr "RCM-Blöcke müssen 1 bis 4096 Bytes enthalten"
+
+#~ msgid "internal USB write returned receive data"
+#~ msgstr "Interne USB-Schreiboperation hat Empfangsdaten zurückgegeben"
+
+#~ msgid "short RCM write: {written} of {size} bytes"
+#~ msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
+
+#~ msgid "invalid RCM stack-copy length: %s"
+#~ msgstr "Ungültige RCM-Stack-Kopierlänge: %s"
+
+#~ msgid "cannot submit the RCM trigger: %s"
+#~ msgstr "RCM-Trigger kann nicht abgesendet werden: %s"
+
+#~ msgid "cannot reap the RCM trigger URB: %s"
+#~ msgstr "RCM-Trigger-URB kann nicht abgeholt werden: %s"
+
+#~ msgid "the RCM trigger returned no URB"
+#~ msgstr "Der RCM-Trigger hat keinen URB zurückgegeben"
+
+#~ msgid "the RCM trigger returned an unexpected URB"
+#~ msgstr "Der RCM-Trigger hat einen unerwarteten URB zurückgegeben"
+
+#~ msgid "internal RCM envelope is not chunk aligned"
+#~ msgstr "Internes RCM-Paket ist nicht auf Blockgröße ausgerichtet"
+
+#~ msgid "local Switch inventory not found: %s"
+#~ msgstr "Lokales Switch-Inventar nicht gefunden: %s"
+
+#~ msgid "invalid local Switch inventory: %s"
+#~ msgstr "Ungültiges lokales Switch-Inventar: %s"
+
+#~ msgid "unsupported local Switch inventory: %s"
+#~ msgstr "Nicht unterstütztes lokales Switch-Inventar: %s"
+
+#~ msgid "local Switch inventory has no asset list: %s"
+#~ msgstr ""
+#~ "Lokales Switch-Inventar enthält keine Liste der lokalen Bestände: %s"
+
+#~ msgid "invalid asset in local Switch inventory"
+#~ msgstr "Ungültiger Eintrag im lokalen Switch-Inventar"
+
+#~ msgid "asset path escapes the Switch data directory: %s"
+#~ msgstr "Asset-Pfad verlässt das Switch-Datenverzeichnis: %s"
+
+#~ msgid "Switch data: {root}"
+#~ msgstr "Switch-Daten: {root}"
+
+#~ msgid "present"
+#~ msgstr "vorhanden"
+
+#~ msgid "missing"
+#~ msgstr "fehlt"
+
+#~ msgid "{id}  {kind}  {path}  {state}"
+#~ msgstr "{id}  {kind}  {path}  {state}"
+
+#~ msgid "unsupported error code: %s"
+#~ msgstr "Nicht unterstützter Fehlercode: %s"
+
+#~ msgid "GameCardInitializeAsicFailure"
+#~ msgstr "GameCardInitializeAsicFailure"
+
+#~ msgid ""
+#~ "The game-card ASIC did not initialize. The failure also occurs without "
+#~ "Atmosphere, so an Atmosphere version mismatch is not the cause."
+#~ msgstr ""
+#~ "Der Gamecard-ASIC konnte nicht initialisiert werden. Der Fehler tritt "
+#~ "auch ohne Atmosphère auf; ein Versionskonflikt von Atmosphère ist daher "
+#~ "nicht die Ursache."
+
+#~ msgid "Add kip1patch=nogc to the hekate PKG3 boot entry."
+#~ msgstr "Füge kip1patch=nogc zum hekate-PKG3-Booteintrag hinzu."
+
+#~ msgid ""
+#~ "Set nogc = 1 under [stratosphere] in stratosphere.ini when fusee-"
+#~ "secondary starts Atmosphere."
+#~ msgstr ""
+#~ "Setze nogc = 1 unter [stratosphere] in stratosphere.ini, wenn fusee-"
+#~ "secondary Atmosphère startet."
+
+#~ msgid ""
+#~ "NOGC disables the physical card reader and bypasses its initialization. "
+#~ "It does not repair the reader or its controller."
+#~ msgstr ""
+#~ "NOGC deaktiviert den physischen Kartenleser und umgeht dessen "
+#~ "Initialisierung. Es repariert weder den Leser noch seinen Controller."
+
+#~ msgid "Atmosphere emuMMC reached the HOME menu with kip1patch=nogc."
+#~ msgstr "Atmosphere-EmuMMC hat mit kip1patch=nogc das HOME-Menü erreicht."
+
+#~ msgid ""
+#~ "Do not run a HOS update, UMS, eMMC/NAND write or NAND repair for this "
+#~ "error code."
+#~ msgstr ""
+#~ "Führe für diesen Fehlercode weder ein HOS-Update noch UMS, eMMC/NAND-"
+#~ "Schreibvorgänge oder eine NAND-Reparatur aus."
+
+#~ msgid ""
+#~ "Re-enabling the reader on an RCM console can update its firmware and burn "
+#~ "fuses. Keep NOGC enabled until the hardware is repaired or replaced."
+#~ msgstr ""
+#~ "Beim Reaktivieren des Kartenlesers auf einer RCM-Konsole kann dessen "
+#~ "Firmware aktualisiert und Fuses gebrannt werden. NOGC bleibt aktiv, bis "
+#~ "die Hardware repariert oder ersetzt ist."
+
+#~ msgid ""
+#~ "NAND-Fix-Pro repairs NAND and System corruption. It cannot fix a game-"
+#~ "card ASIC failure."
+#~ msgstr ""
+#~ "NAND-Fix-Pro repariert NAND- und Systembeschädigungen. Es kann einen "
+#~ "Gamecard-ASIC-Fehler nicht beheben."
+
+#~ msgid "Error code: {code} ({result_hex})"
+#~ msgstr "Fehlercode: {code} ({result_hex})"
+
+#~ msgid "Name: {name}"
+#~ msgstr "Name: {name}"
+
+#~ msgid "Meaning: {meaning}"
+#~ msgstr "Bedeutung: {meaning}"
+
+#~ msgid "Verified workaround:"
+#~ msgstr "Verifizierter Workaround:"
+
+#~ msgid "Hekate PKG3: {hekate_pkg3}"
+#~ msgstr "Hekate PKG3: {hekate_pkg3}"
+
+#~ msgid "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
+#~ msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
+
+#~ msgid "Effect: {effect}"
+#~ msgstr "Wirkung: {effect}"
+
+#~ msgid "Warnings:"
+#~ msgstr "Warnungen:"
+
+#~ msgid "No Nintendo Switch in RCM mode found."
+#~ msgstr "Kein Nintendo Switch im RCM-Modus gefunden."
+
+#~ msgid "RCM devices (%s):"
+#~ msgstr "RCM-Geräte (%s):"
+
+#~ msgid "unknown"
+#~ msgstr "unbekannt"
+
+#~ msgid "leased by %s"
+#~ msgstr "belegt von %s"
+
+#~ msgid "free"
+#~ msgstr "frei"
+
+#~ msgid ""
+#~ "{device_id}  USB {bus}/{address}  port {usb_path}  {controller}  {lease}"
+#~ msgstr ""
+#~ "{device_id}  USB {bus}/{address}  Port {usb_path}  {controller}  {lease}"
+
+#~ msgid "--wait-timeout requires --wait"
+#~ msgstr "--wait-timeout benötigt --wait"
+
+#~ msgid "--wait requires --expect-sha256"
+#~ msgstr "--wait benötigt --expect-sha256"
+
+#~ msgid "--hekate-id and --hekate-ums require --expect-sha256"
+#~ msgstr "--hekate-id und --hekate-ums erfordern --expect-sha256"
+
+#~ msgid "Dry run; no USB device was opened."
+#~ msgstr "Testlauf; kein USB-Gerät wurde geöffnet."
+
+#~ msgid "Payload: {payload_bytes} bytes, SHA-256 {payload_sha256}"
+#~ msgstr "Payload: {payload_bytes} Bytes, SHA-256 {payload_sha256}"
+
+#~ msgid "RCM envelope: {envelope_bytes} bytes in {usb_chunks} USB chunks"
+#~ msgstr "RCM-Paket: {envelope_bytes} Bytes in {usb_chunks} USB-Blöcken"
+
+#~ msgid ""
+#~ "Maximum payload: {max_payload_bytes} bytes with a {max_envelope_bytes}-"
+#~ "byte envelope limit"
+#~ msgstr ""
+#~ "Maximaler Payload: {max_payload_bytes} Bytes bei einem "
+#~ "{max_envelope_bytes}-Byte-Limit für das RCM-Paket"
+
+#~ msgid "Target: {device_id} ({usb_path})"
+#~ msgstr "Ziel: {device_id} ({usb_path})"
+
+#~ msgid "RCM appeared after {elapsed_seconds} seconds and {attempts} checks"
+#~ msgstr ""
+#~ "RCM erschien nach {elapsed_seconds} Sekunden und {attempts} Prüfungen"
+
+#~ msgid "hekate boots the entry with id={entry_id}"
+#~ msgstr "hekate startet den Eintrag mit id={entry_id}"
+
+#~ msgid "hekate opens USB mass storage for: {ums}"
+#~ msgstr "hekate öffnet USB-Massenspeicher für: {ums}"
+
+#~ msgid "RCM trigger submitted; the Switch may now disconnect from USB."
+#~ msgstr "RCM-Trigger gesendet; der Switch kann sich jetzt vom USB trennen."
+
+#~ msgid "Trigger URB status: {urb_status}"
+#~ msgstr "Status des Trigger-URB: {urb_status}"
+
+#~ msgid "No removable disk found."
+#~ msgstr "Kein Wechseldatenträger gefunden."
+
+#~ msgid "hekate layout, Linux {linux_mib} MiB"
+#~ msgstr "hekate-Aufteilung, Linux {linux_mib} MiB"
+
+#~ msgid "not hekate's layout"
+#~ msgstr "nicht die Aufteilung von hekate"
+
+#~ msgid "Plan only, nothing written."
+#~ msgstr "Nur der Plan, nichts geschrieben."
+
+#~ msgid "Partitioned."
+#~ msgstr "Partitioniert."
+
+#~ msgid "Would format {partition} as ext4 '{label}'."
+#~ msgstr "Würde {partition} als ext4 „{label}“ formatieren."
+
+#~ msgid "Formatted {partition} as ext4 '{label}'."
+#~ msgstr "{partition} als ext4 „{label}“ formatiert."
+
+#~ msgid ""
+#~ "{folders} folders: would set the archive bit on {set}, clear it on "
+#~ "{cleared}."
+#~ msgstr ""
+#~ "{folders} Ordner: würde das Archiv-Bit bei {set} setzen und bei {cleared} "
+#~ "löschen."
+
+#~ msgid "{folders} folders: archive bit set on {set}, cleared on {cleared}."
+#~ msgstr ""
+#~ "{folders} Ordner: Archiv-Bit bei {set} gesetzt, bei {cleared} gelöscht."
+
+#~ msgid "Would write {size} bytes from {image} to {partition}."
+#~ msgstr "Würde {size} Bytes aus {image} nach {partition} schreiben."
+
+#~ msgid "Started job {job}: {size} bytes to {partition}."
+#~ msgstr "Auftrag {job} gestartet: {size} Bytes nach {partition}."
+
+#~ msgid "Plan for {action}:"
+#~ msgstr "Plan für {action}:"
+
+#~ msgid "Created the bench key %s"
+#~ msgstr "Bench-Schlüssel %s angelegt"
+
+#~ msgid "The bench key %s exists; it was not changed (--force replaces it)"
+#~ msgstr ""
+#~ "Der Bench-Schlüssel %s existiert und blieb unverändert (--force ersetzt "
+#~ "ihn)"
+
+#~ msgid ""
+#~ "Copy it to the SD card as %s (over MTP or UMS); this command does not "
+#~ "write the card."
+#~ msgstr ""
+#~ "Kopiere ihn als %s auf die SD-Karte (über MTP oder UMS); dieser Befehl "
+#~ "schreibt nicht auf die Karte."
+
+#~ msgid "invalid arguments: %s"
+#~ msgstr "Ungültige Argumente: %s"
+
+#~ msgid "Linux USB workbench for phones and the Nintendo Switch RCM mode."
+#~ msgstr "Linux-USB-Workbench für Telefone und den Nintendo-Switch-RCM-Modus."
+
+#~ msgid "list Nintendo Switch devices in RCM mode"
+#~ msgstr "Nintendo-Switch-Geräte im RCM-Modus auflisten"
+
+#~ msgid "list registered local Switch backups and external tools"
+#~ msgstr "Registrierte lokale Switch-Backups und externe Werkzeuge auflisten"
+
+#~ msgid "explain a known Switch error code without touching USB or storage"
+#~ msgstr ""
+#~ "Bekannten Switch-Fehlercode erklären, ohne USB oder Speicher zu öffnen"
+
+#~ msgid "error code, for example 2002-2629 or 0x148a02"
+#~ msgstr "Fehlercode, zum Beispiel 2002-2629 oder 0x148a02"
+
+#~ msgid "upload and trigger an RCM payload"
+#~ msgstr "RCM-Payload hochladen und auslösen"
+
+#~ msgid "trusted RCM payload file"
+#~ msgstr "Vertrauenswürdige RCM-Payload-Datei"
+
+#~ msgid "exact workbench device identity"
+#~ msgstr "Genaue Workbench-Geräteidentität"
+
+#~ msgid "USB sysfs name or device port path"
+#~ msgstr "USB-sysfs-Name oder Geräteportpfad"
+
+#~ msgid "lease purpose"
+#~ msgstr "Zweck der Sperre"
+
+#~ msgid "USB transfer timeout in milliseconds (default: 1000)"
+#~ msgstr "USB-Übertragungszeitlimit in Millisekunden (Standard: 1000)"
+
+#~ msgid "wait for one RCM device before injecting"
+#~ msgstr "Auf ein RCM-Gerät warten, bevor injiziert wird"
+
+#~ msgid "RCM wait timeout in seconds (default: 120, maximum: 3600)"
+#~ msgstr "RCM-Wartezeitlimit in Sekunden (Standard: 120, Maximum: 3600)"
+
+#~ msgid "expected payload SHA-256; required with --wait"
+#~ msgstr "Erwartete SHA-256 der Payload; mit --wait erforderlich"
+
+#~ msgid "let a hekate payload boot the ini entry with this id= at once"
+#~ msgstr ""
+#~ "eine hekate-Payload den ini-Eintrag mit dieser id= sofort starten lassen"
+
+#~ msgid "let a hekate payload open USB mass storage at once"
+#~ msgstr "eine hekate-Payload sofort USB-Massenspeicher öffnen lassen"
+
+#~ msgid "validate without opening USB"
+#~ msgstr "Prüfen, ohne USB zu öffnen"
+
+#~ msgid "print the udev rules for unprivileged USB access"
+#~ msgstr "udev-Regeln für USB-Zugriff ohne Root-Rechte ausgeben"
+
+#~ msgid "list removable disks and whether they carry hekate's SD layout"
+#~ msgstr ""
+#~ "Wechseldatenträger auflisten und ob sie hekates SD-Aufteilung tragen"
+
+#~ msgid "wipe and repartition a Switch SD card as hekate does"
+#~ msgstr "eine Switch-SD-Karte löschen und wie hekate neu partitionieren"
+
+#~ msgid "whole disk, for example /dev/sdc"
+#~ msgstr "ganzer Datenträger, zum Beispiel /dev/sdc"
+
+#~ msgid "size of the Linux partition, 0 for none"
+#~ msgstr "Größe der Linux-Partition, 0 für keine"
+
+#~ msgid "the disk's size in bytes, as sd-status shows it"
+#~ msgstr "Größe des Datenträgers in Byte, wie sd-status sie zeigt"
+
+#~ msgid "show the plan without writing"
+#~ msgstr "den Plan zeigen, ohne zu schreiben"
+
+#~ msgid "format the Linux partition of a hekate SD card as ext4"
+#~ msgstr "die Linux-Partition einer hekate-SD-Karte als ext4 formatieren"
+
+#~ msgid "file system label"
+#~ msgstr "Bezeichnung des Dateisystems"
+
+#~ msgid ""
+#~ "set the FAT archive bit Horizon needs on game folders, as hekate does"
+#~ msgstr ""
+#~ "das FAT-Archiv-Bit setzen, das Horizon an Spielordnern braucht, wie "
+#~ "hekate es tut"
+
+#~ msgid "write a root file system onto the console's Linux partition over SSH"
+#~ msgstr ""
+#~ "ein Wurzeldateisystem über SSH auf die Linux-Partition der Konsole "
+#~ "schreiben"
+
+#~ msgid "VibeOS system zip or ext4 image"
+#~ msgstr "VibeOS-System-Zip oder ext4-Abbild"
+
+#~ msgid "partition on the console (default: {default})"
+#~ msgstr "Partition auf der Konsole (Standard: {default})"
+
+#~ msgid "tar to unpack into the written root"
+#~ msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
+
+#~ msgid "directory of .deb files for the first boot"
+#~ msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
+
+#~ msgid "back up a Debian-based Linux phone over SSH into a new directory"
+#~ msgstr ""
+#~ "ein Debian-basiertes Linux-Telefon über SSH in ein neues Verzeichnis "
+#~ "sichern"
+
+#~ msgid "restore a snapshot onto a fresh install of a Linux phone over SSH"
+#~ msgstr ""
+#~ "einen Snapshot über SSH auf eine frische Installation eines Linux-"
+#~ "Telefons zurückspielen"
+
+#~ msgid ""
+#~ "rekey a restored login keyring to the new password through the running "
+#~ "daemon"
+#~ msgstr ""
+#~ "einen zurückgespielten Login-Schlüsselbund über den laufenden Daemon auf "
+#~ "das neue Passwort umschlüsseln"
+
+#~ msgid "ssh target, for example user@phone.local"
+#~ msgstr "SSH-Ziel, zum Beispiel user@phone.local"
+
+#~ msgid "lease name of the phone, for example fajita"
+#~ msgstr "Lease-Name des Telefons, zum Beispiel fajita"
+
+#~ msgid "file with the phone user's sudo password (default: $SUDO_PW_FILE)"
+#~ msgstr ""
+#~ "Datei mit dem sudo-Passwort des Telefon-Benutzers (Standard: "
+#~ "$SUDO_PW_FILE)"
+
+#~ msgid "JSON map: package name to its download source"
+#~ msgstr "JSON-Zuordnung: Paketname zu seiner Download-Quelle"
+
+#~ msgid "show the plan without touching the phone"
+#~ msgstr "den Plan zeigen, ohne das Telefon anzufassen"
+
+#~ msgid "absolute path of the snapshot directory"
+#~ msgstr "absoluter Pfad des Snapshot-Verzeichnisses"
+
+#~ msgid "file with the old login password"
+#~ msgstr "Datei mit dem alten Login-Passwort"
+
+#~ msgid "file with the new password (default: the sudo password file)"
+#~ msgstr "Datei mit dem neuen Passwort (Standard: die sudo-Passwortdatei)"
+
+#~ msgid "skip the MANIFEST.sha256 check"
+#~ msgstr "die Prüfung gegen MANIFEST.sha256 überspringen"
+
+#~ msgid "create the host key for Sphaira's bench channel if it is missing"
+#~ msgstr "den Host-Schlüssel für Sphairas Bench-Kanal anlegen, falls er fehlt"
+
+#~ msgid "replace an existing key"
+#~ msgstr "einen vorhandenen Schlüssel ersetzen"
+
+#~ msgid "list Apple devices on USB and their DFU state"
+#~ msgstr "Apple-Geräte am USB und ihren DFU-Zustand auflisten"
+
+#~ msgid "show the button steps and wait until an Apple device is in DFU mode"
+#~ msgstr ""
+#~ "die Tastenschritte zeigen und warten, bis ein Apple-Gerät im DFU-Modus ist"
+
+#~ msgid "USB sysfs name of one device, for example 1-9"
+#~ msgstr "sysfs-Name eines Geräts am USB, zum Beispiel 1-9"
+
+#~ msgid "seconds to wait (default: 120, maximum: 3600)"
+#~ msgstr "Sekunden warten (Standard: 120, höchstens 3600)"
+
+#~ msgid "download the limera1n shellcode into the managed library"
+#~ msgstr "den limera1n-Shellcode in die verwaltete Bibliothek laden"
+
+#~ msgid "fetch only this exploit's shellcode"
+#~ msgstr "nur den Shellcode dieses Exploits laden"
+
+#~ msgid "run the limera1n bootrom exploit on an Apple device in DFU mode"
+#~ msgstr ""
+#~ "den Bootrom-Exploit limera1n auf einem Apple-Gerät im DFU-Modus ausführen"
+
+#~ msgid "USB sysfs name of one device"
+#~ msgstr "sysfs-Name eines Geräts am USB"
+
+#~ msgid "chip ID from apple-status"
+#~ msgstr "Chip-ID aus apple-status"
+
+#~ msgid "wait this long for DFU mode first"
+#~ msgstr "zuerst so lange auf den DFU-Modus warten"
+
+#~ msgid "shellcode file to use instead of the managed library"
+#~ msgstr "Shellcode-Datei statt der verwalteten Bibliothek"
+
+#~ msgid "build the payload without opening USB"
+#~ msgstr "das Payload erstellen, ohne USB zu öffnen"
+
+#~ msgid "load iBSS and openiBoot over pwned DFU or recovery mode, all in RAM"
+#~ msgstr ""
+#~ "iBSS und openiBoot über den gepwnnten DFU-Modus oder den Recovery-Modus "
+#~ "laden, nur im RAM"
+
+#~ msgid "where to continue (default: from the device's USB state)"
+#~ msgstr "wo fortgefahren wird (Standard: nach dem USB-Zustand des Geräts)"
+
+#~ msgid "raw image to jump to (default: openiBoot from the library)"
+#~ msgstr ""
+#~ "rohes Image, zu dem gesprungen wird (Standard: openiBoot aus der "
+#~ "Bibliothek)"
+
+#~ msgid "show the iPhone's mode live and report every change on USB"
+#~ msgstr "den Modus des iPhones live anzeigen und jede Änderung am USB melden"
+
+#~ msgid "stop when this is reached (default: DFU mode)"
+#~ msgstr "anhalten, sobald dies erreicht ist (Standard: DFU-Modus)"
+
+#~ msgid "seconds to watch (default: 120, maximum: 3600)"
+#~ msgstr "Sekunden beobachten (Standard: 120, höchstens 3600)"
+
+#~ msgid ""
+#~ "talk to the running openiBoot console: send files, run commands, jump"
+#~ msgstr ""
+#~ "mit der laufenden openiBoot-Konsole sprechen: Dateien senden, Befehle "
+#~ "ausführen, springen"
+
+#~ msgid "USB sysfs name of one console"
+#~ msgstr "USB-sysfs-Name einer Konsole"
+
+#~ msgid "upload a file to a RAM address (repeatable), e.g. zImage@0x10000000"
+#~ msgstr ""
+#~ "eine Datei an eine RAM-Adresse hochladen (wiederholbar), z. B. "
+#~ "zImage@0x10000000"
+
+#~ msgid "openiBoot console command to run (repeatable)"
+#~ msgstr "openiBoot-Konsolenbefehl, der ausgeführt wird (wiederholbar)"
+
+#~ msgid "jump to this address after sending"
+#~ msgstr "nach dem Senden zu dieser Adresse springen"
+
+#~ msgid "run commands in the Linux shell on the iPhone over TCP"
+#~ msgstr "Befehle in der Linux-Shell auf dem iPhone über TCP ausführen"
+
+#~ msgid "the phone's address (default: 10.0.0.2)"
+#~ msgstr "Adresse des Telefons (Standard: 10.0.0.2)"
+
+#~ msgid "shell port (default: 2323)"
+#~ msgstr "Shell-Port (Standard: 2323)"
+
+#~ msgid "command to run (repeatable)"
+#~ msgstr "Befehl, der laufen soll (wiederholbar)"
+
+#~ msgid "seconds per command (default: 10)"
+#~ msgstr "Sekunden pro Befehl (Standard: 10)"
+
+#~ msgid ""
+#~ "grab the iPhone's framebuffer over the Linux shell and save it as a PNG"
+#~ msgstr ""
+#~ "den Framebuffer des iPhones über die Linux-Shell auslesen und als PNG "
+#~ "speichern"
+
+#~ msgid "seconds per command (default: 30)"
+#~ msgstr "Sekunden pro Befehl (Standard: 30)"
+
+#~ msgid "PNG file to write (default: phone-screen.png)"
+#~ msgstr "PNG-Datei, die geschrieben wird (Standard: phone-screen.png)"
+
+#~ msgid ""
+#~ "what to read: /dev/fb0, the scanout buffer under simpledrm, or auto "
+#~ "(default: auto)"
+#~ msgstr ""
+#~ "was gelesen wird: /dev/fb0, der angezeigte Bildspeicher unter simpledrm "
+#~ "oder auto (Standard: auto)"
+
+#~ msgid "press the iPhone's buttons from the host by injecting input events"
+#~ msgstr ""
+#~ "die Tasten des iPhones vom Host aus drücken, über eingespeiste "
+#~ "Eingabeereignisse"
+
+#~ msgid "home, power, volup, voldown or ringer; pressed in order"
+#~ msgstr "home, power, volup, voldown oder ringer; der Reihe nach gedrückt"
+
+#~ msgid "milliseconds each key stays down (default: 100)"
+#~ msgstr "Millisekunden, die jede Taste gedrückt bleibt (Standard: 100)"
+
+#~ msgid "boot a new kernel from the iPhone's running Linux, without DFU"
+#~ msgstr ""
+#~ "einen neuen Kernel aus dem laufenden Linux des iPhones starten, ohne DFU"
+
+#~ msgid "host address the phone fetches the files from (default: 10.0.0.1)"
+#~ msgstr ""
+#~ "Host-Adresse, von der das Telefon die Dateien holt (Standard: 10.0.0.1)"
+
+#~ msgid "load and check the kernel, but do not jump"
+#~ msgstr "den Kernel laden und prüfen, aber nicht hineinspringen"
+
+#~ msgid "seconds to wait for the new kernel's shell (default: 180)"
+#~ msgstr ""
+#~ "Sekunden, die auf die Shell des neuen Kernels gewartet wird (Standard: "
+#~ "180)"
+
+#~ msgid "copy the bring-up tools to the phone's /tmp"
+#~ msgstr "die Bring-up-Werkzeuge nach /tmp auf dem Telefon kopieren"
+
+#~ msgid "directory with the built tools"
+#~ msgstr "Verzeichnis mit den gebauten Werkzeugen"
+
+#~ msgid "only this file (repeatable)"
+#~ msgstr "nur diese Datei (wiederholbar)"
+
+#~ msgid "send a command to the Pico button box of the phone bench"
+#~ msgstr "einen Befehl an die Pico-Tasterbox der Telefon-Werkbank senden"
+
+#~ msgid "box command, e.g. dfu, restart, press home 500 or hold power"
+#~ msgstr "Befehl der Box, z. B. dfu, restart, press home 500 oder hold power"
+
+#~ msgid "serial port (default: the Pico found under /dev/serial/by-id)"
+#~ msgstr "serielle Schnittstelle (Standard: der Pico unter /dev/serial/by-id)"
+
+#~ msgid "seconds to wait for the box's answer (default: 60)"
+#~ msgstr "Sekunden, die auf die Antwort der Box gewartet wird (Standard: 60)"
+
+#~ msgid "list the webcams and grab a frame as a PNG"
+#~ msgstr "die Webcams auflisten und ein Bild als PNG aufnehmen"
+
+#~ msgid "only list the cameras"
+#~ msgstr "nur die Kameras auflisten"
+
+#~ msgid "camera device (default: /dev/video1)"
+#~ msgstr "Kamera-Gerät (Standard: /dev/video1)"
+
+#~ msgid "frame size WIDTHxHEIGHT (default: 640x480)"
+#~ msgstr "Bildgröße BREITExHÖHE (Standard: 640x480)"
+
+#~ msgid "PNG file to write (default: camera.png)"
+#~ msgstr "PNG-Datei, die geschrieben wird (Standard: camera.png)"
+
+#~ msgid ""
+#~ "Xiaomi bootloader: status, unlock-check, unlock, login (Mi 10T Pro, "
+#~ "fastboot)"
+#~ msgstr ""
+#~ "Xiaomi-Bootloader: status, unlock-check, unlock, login (Mi 10T Pro, "
+#~ "Fastboot)"
+
+#~ msgid "fastboot serial (default: the one device answering --product)"
+#~ msgstr ""
+#~ "Fastboot-Seriennummer (Standard: das eine Gerät, das auf --product "
+#~ "antwortet)"
+
+#~ msgid ""
+#~ "keep the login's passToken in ~/.config/phone-bench/xiaomi-session.json "
+#~ "(mode 0600)"
+#~ msgstr ""
+#~ "passToken des Logins in ~/.config/phone-bench/xiaomi-session.json "
+#~ "behalten (Modus 0600)"
+
+#~ msgid "read the bootloader state over fastboot (read-only)"
+#~ msgstr "Bootloader-Zustand über Fastboot lesen (nur lesend)"
+
+#~ msgid ""
+#~ "ask Xiaomi how many hours of the waiting period are left; unlocks only on "
+#~ "the typed ERASE text"
+#~ msgstr ""
+#~ "Xiaomi fragen, wie viele Stunden der Wartezeit noch fehlen; entsperrt nur "
+#~ "nach dem eingetippten ERASE-Text"
+
+#~ msgid ""
+#~ "skip the question about this month's token (needed without a terminal)"
+#~ msgstr ""
+#~ "Rückfrage zum Token dieses Monats überspringen (ohne Terminal nötig)"
+
+#~ msgid "show the plan, touch nothing"
+#~ msgstr "den Plan zeigen, nichts anfassen"
+
+#~ msgid ""
+#~ "store the Xiaomi account and password in the login keyring (asks at a "
+#~ "terminal); --send-code/--code do the SMS or e-mail step"
+#~ msgstr ""
+#~ "Xiaomi-Konto und Passwort im Login-Schlüsselbund ablegen (fragt im "
+#~ "Terminal); --send-code/--code erledigen den SMS- oder E-Mail-Schritt"
+
+#~ msgid ""
+#~ "without a terminal: log in from the keyring and have Xiaomi send the "
+#~ "second-step code"
+#~ msgstr ""
+#~ "ohne Terminal: mit dem Schlüsselbund anmelden und Xiaomi den Code für den "
+#~ "zweiten Schritt senden lassen"
+
+#~ msgid "where the code goes (default: Xiaomi's first)"
+#~ msgstr "wohin der Code geht (Standard: Xiaomis erste Option)"
+
+#~ msgid "answer the CAPTCHA of the pending login (read by a person)"
+#~ msgstr ""
+#~ "das CAPTCHA der offenen Anmeldung beantworten (von einem Menschen gelesen)"
+
+#~ msgid "finish the pending login with the code ('-' reads it from stdin)"
+#~ msgstr ""
+#~ "die offene Anmeldung mit dem Code abschließen ('-' liest ihn von stdin)"
+
+#~ msgid ""
+#~ "bind a phone number to the saved Xiaomi session: --send-code sends an "
+#~ "SMS, --code binds"
+#~ msgstr ""
+#~ "eine Telefonnummer an die gespeicherte Xiaomi-Sitzung binden: --send-code "
+#~ "schickt eine SMS, --code bindet"
+
+#~ msgid "have Xiaomi text a code (sends an SMS)"
+#~ msgstr "Xiaomi einen Code per SMS schicken lassen (verschickt eine SMS)"
+
+#~ msgid "answer the picture check (read by a person)"
+#~ msgstr "die Bildabfrage beantworten (von einem Menschen gelesen)"
+
+#~ msgid ""
+#~ "fallback only: result of Xiaomi's slider check (the picture check with --"
+#~ "captcha is enough)"
+#~ msgstr ""
+#~ "nur als Ausweg: Ergebnis von Xiaomis Schieberegler-Prüfung (die "
+#~ "Bildprüfung mit --captcha genügt)"
+
+#~ msgid "phone-bench: %s"
+#~ msgstr "phone-bench: %s"
+
+#~ msgid "phone-bench: interrupted"
+#~ msgstr "phone-bench: unterbrochen"
+
+#~ msgid "Connect the device to USB. The screen may show anything."
+#~ msgstr "Verbinde das Gerät mit USB. Der Bildschirm darf Beliebiges zeigen."
+
+#~ msgid ""
+#~ "Hold Power and Home together until the screen is black (about 10 seconds)."
+#~ msgstr ""
+#~ "Halte Power und Home zusammen gedrückt, bis der Bildschirm schwarz ist "
+#~ "(etwa 10 Sekunden)."
+
+#~ msgid ""
+#~ "Let go of Power and keep holding Home until the host reports DFU mode (up "
+#~ "to 15 seconds)."
+#~ msgstr ""
+#~ "Lass Power los und halte Home weiter gedrückt, bis der Host den DFU-Modus "
+#~ "meldet (bis zu 15 Sekunden)."
+
+#~ msgid ""
+#~ "An Apple logo or a cable-and-computer picture means recovery mode, not "
+#~ "DFU: hold Power and Home until the screen is black and try again."
+#~ msgstr ""
+#~ "Ein Apple-Logo oder ein Bild mit Kabel und Computer bedeutet Recovery-"
+#~ "Modus, nicht DFU: Halte Power und Home gedrückt, bis der Bildschirm "
+#~ "schwarz ist, und versuche es erneut."
+
+#~ msgid "DFU wait timeout must be between 1 and {limit} seconds"
+#~ msgstr "Die DFU-Wartezeit muss zwischen 1 und {limit} Sekunden liegen"
+
+#~ msgid "multiple Apple devices are in DFU mode: %s; select one with --port"
+#~ msgstr "Mehrere Apple-Geräte sind im DFU-Modus: %s; wähle eines mit --port"
+
+#~ msgid "no Apple device in DFU mode ({id}) appeared within {timeout} seconds"
+#~ msgstr ""
+#~ "Innerhalb von {timeout} Sekunden erschien kein Apple-Gerät im DFU-Modus "
+#~ "({id})"
+
+#~ msgid ""
+#~ "no Apple device in DFU mode found; run 'phone-bench apple-dfu-enter' and "
+#~ "follow its steps"
+#~ msgstr ""
+#~ "Kein Apple-Gerät im DFU-Modus gefunden; führe 'phone-bench apple-dfu-"
+#~ "enter' aus und folge seinen Schritten"
+
+#~ msgid "unknown bootrom exploit: %s"
+#~ msgstr "Unbekannter Bootrom-Exploit: %s"
+
+#~ msgid ""
+#~ "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
+#~ "fetch' first"
+#~ msgstr ""
+#~ "Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench "
+#~ "apple-fetch' aus"
+
+#~ msgid ""
+#~ "the {exploit} shellcode at {path} does not match the pinned size and "
+#~ "SHA-256"
+#~ msgstr ""
+#~ "Der {exploit}-Shellcode unter {path} stimmt nicht mit der festgelegten "
+#~ "Größe und SHA-256 überein"
+
+#~ msgid "cannot download a shellcode from {url}: {error}"
+#~ msgstr "Ein Shellcode lässt sich nicht von {url} laden: {error}"
+
+#~ msgid "the limera1n shellcode is shorter than its constant table"
+#~ msgstr "Der limera1n-Shellcode ist kürzer als seine Konstantentabelle"
+
+#~ msgid "the limera1n shellcode does not carry the expected placeholders"
+#~ msgstr "Der limera1n-Shellcode enthält nicht die erwarteten Platzhalter"
+
+#~ msgid ""
+#~ "permission denied for {path}; install the uaccess udev rule from 'phone-"
+#~ "bench udev-rule' and replug the device"
+#~ msgstr ""
+#~ "Kein Zugriff auf {path}; installiere die uaccess-udev-Regel aus 'phone-"
+#~ "bench udev-rule' und verbinde das Gerät neu"
+
+#~ msgid "cannot open the DFU device {path}: {error}"
+#~ msgstr "Das DFU-Gerät {path} lässt sich nicht öffnen: {error}"
+
+#~ msgid ""
+#~ "another USB driver has claimed the DFU interface; unplug other Apple tools"
+#~ msgstr ""
+#~ "Ein anderer USB-Treiber hat die DFU-Schnittstelle belegt; trenne andere "
+#~ "Apple-Werkzeuge"
+
+#~ msgid "cannot claim the DFU USB interface: %s"
+#~ msgstr "Die DFU-USB-Schnittstelle lässt sich nicht belegen: %s"
+
+#~ msgid "DFU request %(type)#04x/{request} failed: {error}"
+#~ msgstr "DFU-Anfrage %(type)#04x/{request} fehlgeschlagen: {error}"
+
+#~ msgid "DFU upload returned {got} of {want} bytes"
+#~ msgstr "Der DFU-Upload lieferte {got} von {want} Bytes"
+
+#~ msgid "DFU returned no status"
+#~ msgstr "DFU hat keinen Status geliefert"
+
+#~ msgid "DFU left the download state after {count} bytes"
+#~ msgstr "DFU hat den Download-Zustand nach {count} Bytes verlassen"
+
+#~ msgid "DFU bulk transfer to endpoint %(endpoint)#x failed: {error}"
+#~ msgstr ""
+#~ "DFU-Bulk-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: {error}"
+
+#~ msgid "DFU bulk transfer sent {sent} of {want} bytes"
+#~ msgstr "DFU-Bulk-Übertragung hat {sent} von {want} Bytes gesendet"
+
+#~ msgid "iBoot commands are limited to 254 characters"
+#~ msgstr "iBoot-Befehle sind auf 254 Zeichen begrenzt"
+
+#~ msgid "cannot submit the stalled DFU request: %s"
+#~ msgstr "Die steckenbleibende DFU-Anfrage lässt sich nicht abschicken: %s"
+
+#~ msgid "the SHAtter shellcode is longer than 1024 bytes"
+#~ msgstr "Der SHAtter-Shellcode ist länger als 1024 Bytes"
+
+#~ msgid "syringe's limera1n payload"
+#~ msgstr "syringes limera1n-Payload"
+
+#~ msgid "nothing"
+#~ msgstr "nichts"
+
+#~ msgid "{error} (completed steps: {done})"
+#~ msgstr "{error} (abgeschlossene Schritte: {done})"
+
+#~ msgid ""
+#~ "the chip is compatible, but this is not SecureROM DFU mode (LLB/iBSS "
+#~ "DFU); reconnect the device in DFU mode"
+#~ msgstr ""
+#~ "Der Chip passt, aber dies ist nicht der SecureROM-DFU-Modus (LLB/iBSS-"
+#~ "DFU); verbinde das Gerät erneut im DFU-Modus"
+
+#~ msgid ""
+#~ "limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:%s"
+#~ msgstr ""
+#~ "limera1n ist für Geräte mit S5L8920, S5L8922 und S5L8930; dieser Chip ist "
+#~ "CPID:%s"
+
+#~ msgid "SHAtter is for S5L8930 devices only; this chip is CPID:%s"
+#~ msgstr "SHAtter ist nur für Geräte mit S5L8930; dieser Chip ist CPID:%s"
+
+#~ msgid "DFU did not answer the status request before the trigger"
+#~ msgstr "DFU hat die Statusanfrage vor dem Auslöser nicht beantwortet"
+
+#~ msgid ""
+#~ "the DFU request after the trigger was answered; limera1n did not take. "
+#~ "Retry, it is not reliable"
+#~ msgstr ""
+#~ "Die DFU-Anfrage nach dem Auslöser wurde beantwortet; limera1n hat nicht "
+#~ "gegriffen. Versuche es erneut, es trifft nicht immer zu"
+
+#~ msgid ""
+#~ "the device did not report pwned DFU mode; retry, the exploit is not "
+#~ "reliable ({steps})"
+#~ msgstr ""
+#~ "Das Gerät hat den gepwnnten DFU-Modus nicht gemeldet; versuche es erneut, "
+#~ "der Exploit trifft nicht immer zu ({steps})"
+
+#~ msgid "the DFU device did not settle after its reset: %s"
+#~ msgstr "Das DFU-Gerät kam nach seinem Reset nicht zur Ruhe: %s"
+
+#~ msgid ""
+#~ "the device did not come back as DFU or recovery mode after the USB reset "
+#~ "within %s seconds"
+#~ msgstr ""
+#~ "Nach dem USB-Reset kam das Gerät nicht innerhalb von %s Sekunden als DFU "
+#~ "oder im Recovery-Modus zurück"
+
+#~ msgid "the archive is too small to be a ZIP"
+#~ msgstr "Das Archiv ist zu klein für ein ZIP"
+
+#~ msgid "the archive has no plain ZIP directory at its end"
+#~ msgstr "Das Archiv hat am Ende kein gewöhnliches ZIP-Verzeichnis"
+
+#~ msgid "the ZIP entry %s has no local header"
+#~ msgstr "Der ZIP-Eintrag %s hat keinen lokalen Header"
+
+#~ msgid "the ZIP entry %s arrived incomplete"
+#~ msgstr "Der ZIP-Eintrag %s kam unvollständig an"
+
+#~ msgid "the ZIP entry {member} uses compression method {method}"
+#~ msgstr ""
+#~ "Der ZIP-Eintrag {member} verwendet das Kompressionsverfahren {method}"
+
+#~ msgid "the archive has no entry %s"
+#~ msgstr "Das Archiv enthält keinen Eintrag %s"
+
+#~ msgid "{what} does not match the pinned size and SHA-256"
+#~ msgstr "{what} stimmt nicht mit der festgelegten Größe und SHA-256 überein"
+
+#~ msgid "Apple's iBSS DFU image"
+#~ msgstr "Apples iBSS-DFU-Image"
+
+#~ msgid "syringe's %s payload"
+#~ msgstr "syringes %s-Payload"
+
+#~ msgid "cannot download {url}: {error}"
+#~ msgstr "{url} lässt sich nicht laden: {error}"
+
+#~ msgid "{what} is missing at {path}; run 'phone-bench apple-fetch' first"
+#~ msgstr ""
+#~ "{what} fehlt unter {path}; führe zuerst 'phone-bench apple-fetch' aus"
+
+#~ msgid "{what} at {path} does not match the pinned size and SHA-256"
+#~ msgstr ""
+#~ "{what} unter {path} stimmt nicht mit der festgelegten Größe und SHA-256 "
+#~ "überein"
+
+#~ msgid "unknown boot stage: %s"
+#~ msgstr "Unbekannte Boot-Stufe: %s"
+
+#~ msgid "the payload stage needs a payload file"
+#~ msgstr "Die Payload-Stufe braucht eine Payload-Datei"
+
+#~ msgid ""
+#~ "the device is in DFU mode but not pwned; run 'phone-bench apple-pwn' first"
+#~ msgstr ""
+#~ "Das Gerät ist im DFU-Modus, aber nicht gepwnnt; führe zuerst 'phone-bench "
+#~ "apple-pwn' aus"
+
+#~ msgid ""
+#~ "the device is in recovery mode, where the chain cannot continue; enter "
+#~ "DFU mode and run 'phone-bench apple-pwn' first"
+#~ msgstr ""
+#~ "Das Gerät ist im Recovery-Modus, in dem die Kette nicht weiterläuft; in "
+#~ "den DFU-Modus wechseln und zuerst 'phone-bench apple-pwn' ausführen"
+
+#~ msgid ""
+#~ "the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
+#~ "CPID:%s"
+#~ msgstr ""
+#~ "Die Boot-Kette ist für das iPhone 4 gebaut (CPID 8930); dieses Gerät "
+#~ "meldet CPID:%s"
+
+#~ msgid "{error} (completed steps: {steps})"
+#~ msgstr "{error} (abgeschlossene Schritte: {steps})"
+
+#~ msgid ""
+#~ "no Apple device in DFU or recovery mode found; run 'phone-bench apple-dfu-"
+#~ "enter' and follow its steps"
+#~ msgstr ""
+#~ "Kein Apple-Gerät im DFU- oder Recovery-Modus gefunden; führe 'phone-bench "
+#~ "apple-dfu-enter' aus und folge seinen Schritten"
+
+#~ msgid ""
+#~ "multiple Apple devices are in DFU or recovery mode: %s; select one with --"
+#~ "port"
+#~ msgstr ""
+#~ "Mehrere Apple-Geräte sind im DFU- oder Recovery-Modus: %s; wähle eines "
+#~ "mit --port"
+
+#~ msgid "No Apple device found on USB."
+#~ msgstr "Kein Apple-Gerät am USB gefunden."
+
+#~ msgid "USB {usb}  {label}"
+#~ msgstr "USB {usb}  {label}"
+
+#~ msgid "Entering DFU mode (%s):"
+#~ msgstr "DFU-Modus aufrufen (%s):"
+
+#~ msgid "  {number}. {step}"
+#~ msgstr "  {number}. {step}"
+
+#~ msgid "USB: %s"
+#~ msgstr "USB: %s"
+
+#~ msgid ""
+#~ "DFU mode reached, but not SecureROM DFU (next step: %s); reconnect the "
+#~ "device in DFU mode"
+#~ msgstr ""
+#~ "DFU-Modus erreicht, aber nicht der SecureROM-DFU-Modus (nächster Schritt: "
+#~ "%s); verbinde das Gerät erneut im DFU-Modus"
+
+#~ msgid "DFU mode reached: USB {usb}, {next}"
+#~ msgstr "DFU-Modus erreicht: USB {usb}, {next}"
+
+#~ msgid "{model}, iOS {version}: iOS is running, not DFU mode"
+#~ msgstr "{model}, iOS {version}: iOS läuft, nicht der DFU-Modus"
+
+#~ msgid "Apple device"
+#~ msgstr "Apple-Gerät"
+
+#~ msgid ""
+#~ "recovery mode: the cable picture or Apple logo, not DFU mode; hold Power "
+#~ "and Home again"
+#~ msgstr ""
+#~ "Recovery-Modus: das Kabel-Bild oder das Apple-Logo, nicht der DFU-Modus; "
+#~ "Power und Home erneut drücken"
+
+#~ msgid ""
+#~ "DFU mode, pwned ({pwned}), SecureROM {boot}: ready for the boot chain"
+#~ msgstr ""
+#~ "DFU-Modus, gepwnnt ({pwned}), SecureROM {boot}: bereit für die Boot-Kette"
+
+#~ msgid "DFU mode, SecureROM {boot}, not pwned: ready for the bootrom exploit"
+#~ msgstr ""
+#~ "DFU-Modus, SecureROM {boot}, nicht gepwnnt: bereit für den Bootrom-Exploit"
+
+#~ msgid ""
+#~ "DFU mode without a SecureROM version (LLB/iBSS DFU): enter DFU mode again"
+#~ msgstr ""
+#~ "DFU-Modus ohne SecureROM-Version (LLB/iBSS-DFU): DFU-Modus erneut aufrufen"
+
+#~ msgid "unknown watch target: %s"
+#~ msgstr "Unbekanntes Beobachtungsziel: %s"
+
+#~ msgid "watch timeout must be between 1 and {limit} seconds"
+#~ msgstr "Die Beobachtungszeit muss zwischen 1 und {limit} Sekunden liegen"
+
+#~ msgid "{time}  no Apple device on USB"
+#~ msgstr "{time}  kein Apple-Gerät am USB"
+
+#~ msgid "{time}  USB {usb}  {label}"
+#~ msgstr "{time}  USB {usb}  {label}"
+
+#~ msgid "Reached: {until} after {elapsed} seconds"
+#~ msgstr "Erreicht: {until} nach {elapsed} Sekunden"
+
+#~ msgid "Not reached within {timeout} seconds: {until}"
+#~ msgstr "Innerhalb von {timeout} Sekunden nicht erreicht: {until}"
+
+#~ msgid "{exploit} shellcode {action} at {path}"
+#~ msgstr "{exploit}-Shellcode {action} unter {path}"
+
+#~ msgid "{name} {action} at {path}"
+#~ msgstr "{name} {action} unter {path}"
+
+#~ msgid ""
+#~ "Stages completed on USB {usb}: {steps}; the device is now in {state} mode."
+#~ msgstr ""
+#~ "Stufen an USB {usb} abgeschlossen: {steps}; das Gerät ist jetzt im Modus "
+#~ "{state}."
+
+#~ msgid "The device is already in pwned DFU mode (%s)."
+#~ msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus (%s)."
+
+#~ msgid ""
+#~ "{exploit} payload for iBoot {bootrom}: {payload_bytes} bytes, SHA-256 "
+#~ "{payload_sha256}"
+#~ msgstr ""
+#~ "{exploit}-Payload für iBoot {bootrom}: {payload_bytes} Bytes, SHA-256 "
+#~ "{payload_sha256}"
+
+#~ msgid "The device is now in pwned DFU mode ({exploit}, {pwned})."
+#~ msgstr "Das Gerät ist jetzt im gepwnnten DFU-Modus ({exploit}, {pwned})."
+
+#~ msgid "cannot open the openiBoot device {path}: {error}"
+#~ msgstr "openiBoot-Gerät {path} lässt sich nicht öffnen: {error}"
+
+#~ msgid ""
+#~ "another USB driver has claimed the openiBoot console; close other OiBC "
+#~ "tools"
+#~ msgstr ""
+#~ "Ein anderer USB-Treiber hat die openiBoot-Konsole beansprucht; andere "
+#~ "OiBC-Werkzeuge schließen"
+
+#~ msgid "cannot claim the openiBoot USB interface: %s"
+#~ msgstr "die openiBoot-USB-Schnittstelle lässt sich nicht beanspruchen: %s"
+
+#~ msgid "openiBoot USB transfer on endpoint %(endpoint)#x failed: {error}"
+#~ msgstr ""
+#~ "openiBoot-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: "
+#~ "{error}"
+
+#~ msgid ""
+#~ "expected exactly one openiBoot console (0525:1280), found {count}; use --"
+#~ "port"
+#~ msgstr ""
+#~ "Genau eine openiBoot-Konsole (0525:1280) erwartet, gefunden {count}; --"
+#~ "port verwenden"
+
+#~ msgid "--send takes FILE@ADDRESS, e.g. zImage@0x10000000"
+#~ msgstr "--send erwartet FILE@ADRESSE, z. B. zImage@0x10000000"
+
+#~ msgid "Jumped to %(jumped)#x."
+#~ msgstr "Zu %(jumped)#x gesprungen."
+
+#~ msgid "Sent {bytes} bytes to %(address)#x from {path}."
+#~ msgstr "{bytes} Bytes an %(address)#x aus {path} gesendet."
+
+#~ msgid "the shell output exceeded {bytes} bytes"
+#~ msgstr "die Shell-Ausgabe war größer als {bytes} Bytes"
+
+#~ msgid "cannot reach the Linux shell at {host}:{port}: {error}"
+#~ msgstr "Die Linux-Shell unter {host}:{port} ist nicht erreichbar: {error}"
+
+#~ msgid "give at least one --cmd to run in the shell"
+#~ msgstr "gib mindestens ein --cmd an, das in der Shell laufen soll"
+
+#~ msgid "unknown screenshot source: {source}"
+#~ msgstr "unbekannte Quelle für das Bildschirmfoto: {source}"
+
+#~ msgid "cannot read the framebuffer geometry from {path}: {output}"
+#~ msgstr "die Framebuffer-Geometrie aus {path} ist nicht lesbar: {output}"
+
+#~ msgid "the framebuffer has {bpp} bits per pixel; only 32 is supported"
+#~ msgstr "der Framebuffer hat {bpp} Bit pro Pixel; nur 32 wird unterstützt"
+
+#~ msgid ""
+#~ "no scanout buffer to read: needs a simpledrm or simple-framebuffer region "
+#~ "in /proc/iomem and an i2c-probe with the dump command on the phone"
+#~ msgstr ""
+#~ "kein angezeigter Bildspeicher lesbar: nötig sind ein simpledrm- oder "
+#~ "simple-framebuffer-Bereich in /proc/iomem und ein i2c-probe mit dem "
+#~ "Befehl dump auf dem Telefon"
+
+#~ msgid "the framebuffer capture could not be decoded: {error}"
+#~ msgstr "die Framebuffer-Aufnahme konnte nicht dekodiert werden: {error}"
+
+#~ msgid "the framebuffer capture is short: {got} of {want} bytes"
+#~ msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
+
+#~ msgid "Wrote {width}x{height} from {host} to {path} ({bytes} bytes)."
+#~ msgstr ""
+#~ "{width}x{height} von {host} nach {path} geschrieben ({bytes} Bytes)."
+
+#~ msgid "unknown key {key}; known: {known}"
+#~ msgstr "unbekannte Taste {key}; bekannt: {known}"
+
+#~ msgid "no {device} input device on the phone: {output}"
+#~ msgstr "kein Eingabegerät {device} auf dem Telefon: {output}"
+
+#~ msgid "Pressed {keys} on {device}."
+#~ msgstr "{keys} auf {device} gedrückt."
+
+#~ msgid "cannot serve the kernel on {address}: {error}"
+#~ msgstr "der Kernel kann nicht auf {address} bereitgestellt werden: {error}"
+
+#~ msgid "{path} is not a device tree blob"
+#~ msgstr "{path} ist kein Device-Tree-Blob"
+
+#~ msgid ""
+#~ "the running kernel cannot kexec (no CONFIG_KEXEC or no {loader}); boot a "
+#~ "kexec-capable kernel once over DFU"
+#~ msgstr ""
+#~ "der laufende Kernel kann kein kexec (kein CONFIG_KEXEC oder kein "
+#~ "{loader}); einmal einen kexec-fähigen Kernel über DFU starten"
+
+#~ msgid "the {name} on the phone does not match (sha256 {got}, want {want})"
+#~ msgstr ""
+#~ "{name} auf dem Telefon stimmt nicht überein (sha256 {got}, erwartet "
+#~ "{want})"
+
+#~ msgid "kexec_load failed on the phone: {output}"
+#~ msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
+
+#~ msgid "no new boot within {seconds} s; the phone may need DFU"
+#~ msgstr ""
+#~ "kein neuer Start innerhalb von {seconds} s; das Telefon braucht womöglich "
+#~ "DFU"
+
+#~ msgid "Booted {new_version} after {seconds} s (was {old_version})."
+#~ msgstr "{new_version} nach {seconds} s gestartet (vorher {old_version})."
+
+#~ msgid "Loaded the kernel; it boots on the next kexec reboot."
+#~ msgstr "Kernel geladen; er startet beim nächsten kexec-Neustart."
+
+#~ msgid "cannot open the button box at {port}: {error}"
+#~ msgstr "die Tasterbox unter {port} kann nicht geöffnet werden: {error}"
+
+#~ msgid "the button box did not answer within {seconds} s"
+#~ msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#~ msgid "the button box closed the connection"
+#~ msgstr "die Tasterbox hat die Verbindung geschlossen"
+
+#~ msgid "not found in {dir}: {names}"
+#~ msgstr "nicht in {dir} gefunden: {names}"
+
+#~ msgid "no bring-up tools found in {dir}"
+#~ msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
+
+#~ msgid "Copied to the phone: {files}"
+#~ msgstr "Auf das Telefon kopiert: {files}"
+
+#~ msgid "the camera request 0x%(request)x failed: {error}"
+#~ msgstr "die Kamera-Anfrage 0x%(request)x ist fehlgeschlagen: {error}"
+
+#~ msgid "the size must look like 640x480: %s"
+#~ msgstr "die Größe muss wie 640x480 aussehen: %s"
+
+#~ msgid "cannot open the camera {device}: {error}"
+#~ msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+
+#~ msgid "{device} is not a video capture device"
+#~ msgstr "{device} ist kein Videoaufnahme-Gerät"
+
+#~ msgid "the camera gave the pixel format {fourcc}; YUYV or RGB24 is needed"
+#~ msgstr ""
+#~ "die Kamera lieferte das Pixelformat {fourcc}; nötig ist YUYV oder RGB24"
+
+#~ msgid "the camera handed out no buffers"
+#~ msgstr "die Kamera hat keine Puffer bereitgestellt"
+
+#~ msgid "{width}x{height} from {device} written to {path} ({bytes} bytes)."
+#~ msgstr ""
+#~ "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
+
+#~ msgid "fastboot is not installed"
+#~ msgstr "fastboot ist nicht installiert"
+
+#~ msgid "no fastboot device; boot the phone with Power + Volume down"
+#~ msgstr "kein Fastboot-Gerät; Telefon mit Power + Leiser starten"
+
+#~ msgid "{serial} answers product {got}, not {want}"
+#~ msgstr "{serial} antwortet mit Produkt {got}, nicht {want}"
+
+#~ msgid "expected one fastboot device with product {want}, found {n}"
+#~ msgstr "erwartet ein Fastboot-Gerät mit Produkt {want}, gefunden: {n}"
+
+#~ msgid "the bootloader gave no device token"
+#~ msgstr "der Bootloader gab kein Geräte-Token"
+
+#~ msgid "secret-tool is not installed (libsecret)"
+#~ msgstr "secret-tool ist nicht installiert (libsecret)"
+
+#~ msgid "secret-tool could not store the Xiaomi {kind}: {why}"
+#~ msgstr "secret-tool konnte Xiaomi-{kind} nicht speichern: {why}"
+
+#~ msgid "Xiaomi account (ID, e-mail or phone): "
+#~ msgstr "Xiaomi-Konto (ID, E-Mail oder Telefon): "
+
+#~ msgid "Password: "
+#~ msgstr "Passwort: "
+
+#~ msgid ""
+#~ "no Xiaomi credentials: run `phone-bench xiaomi login` once, set {u} and "
+#~ "{p}, or run at a terminal"
+#~ msgstr ""
+#~ "keine Xiaomi-Zugangsdaten: einmal `phone-bench xiaomi login` ausführen, "
+#~ "{u} und {p} setzen oder im Terminal starten"
+
+#~ msgid ""
+#~ "Xiaomi account asks for a second step (SMS or e-mail code). Without a "
+#~ "terminal: `phone-bench xiaomi login --send-code`, then `phone-bench "
+#~ "xiaomi login --code CODE` (MCP: xiaomi_login_send_code, "
+#~ "xiaomi_login_verify)"
+#~ msgstr ""
+#~ "Das Xiaomi-Konto verlangt einen zweiten Schritt (SMS- oder E-Mail-Code). "
+#~ "Ohne Terminal: `phone-bench xiaomi login --send-code`, dann `phone-bench "
+#~ "xiaomi login --code CODE` (MCP: xiaomi_login_send_code, "
+#~ "xiaomi_login_verify)"
+
+#~ msgid "Xiaomi does not offer {want} for this login, only {have}"
+#~ msgstr "Xiaomi bietet für diese Anmeldung kein {want} an, nur {have}"
+
+#~ msgid "SMS"
+#~ msgstr "SMS"
+
+#~ msgid "e-mail"
+#~ msgstr "E-Mail"
+
+#~ msgid "target not shown"
+#~ msgstr "Ziel nicht angezeigt"
+
+#~ msgid "Xiaomi wants a second step. Where should the code go?"
+#~ msgstr "Xiaomi verlangt einen zweiten Schritt. Wohin soll der Code gehen?"
+
+#~ msgid "Choice [1]: "
+#~ msgstr "Auswahl [1]: "
+
+#~ msgid "no such choice"
+#~ msgstr "keine solche Auswahl"
+
+#~ msgid "CAPTCHA text (empty aborts): "
+#~ msgstr "CAPTCHA-Text (leer bricht ab): "
+
+#~ msgid "aborted at the CAPTCHA"
+#~ msgstr "beim CAPTCHA abgebrochen"
+
+#~ msgid "the CAPTCHA was not accepted three times"
+#~ msgstr "das CAPTCHA wurde dreimal nicht angenommen"
+
+#~ msgid "Code: "
+#~ msgstr "Code: "
+
+#~ msgid "Xiaomi asks for a CAPTCHA. Image: {path} (URL {url})"
+#~ msgstr "Xiaomi verlangt ein CAPTCHA. Bild: {path} (URL {url})"
+
+#~ msgid "not downloaded"
+#~ msgstr "nicht heruntergeladen"
+
+#~ msgid ""
+#~ "no Xiaomi credentials: run `phone-bench xiaomi login` once at a terminal, "
+#~ "or set {u} and {p}"
+#~ msgstr ""
+#~ "keine Xiaomi-Zugangsdaten: einmal `phone-bench xiaomi login` im Terminal "
+#~ "ausführen oder {u} und {p} setzen"
+
+#~ msgid "Xiaomi asked for no second step"
+#~ msgstr "Xiaomi hat keinen zweiten Schritt verlangt"
+
+#~ msgid ""
+#~ "a person reads the image and runs `phone-bench xiaomi login --send-code --"
+#~ "captcha TEXT` within ten minutes; phone-bench never guesses it"
+#~ msgstr ""
+#~ "ein Mensch liest das Bild und führt binnen zehn Minuten `phone-bench "
+#~ "xiaomi login --send-code --captcha TEXT` aus; phone-bench rät es nie"
+
+#~ msgid "`phone-bench xiaomi login --code CODE` (MCP: xiaomi_login_verify)"
+#~ msgstr "`phone-bench xiaomi login --code CODE` (MCP: xiaomi_login_verify)"
+
+#~ msgid "the account's region is unknown; pass --zone (%s)"
+#~ msgstr "die Region des Kontos ist unbekannt; --zone angeben (%s)"
+
+#~ msgid ""
+#~ "this account already received an unlock token this month; wait for the 1st"
+#~ msgstr ""
+#~ "dieses Konto hat diesen Monat schon ein Entsperr-Token erhalten; bis zum "
+#~ "1. warten"
+
+#~ msgid ""
+#~ "the account is not bound: Developer options > Mi Unlock status > add "
+#~ "account"
+#~ msgstr ""
+#~ "das Konto ist nicht verknüpft: Entwickleroptionen > Mi-Entsperrstatus > "
+#~ "Konto hinzufügen"
+
+#~ msgid "Xiaomi does not let this account unlock; another account is needed"
+#~ msgstr ""
+#~ "Xiaomi lässt dieses Konto nicht entsperren; ein anderes Konto ist nötig"
+
+#~ msgid ""
+#~ "the server wants a newer client version (CLIENT_VERSION in "
+#~ "xiaomi_account.py)"
+#~ msgstr ""
+#~ "der Server verlangt eine neuere Client-Version (CLIENT_VERSION in "
+#~ "xiaomi_account.py)"
+
+#~ msgid "wrong unlock server for this account; pass --zone"
+#~ msgstr "falscher Entsperr-Server für dieses Konto; --zone angeben"
+
+#~ msgid "the server said yes but sent no unlock token"
+#~ msgstr "der Server sagte ja, schickte aber kein Entsperr-Token"
+
+#~ msgid ""
+#~ "the phone erased its data; reboot it from fastboot by hand when ready"
+#~ msgstr ""
+#~ "das Telefon hat seine Daten gelöscht; bei Bedarf von Hand aus Fastboot "
+#~ "neu starten"
+
+#~ msgid ""
+#~ "unlock-check needs accept_token_burn: if the waiting period is over, the "
+#~ "server's answer is this month's unlock token and the check discards it"
+#~ msgstr ""
+#~ "unlock-check braucht accept_token_burn: Ist die Wartezeit vorbei, ist die "
+#~ "Antwort des Servers das Entsperr-Token dieses Monats, und die Prüfung "
+#~ "verwirft es"
+
+#~ msgid "the bootloader is already unlocked"
+#~ msgstr "der Bootloader ist schon entsperrt"
+
+#~ msgid ""
+#~ "the waiting period is over; the token this call received was discarded "
+#~ "unused. Run `xiaomi unlock` now, in this boot of the phone."
+#~ msgstr ""
+#~ "Die Wartezeit ist vorbei; das Token dieses Aufrufs wurde ungenutzt "
+#~ "verworfen. Jetzt `xiaomi unlock` ausführen, in diesem Start des Telefons."
+
+#~ msgid ""
+#~ "not confirmed: unlocking erases ALL data on the phone; the confirmation "
+#~ "is the exact text '%s'"
+#~ msgstr ""
+#~ "nicht bestätigt: das Entsperren löscht ALLE Daten auf dem Telefon; die "
+#~ "Bestätigung ist exakt der Text '%s'"
+
+#~ msgid "fastboot {step} failed: {why}"
+#~ msgstr "fastboot {step} ist fehlgeschlagen: {why}"
+
+#~ msgid "yes"
+#~ msgstr "ja"
+
+#~ msgid "no"
+#~ msgstr "nein"
+
+#~ msgid "{product} ({serial}): bootloader unlocked: {u}, secure: {s}"
+#~ msgstr "{product} ({serial}): Bootloader entsperrt: {u}, secure: {s}"
+
+#~ msgid "unlock-check needs --yes when there is no terminal"
+#~ msgstr "unlock-check braucht --yes, wenn es kein Terminal gibt"
+
+#~ msgid ""
+#~ "If the waiting period is already over, the server's answer is this "
+#~ "month's unlock token; you are then asked whether to unlock at once, "
+#~ "otherwise it is discarded and the real unlock can fail until next month."
+#~ msgstr ""
+#~ "Ist die Wartezeit schon vorbei, ist die Antwort des Servers das Entsperr-"
+#~ "Token dieses Monats; dann kommt die Frage, ob sofort entsperrt werden "
+#~ "soll, sonst wird es verworfen und das echte Entsperren kann bis nächsten "
+#~ "Monat scheitern."
+
+#~ msgid "Ask the server anyway? [y/N] "
+#~ msgstr "Server trotzdem fragen? [j/N] "
+
+#~ msgid "{product}: {h} hours of the waiting period left"
+#~ msgstr "{product}: noch {h} Stunden Wartezeit"
+
+#~ msgid "{product} is unlocked. {next}"
+#~ msgstr "{product} ist entsperrt. {next}"
+
+#~ msgid "{product}: waiting period over. {note}"
+#~ msgstr "{product}: Wartezeit vorbei. {note}"
+
+#~ msgid ""
+#~ "The waiting period is over and the server sent this month's unlock "
+#~ "token.\n"
+#~ "Type exactly '{phrase}' to unlock {product} ({serial}) now; this ERASES "
+#~ "ALL DATA on it.\n"
+#~ "Anything else discards the token."
+#~ msgstr ""
+#~ "Die Wartezeit ist vorbei, und der Server hat das Entsperr-Token dieses "
+#~ "Monats geschickt.\n"
+#~ "Genau '{phrase}' eingeben, um {product} ({serial}) jetzt zu entsperren; "
+#~ "das LÖSCHT ALLE DATEN darauf.\n"
+#~ "Alles andere verwirft das Token."
+
+#~ msgid "{product}: the server refused (code {code}): {d}"
+#~ msgstr "{product}: der Server lehnt ab (Code {code}): {d}"
+
+#~ msgid "unlock must be confirmed at a terminal"
+#~ msgstr "unlock muss an einem Terminal bestätigt werden"
+
+#~ msgid ""
+#~ "unlock erases ALL data on the phone; repeat the command with --erase-all-"
+#~ "data"
+#~ msgstr ""
+#~ "unlock löscht ALLE Daten auf dem Telefon; den Befehl mit --erase-all-data "
+#~ "wiederholen"
+
+#~ msgid ""
+#~ "This unlocks the bootloader of {product} ({serial}) and ERASES ALL DATA "
+#~ "on it.\n"
+#~ "Type exactly '{phrase}' to go on, anything else aborts."
+#~ msgstr ""
+#~ "Das entsperrt den Bootloader von {product} ({serial}) und LÖSCHT ALLE "
+#~ "DATEN darauf.\n"
+#~ "'{phrase}' genau so eintippen, um fortzufahren; alles andere bricht ab."
+
+#~ msgid "dry run for {product} ({serial}): {steps}; erases user data"
+#~ msgstr "Probelauf für {product} ({serial}): {steps}; löscht Nutzerdaten"
+
+#~ msgid "not unlocked: {h} hours of the waiting period left"
+#~ msgstr "nicht entsperrt: noch {h} Stunden Wartezeit"
+
+#~ msgid "xiaomi login asks for the password and needs a terminal"
+#~ msgstr "xiaomi login fragt nach dem Passwort und braucht ein Terminal"
+
+#~ msgid "account and password must not be empty"
+#~ msgstr "Konto und Passwort dürfen nicht leer sein"
+
+#~ msgid "logged in; session saved to %s (mode 0600)"
+#~ msgstr "angemeldet; Sitzung in %s gespeichert (Modus 0600)"
+
+#~ msgid ""
+#~ "Xiaomi asks for a CAPTCHA before sending the code.\n"
+#~ "  image: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+#~ msgstr ""
+#~ "Xiaomi verlangt vor dem Senden des Codes ein CAPTCHA.\n"
+#~ "  Bild: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+
+#~ msgid "code sent by {kind}; valid for about {min} minutes. Next: {next}"
+#~ msgstr "Code per {kind} gesendet; etwa {min} Minuten gültig. Weiter: {next}"
+
+#~ msgid ""
+#~ "no saved Xiaomi session; log in first (`phone-bench xiaomi login --send-"
+#~ "code`)"
+#~ msgstr ""
+#~ "keine gespeicherte Xiaomi-Sitzung; zuerst anmelden (`phone-bench xiaomi "
+#~ "login --send-code`)"
+
+#~ msgid ""
+#~ "no pending CAPTCHA for this number; run `xiaomi bind-phone --send-code --"
+#~ "phone ...` first"
+#~ msgstr ""
+#~ "keine offene CAPTCHA-Abfrage für diese Nummer; zuerst `xiaomi bind-phone "
+#~ "--send-code --phone ...` ausführen"
+
+#~ msgid ""
+#~ "the picture check (from /pass/getCode?icodeType=antispam) is enough: a "
+#~ "person reads the image and answers with `xiaomi bind-phone --send-code --"
+#~ "phone %s --captcha TEXT` within ten minutes; the answer is case-sensitive"
+#~ msgstr ""
+#~ "Die Bildprüfung (von /pass/getCode?icodeType=antispam) genügt: Ein Mensch "
+#~ "liest das Bild und antwortet binnen zehn Minuten mit `xiaomi bind-phone --"
+#~ "send-code --phone %s --captcha TEXT`; die Antwort unterscheidet Groß- und "
+#~ "Kleinschreibung"
+
+#~ msgid ""
+#~ "the picture check (from /pass/getCode?icodeType=antispam) is enough: a "
+#~ "person reads the image and answers with `xiaomi bind-phone --send-code --"
+#~ "phone %s --captcha TEXT`; the answer is case-sensitive. Only as a "
+#~ "fallback: --vtoken with the result of Xiaomi's slider check (it can only "
+#~ "come from the app's captcha SDK)"
+#~ msgstr ""
+#~ "Die Bildprüfung (von /pass/getCode?icodeType=antispam) genügt: Ein Mensch "
+#~ "liest das Bild und antwortet mit `xiaomi bind-phone --send-code --phone "
+#~ "%s --captcha TEXT`; die Antwort unterscheidet Groß- und Kleinschreibung. "
+#~ "Nur als Ausweg: --vtoken mit dem Ergebnis von Xiaomis Schieberegler-"
+#~ "Prüfung (kommt nur aus dem Captcha-SDK der App)"
+
+#~ msgid ""
+#~ "`phone-bench xiaomi bind-phone --code CODE`. Xiaomi can answer \"sent\" "
+#~ "without any SMS arriving (likely a rate limit); then wait and send again"
+#~ msgstr ""
+#~ "`phone-bench xiaomi bind-phone --code CODE`. Xiaomi kann „gesendet“ "
+#~ "melden, ohne dass eine SMS ankommt (wohl ein Limit); dann warten und "
+#~ "erneut senden"
+
+#~ msgid ""
+#~ "a person reads the image and runs `xiaomi bind-phone --code SMS --captcha "
+#~ "TEXT`"
+#~ msgstr ""
+#~ "ein Mensch liest das Bild und führt `xiaomi bind-phone --code SMS --"
+#~ "captcha TEXT` aus"
+
+#~ msgid ""
+#~ "`xiaomi bind-phone --code SMS --email-code CODE` (SMS = the code from the "
+#~ "first text)"
+#~ msgstr ""
+#~ "`xiaomi bind-phone --code SMS --email-code CODE` (SMS = der Code aus der "
+#~ "ersten Textnachricht)"
+
+#~ msgid "no phone number: pass --phone, or send a code first"
+#~ msgstr "keine Telefonnummer: --phone angeben oder zuerst einen Code senden"
+
+#~ msgid "no SMS code: pass --code"
+#~ msgstr "kein SMS-Code: --code angeben"
+
+#~ msgid ""
+#~ "no identity check is pending; run `xiaomi bind-phone --code SMS` first"
+#~ msgstr ""
+#~ "keine Identitätsprüfung offen; zuerst `xiaomi bind-phone --code SMS` "
+#~ "ausführen"
+
+#~ msgid "Xiaomi asks for the CAPTCHA again (%s)"
+#~ msgstr "Xiaomi verlangt das CAPTCHA erneut (%s)"
+
+#~ msgid "`xiaomi bind-phone --code SMS --email-code CODE`"
+#~ msgstr "`xiaomi bind-phone --code SMS --email-code CODE`"
+
+#~ msgid "Xiaomi asks for an identity check again after it was done"
+#~ msgstr ""
+#~ "Xiaomi verlangt erneut eine Identitätsprüfung, obwohl sie erledigt ist"
+
+#~ msgid ""
+#~ "Xiaomi refused the SMS code (70014): it is wrong or expired. The identity "
+#~ "check before it passed. Request a new SMS with `xiaomi bind-phone --send-"
+#~ "code --phone ...`; an old code worked about 30 minutes but not after "
+#~ "about 45"
+#~ msgstr ""
+#~ "Xiaomi hat den SMS-Code abgelehnt (70014): falsch oder abgelaufen. Die "
+#~ "Identitätsprüfung davor war erfolgreich. Neue SMS mit `xiaomi bind-phone "
+#~ "--send-code --phone ...` anfordern; ein alter Code galt etwa 30 Minuten, "
+#~ "nach etwa 45 nicht mehr"
+
+#~ msgid ""
+#~ "Xiaomi wants a check before it sends the code (result code {code}, type "
+#~ "{type}).\n"
+#~ "  image: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+#~ msgstr ""
+#~ "Xiaomi verlangt eine Prüfung, bevor es den Code sendet (Ergebniscode "
+#~ "{code}, Typ {type}).\n"
+#~ "  Bild: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+
+#~ msgid ""
+#~ "Xiaomi wants an identity check first: a code went by {kind}, valid for "
+#~ "about {min} minutes. Next: {next}"
+#~ msgstr ""
+#~ "Xiaomi verlangt zuerst eine Identitätsprüfung: ein Code ging per {kind}, "
+#~ "etwa {min} Minuten gültig. Weiter: {next}"
+
+#~ msgid ""
+#~ "Xiaomi wants an identity check first and a CAPTCHA before it sends the "
+#~ "code.\n"
+#~ "  image: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+#~ msgstr ""
+#~ "Xiaomi verlangt zuerst eine Identitätsprüfung und ein CAPTCHA, bevor es "
+#~ "den Code sendet.\n"
+#~ "  Bild: {img}\n"
+#~ "  URL: {url}\n"
+#~ "  {next}"
+
+#~ msgid "code sent to {phone}; valid for about {min} minutes. Next: {next}"
+#~ msgstr "Code an {phone} gesendet; etwa {min} Minuten gültig. Weiter: {next}"
+
+#~ msgid "xiaomi bind-phone needs --send-code or --code"
+#~ msgstr "xiaomi bind-phone braucht --send-code oder --code"
+
+#~ msgid "--send-code needs --phone +49..."
+#~ msgstr "--send-code braucht --phone +49..."
+
+#~ msgid "removed %s"
+#~ msgstr "%s entfernt"
+
+#~ msgid "no saved session"
+#~ msgstr "keine gespeicherte Sitzung"
+
+#~ msgid "removed the keyring entry"
+#~ msgstr "Schlüsselbund-Eintrag entfernt"
+
+#~ msgid "no keyring entry"
+#~ msgstr "kein Schlüsselbund-Eintrag"
+
+#~ msgid "AES key of %d bytes"
+#~ msgstr "AES-Schlüssel mit %d Bytes"
+
+#~ msgid "the server's answer did not decrypt (wrong session key?)"
+#~ msgstr ""
+#~ "die Antwort des Servers ließ sich nicht entschlüsseln (falscher "
+#~ "Sitzungsschlüssel?)"
+
+#~ msgid "the server's answer is not block aligned"
+#~ msgstr "die Antwort des Servers ist nicht blockweise ausgerichtet"
+
+#~ msgid "the unlock server's answer could not be read"
+#~ msgstr "die Antwort des Unlock-Servers ließ sich nicht lesen"
+
+#~ msgid "the unlock server's answer has no result code"
+#~ msgstr "die Antwort des Unlock-Servers hat keinen Ergebniscode"
+
+#~ msgid "HTTP {status} from {host}"
+#~ msgstr "HTTP {status} von {host}"
+
+#~ msgid "no connection to {host}: {why}"
+#~ msgstr "keine Verbindung zu {host}: {why}"
+
+#~ msgid "unexpected answer from account.xiaomi.com"
+#~ msgstr "unerwartete Antwort von account.xiaomi.com"
+
+#~ msgid "Xiaomi account: wrong account name or password"
+#~ msgstr "Xiaomi-Konto: falscher Kontoname oder falsches Passwort"
+
+#~ msgid ""
+#~ "Xiaomi account asks for a CAPTCHA at the password step (%s); log in once "
+#~ "in a browser from this network, then retry"
+#~ msgstr ""
+#~ "Das Xiaomi-Konto verlangt beim Passwort ein CAPTCHA (%s); einmal im "
+#~ "Browser aus diesem Netz anmelden, dann erneut versuchen"
+
+#~ msgid "no image URL"
+#~ msgstr "keine Bild-URL"
+
+#~ msgid "login gave no {missing} cookie (result code {code})"
+#~ msgstr "der Login lieferte kein {missing}-Cookie (Ergebniscode {code})"
+
+#~ msgid "Xiaomi account asks for a second step (SMS or e-mail code)"
+#~ msgstr ""
+#~ "Das Xiaomi-Konto verlangt einen zweiten Schritt (SMS- oder E-Mail-Code)"
+
+#~ msgid "Xiaomi asks for a CAPTCHA before it sends the code"
+#~ msgstr "Xiaomi verlangt ein CAPTCHA, bevor es den Code sendet"
+
+#~ msgid "the second step points to %s, not account.xiaomi.com"
+#~ msgstr "der zweite Schritt zeigt auf %s, nicht auf account.xiaomi.com"
+
+#~ msgid "Xiaomi offers no SMS or e-mail code for this login (options %s)"
+#~ msgstr ""
+#~ "Xiaomi bietet für diese Anmeldung keinen SMS- oder E-Mail-Code an "
+#~ "(Optionen %s)"
+
+#~ msgid "unknown channel %s (sms or email)"
+#~ msgstr "unbekannter Kanal %s (sms oder email)"
+
+#~ msgid "Xiaomi sent too many codes to this account; wait and try later"
+#~ msgstr ""
+#~ "Xiaomi hat zu viele Codes an dieses Konto gesendet; warten und später "
+#~ "erneut versuchen"
+
+#~ msgid "Xiaomi did not send the code (result code {code}): {d}"
+#~ msgstr "Xiaomi hat den Code nicht gesendet (Ergebniscode {code}): {d}"
+
+#~ msgid "that does not look like a Xiaomi code (4 to 12 letters or digits)"
+#~ msgstr ""
+#~ "das sieht nicht nach einem Xiaomi-Code aus (4 bis 12 Buchstaben oder "
+#~ "Ziffern)"
+
+#~ msgid "no code was requested in this login; send one first"
+#~ msgstr ""
+#~ "in dieser Anmeldung wurde kein Code angefordert; zuerst einen senden "
+#~ "lassen"
+
+#~ msgid "Xiaomi did not accept the code; check it or request a new one"
+#~ msgstr ""
+#~ "Xiaomi hat den Code nicht angenommen; prüfen oder einen neuen anfordern"
+
+#~ msgid "Xiaomi did not accept the code (result code %s)"
+#~ msgstr "Xiaomi hat den Code nicht angenommen (Ergebniscode %s)"
+
+#~ msgid "the identity check gave no service token (authST)"
+#~ msgstr "die Identitätsprüfung lieferte kein Service-Token (authST)"
+
+#~ msgid "the saved Xiaomi session has expired; log in again"
+#~ msgstr "die gespeicherte Xiaomi-Sitzung ist abgelaufen; neu anmelden"
+
+#~ msgid "%s is not valid JSON"
+#~ msgstr "%s ist kein gültiges JSON"
+
+#~ msgid "%s lacks userId, passToken or deviceId"
+#~ msgstr "%s enthält nicht userId, passToken und deviceId"
+
+#~ msgid "%s is readable by others; delete it"
+#~ msgstr "%s ist für andere lesbar; bitte löschen"
+
+#~ msgid ""
+#~ "no pending Xiaomi login; run `phone-bench xiaomi login --send-code` first"
+#~ msgstr ""
+#~ "keine offene Xiaomi-Anmeldung; zuerst `phone-bench xiaomi login --send-"
+#~ "code` ausführen"
+
+#~ msgid ""
+#~ "the pending Xiaomi login was unreadable and is deleted; send a new code"
+#~ msgstr ""
+#~ "die offene Xiaomi-Anmeldung war unlesbar und ist gelöscht; einen neuen "
+#~ "Code senden lassen"
+
+#~ msgid "the pending Xiaomi login has expired; send a new code"
+#~ msgstr ""
+#~ "die offene Xiaomi-Anmeldung ist abgelaufen; einen neuen Code senden lassen"
+
+#~ msgid "unknown data centre zone %s"
+#~ msgstr "unbekannte Rechenzentrums-Zone %s"
+
+#~ msgid "empty answer from the unlock server"
+#~ msgstr "leere Antwort vom Unlock-Server"
+
+#~ msgid "nonce refused (code %s)"
+#~ msgstr "Nonce abgelehnt (Code %s)"
+
+#~ msgid "Xiaomi refused (result code {code}): {d}"
+#~ msgstr "Xiaomi hat abgelehnt (Ergebniscode {code}): {d}"
+
+#~ msgid "the phone number must be international, like +491701234567"
+#~ msgstr "die Telefonnummer muss international sein, etwa +491701234567"
+
+#~ msgid "the account server's answer could not be read"
+#~ msgstr "die Antwort des Kontoservers ließ sich nicht lesen"
+
+#~ msgid "the account gave no service token for %s"
+#~ msgstr "das Konto gab kein Service-Token für %s aus"
+
+#~ msgid "too many codes sent; wait and try later"
+#~ msgstr "zu viele Codes gesendet; warten und später erneut versuchen"
+
+#~ msgid ""
+#~ "a person reads the image and runs `xiaomi bind-phone --send-code --phone "
+#~ "%s --captcha TEXT` within ten minutes"
+#~ msgstr ""
+#~ "ein Mensch liest das Bild und führt binnen zehn Minuten `xiaomi bind-"
+#~ "phone --send-code --phone %s --captcha TEXT` aus"
+
+#~ msgid ""
+#~ "this is Xiaomi's slider check; its result (vToken) can only come from the "
+#~ "app's captcha SDK. Pass it with --vtoken"
+#~ msgstr ""
+#~ "das ist die Schieberegler-Prüfung von Xiaomi; ihr Ergebnis (vToken) kommt "
+#~ "nur aus dem Captcha-SDK der App. Mit --vtoken übergeben"
+
+#~ msgid "`phone-bench xiaomi bind-phone --code CODE`"
+#~ msgstr "`phone-bench xiaomi bind-phone --code CODE`"
+
+#~ msgid ""
+#~ "store the Xiaomi account and password in the login keyring (asks at a "
+#~ "terminal)"
+#~ msgstr ""
+#~ "Xiaomi-Konto und Passwort im Anmeldeschlüsselbund speichern (fragt im "
+#~ "Terminal)"
+
+#~ msgid ""
+#~ "Xiaomi account asks for a CAPTCHA, which phone-bench cannot show; see the "
+#~ "session file in docs/workstation/xiaomi-bootloader-unlock.md"
+#~ msgstr ""
+#~ "Das Xiaomi-Konto verlangt ein CAPTCHA, das phone-bench nicht anzeigen "
+#~ "kann; siehe die Sitzungsdatei in docs/workstation/xiaomi-bootloader-"
+#~ "unlock.md"
+
+#~ msgid ""
+#~ "Xiaomi account asks for a second step (SMS or e-mail code), which phone-"
+#~ "bench does not do; see the session file in docs/workstation/xiaomi-"
+#~ "bootloader-unlock.md"
+#~ msgstr ""
+#~ "Das Xiaomi-Konto verlangt einen zweiten Schritt (SMS- oder E-Mail-Code), "
+#~ "den phone-bench nicht kann; siehe die Sitzungsdatei in docs/workstation/"
+#~ "xiaomi-bootloader-unlock.md"
+
+#~ msgid ""
+#~ "Xiaomi bootloader: status, unlock-check, unlock (Mi 10T Pro, fastboot)"
+#~ msgstr ""
+#~ "Xiaomi-Bootloader: status, unlock-check, unlock (Mi 10T Pro, Fastboot)"
+
+#~ msgid "delete the saved Xiaomi session file"
+#~ msgstr "die gespeicherte Xiaomi-Sitzungsdatei löschen"
+
+#~ msgid "no Xiaomi credentials: set {u} and {p}, or run at a terminal"
+#~ msgstr ""
+#~ "keine Xiaomi-Zugangsdaten: {u} und {p} setzen oder an einem Terminal "
+#~ "starten"

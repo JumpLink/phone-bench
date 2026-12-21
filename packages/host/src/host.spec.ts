@@ -57,7 +57,11 @@ export default async () => {
             const archive = buildZip({ 'other.txt': 'x' });
             let refused = false;
             try {
-                await zipMember(async (start, end) => archive.slice(start, end + 1), archive.length, 'missing.txt');
+                await zipMember(
+                    async (start, end) => archive.slice(start, end + 1),
+                    archive.length,
+                    'missing.txt',
+                );
             } catch (error) {
                 refused = error instanceof ArchiveError;
             }
@@ -299,38 +303,28 @@ export default async () => {
             'CPID:8930 CPRV:20 CPFM:03 SCEP:03 BDID:00 ECID:00A2F90E40D2E2CE IBFL:3C SRTG:[iBoot-574.4]';
 
         await it('finds the DFU device with a given ECID', async () => {
-            const usb = mockUsb([
-                { vendorId: 0x05ac, productId: 0x1227, serialNumber: dfuSerial },
-            ]);
+            const usb = mockUsb([{ vendorId: 0x05ac, productId: 0x1227, serialNumber: dfuSerial }]);
             const found = await findAppleDevice(usb, '00a2f90e40d2e2ce');
             expect(found?.serialNumber).toEqual(dfuSerial);
         });
 
         await it('does not take a device with a different ECID', async () => {
-            const usb = mockUsb([
-                { vendorId: 0x05ac, productId: 0x1227, serialNumber: dfuSerial },
-            ]);
+            const usb = mockUsb([{ vendorId: 0x05ac, productId: 0x1227, serialNumber: dfuSerial }]);
             expect(await findAppleDevice(usb, '0000000000000000')).toEqual(undefined);
         });
 
         await it('does not take the openiBoot console for the DFU lookup', async () => {
-            const usb = mockUsb([
-                { vendorId: 0x0525, productId: 0x1280, serialNumber: 'console' },
-            ]);
+            const usb = mockUsb([{ vendorId: 0x0525, productId: 0x1280, serialNumber: 'console' }]);
             expect(await findAppleDevice(usb, '')).toEqual(undefined);
         });
 
         await it('finds the console on its own', async () => {
-            const usb = mockUsb([
-                { vendorId: 0x0525, productId: 0x1280, serialNumber: 'console' },
-            ]);
+            const usb = mockUsb([{ vendorId: 0x0525, productId: 0x1280, serialNumber: 'console' }]);
             expect((await findOibConsole(usb))?.productId).toEqual(0x1280);
         });
 
         await it('takes the recovery mode device too', async () => {
-            const usb = mockUsb([
-                { vendorId: 0x05ac, productId: 0x1281, serialNumber: dfuSerial },
-            ]);
+            const usb = mockUsb([{ vendorId: 0x05ac, productId: 0x1281, serialNumber: dfuSerial }]);
             expect(await findAppleDevice(usb, '')).toBeDefined();
         });
     });

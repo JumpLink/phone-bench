@@ -30,6 +30,8 @@
 // and is checked by size AND by SHA-256 before a single byte is sent, the
 // same way apple.py checks it.
 
+import { BenchError } from './errors.js';
+
 /** The vendor id of Apple's USB devices. */
 export const APPLE_VENDOR_ID = 0x05ac;
 
@@ -365,12 +367,7 @@ export const CHAIN_PAYLOADS: Readonly<
 };
 
 /** Something that went wrong on the bench. */
-export class AppleDfuError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'AppleDfuError';
-    }
-}
+export class AppleDfuError extends BenchError {}
 
 /**
  * The fields of a SecureROM DFU serial.
@@ -450,7 +447,10 @@ export function parseDfuSerial(serial: string): DfuIdentity {
 export function pwnedExploit(serial: string): string | undefined {
     const index = serial.indexOf(ANY_PWNED_MARK);
     if (index < 0) return undefined;
-    const name = serial.slice(index + ANY_PWNED_MARK.length).split(']')[0]?.toLowerCase();
+    const name = serial
+        .slice(index + ANY_PWNED_MARK.length)
+        .split(']')[0]
+        ?.toLowerCase();
     return name ? name : undefined;
 }
 
@@ -553,10 +553,7 @@ export function buildShatterPayload(shellcode: Uint8Array): Uint8Array {
  * Both, not one: the size catches a truncated file, the hash catches a
  * different file of the right size.
  */
-export function verifyShellcode(
-    shellcode: Uint8Array,
-    pins: { bytes: number; sha256: string },
-): void {
+export function verifyShellcode(shellcode: Uint8Array, pins: { bytes: number; sha256: string }): void {
     if (shellcode.length !== pins.bytes) {
         throw new AppleDfuError(
             `the SHAtter shellcode is ${shellcode.length} bytes, not the pinned ${pins.bytes}`,
@@ -564,9 +561,7 @@ export function verifyShellcode(
     }
     const digest = sha256Hex(shellcode);
     if (digest !== pins.sha256) {
-        throw new AppleDfuError(
-            `the SHAtter shellcode has SHA-256 ${digest}, not the pinned ${pins.sha256}`,
-        );
+        throw new AppleDfuError(`the SHAtter shellcode has SHA-256 ${digest}, not the pinned ${pins.sha256}`);
     }
 }
 
@@ -598,12 +593,23 @@ export function sha256Hex(data: Uint8Array): string {
     for (let offset = 0; offset < paddedLength; offset += 64) {
         for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
         for (let i = 16; i < 64; i++) {
-            const s0 = rotr(w[i - 15] as number, 7) ^ rotr(w[i - 15] as number, 18) ^ ((w[i - 15] as number) >>> 3);
-            const s1 = rotr(w[i - 2] as number, 17) ^ rotr(w[i - 2] as number, 19) ^ ((w[i - 2] as number) >>> 10);
+            const s0 =
+                rotr(w[i - 15] as number, 7) ^ rotr(w[i - 15] as number, 18) ^ ((w[i - 15] as number) >>> 3);
+            const s1 =
+                rotr(w[i - 2] as number, 17) ^ rotr(w[i - 2] as number, 19) ^ ((w[i - 2] as number) >>> 10);
             w[i] = (((w[i - 16] as number) + s0 + (w[i - 7] as number) + s1) >>> 0) as number;
         }
 
-        let [a, b, c, d, e, f, g, h] = [H[0] as number, H[1] as number, H[2] as number, H[3] as number, H[4] as number, H[5] as number, H[6] as number, H[7] as number];
+        let [a, b, c, d, e, f, g, h] = [
+            H[0] as number,
+            H[1] as number,
+            H[2] as number,
+            H[3] as number,
+            H[4] as number,
+            H[5] as number,
+            H[6] as number,
+            H[7] as number,
+        ];
 
         for (let i = 0; i < 64; i++) {
             const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);

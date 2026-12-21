@@ -18,6 +18,10 @@
 // That is why this package has no `gi://` and no `node:` import: it is
 // WebUSB and web APIs only, and it runs in a browser as well as in GJS.
 
+export { BenchError, LeaseBusy, UsageError } from './errors.js';
+export { _, _n, fmt, setCoreTranslator } from './i18n.js';
+export type { CoreTranslator } from './i18n.js';
+
 export {
     APPLE_VENDOR_ID,
     ANY_PWNED_MARK,

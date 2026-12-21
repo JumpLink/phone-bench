@@ -1,0 +1,47 @@
+# AGENTS.md
+
+`phone-bench` drives phones and consoles on the bench: a CLI and an MCP server, TypeScript on GJS
+through gjsify. **This repository is public.** No serial numbers, IPs, account names, private paths
+or real phone numbers in code, tests, commits or PRs.
+
+## Layout
+
+| Package | Holds | Must not |
+|---|---|---|
+| `packages/core` | protocols and pure logic, on WebUSB and web APIs | import `gi://` or `node:` |
+| `packages/host` | everything that touches the machine: sysfs, files, processes, network, leases, jobs | print, or read the command line |
+| `packages/cli` | `commands/<domain>.ts` (the CLI) and `mcp/tools/<domain>.ts` (the tools), both thin | hold device logic |
+
+A command and a tool for the same action call the same host function and return the same record.
+
+## Shared parts: use these, do not write a second one
+
+- Errors: `BenchError` (exit 1), `UsageError` (2), `LeaseBusy` (75) from core. A domain error extends
+  `BenchError`. An expected failure never prints a trace.
+- `host/program.ts` `runProgram` for programs; secrets go in on stdin, never in argv.
+- `host/lease.ts` `withLease` around everything that changes a device. It is the same flock as
+  `phone-lease`, so other agents see it.
+- `host/jobs.ts` `startJob` for work longer than one MCP call. Register the worker in
+  `cli/src/commands/job.ts`.
+- `host/private-files.ts` for config, cache and data paths and for 0600 files.
+- `host/sysfs-usb.ts` for the port of a USB device and the WebUSB device behind it.
+- `cli/src/command.ts` `command({name, describe, positionals, options, run})`; `run` returns the exit code.
+
+## Rules
+
+- **Texts for a person** go through `_()`, with `fmt(_('… {name}'), { name })` for values; English
+  msgids. Call `_()` when the text is built, not at module level in core or host. MCP tool
+  descriptions and logs stay plain English. `npm run i18n:extract -w @phone-bench/cli` refreshes the
+  catalogue; `check:i18n` fails on a missing German translation.
+- **Seams are parameters** (a runner, a transport, a clock, a fake device) with the real one as the
+  default. Tests never reach the network, a real device or the real config directory.
+- **A tool that changes something** has `readOnly: false`; one that can lose data also has
+  `destructive: true` and asks for a confirmation the caller had to read first. No tool unlocks a
+  bootloader.
+- Comments say why, in active voice and short sentences. No comment repeats the code.
+
+## Checks
+
+`npm run build && npm run check && npm run lint && npm run format:check && npm test </dev/null`
+
+Tests run under GJS. A single package: `npm test -w @phone-bench/host </dev/null`.

@@ -42,16 +42,20 @@ export {
     realFastboot,
     stageAndUnlock,
     status as phoneStatus,
+    statusRecord,
     truthy,
     value,
 } from './fastboot.js';
 export type { Fastboot, XiaomiStatus } from './fastboot.js';
 
-export { KEYRING_SERVICE, keyringClear, keyringCredentials, keyringStore, realSecretTool } from './keyring.js';
+export {
+    KEYRING_SERVICE,
+    keyringClear,
+    keyringCredentials,
+    keyringStore,
+    realSecretTool,
+} from './keyring.js';
 export type { SecretTool } from './keyring.js';
-
-export { deviceLease } from './lease.js';
-export type { Lease } from './lease.js';
 
 export {
     PENDING_TTL,
@@ -62,18 +66,12 @@ export {
     loadBindPending,
     loadSession,
     pendingPath,
-    removeFile,
     saveBindPending,
     saveCaptcha,
     saveSession,
     sessionPath,
-    writePrivate,
 } from './session.js';
 export type { BindPending, StoredSession } from './session.js';
-
-export { isInteractive, readLine, readSecret } from './terminal.js';
-export { programPath, runProgram } from './program.js';
-export type { ProgramOptions, ProgramResult } from './program.js';
 
 export {
     ENV_PASSWORD,
@@ -94,4 +92,10 @@ export {
     unlockCheck,
     verifyAtTerminal,
 } from './device.js';
-export type { DeviceContext, UnlockApiLike, UnlockCheckOptions, UnlockCheckRecord, UnlockOptions } from './device.js';
+export type {
+    DeviceContext,
+    UnlockApiLike,
+    UnlockCheckOptions,
+    UnlockCheckRecord,
+    UnlockOptions,
+} from './device.js';

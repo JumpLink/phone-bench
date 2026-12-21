@@ -23,14 +23,7 @@ export {
 } from './library.js';
 export type { PayloadKind } from './library.js';
 
-export {
-    HttpError,
-    MAX_BODY_BYTES,
-    REQUEST_TIMEOUT_MS,
-    httpGet,
-    httpRange,
-    httpSize,
-} from './http.js';
+export { HttpError, MAX_BODY_BYTES, REQUEST_TIMEOUT_MS, httpGet, httpRange, httpSize } from './http.js';
 export type { HttpResponse } from './http.js';
 
 export {
@@ -54,14 +47,7 @@ export { TarError, tarMember } from './tar.js';
 
 export { GzipError, gzippedTarMember } from './gzip.js';
 
-export {
-    PayloadError,
-    candidatePaths,
-    existingPath,
-    fileExists,
-    readPinned,
-    writePinned,
-} from './files.js';
+export { PayloadError, candidatePaths, existingPath, fileExists, readPinned, writePinned } from './files.js';
 
 export {
     FetchError,
@@ -86,14 +72,20 @@ export {
 } from './syringe.js';
 export type { SyringeBuild } from './syringe.js';
 
-export {
-    findAppleDevice,
-    findOibConsole,
-    isOpenable,
-    waitForDevice,
-} from './usb.js';
+export { findAppleDevice, findOibConsole, isOpenable, waitForDevice } from './usb.js';
 export type { UsbNamespace } from './usb.js';
 
 // The Xiaomi side: the account login, the unlock server, fastboot, the
 // keyring and the private files. GJS only, like the rest of this package.
 export * from './xiaomi/index.js';
+
+export { deviceLease, leaseHolder, withLease } from './lease.js';
+export type { Lease } from './lease.js';
+export { programPath, runProgram } from './program.js';
+export type { ProgramOptions, ProgramResult } from './program.js';
+export { isInteractive, readLine, readSecret } from './terminal.js';
+export { cacheDir, configDir, dataDir, readPrivate, removeFile, writePrivate } from './private-files.js';
+export { finishJob, jobStatus, pidAlive, readJob, runningJobs, sdJobsRoot, startJob } from './jobs.js';
+export type { JobRecord, JobSpec, JobStatus } from './jobs.js';
+export { findUsbDevice, listUsb } from './sysfs-usb.js';
+export type { BusDevice } from './sysfs-usb.js';
