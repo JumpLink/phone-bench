@@ -34,7 +34,7 @@ const UDISKS_BLOCK = '/org/freedesktop/UDisks2/block_devices/';
 const NO_PROMPT = "'auth.no_user_interaction': <true>";
 
 /** Runs one program and refuses a failed one; the tests hand over a fake. */
-export type Runner = (argv: readonly string[]) => string;
+export type SdRunner = (argv: readonly string[]) => string;
 
 export function run(argv: readonly string[]): string {
     const result = runProgram(argv, { timeoutMs: 900_000 });
@@ -49,7 +49,7 @@ function sysInt(path: string): number {
 }
 
 /** Removable disks and loop devices with their partitions, for sd_status. */
-export function listDisks(runner: Runner = run, sysBlock: string = '/sys/block'): SdDisk[] {
+export function listDisks(runner: SdRunner = run, sysBlock: string = '/sys/block'): SdDisk[] {
     // A flat list grouped by PKNAME: without the NAME column lsblk does not nest.
     const columns = 'KNAME,PKNAME,PATH,SIZE,TYPE,RM,RO,TRAN,MODEL,FSTYPE,LABEL,PARTTYPE,MOUNTPOINTS';
     const parsed = JSON.parse(runner(['lsblk', '-J', '-l', '-b', '-o', columns])) as {
@@ -106,7 +106,7 @@ function diskRecord(dev: Record<string, unknown>, sysBlock: string): SdDisk {
 }
 
 /** One whole disk by its kernel name; refuses a partition, a non-removable disk. */
-export function findDisk(device: string, runner: Runner = run, sysBlock: string = '/sys/block'): SdDisk {
+export function findDisk(device: string, runner: SdRunner = run, sysBlock: string = '/sys/block'): SdDisk {
     const kname = device.replace(/^\/dev\//, '');
     if (!KNAME_PATTERN.test(kname)) throw new SdError(fmt(_('not a whole disk name: {device}'), { device }));
     for (const disk of listDisks(runner, sysBlock)) {
@@ -119,7 +119,7 @@ function objectPath(path: string): string {
     return UDISKS_BLOCK + path.replace(/^\/dev\//, '');
 }
 
-function call(runner: Runner, path: string, method: string, ...args: string[]): string {
+function call(runner: SdRunner, path: string, method: string, ...args: string[]): string {
     return runner([
         'gdbus',
         'call',
@@ -142,7 +142,7 @@ export function options(label?: string): string {
     return `{'label': <'${label}'>, ${NO_PROMPT}}`;
 }
 
-export function unmount(runner: Runner, part: SdPartition): void {
+export function unmount(runner: SdRunner, part: SdPartition): void {
     if (part.mountpoints.length > 0) {
         call(runner, part.path, 'Filesystem.Unmount', options());
     }
@@ -152,7 +152,7 @@ export interface PartitionOptions {
     fatLabel?: string;
     linuxLabel?: string;
     dryRun?: boolean;
-    runner?: Runner;
+    runner?: SdRunner;
     sysBlock?: string;
     /** Where the desktop mounts; a test points it at a temp dir. */
     desktopMounts?: string;
@@ -229,7 +229,7 @@ export function partition(
 export interface FormatOptions {
     label?: string;
     dryRun?: boolean;
-    runner?: Runner;
+    runner?: SdRunner;
     sysBlock?: string;
     desktopMounts?: string;
 }

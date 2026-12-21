@@ -25,7 +25,7 @@ import { runningJobs, sdJobsRoot, startJob } from '../jobs.js';
 import type { JobSpec, JobStatus } from '../jobs.js';
 import { runProgram } from '../program.js';
 import { findDisk, options as udisksOptions, run as sdRun, unmount } from './sd.js';
-import type { Runner } from './sd.js';
+import type { SdRunner } from './sd.js';
 
 // linux/msdos_fs.h: FAT_IOCTL_GET_ATTRIBUTES / _SET_ATTRIBUTES, ATTR_ARCH.
 export const ATTR_ARCH = 0x20;
@@ -90,7 +90,7 @@ export function verify(
 /** Mounts the card's partitions the way the desktop does, under /run/media. */
 export function mount(
     device: string,
-    runner: Runner = sdRun,
+    runner: SdRunner = sdRun,
     sysBlock: string = '/sys/block',
 ): Record<string, readonly string[] | null> {
     const disk = findDisk(device, runner, sysBlock);
@@ -110,7 +110,7 @@ export function mount(
     return mounts;
 }
 
-function call(runner: Runner, path: string, method: string, ...args: string[]): string {
+function call(runner: SdRunner, path: string, method: string, ...args: string[]): string {
     return runner([
         'gdbus',
         'call',
@@ -130,7 +130,7 @@ function call(runner: Runner, path: string, method: string, ...args: string[]): 
 /** Unmounts every partition and, for a real card, powers the reader slot off. */
 export function eject(
     device: string,
-    runner: Runner = sdRun,
+    runner: SdRunner = sdRun,
     sysBlock: string = '/sys/block',
     root: string = jobsRoot(),
 ): Record<string, unknown> {
@@ -152,7 +152,7 @@ export function eject(
 /** How a copy is configured; every machine part has a seam for a test. */
 export interface CopyOptions {
     dryRun?: boolean;
-    runner?: Runner;
+    runner?: SdRunner;
     sysBlock?: string;
     root?: string;
     /** Whether to start the worker; a test runs the job itself. */

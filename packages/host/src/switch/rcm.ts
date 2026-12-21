@@ -318,6 +318,8 @@ async function openRcmConnection(device: RcmDevice, timeoutMs: number): Promise<
         bus: device.bus,
         address: device.address,
         serial: '',
+        manufacturer: '',
+        product: '',
     });
     const connection = new WebUsbRcm(usbDevice, timeoutMs);
     await connection.open();

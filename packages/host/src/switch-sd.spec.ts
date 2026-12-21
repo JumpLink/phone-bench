@@ -24,7 +24,7 @@ import { pidAlive } from './jobs.js';
 import { fixArchiveBits, isFat, runJob, startCopy, verify } from './switch/sd-copy.js';
 import { jobStatus } from './jobs.js';
 import { formatLinux, listDisks, partition } from './switch/sd.js';
-import type { Runner } from './switch/sd.js';
+import type { SdRunner } from './switch/sd.js';
 
 /** Expects `build` to throw an error whose class name is `name` (the matcher takes only Error itself). */
 function throwsNamed(build: () => unknown, name: string): void {
@@ -142,7 +142,7 @@ class FakeHost {
         return JSON.stringify({ blockdevices: rows });
     }
 
-    readonly run: Runner = (argv) => {
+    readonly run: SdRunner = (argv) => {
         const args = [...argv];
         if (args[0] === 'lsblk') return this.lsblk();
         this.calls.push(args);
