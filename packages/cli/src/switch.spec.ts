@@ -5,7 +5,6 @@
 // with an argument the guards refuse before the first UDisks call.
 
 import { describe, expect, it } from '@gjsify/unit';
-import GLib from 'gi://GLib';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -289,6 +288,14 @@ export default async () => {
             expect(options.partition).toBe('/dev/mmcblk0p2');
             expect((await parse(['root-install'])) instanceof Error).toBe(true);
         });
+
+        await it('keeps the Python flags of inventory and diagnose', async () => {
+            const inventory = (await parse(['inventory'])) as Record<string, unknown>;
+            expect(inventory.json).toBe(false);
+            const diagnose = (await parse(['diagnose', '2002-2629'])) as Record<string, unknown>;
+            expect([diagnose.code, diagnose.json]).toStrictEqual(['2002-2629', false]);
+            expect((await parse(['diagnose'])) instanceof Error).toBe(true);
+        });
     });
 
     await describe('the Switch MCP tools', async () => {
@@ -306,6 +313,10 @@ export default async () => {
             const tools = new Map(TOOLS.map((tool) => [tool.name, tool]));
             const mine = [
                 'scan',
+                'inventory',
+                'diagnose',
+                'boot_queue',
+                'boot_queue_clear',
                 'sd_status',
                 'sd_job',
                 'sd_mount',
@@ -317,10 +328,10 @@ export default async () => {
                 'sd_format_linux',
             ];
             for (const name of mine) expect(tools.has(name)).toBe(true);
-            for (const name of ['scan', 'sd_status', 'sd_job']) {
+            for (const name of ['scan', 'inventory', 'diagnose', 'boot_queue', 'sd_status', 'sd_job']) {
                 expect(tools.get(name)?.readOnly).toBe(true);
             }
-            for (const name of ['sd_partition', 'sd_format_linux']) {
+            expect(tools.get('boot_queue_clear')?.readOnly).toBe(false);            for (const name of ['sd_partition', 'sd_format_linux']) {
                 expect(tools.get(name)?.destructive).toBe(true);
             }
             expect(tools.get('sd_copy')?.inputSchema.required).toStrictEqual([
@@ -340,6 +351,20 @@ export default async () => {
             );
             expect(answer.isError).toBe(true);
             expect(answer.content[0]?.text.includes('whole disk')).toBe(true);
+        });
+
+        await it('explains a code through the tool and refuses an unknown one', async () => {
+            const server = new McpServer(TOOLS, true);
+            const known = content(await ask(server, { name: 'diagnose', arguments: { code: '0x148a02' } }));
+            expect(known.isError).toBeUndefined();
+            expect((JSON.parse(known.content[0]?.text ?? '{}') as { code?: string }).code).toBe(
+                '2002-2629',
+            );
+            const unknown = content(
+                await ask(server, { name: 'diagnose', arguments: { code: '9999-0000' } }),
+            );
+            expect(unknown.isError).toBe(true);
+            expect(unknown.content[0]?.text.includes('unsupported error code')).toBe(true);
         });
     });
 };

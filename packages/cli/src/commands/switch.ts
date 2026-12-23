@@ -16,6 +16,7 @@ import {
     _,
     UsageError,
     deviceId,
+    diagnosisRecord,
     fmt,
 } from '@phone-bench/core';
 
@@ -28,6 +29,7 @@ import {
     formatLinux,
     leaseHolder,
     installJob,
+    inventoryRecord,
     listDisks,
     partition,
     runInjection,
@@ -105,6 +107,52 @@ function cmdScan({ json }: JsonOption): number {
         }
         return lines.join('\n');
     });
+    return EXIT.ok;
+}
+
+/** `inventory`: the registered Switch assets and whether they exist. */
+function cmdInventory({ json }: JsonOption): number {
+    const record = inventoryRecord();
+    emit(record, json, (r) => {
+        const lines = [fmt(_('Switch data: {root}'), { root: r.root })];
+        for (const asset of r.assets) {
+            lines.push(
+                fmt(_('{id}  {kind}  {path}  {state}'), {
+                    id: asset.id,
+                    kind: asset.kind ?? '',
+                    path: asset.path,
+                    state: asset.exists ? _('present') : _('missing'),
+                }),
+            );
+        }
+        return lines.join('\n');
+    });
+    return EXIT.ok;
+}
+
+/** `diagnose`: what a known Switch error code means and the verified workaround. */
+function cmdDiagnose({ code, json }: JsonOption & { readonly code: string }): number {
+    const record = diagnosisRecord(code);
+    emit(record, json, (r) =>
+        [
+            fmt(_('Error code: {code} ({result_hex})'), {
+                code: r.code,
+                result_hex: r.result_hex,
+            }),
+            fmt(_('Name: {name}'), { name: r.name }),
+            fmt(_('Meaning: {meaning}'), { meaning: r.meaning }),
+            _('Verified workaround:'),
+            fmt(_('Hekate PKG3: {hekate_pkg3}'), {
+                hekate_pkg3: r.safe_workaround.hekate_pkg3,
+            }),
+            fmt(_('Atmosphere fusee-secondary: {atmosphere_fusee_secondary}'), {
+                atmosphere_fusee_secondary: r.safe_workaround.atmosphere_fusee_secondary,
+            }),
+            fmt(_('Effect: {effect}'), { effect: r.safe_workaround.effect }),
+            _('Warnings:'),
+            ...r.warnings.map((warning) => `- ${warning}`),
+        ].join('\n'),
+    );
     return EXIT.ok;
 }
 
@@ -405,6 +453,19 @@ const subcommands = [
         describe: _('list Nintendo Switch devices in RCM mode'),
         options: { json: jsonOption() },
         run: cmdScan,
+    }),
+    command({
+        name: 'inventory',
+        describe: _('list the registered Switch assets and whether they exist'),
+        options: { json: jsonOption() },
+        run: cmdInventory,
+    }),
+    command({
+        name: 'diagnose <code>',
+        describe: _('explain a known Switch error code'),
+        positionals: { code: { type: 'string', demandOption: true } },
+        options: { json: jsonOption() },
+        run: cmdDiagnose,
     }),
     command({
         name: 'inject <payload>',
