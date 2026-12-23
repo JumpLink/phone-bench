@@ -78,7 +78,6 @@ export type { UsbNamespace } from './usb.js';
 export {
     LOCKDOWN_FIELDS,
     NORMAL_DRIVER,
-    SYSFS_USB,
     appleStatus,
     discover,
     discoverOib,
@@ -165,7 +164,7 @@ export { isInteractive, readLine, readSecret } from './terminal.js';
 export { cacheDir, configDir, dataDir, readPrivate, removeFile, writePrivate } from './private-files.js';
 export { finishJob, jobStatus, pidAlive, readJob, runningJobs, sdJobsRoot, startJob } from './jobs.js';
 export type { JobRecord, JobSpec, JobStatus } from './jobs.js';
-export { findUsbDevice, listUsb } from './sysfs-usb.js';
+export { SYSFS_USB, findUsbDevice, listUsb } from './sysfs-usb.js';
 export type { BusDevice } from './sysfs-usb.js';
 
 export * from './switch-link/index.js';

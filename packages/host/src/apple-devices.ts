@@ -24,9 +24,7 @@ import type { AppleDevice, AppleDeviceRecord, LockdownDetails } from '@phone-ben
 
 import { leaseHolder } from './lease.js';
 import { programPath, runProgram } from './program.js';
-
-/** Where the kernel lists its USB devices. */
-export const SYSFS_USB = '/sys/bus/usb/devices';
+import { SYSFS_USB } from './sysfs-usb.js';
 
 /** The driver an iOS device in normal mode binds; Apple's keyboards do not. */
 export const NORMAL_DRIVER = 'ipheth';
