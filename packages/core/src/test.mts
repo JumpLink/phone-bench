@@ -10,6 +10,7 @@ import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
+import testSuiteSwitchDiagnosis from './switch-diagnosis.spec.js';
 import testSuiteSwitchLink from './switch-link.spec.js';
 import testSuiteWebcam from './webcam.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
@@ -25,6 +26,7 @@ run({
     testSuiteOibConsole,
     testSuiteSphaira,
     testSuiteSwitch,
+    testSuiteSwitchDiagnosis,
     testSuiteSwitchLink,
     testSuiteWebcam,
     testSuiteXiaomi,
