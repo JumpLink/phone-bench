@@ -41,18 +41,17 @@ interface PhoneOptions extends JsonOption {
     readonly serial?: string;
     readonly product?: string;
 }
-interface CheckOptions extends PhoneOptions {
+export interface CheckOptions extends PhoneOptions {
     readonly zone?: string;
     readonly yes: boolean;
     readonly saveSession: boolean;
 }
-interface UnlockFlags extends PhoneOptions {
+export interface UnlockFlags extends PhoneOptions {
     readonly zone?: string;
     readonly saveSession: boolean;
     readonly eraseAllData: boolean;
     readonly dryRun: boolean;
 }
-export type { CheckOptions, UnlockFlags };
 interface CodeOptions extends JsonOption {
     readonly sendCode: boolean;
     readonly channel?: 'sms' | 'email';
