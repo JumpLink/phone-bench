@@ -7,6 +7,8 @@ import testSuiteAppleOib from './apple-oib.spec.js';
 import testSuiteApplePwn from './apple-pwn.spec.js';
 import testSuiteCamera from './camera.spec.js';
 import testSuiteFoundation from './foundation.spec.js';
+import testSuiteSwitchBootQueue from './switch-boot-queue.spec.js';
+import testSuiteSwitchInventory from './switch-inventory.spec.js';
 import testSuiteSwitchRcm from './switch-rcm.spec.js';
 import testSuiteSwitchSd from './switch-sd.spec.js';
 import testSuiteSwitchRoot from './switch-root.spec.js';
@@ -26,6 +28,8 @@ run({
     testSuiteApplePwn,
     testSuiteCamera,
     testSuiteFoundation,
+    testSuiteSwitchBootQueue,
+    testSuiteSwitchInventory,
     testSuiteSwitchRcm,
     testSuiteSwitchSd,
     testSuiteSwitchRoot,
