@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-21 23:07+0100\n"
+"POT-Creation-Date: 2026-12-23 09:46+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -14,6 +14,140 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../app/src/guide-page.ts:54
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ../app/src/guide-page.ts:57
+msgid "Key combinations"
+msgstr "Tastenkombinationen"
+
+#: ../app/src/guide-page.ts:107
+msgid "Start"
+msgstr "Start"
+
+#: ../app/src/guide-page.ts:115
+msgid "The steps run on a timer. Look at the drawing for the keys."
+msgstr "Die Schritte laufen zeitgesteuert. Schau auf die Zeichnung, um die "
+"Tasten zu sehen."
+
+#: ../app/src/guide-page.ts:116
+msgid ""
+"The steps run on a timer, and this window tells you when the device has "
+"answered."
+msgstr "Die Schritte laufen zeitgesteuert, und dieses Fenster sagt dir, wann "
+"das Gerät geantwortet hat."
+
+#: ../app/src/guide-page.ts:143
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: ../app/src/guide-page.ts:148
+msgid "Step {number} of {total}"
+msgstr "Schritt {number} von {total}"
+
+#: ../app/src/guide-page.ts:156
+msgid "{seconds} second"
+msgid_plural "{seconds} seconds"
+msgstr[0] "{seconds} Sekunde"
+msgstr[1] "{seconds} Sekunden"
+
+#: ../app/src/guide-page.ts:159
+msgid "Next"
+msgstr "Weiter"
+
+#: ../app/src/guide-page.ts:166
+msgid "Waiting for the device"
+msgstr "Warten auf das Gerät"
+
+#: ../app/src/guide-page.ts:167
+msgid "The steps are over. Keep holding the keys until the device answers."
+msgstr "Die Schritte sind vorbei. Halte die Tasten weiter gedrückt, bis das "
+"Gerät antwortet."
+
+#: ../app/src/guide-page.ts:173
+msgid "Done"
+msgstr "Fertig"
+
+#: ../app/src/guide-page.ts:173
+msgid "Got it, you can let go"
+msgstr "Alles klar, du kannst loslassen"
+
+#: ../app/src/guide-page.ts:176
+msgid "Let go of the keys."
+msgstr "Lass die Tasten los."
+
+#: ../app/src/guide-page.ts:178
+msgid "Close"
+msgstr "Schließen"
+
+#: ../app/src/guide-page.ts:185
+msgid "Wrong mode: {mode}"
+msgstr "Falscher Modus: {mode}"
+
+#: ../app/src/guide-page.ts:193
+msgid "The device did not answer"
+msgstr "Das Gerät hat nicht geantwortet"
+
+#: ../app/src/guide-page.ts:194
+msgid "Let go of the keys, check the cable and try again."
+msgstr "Lass die Tasten los, prüfe das Kabel und versuche es erneut."
+
+#: ../app/src/main.ts:41
+msgid ""
+"Shows which mode a phone or console is in, and which keys lead to another "
+"one."
+msgstr "Zeigt, in welchem Modus ein Telefon oder eine Konsole ist und welche "
+"Tasten zu einem anderen führen."
+
+#: ../app/src/main.ts:71
+msgid "Your hands are needed"
+msgstr "Deine Hände werden gebraucht"
+
+#: ../app/src/main.ts:72
+msgid "Open the key guide for {device}."
+msgstr "Öffne die Tastenanleitung für {device}."
+
+#: ../app/src/request.ts:14
+msgid "unknown device {device}"
+msgstr "unbekanntes Gerät {device}"
+
+#: ../app/src/request.ts:18
+msgid "{device} has no key combination {combo}; it has: {known}"
+msgstr "{device} hat keine Tastenkombination {combo}; es kennt: {known}"
+
+#: ../app/src/request.ts:33
+msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
+msgstr "Aufruf: phone-bench-app [--guide DEVICE COMBO [REASON]]"
+
+#: ../app/src/window.ts:23
+msgid "Connected"
+msgstr "Verbunden"
+
+#: ../app/src/window.ts:39
+msgid "Devices"
+msgstr "Geräte"
+
+#: ../app/src/window.ts:81
+msgid "Choose a device"
+msgstr "Wähle ein Gerät"
+
+#: ../app/src/window.ts:82
+msgid "You see its keys and the combinations for each mode."
+msgstr "Du siehst seine Tasten und die Kombinationen für jeden Modus."
+
+#: ../app/src/window.ts:103
+msgid "No known device"
+msgstr "Kein bekanntes Gerät"
+
+#: ../app/src/window.ts:104
+msgid "Connect a phone or a console by USB."
+msgstr "Verbinde ein Telefon oder eine Konsole über USB."
+
+#: ../app/src/window.ts:116
+msgid "USB {id} on port {port}"
+msgstr "USB {id} an Port {port}"
 
 #: ../core/src/apple-devices.ts:195
 msgid "Apple device"
@@ -52,10 +186,9 @@ msgid "DFU wait timeout must be between 1 and {limit} seconds"
 msgstr "Die DFU-Wartezeit muss zwischen 1 und {limit} Sekunden liegen"
 
 #: ../core/src/apple-devices.ts:282 ../core/src/apple-devices.ts:335
-#, fuzzy
-#| msgid "multiple Apple devices are in DFU mode: %s; select one with --port"
 msgid "multiple Apple devices are in DFU mode: {names}; select one with --port"
-msgstr "Mehrere Apple-Geräte sind im DFU-Modus: %s; wähle eines mit --port"
+msgstr ""
+"Mehrere Apple-Geräte sind im DFU-Modus: {names}; wähle eines mit --port"
 
 #: ../core/src/apple-devices.ts:302
 msgid "no Apple device in DFU mode ({id}) appeared within {timeout} seconds"
@@ -72,10 +205,8 @@ msgstr ""
 "aus und folge seinen Schritten"
 
 #: ../core/src/apple-devices.ts:385
-#, fuzzy
-#| msgid "unknown watch target: %s"
 msgid "unknown watch target: {target}"
-msgstr "Unbekanntes Beobachtungsziel: %s"
+msgstr "Unbekanntes Beobachtungsziel: {target}"
 
 #: ../core/src/apple-devices.ts:389
 msgid "watch timeout must be between 1 and {limit} seconds"
@@ -98,67 +229,362 @@ msgstr ""
 msgid "unknown key {key}; known: {known}"
 msgstr "unbekannte Taste {key}; bekannt: {known}"
 
+#: ../core/src/guide/modes.ts:77 ../core/src/guide/profiles.ts:102
+msgid "Recovery mode (RCM)"
+msgstr "Recovery-Modus (RCM)"
+
+#: ../core/src/guide/modes.ts:79
+msgid "hekate, SD card shared"
+msgstr "hekate, SD-Karte geteilt"
+
+#: ../core/src/guide/modes.ts:81
+msgid "Linux on the Switch"
+msgstr "Linux auf der Switch"
+
+#: ../core/src/guide/modes.ts:83 ../core/src/guide/profiles.ts:166
+msgid "DFU mode"
+msgstr "DFU-Modus"
+
+#: ../core/src/guide/modes.ts:85
+msgid "Recovery mode"
+msgstr "Recovery-Modus"
+
+#: ../core/src/guide/modes.ts:87
+msgid "iOS is running"
+msgstr "iOS läuft"
+
+#: ../core/src/guide/modes.ts:89
+msgid "openiBoot console"
+msgstr "openiBoot-Konsole"
+
+#: ../core/src/guide/modes.ts:91 ../core/src/guide/profiles.ts:227
+#: ../core/src/guide/profiles.ts:318 ../core/src/guide/profiles.ts:349
+msgid "Fastboot"
+msgstr "Fastboot"
+
+#: ../core/src/guide/modes.ts:93 ../core/src/guide/profiles.ts:262
+msgid "Emergency download (EDL)"
+msgstr "Notfall-Download (EDL)"
+
+#: ../core/src/guide/modes.ts:95
+msgid "CrashDump"
+msgstr "CrashDump"
+
+#: ../core/src/guide/modes.ts:97 ../core/src/guide/profiles.ts:384
+msgid "Download mode"
+msgstr "Download-Modus"
+
+#: ../core/src/guide/modes.ts:99
+msgid "Android is running"
+msgstr "Android läuft"
+
+#: ../core/src/guide/modes.ts:101
+msgid "Linux is running"
+msgstr "Linux läuft"
+
+#: ../core/src/guide/modes.ts:109
+msgid ""
+"The screen stays black. That is normal: the console waits for a payload over "
+"USB."
+msgstr "Der Bildschirm bleibt schwarz. Das ist normal: die Konsole wartet auf "
+"eine Payload über USB."
+
+#: ../core/src/guide/modes.ts:111
+msgid "hekate is running and shares the SD card with this computer."
+msgstr "hekate läuft und teilt die SD-Karte mit diesem Computer."
+
+#: ../core/src/guide/modes.ts:113
+msgid ""
+"The screen stays black. The phone waits for its first boot stage over USB."
+msgstr "Der Bildschirm bleibt schwarz. Das Telefon wartet auf seine erste "
+"Boot-Stufe über USB."
+
+#: ../core/src/guide/modes.ts:115
+msgid "The screen shows a cable and a computer. This is not DFU mode."
+msgstr "Der Bildschirm zeigt ein Kabel und einen Computer. Das ist nicht der "
+"DFU-Modus."
+
+#: ../core/src/guide/modes.ts:117
+msgid "The phone takes boot commands over USB."
+msgstr "Das Telefon nimmt Boot-Befehle über USB an."
+
+#: ../core/src/guide/modes.ts:120
+msgid ""
+"The bootloader takes commands over USB. Do not press Power: it runs the "
+"selected entry."
+msgstr "Der Bootloader nimmt Befehle über USB an. Drücke nicht Power: damit "
+"wird der ausgewählte Eintrag ausgeführt."
+
+#: ../core/src/guide/modes.ts:123
+msgid "The screen stays black. The processor waits for a loader over USB."
+msgstr "Der Bildschirm bleibt schwarz. Der Prozessor wartet auf einen Loader "
+"über USB."
+
+#: ../core/src/guide/modes.ts:125
+msgid "The phone crashed and keeps its memory. A reset loses the last log."
+msgstr "Das Telefon ist abgestürzt und behält seinen Speicher. Ein Reset "
+"verwirft das letzte Log."
+
+#: ../core/src/guide/modes.ts:127
+msgid "The phone takes images over USB."
+msgstr "Das Telefon nimmt Images über USB an."
+
+#: ../core/src/guide/modes.ts:132
+msgid "The system on the device is running."
+msgstr "Das System auf dem Gerät läuft."
+
+#: ../core/src/guide/profiles.ts:68
+msgid "Power"
+msgstr "Power"
+
+#: ../core/src/guide/profiles.ts:70
+msgid "Volume up"
+msgstr "Lauter"
+
+#: ../core/src/guide/profiles.ts:72
+msgid "Volume down"
+msgstr "Leiser"
+
+#: ../core/src/guide/profiles.ts:74
+msgid "Home"
+msgstr "Home"
+
+#: ../core/src/guide/profiles.ts:76
+msgid "Bixby"
+msgstr "Bixby"
+
+#: ../core/src/guide/profiles.ts:78
+msgid "Alert slider"
+msgstr "Alert-Slider"
+
+#: ../core/src/guide/profiles.ts:80
+msgid "Right rail"
+msgstr "Rechte Schiene"
+
+#: ../core/src/guide/profiles.ts:105
+msgid ""
+"Use a proper RCM jig. Paper clips, foil and other metal can damage the "
+"console."
+msgstr "Verwende einen richtigen RCM-Jig. Büroklammern, Folie und anderes "
+"Metall können die Konsole beschädigen."
+
+#: ../core/src/guide/profiles.ts:106
+msgid "Plug the USB cable straight into this computer, not into a dock."
+msgstr "Stecke das USB-Kabel direkt in diesen Computer, nicht in ein Dock."
+
+#: ../core/src/guide/profiles.ts:110
+msgid "Hold Power for 12 seconds. The console switches off."
+msgstr "Halte Power 12 Sekunden lang gedrückt. Die Konsole schaltet sich aus."
+
+#: ../core/src/guide/profiles.ts:117
+msgid ""
+"Take off the right Joy-Con, push the jig down into the rail and connect the "
+"cable."
+msgstr "Nimm den rechten Joy-Con ab, drücke den Jig in die Schiene und "
+"verbinde das Kabel."
+
+#: ../core/src/guide/profiles.ts:122
+msgid "Hold Volume up."
+msgstr "Halte Lauter gedrückt."
+
+#: ../core/src/guide/profiles.ts:127
+msgid "Keep holding Volume up and tap Power."
+msgstr "Halte Lauter weiter gedrückt und tippe Power an."
+
+#: ../core/src/guide/profiles.ts:136
+msgid "Force power off"
+msgstr "Ausschalten erzwingen"
+
+#: ../core/src/guide/profiles.ts:140
+msgid "Disconnect USB and hold Power for 20 seconds."
+msgstr "Trenne USB und halte Power 20 Sekunden lang gedrückt."
+
+#: ../core/src/guide/profiles.ts:168
+msgid "Connect the phone to USB. The screen may show anything."
+msgstr "Verbinde das Telefon mit USB. Der Bildschirm darf alles Mögliche "
+"zeigen."
+
+#: ../core/src/guide/profiles.ts:171
+msgid "Hold Power and Home together until the screen is black."
+msgstr "Halte Power und Home zusammen gedrückt, bis der Bildschirm schwarz "
+"ist."
+
+#: ../core/src/guide/profiles.ts:176
+msgid "Let go of Power and keep holding Home."
+msgstr "Lass Power los und halte Home weiter gedrückt."
+
+#: ../core/src/guide/profiles.ts:186
+msgid ""
+"This is recovery mode. Hold Power and Home until the screen is black and try "
+"again."
+msgstr "Das ist der Recovery-Modus. Halte Power und Home gedrückt, bis der "
+"Bildschirm schwarz ist, und versuche es erneut."
+
+#: ../core/src/guide/profiles.ts:191
+msgid "iOS has started. Let go of Power a little earlier next time."
+msgstr "iOS ist gestartet. Lass Power beim nächsten Mal etwas früher los."
+
+#: ../core/src/guide/profiles.ts:197
+msgid "Restart"
+msgstr "Neu starten"
+
+#: ../core/src/guide/profiles.ts:201
+msgid "Hold Power and Home until the Apple logo appears, then let go."
+msgstr "Halte Power und Home gedrückt, bis das Apple-Logo erscheint, und lass "
+"dann los."
+
+#: ../core/src/guide/profiles.ts:230
+msgid ""
+"Unplug the USB cable first. With the cable in, both volume keys can lead to "
+"EDL."
+msgstr "Ziehe zuerst das USB-Kabel ab. Mit gestecktem Kabel können beide "
+"Lautstärketasten in den EDL-Modus führen."
+
+#: ../core/src/guide/profiles.ts:234
+msgid "Hold Power until the screen is black."
+msgstr "Halte Power gedrückt, bis der Bildschirm schwarz ist."
+
+#: ../core/src/guide/profiles.ts:239
+msgid "Now hold all three keys. Let go of Power when the phone vibrates."
+msgstr "Halte jetzt alle drei Tasten gedrückt. Lass Power los, wenn das "
+"Telefon vibriert."
+
+#: ../core/src/guide/profiles.ts:244
+msgid "The bootloader menu is on the screen. Connect the USB cable."
+msgstr "Das Bootloader-Menü ist auf dem Bildschirm. Verbinde das USB-Kabel."
+
+#: ../core/src/guide/profiles.ts:251
+msgid "This is EDL. Hold Power alone for 15 seconds, then try again."
+msgstr "Das ist EDL. Halte Power allein 15 Sekunden lang gedrückt und "
+"versuche es dann erneut."
+
+#: ../core/src/guide/profiles.ts:256
+msgid ""
+"The phone crashed. Hold Power until the screen is black, then all three keys."
+msgstr "Das Telefon ist abgestürzt. Halte Power gedrückt, bis der Bildschirm "
+"schwarz ist, dann alle drei Tasten."
+
+#: ../core/src/guide/profiles.ts:264
+msgid "Switch the phone off and unplug it."
+msgstr "Schalte das Telefon aus und ziehe es ab."
+
+#: ../core/src/guide/profiles.ts:267
+msgid ""
+"Hold both volume keys and connect the USB cable. The screen stays black."
+msgstr "Halte beide Lautstärketasten gedrückt und verbinde das USB-Kabel. Der "
+"Bildschirm bleibt schwarz."
+
+#: ../core/src/guide/profiles.ts:276
+msgid "Leave EDL"
+msgstr "EDL verlassen"
+
+#: ../core/src/guide/profiles.ts:280
+msgid "Hold Power and Volume up until the phone starts."
+msgstr "Halte Power und Lauter gedrückt, bis das Telefon startet."
+
+#: ../core/src/guide/profiles.ts:289 ../core/src/guide/profiles.ts:402
+msgid "Recovery"
+msgstr "Recovery"
+
+#: ../core/src/guide/profiles.ts:290 ../core/src/guide/profiles.ts:320
+#: ../core/src/guide/profiles.ts:386 ../core/src/guide/profiles.ts:403
+msgid "Switch the phone off first."
+msgstr "Schalte zuerst das Telefon aus."
+
+#: ../core/src/guide/profiles.ts:293
+msgid "Hold Power and Volume down until the logo appears."
+msgstr "Halte Power und Leiser gedrückt, bis das Logo erscheint."
+
+#: ../core/src/guide/profiles.ts:323
+msgid "Hold Power and Volume down until the word FASTBOOT appears."
+msgstr "Halte Power und Leiser gedrückt, bis das Wort FASTBOOT erscheint."
+
+#: ../core/src/guide/profiles.ts:327
+msgid "Connect the USB cable."
+msgstr "Verbinde das USB-Kabel."
+
+#: ../core/src/guide/profiles.ts:354
+msgid "Hold Power and Volume down until the white bootloader menu appears."
+msgstr "Halte Power und Leiser gedrückt, bis das weiße Bootloader-Menü "
+"erscheint."
+
+#: ../core/src/guide/profiles.ts:359
+msgid ""
+"Choose FASTBOOT with the volume keys, press Power and connect the cable."
+msgstr "Wähle FASTBOOT mit den Lautstärketasten, drücke Power und verbinde "
+"das Kabel."
+
+#: ../core/src/guide/profiles.ts:389
+msgid "Hold Volume down, Bixby and Power until a warning appears."
+msgstr "Halte Leiser, Bixby und Power gedrückt, bis eine Warnung erscheint."
+
+#: ../core/src/guide/profiles.ts:394
+msgid "Press Volume up briefly to accept the warning and connect the cable."
+msgstr "Drücke kurz Lauter, um die Warnung zu bestätigen, und verbinde das "
+"Kabel."
+
+#: ../core/src/guide/profiles.ts:406
+msgid "Hold Volume up, Bixby and Power until the logo appears."
+msgstr "Halte Lauter, Bixby und Power gedrückt, bis das Logo erscheint."
+
 #: ../core/src/linux/commands.ts:81 ../host/src/lease.ts:43
-#, fuzzy
-#| msgid "invalid device identity: %s"
 msgid "invalid device identity: {id}"
-msgstr "Ungültige Geräteidentität: %s"
+msgstr "Ungültige Geräteidentität: {id}"
 
 #: ../core/src/linux/commands.ts:88
 msgid "unusable known_hosts path: {path}"
-msgstr ""
+msgstr "known_hosts-Pfad nicht verwendbar: {path}"
 
 #: ../core/src/linux/sources.ts:39
 msgid "the sources map is an object of package name -> source object"
-msgstr ""
+msgstr "die Quellen-Zuordnung ist ein Objekt aus Paketname -> Quellobjekt"
 
 #: ../core/src/linux/sources.ts:47
 msgid "the source of {name} has no {key}"
-msgstr ""
+msgstr "die Quelle von {name} hat kein {key}"
 
 #: ../core/src/linux/sources.ts:58
 msgid "the source of {name} uses the unknown field {field}"
-msgstr ""
+msgstr "die Quelle von {name} verwendet das unbekannte Feld {field}"
 
 #: ../core/src/linux/sources.ts:79
 msgid "unknown source type {type} for {name}"
-msgstr ""
+msgstr "unbekannter Quelltyp {type} für {name}"
 
 #: ../core/src/linux/sources.ts:131
 msgid "{name}: the pinned sha256 is not 64 hex digits"
-msgstr ""
+msgstr "{name}: die festgelegte sha256 hat nicht 64 Hex-Ziffern"
 
 #: ../core/src/linux/sources.ts:136
 msgid "{name}: {url} is not https and its source pins no sha256"
-msgstr ""
+msgstr "{name}: {url} ist nicht https und seine Quelle legt keine sha256 fest"
 
 #: ../core/src/linux/sources.ts:151
 msgid ""
 "{name}: its source publishes no SHA-256; pin its sha256 in the sources map"
 msgstr ""
+"{name}: seine Quelle veröffentlicht keine SHA-256; lege seine sha256 in der "
+"Quellen-Zuordnung fest"
 
 #: ../core/src/linux/sources.ts:159
-#, fuzzy
-#| msgid "payload SHA-256 mismatch: expected {expected}, got {actual}"
 msgid "{name}: SHA-256 mismatch, expected {expected}, got {actual}"
-msgstr ""
-"SHA-256 der Payload stimmt nicht: erwartet {expected}, erhalten {actual}"
+msgstr "{name}: SHA-256 stimmt nicht: erwartet {expected}, erhalten {actual}"
 
 #: ../core/src/linux/sources.ts:168
-#, fuzzy
-#| msgid "{name} {action} at {path}"
 msgid "{name}: not found at {url}"
-msgstr "{name} {action} unter {path}"
+msgstr "{name}: nicht unter {url} gefunden"
 
 #: ../core/src/m7/boot-image.ts:36
 msgid "the file is not an Android boot image"
-msgstr ""
+msgstr "die Datei ist kein Android-Boot-Image"
 
 #: ../core/src/m7/boot-image.ts:46
 msgid ""
 "cmdline is {bytes} bytes; HBOOT adds ~861 of its own and refuses past 1024, "
 "so at most {budget} fit"
 msgstr ""
+"cmdline hat {bytes} Bytes; HBOOT fügt ~861 eigene hinzu und lehnt ab 1024 "
+"ab, also passen höchstens {budget}"
 
 #: ../core/src/m7/boot-image.ts:66 ../core/src/switch/rcm.ts:388
 msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
@@ -166,240 +592,226 @@ msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
 
 #: ../core/src/m7/boot-image.ts:69
 msgid "image SHA-256 is {actual}, not {wanted}"
-msgstr ""
+msgstr "SHA-256 des Images ist {actual}, nicht {wanted}"
 
 #: ../core/src/m7/pstore.ts:20
-#, fuzzy
-#| msgid "the button box did not answer within {seconds} s"
 msgid "the phone did not say where its pstore records are"
-msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+msgstr "das Telefon hat nicht gesagt, wo seine pstore-Einträge liegen"
 
 #: ../core/src/m7/usb.ts:59
 msgid "Qualcomm emergency loader; cannot tell which phone it is"
-msgstr ""
+msgstr "Qualcomm-Notfall-Loader; nicht erkennbar, welches Telefon es ist"
 
 #: ../core/src/switch-link/bench-channel.ts:48
 msgid "this command takes no arguments"
-msgstr ""
+msgstr "dieser Befehl nimmt keine Argumente"
 
 #: ../core/src/switch-link/bench-channel.ts:57
 msgid "the argument must be one of {allowed}"
-msgstr ""
+msgstr "das Argument muss eines von {allowed} sein"
 
 #: ../core/src/switch-link/bench-channel.ts:66
 msgid "EXPORT takes a title id and what"
-msgstr ""
+msgstr "EXPORT erwartet eine Titel-ID und what"
 
 #: ../core/src/switch-link/bench-channel.ts:70
 msgid "not a title id (16 hex characters): {title}"
-msgstr ""
+msgstr "keine Titel-ID (16 Hex-Zeichen): {title}"
 
 #: ../core/src/switch-link/bench-channel.ts:75
 msgid "what must be one of {allowed}, not {what}"
-msgstr ""
+msgstr "what muss eines von {allowed} sein, nicht {what}"
 
 #: ../core/src/switch-link/bench-channel.ts:100
 msgid "refusing the command {command}: not on the allowlist"
-msgstr ""
+msgstr "Befehl {command} abgelehnt: nicht auf der Erlaubnisliste"
 
 #: ../core/src/switch-link/bench-channel.ts:111
 msgid "malformed answer to {command}: {reason}"
-msgstr ""
+msgstr "fehlerhafte Antwort auf {command}: {reason}"
 
 #: ../core/src/switch-link/bench-channel.ts:119
-#, fuzzy
-#| msgid "emit JSON"
 msgid "not JSON"
-msgstr "JSON ausgeben"
+msgstr "kein JSON"
 
 #: ../core/src/switch-link/bench-channel.ts:122
 msgid "not a JSON object"
-msgstr ""
+msgstr "kein JSON-Objekt"
 
 #: ../core/src/switch-link/bench-channel.ts:128
-#, fuzzy
-#| msgid "kexec_load failed on the phone: {output}"
 msgid "{command} failed on the console: {error}"
-msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
+msgstr "{command} ist auf der Konsole fehlgeschlagen: {error}"
 
 #: ../core/src/switch-link/bench-control.ts:65
 msgid "the console sent an empty reply"
-msgstr ""
+msgstr "die Konsole hat eine leere Antwort gesendet"
 
 #: ../core/src/switch-link/bench-control.ts:91
-#, fuzzy
-#| msgid "unknown data centre zone %s"
 msgid "unknown action {action}"
-msgstr "unbekannte Rechenzentrums-Zone %s"
+msgstr "unbekannte Aktion {action}"
 
 #: ../core/src/switch-link/bench-control.ts:94
-#, fuzzy
-#| msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
 msgid "boot needs an id of 1 to 7 letters, digits, - or _"
-msgstr ""
-"eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder '_': "
-"%s"
+msgstr "boot braucht eine ID aus 1 bis 7 Buchstaben, Ziffern, - oder _"
 
 #: ../core/src/switch-link/botbase.ts:63
 msgid "refusing the command {command}: only input and screenshot are allowed"
-msgstr ""
+msgstr "Befehl {command} abgelehnt: erlaubt sind nur input und screenshot"
 
 #: ../core/src/switch-link/botbase.ts:72
 msgid "{name} must be an integer"
-msgstr ""
+msgstr "{name} muss eine ganze Zahl sein"
 
 #: ../core/src/switch-link/botbase.ts:76
 msgid "{name} {value} is outside {low}..{high}"
-msgstr ""
+msgstr "{name} {value} liegt außerhalb von {low}..{high}"
 
 #: ../core/src/switch-link/botbase.ts:84
 msgid "{name} must be a non-empty list"
-msgstr ""
+msgstr "{name} muss eine nicht leere Liste sein"
 
 #: ../core/src/switch-link/botbase.ts:87
 msgid "{name} has more than {limit} entries"
-msgstr ""
+msgstr "{name} hat mehr als {limit} Einträge"
 
 #: ../core/src/switch-link/botbase.ts:98
 msgid "unknown button {button}: use one of {buttons}"
-msgstr ""
+msgstr "unbekannte Taste {button}: verwende eine von {buttons}"
 
 #: ../core/src/switch-link/botbase.ts:114
 msgid "stick must be LEFT or RIGHT, not {side}"
-msgstr ""
+msgstr "stick muss LEFT oder RIGHT sein, nicht {side}"
 
 #: ../core/src/switch-link/botbase.ts:126
 msgid "the waits add up to more than {limit} ms"
-msgstr ""
+msgstr "die Wartezeiten summieren sich auf mehr als {limit} ms"
 
 #: ../core/src/switch-link/botbase.ts:136
 msgid "a sequence step must be an object"
-msgstr ""
+msgstr "ein Sequenzschritt muss ein Objekt sein"
 
 #: ../core/src/switch-link/botbase.ts:150
 msgid ""
 "a step has exactly one of button, press, release, wait_ms, or stick with x "
 "and y"
 msgstr ""
+"ein Schritt hat genau eines von button, press, release, wait_ms oder stick "
+"mit x und y"
 
 #: ../core/src/switch-link/botbase.ts:167
 msgid "a touch point is [x, y]"
-msgstr ""
+msgstr "ein Berührpunkt ist [x, y]"
 
 #: ../core/src/switch-link/botbase.ts:176
 msgid "hold is {x, y, ms}"
-msgstr ""
+msgstr "hold ist {x, y, ms}"
 
 #: ../core/src/switch-link/botbase.ts:190
 msgid "give exactly one of click, sequence, touch, hold, detach"
-msgstr ""
+msgstr "gib genau eines von click, sequence, touch, hold, detach an"
 
 #: ../core/src/switch-link/botbase.ts:194
 msgid "wait_ms goes with click only; a sequence has wait_ms steps"
-msgstr ""
+msgstr "wait_ms gehört nur zu click; eine Sequenz hat wait_ms-Schritte"
 
 #: ../core/src/switch-link/botbase.ts:201
 msgid "detach must be true"
-msgstr ""
+msgstr "detach muss true sein"
 
 #: ../core/src/switch-link/screen.ts:11
 msgid "screen capture failed on the console"
-msgstr ""
+msgstr "die Bildschirmaufnahme ist auf der Konsole fehlgeschlagen"
 
 #: ../core/src/switch-link/screen.ts:15
 msgid ""
 "it answered with nothing (Atmosphère may lack the debug flag capssc needs, "
 "or the screen is protected)"
 msgstr ""
+"sie antwortete mit nichts (Atmosphère fehlt vielleicht das Debug-Flag, das "
+"capssc braucht, oder der Bildschirm ist geschützt)"
 
 #: ../core/src/switch-link/screen.ts:20
 msgid "not a hex JPEG"
-msgstr ""
+msgstr "kein hexadezimales JPEG"
 
 #: ../core/src/switch-link/screen.ts:24
 msgid "the answer is not a JPEG"
-msgstr ""
+msgstr "die Antwort ist kein JPEG"
 
 #: ../core/src/switch-link/screen.ts:29
 msgid "the JPEG is cut off"
-msgstr ""
+msgstr "das JPEG ist abgeschnitten"
 
 #: ../core/src/switch-link/sphaira-export.ts:58
 #: ../host/src/switch-link/sphaira-files.ts:121
 msgid "refusing the export name {name}"
-msgstr ""
+msgstr "Exportname {name} abgelehnt"
 
 #: ../core/src/switch-link/sphaira-export.ts:97
 #: ../core/src/switch-link/sphaira-install.ts:65
 msgid "unknown command {command} from the console"
-msgstr ""
+msgstr "unbekannter Befehl {command} von der Konsole"
 
 #: ../core/src/switch-link/sphaira-export.ts:102
 msgid "the console announced a file name of {length} bytes"
-msgstr ""
+msgstr "die Konsole hat einen Dateinamen von {length} Bytes angekündigt"
 
 #: ../core/src/switch-link/sphaira-export.ts:148
 msgid "the console announced {length} bytes at once"
-msgstr ""
+msgstr "die Konsole hat {length} Bytes auf einmal angekündigt"
 
 #: ../core/src/switch-link/sphaira-install.ts:110
 msgid "the console asked for {length} bytes at once"
-msgstr ""
+msgstr "die Konsole hat {length} Bytes auf einmal angefordert"
 
 #: ../core/src/switch-link/sphaira-packet.ts:47
-#, fuzzy
-#| msgid "short RCM write: {written} of {size} bytes"
 msgid "short packet: {got} of {size} bytes"
-msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
+msgstr "kurzes Paket: {got} von {size} Bytes"
 
 #: ../core/src/switch-link/sphaira-packet.ts:53
 msgid "bad packet magic: is the console in Sphaira's USB screen?"
-msgstr ""
+msgstr "falsche Paket-Magic: ist die Konsole in Sphairas USB-Bildschirm?"
 
 #: ../core/src/switch-link/sphaira-packet.ts:55
 msgid "packet CRC32C mismatch"
-msgstr ""
+msgstr "CRC32C des Pakets stimmt nicht"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:93
 msgid "the console sent empty transfers instead of data"
-msgstr ""
+msgstr "die Konsole hat leere Übertragungen statt Daten gesendet"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:129
 msgid "the console sent no header in {seconds} s: reopen its USB screen"
 msgstr ""
+"die Konsole hat innerhalb von {seconds} s keinen Header gesendet: ihren USB-"
+"Bildschirm erneut öffnen"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:148
-#, fuzzy
-#| msgid "cannot open the button box at {port}: {error}"
 msgid "cannot reset the console's USB port: {error}"
-msgstr "die Tasterbox unter {port} kann nicht geöffnet werden: {error}"
+msgstr "der USB-Port der Konsole kann nicht zurückgesetzt werden: {error}"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:164
 msgid "the console stopped in the middle of a block: start the exchange again"
 msgstr ""
+"die Konsole ist mitten in einem Block stehengeblieben: den Austausch erneut "
+"starten"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:197
 msgid "the console took no data"
-msgstr ""
+msgstr "die Konsole hat keine Daten angenommen"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:203
-#, fuzzy
-#| msgid "RCM USB transfer on endpoint %(endpoint)#x failed: {error}"
 msgid "the USB transfer failed: {error}"
-msgstr "RCM-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: {error}"
+msgstr "die USB-Übertragung ist fehlgeschlagen: {error}"
 
 #: ../core/src/switch-link/sphaira-usb-link.ts:211
 #: ../host/src/switch-link/switch-usb.ts:173
-#, fuzzy
-#| msgid "the button box did not answer within {seconds} s"
 msgid "the console did not answer in time"
-msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+msgstr "die Konsole hat nicht rechtzeitig geantwortet"
 
 #: ../core/src/switch/diagnosis.ts:49
-#, fuzzy
-#| msgid "unsupported error code: %s"
 msgid "unsupported error code: {value}"
-msgstr "Nicht unterstützter Fehlercode: %s"
+msgstr "nicht unterstützter Fehlercode: {value}"
 
 #: ../core/src/switch/diagnosis.ts:58
 msgid "GameCardInitializeAsicFailure"
@@ -464,10 +876,8 @@ msgstr ""
 "Gamecard-ASIC-Fehler nicht beheben."
 
 #: ../core/src/switch/rcm.ts:136
-#, fuzzy
-#| msgid "no RCM device matches %s"
 msgid "no RCM device matches {selector}"
-msgstr "Kein RCM-Gerät passt zu %s"
+msgstr "kein RCM-Gerät passt zu {selector}"
 
 #: ../core/src/switch/rcm.ts:139
 msgid ""
@@ -478,24 +888,18 @@ msgstr ""
 
 #: ../core/src/switch/rcm.ts:145 ../core/src/switch/rcm.ts:216
 #: ../core/src/switch/rcm.ts:226
-#, fuzzy
-#| msgid "multiple RCM devices match: %s; select one with --device or --port"
 msgid ""
 "multiple RCM devices match: {devices}; select one with --device or --port"
 msgstr ""
-"Mehrere RCM-Geräte passen: %s; mit --device oder --port eines auswählen"
+"mehrere RCM-Geräte passen: {devices}; wähle eines mit --device oder --port"
 
 #: ../core/src/switch/rcm.ts:159 ../host/src/switch/rcm.ts:184
-#, fuzzy
-#| msgid ""
-#| "RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
-#| "%s. Try a USB 3 port."
 msgid ""
 "RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
 "{controller}. Try a USB 3 port."
 msgstr ""
 "RCM-Injektion benötigt einen xHCI- oder dwc_otg-USB-Controller; dieses Gerät "
-"verwendet %s. Einen USB-3-Anschluss verwenden."
+"verwendet {controller}. Versuche einen USB-3-Anschluss."
 
 #: ../core/src/switch/rcm.ts:161 ../host/src/switch/rcm.ts:186
 msgid "an unknown controller"
@@ -551,18 +955,14 @@ msgid "choose exactly one of a hekate entry ID or UMS"
 msgstr "genau eines wählen: hekate-Eintrags-ID oder UMS"
 
 #: ../core/src/switch/rcm.ts:342
-#, fuzzy
-#| msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
 msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': {id}"
 msgstr ""
 "eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder '_': "
-"%s"
+"{id}"
 
 #: ../core/src/switch/rcm.ts:354
-#, fuzzy
-#| msgid "unsupported hekate UMS target: %s"
 msgid "unsupported hekate UMS target: {target}"
-msgstr "nicht unterstütztes hekate-UMS-Ziel: %s"
+msgstr "nicht unterstütztes hekate-UMS-Ziel: {target}"
 
 #: ../core/src/switch/rcm.ts:366
 msgid "the hekate boot config has the wrong size"
@@ -583,71 +983,69 @@ msgstr ""
 
 #: ../core/src/switch/sd.ts:87
 msgid "Linux partition below {min} MiB: {size}"
-msgstr ""
+msgstr "Linux-Partition unter {min} MiB: {size}"
 
 #: ../core/src/switch/sd.ts:94
 msgid "FAT partition would be {size} MiB, below {min}"
-msgstr ""
+msgstr "FAT-Partition wäre {size} MiB, unter {min}"
 
 #: ../core/src/switch/sd.ts:143
 msgid "{path} is read-only"
-msgstr ""
+msgstr "{path} ist schreibgeschützt"
 
 #: ../core/src/switch/sd.ts:145
 msgid "{path} is larger than any Switch SD card"
-msgstr ""
+msgstr "{path} ist größer als jede Switch-SD-Karte"
 
 #: ../core/src/switch/sd.ts:149
 msgid "{path} has {bytes} bytes, the confirmation says {confirm}"
-msgstr ""
+msgstr "{path} hat {bytes} Bytes, die Bestätigung sagt {confirm}"
 
 #: ../core/src/switch/sd.ts:160
 msgid "{path} is mounted at {mount}, not by the desktop"
-msgstr ""
+msgstr "{path} ist unter {mount} eingehängt, nicht vom Desktop"
 
 #: ../core/src/switch/sd.ts:171
 msgid "label must be 1-11 of A-Z a-z 0-9 space _ -: {label}"
 msgstr ""
+"die Bezeichnung muss 1-11 Zeichen aus A-Z a-z 0-9 Leerzeichen _ - haben: "
+"{label}"
 
 #: ../core/src/switch/sd.ts:186
 msgid "unmount and wipe the signature of {path}"
-msgstr ""
+msgstr "{path} aushängen und seine Signatur löschen"
 
 #: ../core/src/switch/sd.ts:188
 msgid "new MBR on {path}"
-msgstr ""
+msgstr "neuer MBR auf {path}"
 
 #: ../core/src/switch/sd.ts:190
 msgid "FAT32 '{label}' at sector {start}, {sectors} sectors"
-msgstr ""
+msgstr "FAT32 „{label}“ ab Sektor {start}, {sectors} Sektoren"
 
 #: ../core/src/switch/sd.ts:198
 msgid "Linux (0x83) ext4 '{label}' at sector {start}, {sectors} sectors"
-msgstr ""
+msgstr "Linux (0x83) ext4 „{label}“ ab Sektor {start}, {sectors} Sektoren"
 
 #: ../core/src/switch/sd.ts:211
 msgid "{path}: no FAT partition to copy to or from"
-msgstr ""
+msgstr "{path}: keine FAT-Partition zum Hinein- oder Herauskopieren"
 
 #: ../core/src/switch/sd.ts:216
 msgid "{path} is {fstype}, not FAT"
-msgstr ""
+msgstr "{path} ist {fstype}, nicht FAT"
 
 #: ../core/src/switch/sd.ts:230
 msgid "subdir must stay inside the card: {subdir}"
-msgstr ""
+msgstr "subdir muss auf der Karte bleiben: {subdir}"
 
 #: ../core/src/webcam.ts:102
-#, fuzzy
-#| msgid "the size must look like 640x480: %s"
 msgid "the size must look like 640x480: {size}"
-msgstr "die Größe muss wie 640x480 aussehen: %s"
+msgstr "die Größe muss wie 640x480 aussehen: {size}"
 
 #: ../host/src/apple-boot.ts:66
-#, fuzzy
-#| msgid "{what} is missing at {path}; run 'phone-bench apple-fetch' first"
 msgid "{what} is missing; run 'phone-bench apple-fetch' first"
-msgstr "{what} fehlt unter {path}; führe zuerst 'phone-bench apple-fetch' aus"
+msgstr "{what} fehlt; führe zuerst 'phone-bench apple-fetch' aus"
 
 #: ../host/src/apple-boot.ts:105
 msgid ""
@@ -665,16 +1063,12 @@ msgstr ""
 "DFU-Modus wechseln und zuerst 'phone-bench apple-pwn' ausführen"
 
 #: ../host/src/apple-boot.ts:117
-#, fuzzy
-#| msgid ""
-#| "the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
-#| "CPID:%s"
 msgid ""
 "the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
 "CPID:{cpid}"
 msgstr ""
-"Die Boot-Kette ist für das iPhone 4 gebaut (CPID 8930); dieses Gerät meldet "
-"CPID:%s"
+"die Boot-Kette ist für das iPhone 4 gebaut (CPID 8930); dieses Gerät meldet "
+"CPID:{cpid}"
 
 #: ../host/src/apple-buttons.ts:113
 msgid "cannot open the button box at {port}: {error}"
@@ -688,7 +1082,7 @@ msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
 msgid "the button box closed the connection"
 msgstr "die Tasterbox hat die Verbindung geschlossen"
 
-#: ../host/src/apple-devices.ts:97 ../host/src/apple-devices.ts:176
+#: ../host/src/apple-devices.ts:95 ../host/src/apple-devices.ts:174
 #: ../host/src/switch/rcm.ts:111 ../host/src/sysfs-usb.ts:43
 msgid "cannot read the USB device inventory at {path}: {error}"
 msgstr "USB-Geräteliste unter {path} kann nicht gelesen werden: {error}"
@@ -761,7 +1155,7 @@ msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
 
 #: ../host/src/apple-oib.ts:52
 msgid "not an address: {address}"
-msgstr ""
+msgstr "keine Adresse: {address}"
 
 #: ../host/src/apple-oib.ts:80
 msgid ""
@@ -771,37 +1165,23 @@ msgstr ""
 "verwenden"
 
 #: ../host/src/apple-pwn.ts:113
-#, fuzzy
-#| msgid ""
-#| "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
-#| "fetch' first"
 msgid "the {exploit} shellcode is missing; run 'phone-bench apple-fetch' first"
 msgstr ""
-"Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench apple-"
-"fetch' aus"
+"der {exploit}-Shellcode fehlt; führe zuerst 'phone-bench apple-fetch' aus"
 
 #: ../host/src/apple-pwn.ts:134
-#, fuzzy
-#| msgid "bootrom exploit; the default is the one for the chip"
 msgid "no known bootrom exploit fits the chip CPID:{cpid}"
-msgstr "Bootrom-Exploit; standardmäßig der für den Chip passende"
+msgstr "kein bekannter Bootrom-Exploit passt zum Chip CPID:{cpid}"
 
 #: ../host/src/apple-pwn.ts:155
-#, fuzzy
-#| msgid ""
-#| "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
-#| "fetch' first"
 msgid ""
 "syringe's limera1n payload is missing; run 'phone-bench apple-fetch' first"
 msgstr ""
-"Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench apple-"
-"fetch' aus"
+"syringes limera1n-Payload fehlt; führe zuerst 'phone-bench apple-fetch' aus"
 
 #: ../host/src/apple-pwn.ts:182 ../host/src/apple-pwn.ts:268
-#, fuzzy
-#| msgid "unknown bootrom exploit: %s"
 msgid "unknown bootrom exploit: {exploit}"
-msgstr "Unbekannter Bootrom-Exploit: %s"
+msgstr "unbekannter Bootrom-Exploit: {exploit}"
 
 #: ../host/src/apple-pwn.ts:256
 msgid ""
@@ -812,21 +1192,16 @@ msgstr ""
 "verbinde das Gerät erneut im DFU-Modus"
 
 #: ../host/src/apple-pwn.ts:261
-#, fuzzy
-#| msgid ""
-#| "limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:%s"
 msgid ""
 "limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:"
 "{cpid}"
 msgstr ""
 "limera1n ist für Geräte mit S5L8920, S5L8922 und S5L8930; dieser Chip ist "
-"CPID:%s"
+"CPID:{cpid}"
 
 #: ../host/src/apple-pwn.ts:291
-#, fuzzy
-#| msgid "syringe's limera1n payload"
 msgid "syringe's limera1n payload is missing"
-msgstr "syringes limera1n-Payload"
+msgstr "syringes limera1n-Payload fehlt"
 
 #: ../host/src/apple-pwn.ts:312
 msgid ""
@@ -841,22 +1216,16 @@ msgid "cannot open the camera {device}: {error}"
 msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
 
 #: ../host/src/camera.ts:148
-#, fuzzy
-#| msgid "cannot record the lease for {device_id}: {error}"
 msgid "cannot start ffmpeg for {device}: {error}"
-msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+msgstr "ffmpeg kann für {device} nicht gestartet werden: {error}"
 
 #: ../host/src/camera.ts:158
-#, fuzzy
-#| msgid "cannot open the camera {device}: {error}"
 msgid "the camera {device} gave no frame: {error}"
-msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+msgstr "die Kamera {device} lieferte kein Bild: {error}"
 
 #: ../host/src/camera.ts:168
-#, fuzzy
-#| msgid "the framebuffer capture is short: {got} of {want} bytes"
 msgid "the camera {device} gave {got} of {want} bytes"
-msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
+msgstr "die Kamera {device} lieferte {got} von {want} Bytes"
 
 #: ../host/src/fastboot.ts:23
 msgid "fastboot is not installed"
@@ -864,25 +1233,25 @@ msgstr "fastboot ist nicht installiert"
 
 #: ../host/src/jobs.ts:101
 msgid "no such job: {job}"
-msgstr ""
+msgstr "kein solcher Auftrag: {job}"
 
 #: ../host/src/jobs.ts:113
 msgid "cannot start a background job: the program path is unknown"
 msgstr ""
+"ein Hintergrundauftrag kann nicht gestartet werden: der Programmpfad ist "
+"unbekannt"
 
 #: ../host/src/jobs.ts:132
 msgid "a background job is still running"
-msgstr ""
+msgstr "ein Hintergrundauftrag läuft noch"
 
 #: ../host/src/lease.ts:37
 msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
 
 #: ../host/src/lease.ts:59
-#, fuzzy
-#| msgid "the lease path is not a real directory: %s"
 msgid "the lease path is not a private {kind}: {path}"
-msgstr "Der Sperrpfad ist kein echtes Verzeichnis: %s"
+msgstr "der Sperrpfad ist kein privates {kind}: {path}"
 
 #: ../host/src/lease.ts:67
 msgid "unknown session"
@@ -893,154 +1262,151 @@ msgid "the lease purpose must not be empty"
 msgstr "Der Zweck der Sperre darf nicht leer sein"
 
 #: ../host/src/lease.ts:100
-#, fuzzy
-#| msgid "{device_id} is leased: {holder}"
 msgid "{device} is leased: {holder}"
-msgstr "{device_id} ist belegt: {holder}"
+msgstr "{device} ist belegt: {holder}"
 
 #: ../host/src/lease.ts:103
-#, fuzzy
-#| msgid "cannot open the lease for {device_id}: {error}"
 msgid "cannot take the lease of {device}"
-msgstr "Sperre für {device_id} kann nicht geöffnet werden: {error}"
+msgstr "die Sperre für {device} kann nicht übernommen werden"
 
 #: ../host/src/linux/devices.ts:38
 msgid "{path} is missing; the MCP tools take a Linux phone from it: {example}"
 msgstr ""
+"{path} fehlt; die MCP-Werkzeuge beziehen ein Linux-Telefon daraus: {example}"
 
 #: ../host/src/linux/devices.ts:46
 msgid "{path} must be a regular file of yours that nobody else can change"
 msgstr ""
+"{path} muss eine reguläre Datei von dir sein, die niemand sonst ändern kann"
 
 #: ../host/src/linux/devices.ts:53
-#, fuzzy
-#| msgid "cannot open payload {path}: {error}"
 msgid "cannot read {path}: {error}"
-msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+msgstr "{path} kann nicht gelesen werden: {error}"
 
 #: ../host/src/linux/devices.ts:60
-#, fuzzy
-#| msgid "{device} is not a video capture device"
 msgid "{device} is not in {path}: {example}"
-msgstr "{device} ist kein Videoaufnahme-Gerät"
+msgstr "{device} ist nicht in {path}: {example}"
 
 #: ../host/src/linux/devices.ts:64
 msgid "{device} in {path} has no usable host"
-msgstr ""
+msgstr "{device} in {path} hat keinen verwendbaren Host"
 
 #: ../host/src/linux/devices.ts:72
 msgid "{device} in {path}: {name} must be an absolute path"
-msgstr ""
+msgstr "{device} in {path}: {name} muss ein absoluter Pfad sein"
 
 #: ../host/src/linux/devices.ts:81
 msgid ""
 "{device} in {path}: host_key_fingerprint reads SHA256: and 43 characters"
 msgstr ""
+"{device} in {path}: host_key_fingerprint erwartet SHA256: und 43 Zeichen"
 
 #: ../host/src/linux/keyring.ts:19
-#, fuzzy
-#| msgid "Apple device"
 msgid "lease {device}"
-msgstr "Apple-Gerät"
+msgstr "{device} sperren"
 
 #: ../host/src/linux/keyring.ts:20
 msgid "check that ~/{path} and the session bus are on the phone"
-msgstr ""
+msgstr "prüfe, dass ~/{path} und der Sitzungsbus auf dem Telefon sind"
 
 #: ../host/src/linux/keyring.ts:22
 msgid ""
 "ChangeWithMasterPassword on the restored keyring through the running daemon "
 "(old and new password on stdin only)"
 msgstr ""
+"ChangeWithMasterPassword auf dem zurückgespielten Schlüsselbund über den "
+"laufenden Daemon (altes und neues Passwort nur über stdin)"
 
 #: ../host/src/linux/keyring.ts:24
 msgid ""
 "replace login.keyring with the rekeyed copy; the daemon is neither restarted "
 "nor unlocked"
 msgstr ""
+"login.keyring durch die umgeschlüsselte Kopie ersetzen; der Daemon wird "
+"weder neu gestartet noch entsperrt"
 
 #: ../host/src/linux/keyring.ts:39
 msgid "each password file holds one non-empty line"
-msgstr ""
+msgstr "jede Passwortdatei enthält eine nicht leere Zeile"
 
 #: ../host/src/linux/keyring.ts:46
 msgid ""
 "~/{path} or the user's session bus is missing: restore the home directory "
 "and log in on the phone first"
 msgstr ""
+"~/{path} oder der Sitzungsbus des Benutzers fehlt: zuerst das Home-"
+"Verzeichnis zurückholen und sich auf dem Telefon anmelden"
 
 #: ../host/src/linux/keyring.ts:52
-#, fuzzy
-#| msgid ""
-#| "rekey a restored login keyring to the new password through the running "
-#| "daemon"
 msgid "keyring: rekeying through the running daemon"
-msgstr ""
-"einen zurückgespielten Login-Schlüsselbund über den laufenden Daemon auf das "
-"neue Passwort umschlüsseln"
+msgstr "Schlüsselbund: über den laufenden Daemon umschlüsseln"
 
 #: ../host/src/linux/keyring.ts:56
-#, fuzzy
-#| msgid "removed the keyring entry"
 msgid "rekeying the keyring"
-msgstr "Schlüsselbund-Eintrag entfernt"
+msgstr "Schlüsselbund wird umgeschlüsselt"
 
 #: ../host/src/linux/phone.ts:79
-#, fuzzy
-#| msgid "cannot record the lease for {device_id}: {error}"
 msgid "cannot read the password file: {error}"
-msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+msgstr "die Passwortdatei kann nicht gelesen werden: {error}"
 
 #: ../host/src/linux/phone.ts:95
 msgid "not a host: {host}"
-msgstr ""
+msgstr "kein Host: {host}"
 
 #: ../host/src/linux/phone.ts:130
 msgid "a new host key needs the fingerprint read on the phone"
 msgstr ""
+"ein neuer Host-Schlüssel braucht den auf dem Telefon gelesenen Fingerabdruck"
 
 #: ../host/src/linux/phone.ts:133
 msgid ""
 "forgot the stored host key; the next connection stores the one the phone "
 "shows"
 msgstr ""
+"gespeicherten Host-Schlüssel vergessen; die nächste Verbindung speichert "
+"den, den das Telefon zeigt"
 
 #: ../host/src/linux/phone.ts:149
 msgid ""
 "the phone's host key does not have the fingerprint read on it; nothing was "
 "sent to it"
 msgstr ""
+"der Host-Schlüssel des Telefons hat nicht den gelesenen Fingerabdruck; es "
+"wurde nichts dorthin gesendet"
 
 #: ../host/src/linux/phone.ts:155
 msgid ""
 "the phone shows the host key {keys}, not {expected}; nothing was sent to it"
 msgstr ""
+"das Telefon zeigt den Host-Schlüssel {keys}, nicht {expected}; es wurde "
+"nichts dorthin gesendet"
 
 #: ../host/src/linux/phone.ts:156
 msgid "none"
-msgstr ""
+msgstr "keine"
 
 #: ../host/src/linux/phone.ts:165
 msgid "stored the new host key {fingerprint}"
-msgstr ""
+msgstr "den neuen Host-Schlüssel {fingerprint} gespeichert"
 
 #: ../host/src/linux/phone.ts:172
 msgid "no sudo password file: pass --sudo-password-file or set SUDO_PW_FILE"
 msgstr ""
+"keine sudo-Passwortdatei: --sudo-password-file übergeben oder SUDO_PW_FILE "
+"setzen"
 
 #: ../host/src/linux/phone.ts:179
-#, fuzzy
-#| msgid "cannot record the lease for {device_id}: {error}"
 msgid "cannot read the sudo password file: {error}"
-msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+msgstr "die sudo-Passwortdatei kann nicht gelesen werden: {error}"
 
 #: ../host/src/linux/phone.ts:184
 msgid "{path} must be a regular file readable by you only (mode 600)"
 msgstr ""
+"{path} muss eine reguläre Datei sein, die nur du lesen kannst (Modus 600)"
 
 #: ../host/src/linux/phone.ts:191
 msgid "{path} must hold one line: the sudo password"
-msgstr ""
+msgstr "{path} muss eine Zeile enthalten: das sudo-Passwort"
 
 #: ../host/src/linux/phone.ts:208
 msgid ""
@@ -1049,730 +1415,709 @@ msgid ""
 "keygen -lf /etc/ssh/ssh_host_ed25519_key.pub) and run again with --accept-"
 "new-host-key --host-key-fingerprint SHA256:..."
 msgstr ""
+"der SSH-Host-Schlüssel des Telefons ist nicht der gespeicherte, oder es ist "
+"keiner gespeichert. Ist das Telefon neu oder neu installiert, lies seinen "
+"Fingerabdruck auf dem Telefon (ssh-keygen -lf /etc/ssh/"
+"ssh_host_ed25519_key.pub) und starte erneut mit --accept-new-host-key --host-"
+"key-fingerprint SHA256:..."
 
 #: ../host/src/linux/phone.ts:215
 msgid "{what} failed ({status}): {detail}"
-msgstr ""
+msgstr "{what} ist fehlgeschlagen ({status}): {detail}"
 
 #: ../host/src/linux/phone.ts:233
 msgid "reading the home directory"
-msgstr ""
+msgstr "Home-Verzeichnis wird gelesen"
 
 #: ../host/src/linux/phone.ts:235
 msgid "the phone did not report a home directory"
-msgstr ""
+msgstr "das Telefon hat kein Home-Verzeichnis gemeldet"
 
 #: ../host/src/linux/phone.ts:257
 msgid ""
 "the phone did not grant a sleep inhibitor (systemd-inhibit missing or "
 "refused)"
 msgstr ""
+"das Telefon hat keinen Schlaf-Blocker gewährt (systemd-inhibit fehlt oder "
+"wurde abgelehnt)"
 
 #: ../host/src/linux/phone.ts:260
 msgid "sleep inhibitor held on the phone"
-msgstr ""
+msgstr "Schlaf-Blocker auf dem Telefon gehalten"
 
 #: ../host/src/linux/restore.ts:88
 msgid ""
 "not confirmed: a restore overwrites files, host keys and packages on the "
 "phone; run it as a dry run first and pass the confirm text it returns"
 msgstr ""
+"nicht bestätigt: ein Zurückspielen überschreibt Dateien, Host-Schlüssel und "
+"Pakete auf dem Telefon; zuerst als Testlauf ausführen und den "
+"zurückgegebenen Bestätigungstext übergeben"
 
 #: ../host/src/linux/restore.ts:103
 msgid "lease {device} while the phone is written"
-msgstr ""
+msgstr "{device} sperren, während das Telefon beschrieben wird"
 
 #: ../host/src/linux/restore.ts:105
 msgid "check the snapshot against MANIFEST.sha256 (skipped)"
-msgstr ""
+msgstr "den Snapshot gegen MANIFEST.sha256 prüfen (übersprungen)"
 
 #: ../host/src/linux/restore.ts:106
 msgid "check the snapshot against MANIFEST.sha256"
-msgstr ""
+msgstr "den Snapshot gegen MANIFEST.sha256 prüfen"
 
 #: ../host/src/linux/restore.ts:107
 msgid "hold a sleep inhibitor on the phone until the end"
-msgstr ""
+msgstr "einen Schlaf-Blocker bis zum Ende auf dem Telefon halten"
 
 #: ../host/src/linux/restore.ts:109
 msgid ""
 "home.tar into the home directory (login.keyring is placed as "
 "atollrestored.keyring for the keyring step)"
 msgstr ""
+"home.tar ins Home-Verzeichnis (login.keyring wird als atollrestored.keyring "
+"für den Schlüsselbund-Schritt abgelegt)"
 
 #: ../host/src/linux/restore.ts:111
 msgid ""
 "system.tar: connections, host keys, pairings, accounts (sudo, staged, only "
 "the known paths)"
 msgstr ""
+"system.tar: Verbindungen, Host-Schlüssel, Kopplungen, Konten (sudo, "
+"bereitgestellt, nur die bekannten Pfade)"
 
 #: ../host/src/linux/restore.ts:112
 msgid ""
 "known_hosts: trust the host keys system.tar put back, next to the current one"
 msgstr ""
+"known_hosts: den Host-Schlüsseln vertrauen, die system.tar zurückgelegt hat, "
+"neben den aktuellen"
 
 #: ../host/src/linux/restore.ts:113
 msgid ""
 "apt: install the {count} recorded packages the phone lacks and an apt source "
 "offers"
 msgstr ""
+"apt: die {count} aufgezeichneten Pakete installieren, die dem Telefon fehlen "
+"und eine apt-Quelle anbietet"
 
 #: ../host/src/linux/restore.ts:117
 msgid "outside apt: {name} {version} from {source}"
-msgstr ""
+msgstr "außerhalb von apt: {name} {version} aus {source}"
 
 #: ../host/src/linux/restore.ts:122
 msgid "no recorded source (will be reported)"
-msgstr ""
+msgstr "keine aufgezeichnete Quelle (wird gemeldet)"
 
 #: ../host/src/linux/restore.ts:126
 msgid "outside apt: a deb without a checksum is installed anyway (allowed)"
 msgstr ""
+"außerhalb von apt: ein deb ohne Prüfsumme wird trotzdem installiert (erlaubt)"
 
 #: ../host/src/linux/restore.ts:127
 msgid ""
 "outside apt: a deb is installed only when a pinned or published SHA-256 "
 "matches"
 msgstr ""
+"außerhalb von apt: ein deb wird nur installiert, wenn eine festgelegte oder "
+"veröffentlichte SHA-256 passt"
 
 #: ../host/src/linux/restore.ts:128
 msgid "flatpak: install the {count} recorded apps the phone lacks"
 msgstr ""
+"flatpak: die {count} aufgezeichneten Apps installieren, die dem Telefon "
+"fehlen"
 
 #: ../host/src/linux/restore.ts:131
 msgid "systemd user units: enable the {count} recorded ones"
-msgstr ""
+msgstr "systemd-Benutzereinheiten: die {count} aufgezeichneten aktivieren"
 
 #: ../host/src/linux/restore.ts:132
 msgid "count the groups again and compare with counts.txt"
-msgstr ""
+msgstr "die Gruppen erneut zählen und mit counts.txt vergleichen"
 
 #: ../host/src/linux/restore.ts:153
 msgid "the snapshot does not match its manifest: {names}"
-msgstr ""
+msgstr "der Snapshot stimmt nicht mit seinem Manifest überein: {names}"
 
 #: ../host/src/linux/restore.ts:158
 msgid "restore: manifest ok"
-msgstr ""
+msgstr "Zurückspielen: Manifest ok"
 
 #: ../host/src/linux/restore.ts:178
 msgid ""
 "{name}: the sources map pins another sha256 than the snapshot; nothing "
 "installed"
 msgstr ""
+"{name}: die Quellen-Zuordnung legt eine andere sha256 fest als der Snapshot; "
+"nichts installiert"
 
 #: ../host/src/linux/restore.ts:197
 msgid "restore: counting"
-msgstr ""
+msgstr "Zurückspielen: wird gezählt"
 
 #: ../host/src/linux/restore.ts:205
 msgid "counts short: {names}"
-msgstr ""
+msgstr "Zählung zu niedrig: {names}"
 
 #: ../host/src/linux/restore.ts:213
 msgid ""
 "log out and in (or reboot) so NetworkManager, sshd and bluetoothd read their "
 "files again, then run the keyring step"
 msgstr ""
+"ab- und wieder anmelden (oder neu booten), damit NetworkManager, sshd und "
+"bluetoothd ihre Dateien neu lesen, dann den Schlüsselbund-Schritt ausführen"
 
 #: ../host/src/linux/restore.ts:222
 msgid "unpacking the home directory"
-msgstr ""
+msgstr "Home-Verzeichnis wird entpackt"
 
 #: ../host/src/linux/restore.ts:226
 msgid "uploading system.tar"
-msgstr ""
+msgstr "system.tar wird hochgeladen"
 
 #: ../host/src/linux/restore.ts:228
 msgid "restoring the system files"
-msgstr ""
+msgstr "Systemdateien werden zurückgespielt"
 
 #: ../host/src/linux/restore.ts:244
 msgid "reading the restored host keys"
-msgstr ""
+msgstr "zurückgespielte Host-Schlüssel werden gelesen"
 
 #: ../host/src/linux/restore.ts:247
 msgid "restore: {count} restored host keys trusted"
-msgstr ""
+msgstr "Zurückspielen: {count} zurückgespielten Host-Schlüsseln vertraut"
 
 #: ../host/src/linux/restore.ts:267
 msgid "mktemp on the phone answered no usable folder: {answer}"
-msgstr ""
+msgstr "mktemp auf dem Telefon lieferte keinen verwendbaren Ordner: {answer}"
 
 #: ../host/src/linux/restore.ts:301
 msgid "restore: apt update"
-msgstr ""
+msgstr "Zurückspielen: apt update"
 
 #: ../host/src/linux/restore.ts:311
 msgid "apt offers no candidate for {count} packages"
-msgstr ""
+msgstr "apt bietet für {count} Pakete keinen Kandidaten"
 
 #: ../host/src/linux/restore.ts:317
 msgid "restore: apt install {count} packages"
-msgstr ""
+msgstr "Zurückspielen: apt install {count} Pakete"
 
 #: ../host/src/linux/restore.ts:339
 msgid "{name} {version}: no recorded source, install it by hand"
-msgstr ""
+msgstr "{name} {version}: keine aufgezeichnete Quelle, von Hand installieren"
 
 #: ../host/src/linux/restore.ts:343
 msgid "restore: {name} from its source"
-msgstr ""
+msgstr "Zurückspielen: {name} aus seiner Quelle"
 
 #: ../host/src/linux/restore.ts:347
 msgid "{name}: installed as allowed, but no checksum vouches for it"
-msgstr ""
+msgstr "{name}: wie erlaubt installiert, aber keine Prüfsumme bürgt dafür"
 
 #: ../host/src/linux/restore.ts:362
 msgid "uploading a deb"
-msgstr ""
+msgstr "ein deb wird hochgeladen"
 
 #: ../host/src/linux/restore.ts:364
 msgid "installing a deb"
-msgstr ""
+msgstr "ein deb wird installiert"
 
 #: ../host/src/linux/restore.ts:388
 msgid "restore: flatpak {application}"
-msgstr ""
+msgstr "Zurückspielen: flatpak {application}"
 
 #: ../host/src/linux/restore.ts:416
 msgid "user unit {unit} could not be enabled"
-msgstr ""
+msgstr "Benutzereinheit {unit} konnte nicht aktiviert werden"
 
 #: ../host/src/linux/run.ts:60
 msgid "action is one of {actions}"
-msgstr ""
+msgstr "action ist eines von {actions}"
 
 #: ../host/src/linux/run.ts:65
 msgid "{name} is required"
-msgstr ""
+msgstr "{name} ist erforderlich"
 
 #: ../host/src/linux/run.ts:71
 msgid ""
 "host_key_fingerprint goes with accept_new_host_key and reads SHA256: and 43 "
 "characters"
 msgstr ""
+"host_key_fingerprint gehört zu accept_new_host_key und erwartet SHA256: und "
+"43 Zeichen"
 
 #: ../host/src/linux/run.ts:75
-#, fuzzy
-#| msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgid "path must be absolute: {path}"
-msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+msgstr "der Pfad muss absolut sein: {path}"
 
 #: ../host/src/linux/run.ts:107
 msgid ""
 "forget the stored host key of {device} and store the one the phone shows"
 msgstr ""
+"den gespeicherten Host-Schlüssel von {device} vergessen und den speichern, "
+"den das Telefon zeigt"
 
 #: ../host/src/linux/run.ts:123
-#, fuzzy
-#| msgid "cannot create the lease directory {path}: {error}"
 msgid "cannot read the sources map {path}: {error}"
-msgstr "Sperrverzeichnis {path} kann nicht angelegt werden: {error}"
+msgstr "die Quellen-Zuordnung {path} kann nicht gelesen werden: {error}"
 
 #: ../host/src/linux/run.ts:142
-#, fuzzy
-#| msgid "cannot download {url}: {error}"
 msgid "download of {url} failed: {error}"
-msgstr "{url} lässt sich nicht laden: {error}"
+msgstr "der Download von {url} ist fehlgeschlagen: {error}"
 
 #: ../host/src/linux/run.ts:161
 msgid "it redirects to {target}, which is not https"
-msgstr ""
+msgstr "sie leitet zu {target} um, das nicht https ist"
 
 #: ../host/src/linux/run.ts:170
 msgid "too many redirects"
-msgstr ""
+msgstr "zu viele Weiterleitungen"
 
 #: ../host/src/linux/snapshot.ts:58
-#, fuzzy
-#| msgid "acknowledge that all data on the phone is erased"
 msgid "lease {device} while the phone is read"
-msgstr "bestätigen, dass alle Daten auf dem Telefon gelöscht werden"
+msgstr "{device} sperren, während das Telefon gelesen wird"
 
 #: ../host/src/linux/snapshot.ts:59
 msgid "hold a sleep inhibitor on the phone"
-msgstr ""
+msgstr "einen Schlaf-Blocker auf dem Telefon halten"
 
 #: ../host/src/linux/snapshot.ts:60
 msgid "check the free space at {path} against the home directory's size"
 msgstr ""
+"den freien Platz unter {path} mit der Größe des Home-Verzeichnisses "
+"vergleichen"
 
 #: ../host/src/linux/snapshot.ts:61
 msgid "home.tar: the home directory without {excludes}"
-msgstr ""
+msgstr "home.tar: das Home-Verzeichnis ohne {excludes}"
 
 #: ../host/src/linux/snapshot.ts:62
 msgid ""
 "system.tar: connections, host keys, pairings, accounts, apt configuration "
 "(sudo)"
 msgstr ""
+"system.tar: Verbindungen, Host-Schlüssel, Kopplungen, Konten, apt-"
+"Konfiguration (sudo)"
 
 #: ../host/src/linux/snapshot.ts:64
 msgid ""
 "packages.json: dpkg packages split into apt-offered and outside apt, with "
 "each outside package's source"
 msgstr ""
+"packages.json: dpkg-Pakete getrennt in von apt angebotene und außerhalb von "
+"apt, mit der Quelle jedes äußeren Pakets"
 
 #: ../host/src/linux/snapshot.ts:66
 msgid "flatpaks.json, units.txt: Flatpaks and enabled systemd user units"
 msgstr ""
+"flatpaks.json, units.txt: Flatpaks und aktivierte systemd-Benutzereinheiten"
 
 #: ../host/src/linux/snapshot.ts:67
 msgid "counts.txt: per-group file counts (sudo)"
-msgstr ""
+msgstr "counts.txt: Dateizahlen je Gruppe (sudo)"
 
 #: ../host/src/linux/snapshot.ts:68
 msgid "MANIFEST.sha256 over every file"
-msgstr ""
+msgstr "MANIFEST.sha256 über jede Datei"
 
 #: ../host/src/linux/snapshot.ts:79
 msgid "measuring the home directory"
-msgstr ""
+msgstr "Home-Verzeichnis wird vermessen"
 
 #: ../host/src/linux/snapshot.ts:82
 msgid "the phone did not report the size of its home directory"
-msgstr ""
+msgstr "das Telefon hat die Größe seines Home-Verzeichnisses nicht gemeldet"
 
 #: ../host/src/linux/snapshot.ts:85
 msgid "snapshot: {need} MiB to copy, {free} MiB free"
-msgstr ""
+msgstr "Snapshot: {need} MiB zu kopieren, {free} MiB frei"
 
 #: ../host/src/linux/snapshot.ts:91
 msgid "the snapshot does not fit: it needs the home size plus 2 GiB free"
 msgstr ""
+"der Snapshot passt nicht: er braucht die Größe des Home-Verzeichnisses plus "
+"2 GiB frei"
 
 #: ../host/src/linux/snapshot.ts:104
-#, fuzzy
-#| msgid "back up a Debian-based Linux phone over SSH into a new directory"
 msgid "{path} exists already; a snapshot goes into a new directory"
-msgstr ""
-"ein Debian-basiertes Linux-Telefon über SSH in ein neues Verzeichnis sichern"
+msgstr "{path} existiert bereits; ein Snapshot kommt in ein neues Verzeichnis"
 
 #: ../host/src/linux/snapshot.ts:109 ../host/src/switch/sd-copy.ts:196
-#, fuzzy
-#| msgid "{path} is not a device tree blob"
 msgid "{path} is not a directory"
-msgstr "{path} ist kein Device-Tree-Blob"
+msgstr "{path} ist kein Verzeichnis"
 
 #: ../host/src/linux/snapshot.ts:119
-#, fuzzy
-#| msgid "absolute path of the snapshot directory"
 msgid "tar of the home directory"
-msgstr "absoluter Pfad des Snapshot-Verzeichnisses"
+msgstr "tar des Home-Verzeichnisses"
 
 #: ../host/src/linux/snapshot.ts:124
-#, fuzzy
-#| msgid "file system label"
 msgid "tar of the system files"
-msgstr "Bezeichnung des Dateisystems"
+msgstr "tar der Systemdateien"
 
 #: ../host/src/linux/snapshot.ts:129
 msgid "snapshot: packages"
-msgstr ""
+msgstr "Snapshot: Pakete"
 
 #: ../host/src/linux/snapshot.ts:153
 msgid "snapshot: {files} files in the manifest"
-msgstr ""
+msgstr "Snapshot: {files} Dateien im Manifest"
 
 #: ../host/src/linux/snapshot.ts:174
 msgid "counting files"
-msgstr ""
+msgstr "Dateien werden gezählt"
 
 #: ../host/src/linux/store.ts:73
-#, fuzzy
-#| msgid "cannot open payload {path}: {error}"
 msgid "cannot hash {path}: {error}"
-msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+msgstr "{path} kann nicht gehasht werden: {error}"
 
 #: ../host/src/linux/store.ts:114 ../host/src/linux/store.ts:130
-#, fuzzy
-#| msgid "missing"
 msgid "{path} missing"
-msgstr "fehlt"
+msgstr "{path} fehlt"
 
 #: ../host/src/linux/store.ts:138
-#, fuzzy
-#| msgid "{path} is not a device tree blob"
 msgid "{path} is not JSON: {error}"
-msgstr "{path} ist kein Device-Tree-Blob"
+msgstr "{path} ist kein JSON: {error}"
 
 #: ../host/src/m7/bench.ts:61
 msgid "the M7 is not running Linux (USB state: {state})"
-msgstr ""
+msgstr "der M7 läuft nicht mit Linux (USB-Zustand: {state})"
 
 #: ../host/src/m7/bench.ts:63
 msgid "the M7 gadget has no ACM tty yet"
-msgstr ""
+msgstr "das M7-Gadget hat noch kein ACM-TTY"
 
 #: ../host/src/m7/console.ts:40
 msgid ""
 "{path} stays busy; the host's ModemManager probes a new ACM port for ~30 s "
 "(ID_MM_DEVICE_IGNORE in a host udev rule stops it)"
 msgstr ""
+"{path} bleibt belegt; ModemManager des Hosts prüft einen neuen ACM-Port ~30 "
+"s lang (ID_MM_DEVICE_IGNORE in einer Host-udev-Regel stoppt das)"
 
 #: ../host/src/m7/console.ts:96
 msgid "one command line only"
-msgstr ""
+msgstr "nur eine Kommandozeile"
 
 #: ../host/src/m7/fastboot.ts:19
 msgid "the M7 is not in fastboot (HBOOT, FASTBOOT USB)"
-msgstr ""
+msgstr "der M7 ist nicht im Fastboot (HBOOT, FASTBOOT USB)"
 
 #: ../host/src/m7/fastboot.ts:26
-#, fuzzy
-#| msgid "expected one fastboot device with product {want}, found {n}"
 msgid "expected one fastboot device with product {product}, found {count}"
-msgstr "erwartet ein Fastboot-Gerät mit Produkt {want}, gefunden: {n}"
+msgstr ""
+"genau ein Fastboot-Gerät mit Produkt {product} erwartet, gefunden {count}"
 
 #: ../host/src/m7/fastboot.ts:53
-#, fuzzy
-#| msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgid "image must be an absolute path to a file"
-msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+msgstr "das Image muss ein absoluter Pfad zu einer Datei sein"
 
 #: ../host/src/m7/fastboot.ts:66
 msgid "restart with how=fastboot_reboot, or a cold start by hand"
-msgstr ""
+msgstr "mit how=fastboot_reboot neu starten oder von Hand kaltstarten"
 
 #: ../host/src/m7/netroot.ts:27
 msgid ""
 "M7_REPO is not set; it names the linux-m7 checkout with tools/m7/netroot"
 msgstr ""
+"M7_REPO ist nicht gesetzt; es benennt den linux-m7-Checkout mit tools/m7/"
+"netroot"
 
 #: ../host/src/m7/netroot.ts:36
 msgid "{script} is missing (set M7_REPO)"
-msgstr ""
+msgstr "{script} fehlt (M7_REPO setzen)"
 
 #: ../host/src/m7/netroot.ts:48
 msgid "unknown netroot action {action}"
-msgstr ""
+msgstr "unbekannte netroot-Aktion {action}"
 
 #: ../host/src/m7/pstore.ts:44
 msgid "{name}: local SHA-256 {local} differs from the phone's {phone}"
 msgstr ""
+"{name}: lokale SHA-256 {local} unterscheidet sich von der des Telefons "
+"{phone}"
 
 #: ../host/src/m7/pstore.ts:57
 msgid "host_dir must be absolute"
-msgstr ""
+msgstr "host_dir muss absolut sein"
 
 #: ../host/src/m7/pstore.ts:60
-#, fuzzy
-#| msgid "{path} is not a device tree blob"
 msgid "{path} is not an empty directory"
-msgstr "{path} ist kein Device-Tree-Blob"
+msgstr "{path} ist kein leeres Verzeichnis"
 
 #: ../host/src/m7/pstore.ts:67
 msgid "{command} did not complete"
-msgstr ""
+msgstr "{command} wurde nicht abgeschlossen"
 
 #: ../host/src/m7/restart.ts:56
 msgid "the phone did not go down after the SysRq crash"
-msgstr ""
+msgstr "das Telefon ist nach dem SysRq-Crash nicht heruntergefahren"
 
 #: ../host/src/m7/restart.ts:74
-#, fuzzy
-#| msgid "unknown session"
 msgid "unknown restart {how}"
-msgstr "unbekannte Sitzung"
+msgstr "unbekannter Neustart {how}"
 
 #: ../host/src/private-files.ts:58
-#, fuzzy
-#| msgid "%s is readable by others; chmod 600 it or delete it"
 msgid "{path} is readable by others; chmod 600 it or delete it"
-msgstr "%s ist für andere lesbar; chmod 600 oder löschen"
+msgstr "{path} ist für andere lesbar; chmod 600 ausführen oder löschen"
 
 #: ../host/src/switch-link/bench-channel.ts:98
 msgid ""
 "{where} refused the connection: the console does not run the Bench build of "
 "Sphaira"
 msgstr ""
+"{where} hat die Verbindung abgelehnt: auf der Konsole läuft nicht der Bench-"
+"Build von Sphaira"
 
 #: ../host/src/switch-link/bench-channel.ts:105
 msgid "connecting to {where} timed out"
-msgstr ""
+msgstr "das Verbinden mit {where} ist abgelaufen"
 
 #: ../host/src/switch-link/bench-channel.ts:108
-#, fuzzy
-#| msgid "cannot download {url}: {error}"
 msgid "cannot reach {where}: {error}"
-msgstr "{url} lässt sich nicht laden: {error}"
+msgstr "{where} ist nicht erreichbar: {error}"
 
 #: ../host/src/switch-link/bench-channel.ts:119
 msgid "{where} is not a Sphaira bench channel: {greeting}"
-msgstr ""
+msgstr "{where} ist kein Sphaira-Bench-Kanal: {greeting}"
 
 #: ../host/src/switch-link/bench-channel.ts:133
 msgid ""
 "authentication failed: the console's /config/sphaira/bench.key differs from "
 "the host key"
 msgstr ""
+"Authentifizierung fehlgeschlagen: die /config/sphaira/bench.key der Konsole "
+"unterscheidet sich vom Host-Schlüssel"
 
 #: ../host/src/switch-link/bench-channel.ts:144
 msgid "the console serves another bench client right now"
-msgstr ""
+msgstr "die Konsole bedient gerade einen anderen Bench-Client"
 
 #: ../host/src/switch-link/bench-channel.ts:154
 #: ../host/src/switch-link/remote.ts:90
-#, fuzzy
-#| msgid "fastboot {step} failed: {why}"
 msgid "sending to {host} failed: {error}"
-msgstr "fastboot {step} ist fehlgeschlagen: {why}"
+msgstr "das Senden an {host} ist fehlgeschlagen: {error}"
 
 #: ../host/src/switch-link/bench-channel.ts:170
-#, fuzzy
-#| msgid "the button box did not answer within {seconds} s"
 msgid "no answer from {host} within {seconds} s"
-msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+msgstr "keine Antwort von {host} innerhalb von {seconds} s"
 
 #: ../host/src/switch-link/bench-channel.ts:177
 #: ../host/src/switch-link/remote.ts:142
 msgid "{host} closed the connection before it answered"
-msgstr ""
+msgstr "{host} hat die Verbindung geschlossen, bevor es antwortete"
 
 #: ../host/src/switch-link/bench-channel.ts:181
 msgid "{host} sent a line longer than {limit} bytes"
-msgstr ""
+msgstr "{host} hat eine Zeile länger als {limit} Bytes gesendet"
 
 #: ../host/src/switch-link/bench-channel.ts:185
 #: ../host/src/switch-link/remote.ts:150
 msgid "reading from {host} failed: {error}"
-msgstr ""
+msgstr "das Lesen von {host} ist fehlgeschlagen: {error}"
 
 #: ../host/src/switch-link/bench-channel.ts:224
-#, fuzzy
-#| msgid "the unlock server's answer has no result code"
 msgid "the console's TITLES answer has no titles list"
-msgstr "die Antwort des Unlock-Servers hat keinen Ergebniscode"
+msgstr "die TITLES-Antwort der Konsole hat keine Titel-Liste"
 
 #: ../host/src/switch-link/bench-channel.ts:289
 msgid "a USB job is still running"
-msgstr ""
+msgstr "ein USB-Auftrag läuft noch"
 
 #: ../host/src/switch-link/bench-key.ts:22
 msgid "cannot read random bytes"
-msgstr ""
+msgstr "Zufallsbytes können nicht gelesen werden"
 
 #: ../host/src/switch-link/bench-key.ts:43
 msgid ""
 "no bench key at {path}: run `phone-bench switch-bench-key` and copy it to "
 "the console"
 msgstr ""
+"kein Bench-Schlüssel unter {path}: `phone-bench switch-bench-key` ausführen "
+"und ihn auf die Konsole kopieren"
 
 #: ../host/src/switch-link/bench-key.ts:49
-#, fuzzy
-#| msgid "payload is not a regular file: %s"
 msgid "the bench key {path} is not a regular file"
-msgstr "Payload ist keine reguläre Datei: %s"
+msgstr "der Bench-Schlüssel {path} ist keine reguläre Datei"
 
 #: ../host/src/switch-link/bench-key.ts:54
-#, fuzzy
-#| msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
 msgid "the bench key {path} must hold exactly 64 hex characters"
-msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
+msgstr "der Bench-Schlüssel {path} muss genau 64 Hex-Zeichen enthalten"
 
 #: ../host/src/switch-link/console-address.ts:20
 msgid "host must be an IPv4 or IPv6 address or a host name"
-msgstr ""
+msgstr "host muss eine IPv4- oder IPv6-Adresse oder ein Hostname sein"
 
 #: ../host/src/switch-link/console-address.ts:27
 msgid "not an IP address or host name: {host}"
-msgstr ""
+msgstr "keine IP-Adresse oder kein Hostname: {host}"
 
 #: ../host/src/switch-link/console-address.ts:63
 msgid "no console address yet: pass host once, the console's IP on the WLAN"
 msgstr ""
+"noch keine Konsolenadresse: host einmal übergeben, die IP der Konsole im WLAN"
 
 #: ../host/src/switch-link/remote.ts:108
 msgid ""
 "{where} refused the connection: sys-botbase is not installed on the console, "
 "or Atmosphère was not rebooted after it was copied"
 msgstr ""
+"{where} hat die Verbindung abgelehnt: sys-botbase ist nicht auf der Konsole "
+"installiert, oder Atmosphère wurde nach dem Kopieren nicht neu gestartet"
 
 #: ../host/src/switch-link/remote.ts:116
-#, fuzzy
-#| msgid "cannot download {url}: {error}"
 msgid "cannot resolve {host}: {error}"
-msgstr "{url} lässt sich nicht laden: {error}"
+msgstr "{host} kann nicht aufgelöst werden: {error}"
 
 #: ../host/src/switch-link/remote.ts:121
 msgid ""
 "cannot reach {where}: {error}: is the console on (not asleep) and on the "
 "same WLAN?"
 msgstr ""
+"{where} ist nicht erreichbar: {error}: ist die Konsole an (nicht im "
+"Schlafmodus) und im selben WLAN?"
 
 #: ../host/src/switch-link/remote.ts:135
-#, fuzzy
-#| msgid "the button box did not answer within {seconds} s"
 msgid "no answer to {command} within {seconds} s"
-msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+msgstr "keine Antwort auf {command} innerhalb von {seconds} s"
 
 #: ../host/src/switch-link/remote.ts:146
-#, fuzzy
-#| msgid "the SHAtter shellcode is longer than 1024 bytes"
 msgid "the answer to {command} is longer than {limit} bytes"
-msgstr "Der SHAtter-Shellcode ist länger als 1024 Bytes"
+msgstr "die Antwort auf {command} ist länger als {limit} Bytes"
 
 #: ../host/src/switch-link/sphaira-files.ts:56
-#, fuzzy
-#| msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgid "paths must be absolute: {path}"
-msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+msgstr "Pfade müssen absolut sein: {path}"
 
 #: ../host/src/switch-link/sphaira-files.ts:60
 msgid "no such file or folder: {path}"
-msgstr ""
+msgstr "keine solche Datei oder kein solcher Ordner: {path}"
 
 #: ../host/src/switch-link/sphaira-files.ts:63
 msgid "{name} is not one of {kinds}"
-msgstr ""
+msgstr "{name} ist nicht eines von {kinds}"
 
 #: ../host/src/switch-link/sphaira-files.ts:74
 msgid "a file name with a line break cannot be offered: {name}"
-msgstr ""
+msgstr "ein Dateiname mit Zeilenumbruch kann nicht angeboten werden: {name}"
 
 #: ../host/src/switch-link/sphaira-files.ts:80
 msgid "nothing to install: no .nsp .xci .nsz .xcz or .msp file found"
 msgstr ""
+"nichts zu installieren: keine .nsp-, .xci-, .nsz-, .xcz- oder .msp-Datei "
+"gefunden"
 
 #: ../host/src/switch-link/switch-usb.ts:100
 msgid ""
 "no console in Sphaira's USB mode (057e:3000) after {seconds} s: open its USB "
 "install or export screen"
 msgstr ""
+"nach {seconds} s keine Konsole in Sphairas USB-Modus (057e:3000): ihren USB-"
+"Installations- oder Exportbildschirm öffnen"
 
 #: ../host/src/switch-link/switch-usb.ts:125
-#, fuzzy
-#| msgid ""
-#| "permission denied for %s; install the uaccess udev rule from 'phone-bench "
-#| "udev-rule' and replug the Switch"
 msgid ""
 "install the rules from 'phone-bench udev-rule' and reopen the USB screen"
 msgstr ""
-"Zugriff verweigert für %s; die uaccess-udev-Regel aus 'phone-bench udev-"
-"rule' installieren und den Switch neu anstecken"
+"die Regeln aus 'phone-bench udev-rule' installieren und den USB-Bildschirm "
+"erneut öffnen"
 
 #: ../host/src/switch-link/switch-usb.ts:128
-#, fuzzy
-#| msgid "cannot open the camera {device}: {error}"
 msgid "cannot open the console: {error}"
-msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+msgstr "die Konsole kann nicht geöffnet werden: {error}"
 
 #: ../host/src/switch-link/switch-usb.ts:137
-#, fuzzy
-#| msgid "cannot claim the RCM USB interface: %s"
 msgid "cannot claim Sphaira's USB interface: {error}"
-msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+msgstr "Sphairas USB-Schnittstelle kann nicht belegt werden: {error}"
 
 #: ../host/src/switch-link/switch-usb.ts:142
 msgid "the console left the USB bus"
-msgstr ""
+msgstr "die Konsole hat den USB-Bus verlassen"
 
 #: ../host/src/switch-link/switch-usb.ts:145
 msgid "the console ended the exchange: see its screen for the reason"
-msgstr ""
+msgstr "die Konsole hat den Austausch beendet: den Grund zeigt ihr Bildschirm"
 
 #: ../host/src/switch-link/switch-usb.ts:159
 msgid ""
 "no bench control device (11ec:a7e3): hekate must be in its menu with "
 "bench_control=1"
 msgstr ""
+"kein Bench-Control-Gerät (11ec:a7e3): hekate muss mit bench_control=1 in "
+"seinem Menü sein"
 
 #: ../host/src/switch-link/switch-usb.ts:178
-#, fuzzy
-#| msgid "cannot open the lease for %s"
 msgid "cannot open the console"
-msgstr "Sperre für %s kann nicht geöffnet werden"
+msgstr "die Konsole kann nicht geöffnet werden"
 
 #: ../host/src/switch-link/switch-usb.ts:180
-#, fuzzy
-#| msgid "cannot claim the RCM USB interface: %s"
 msgid "cannot claim the bench interface"
-msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+msgstr "die Bench-Schnittstelle kann nicht belegt werden"
 
 #: ../host/src/switch-link/switch-usb.ts:181
 msgid "the USB transfer failed"
-msgstr ""
+msgstr "die USB-Übertragung ist fehlgeschlagen"
 
 #: ../host/src/switch-link/usb-job.ts:47
 msgid "{name} must be an existing absolute directory: {path}"
-msgstr ""
+msgstr "{name} muss ein existierendes absolutes Verzeichnis sein: {path}"
 
 #: ../host/src/switch-link/usb-job.ts:103
 msgid "some exports were incomplete or refused"
-msgstr ""
+msgstr "einige Exporte waren unvollständig oder wurden abgelehnt"
 
 #: ../host/src/switch/inventory.ts:65
-#, fuzzy
-#| msgid "local Switch inventory not found: %s"
 msgid "local Switch inventory not found: {path}"
-msgstr "Lokales Switch-Inventar nicht gefunden: %s"
+msgstr "lokales Switch-Inventar nicht gefunden: {path}"
 
 #: ../host/src/switch/inventory.ts:68
-#, fuzzy
-#| msgid "invalid local Switch inventory: %s"
 msgid "invalid local Switch inventory: {path}"
-msgstr "Ungültiges lokales Switch-Inventar: %s"
+msgstr "ungültiges lokales Switch-Inventar: {path}"
 
 #: ../host/src/switch/inventory.ts:73 ../host/src/switch/inventory.ts:77
-#, fuzzy
-#| msgid "unsupported local Switch inventory: %s"
 msgid "unsupported local Switch inventory: {path}"
-msgstr "Nicht unterstütztes lokales Switch-Inventar: %s"
+msgstr "nicht unterstütztes lokales Switch-Inventar: {path}"
 
 #: ../host/src/switch/inventory.ts:80
-#, fuzzy
-#| msgid "local Switch inventory has no asset list: %s"
 msgid "local Switch inventory has no asset list: {path}"
-msgstr "Lokales Switch-Inventar enthält keine Liste der lokalen Bestände: %s"
+msgstr "lokales Switch-Inventar enthält keine Asset-Liste: {path}"
 
 #: ../host/src/switch/inventory.ts:91 ../host/src/switch/inventory.ts:95
 msgid "invalid asset in local Switch inventory"
 msgstr "Ungültiger Eintrag im lokalen Switch-Inventar"
 
 #: ../host/src/switch/inventory.ts:100
-#, fuzzy
-#| msgid "asset path escapes the Switch data directory: %s"
 msgid "asset path escapes the Switch data directory: {id}"
-msgstr "Asset-Pfad verlässt das Switch-Datenverzeichnis: %s"
+msgstr "Asset-Pfad verlässt das Switch-Datenverzeichnis: {id}"
 
 #: ../host/src/switch/rcm.ts:157
-#, fuzzy
-#| msgid ""
-#| "found an RCM USB device with incomplete sysfs data at %s; refusing to "
-#| "choose a target"
 msgid ""
 "found an RCM USB device with incomplete sysfs data at {path}; refusing to "
 "choose a target"
 msgstr ""
-"RCM-USB-Gerät unter %s hat unvollständige sysfs-Daten; kein Ziel wird "
-"ausgewählt"
+"RCM-USB-Gerät unter {path} mit unvollständigen sysfs-Daten gefunden; kein "
+"Ziel wird ausgewählt"
 
 #: ../host/src/switch/rcm.ts:165
-#, fuzzy
-#| msgid "duplicate RCM device identity: %s"
 msgid "duplicate RCM device identity: {id}"
-msgstr "Doppelte RCM-Geräteidentität: %s"
+msgstr "doppelte RCM-Geräteidentität: {id}"
 
 #: ../host/src/switch/rcm.ts:211
 msgid "USB timeout must be between 100 and 10000 milliseconds"
 msgstr "Das USB-Zeitlimit muss zwischen 100 und 10000 Millisekunden liegen"
 
 #: ../host/src/switch/rcm.ts:225
-#, fuzzy
-#| msgid "cannot claim the RCM USB interface: %s"
 msgid "cannot claim the RCM USB interface: {error}"
-msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+msgstr "die RCM-USB-Schnittstelle kann nicht belegt werden: {error}"
 
 #: ../host/src/switch/rcm.ts:248 ../host/src/switch/rcm.ts:270
 msgid "RCM USB transfer failed: {status}"
-msgstr ""
+msgstr "RCM-USB-Übertragung fehlgeschlagen: {status}"
 
 #: ../host/src/switch/rcm.ts:257
-#, fuzzy
-#| msgid "RCM returned a short device ID: %s of 16 bytes"
 msgid "RCM returned a short device ID: {got} of 16 bytes"
-msgstr "RCM lieferte eine zu kurze Geräte-ID: %s von 16 Bytes"
+msgstr "RCM lieferte eine zu kurze Geräte-ID: {got} von 16 Bytes"
 
 #: ../host/src/switch/rcm.ts:266
 msgid "RCM chunks must contain 1 to 4096 bytes"
@@ -1783,95 +2128,79 @@ msgid "short RCM write: {written} of {size} bytes"
 msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
 
 #: ../host/src/switch/rcm.ts:284
-#, fuzzy
-#| msgid "invalid RCM stack-copy length: %s"
 msgid "invalid RCM stack-copy length: {length}"
-msgstr "Ungültige RCM-Stack-Kopierlänge: %s"
+msgstr "ungültige RCM-Stack-Kopierlänge: {length}"
 
 #: ../host/src/switch/rcm.ts:361
 msgid "cannot open payload {path}: {error}"
 msgstr "Payload {path} kann nicht geöffnet werden: {error}"
 
 #: ../host/src/switch/rcm.ts:367
-#, fuzzy
-#| msgid "payload is not a regular file: %s"
 msgid "payload is not a regular file: {path}"
-msgstr "Payload ist keine reguläre Datei: %s"
+msgstr "Payload ist keine reguläre Datei: {path}"
 
 #: ../host/src/switch/rcm.ts:369
-#, fuzzy
-#| msgid "payload is empty: %s"
 msgid "payload is empty: {path}"
-msgstr "Payload ist leer: %s"
+msgstr "Payload ist leer: {path}"
 
 #: ../host/src/switch/rcm.ts:390
-#, fuzzy
-#| msgid "payload changed while it was being read: %s"
 msgid "payload changed while it was being read: {path}"
-msgstr "Payload %s wurde während des Lesens geändert"
+msgstr "Payload {path} wurde während des Lesens geändert"
 
 #: ../host/src/switch/root-install.ts:375
 msgid "a copy or install job is still running"
-msgstr ""
+msgstr "ein Kopier- oder Installationsauftrag läuft noch"
 
 #: ../host/src/switch/sd-copy.ts:137 ../host/src/switch/sd-copy.ts:177
 #: ../host/src/switch/sd-copy.ts:356
 msgid "a copy job is still running"
-msgstr ""
+msgstr "ein Kopierauftrag läuft noch"
 
 #: ../host/src/switch/sd-copy.ts:172
 msgid "direction is restore or backup, not {direction}"
-msgstr ""
+msgstr "direction ist restore oder backup, nicht {direction}"
 
 #: ../host/src/switch/sd-copy.ts:182 ../host/src/switch/sd-copy.ts:362
 msgid "{path} is not mounted, call sd_mount first"
-msgstr ""
+msgstr "{path} ist nicht eingehängt, zuerst sd_mount aufrufen"
 
 #: ../host/src/switch/sd-copy.ts:191
-#, fuzzy
-#| msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgid "host_dir must be absolute: {path}"
-msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+msgstr "host_dir muss absolut sein: {path}"
 
 #: ../host/src/switch/sd-copy.ts:198
 msgid "{path} holds no files"
-msgstr ""
+msgstr "{path} enthält keine Dateien"
 
 #: ../host/src/switch/sd-copy.ts:204
-#, fuzzy
-#| msgid "{path} is not a device tree blob"
 msgid "{path} is not a directory on the card"
-msgstr "{path} ist kein Device-Tree-Blob"
+msgstr "{path} ist kein Verzeichnis auf der Karte"
 
 #: ../host/src/switch/sd-copy.ts:208
 msgid "{path} is not empty; a backup goes into a new directory"
-msgstr ""
+msgstr "{path} ist nicht leer; ein Backup kommt in ein neues Verzeichnis"
 
 #: ../host/src/switch/sd-copy.ts:366
-#, fuzzy
-#| msgid "{path} is not a device tree blob"
 msgid "{path} is not a FAT file system"
-msgstr "{path} ist kein Device-Tree-Blob"
+msgstr "{path} ist kein FAT-Dateisystem"
 
 #: ../host/src/switch/sd.ts:111
-#, fuzzy
-#| msgid "cannot open the lease for {device_id}: {error}"
 msgid "not a whole disk name: {device}"
-msgstr "Sperre für {device_id} kann nicht geöffnet werden: {error}"
+msgstr "kein Name eines ganzen Datenträgers: {device}"
 
 #: ../host/src/switch/sd.ts:115
-#, fuzzy
-#| msgid "{device} is not a video capture device"
 msgid "{device}: not a removable disk or loop device"
-msgstr "{device} ist kein Videoaufnahme-Gerät"
+msgstr "{device}: kein Wechseldatenträger oder Loop-Gerät"
 
 #: ../host/src/switch/sd.ts:220
 msgid "{device}: the new partitions are not the planned layout: {partitions}"
 msgstr ""
+"{device}: die neuen Partitionen entsprechen nicht der geplanten Aufteilung: "
+"{partitions}"
 
 #: ../host/src/switch/sd.ts:246
 msgid "{device}: no hekate layout with a Linux partition"
-msgstr ""
+msgstr "{device}: keine hekate-Aufteilung mit Linux-Partition"
 
 #: ../host/src/sysfs-usb.ts:91
 msgid "the selected USB device disappeared or changed; replug and retry"
@@ -1882,40 +2211,33 @@ msgstr ""
 #: ../host/src/sysfs-usb.ts:94
 msgid "several identical USB devices are attached; unplug all but one"
 msgstr ""
+"mehrere gleiche USB-Geräte sind angeschlossen; alle bis auf eines abziehen"
 
 #: ../host/src/tty.ts:64
-#, fuzzy
-#| msgid "cannot open payload {path}: {error}"
 msgid "cannot set up {path}: {error}"
-msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+msgstr "{path} kann nicht eingerichtet werden: {error}"
 
 #: ../host/src/tty.ts:73
 msgid "the console {path} went away: {error}"
-msgstr ""
+msgstr "die Konsole {path} ist verschwunden: {error}"
 
 #: ../host/src/tty.ts:85
 msgid "the console {path} takes no input"
-msgstr ""
+msgstr "die Konsole {path} nimmt keine Eingabe an"
 
 #: ../host/src/tty.ts:107
 msgid "{path} is busy"
-msgstr ""
+msgstr "{path} ist belegt"
 
 #: ../host/src/tty.ts:108
-#, fuzzy
-#| msgid "cannot open payload {path}: {error}"
 msgid "cannot open {path}: {error}"
-msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+msgstr "{path} kann nicht geöffnet werden: {error}"
 
 #: src/command.ts:26
-#, fuzzy
-#| msgid "phone-bench: I/O error: %s"
 msgid "phone-bench: {error}"
-msgstr "phone-bench: E/A-Fehler: %s"
+msgstr "phone-bench: {error}"
 
 #: src/command.ts:75
-#, fuzzy
-#| msgid "emit JSON"
 msgid "print JSON"
 msgstr "JSON ausgeben"
 
@@ -1953,10 +2275,8 @@ msgid "seconds to wait (default: 120, maximum: 3600)"
 msgstr "Sekunden warten (Standard: 120, höchstens 3600)"
 
 #: src/commands/apple.ts:108
-#, fuzzy
-#| msgid "Entering DFU mode (%s):"
 msgid "Entering DFU mode ({id}):"
-msgstr "DFU-Modus aufrufen (%s):"
+msgstr "DFU-Modus wird aufgerufen ({id}):"
 
 #: src/commands/apple.ts:110
 msgid "  {number}. {step}"
@@ -1964,19 +2284,15 @@ msgstr "  {number}. {step}"
 
 #: src/commands/apple.ts:120
 msgid "USB: {current}"
-msgstr ""
+msgstr "USB: {current}"
 
 #: src/commands/apple.ts:130
-#, fuzzy
-#| msgid ""
-#| "DFU mode reached, but not SecureROM DFU (next step: %s); reconnect the "
-#| "device in DFU mode"
 msgid ""
 "DFU mode reached, but not SecureROM DFU (next step: {next}); reconnect the "
 "device in DFU mode"
 msgstr ""
 "DFU-Modus erreicht, aber nicht der SecureROM-DFU-Modus (nächster Schritt: "
-"%s); verbinde das Gerät erneut im DFU-Modus"
+"{next}); verbinde das Gerät erneut im DFU-Modus"
 
 #: src/commands/apple.ts:140
 msgid "DFU mode reached: USB {usb}, {next}"
@@ -2013,8 +2329,6 @@ msgid "wait this long for DFU mode first"
 msgstr "zuerst so lange auf den DFU-Modus warten"
 
 #: src/commands/apple.ts:200
-#, fuzzy
-#| msgid "bootrom exploit; the default is the one for the chip"
 msgid "bootrom exploit; the default is the one for the chip"
 msgstr "Bootrom-Exploit; standardmäßig der für den Chip passende"
 
@@ -2027,24 +2341,16 @@ msgid "build the payload without opening USB"
 msgstr "das Payload erstellen, ohne USB zu öffnen"
 
 #: src/commands/apple.ts:226
-#, fuzzy
-#| msgid "The device is already in pwned DFU mode (%s)."
 msgid "The device is already in pwned DFU mode ({pwned})."
-msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus (%s)."
+msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus ({pwned})."
 
 #: src/commands/apple.ts:231 src/commands/switch.ts:215
 msgid "Dry run; no USB device was opened."
 msgstr "Testlauf; kein USB-Gerät wurde geöffnet."
 
 #: src/commands/apple.ts:233
-#, fuzzy
-#| msgid ""
-#| "{exploit} payload for iBoot {bootrom}: {payload_bytes} bytes, SHA-256 "
-#| "{payload_sha256}"
 msgid "{exploit} payload for iBoot {bootrom}: {bytes} bytes, SHA-256 {sha256}"
-msgstr ""
-"{exploit}-Payload für iBoot {bootrom}: {payload_bytes} Bytes, SHA-256 "
-"{payload_sha256}"
+msgstr "{exploit}-Payload für iBoot {bootrom}: {bytes} Bytes, SHA-256 {sha256}"
 
 #: src/commands/apple.ts:242
 msgid "The device is now in pwned DFU mode ({exploit}, {pwned})."
@@ -2130,13 +2436,11 @@ msgstr "--send erwartet FILE@ADRESSE, z. B. zImage@0x10000000"
 
 #: src/commands/apple.ts:398
 msgid "Jumped to {address}."
-msgstr ""
+msgstr "Zu {address} gesprungen."
 
 #: src/commands/apple.ts:404
-#, fuzzy
-#| msgid "Sent {bytes} bytes to %(address)#x from {path}."
 msgid "Sent {bytes} bytes to {address} from {path}."
-msgstr "{bytes} Bytes an %(address)#x aus {path} gesendet."
+msgstr "{bytes} Bytes an {address} aus {path} gesendet."
 
 #: src/commands/apple.ts:420
 msgid "run commands in the Linux shell on the iPhone over TCP"
@@ -2204,14 +2508,10 @@ msgstr ""
 "einen neuen Kernel aus dem laufenden Linux des iPhones starten, ohne DFU"
 
 #: src/commands/apple.ts:533
-#, fuzzy
-#| msgid "kernel zImage"
 msgid "kernel zImage"
 msgstr "Kernel-zImage"
 
 #: src/commands/apple.ts:534
-#, fuzzy
-#| msgid "device tree blob"
 msgid "device tree blob"
 msgstr "Device-Tree-Blob"
 
@@ -2230,10 +2530,8 @@ msgstr ""
 "Sekunden, die auf die Shell des neuen Kernels gewartet wird (Standard: 180)"
 
 #: src/commands/apple.ts:567
-#, fuzzy
-#| msgid "Booted {new_version} after {seconds} s (was {old_version})."
 msgid "Booted {new} after {seconds} s (was {old})."
-msgstr "{new_version} nach {seconds} s gestartet (vorher {old_version})."
+msgstr "{new} nach {seconds} s gestartet (vorher {old})."
 
 #: src/commands/apple.ts:574
 msgid "Loaded the kernel; it boots on the next kexec reboot."
@@ -2297,11 +2595,11 @@ msgstr "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
 
 #: src/commands/job.ts:26
 msgid "unknown background job: {worker}"
-msgstr ""
+msgstr "unbekannter Hintergrundauftrag: {worker}"
 
 #: src/commands/linux.ts:24
 msgid "Confirmation: {confirm}"
-msgstr ""
+msgstr "Bestätigung: {confirm}"
 
 #: src/commands/linux.ts:26
 msgid "Plan for {action}:"
@@ -2312,21 +2610,18 @@ msgid ""
 "a restore must be confirmed: pass --confirm with the text its --dry-run "
 "prints, or run it at a terminal"
 msgstr ""
+"ein Zurückspielen muss bestätigt werden: --confirm mit dem Text übergeben, "
+"den sein --dry-run ausgibt, oder es an einem Terminal ausführen"
 
 #: src/commands/linux.ts:51
-#, fuzzy
-#| msgid ""
-#| "This unlocks the bootloader of {product} ({serial}) and ERASES ALL DATA "
-#| "on it.\n"
-#| "Type exactly '{phrase}' to go on, anything else aborts."
 msgid ""
 "This restores {path} onto {device}: it overwrites files, host keys and "
 "packages on the phone.\n"
 "Type exactly '{phrase}' to go on, anything else aborts."
 msgstr ""
-"Das entsperrt den Bootloader von {product} ({serial}) und LÖSCHT ALLE DATEN "
-"darauf.\n"
-"'{phrase}' genau so eintippen, um fortzufahren; alles andere bricht ab."
+"Dies spielt {path} auf {device} zurück: es überschreibt Dateien, Host-"
+"Schlüssel und Pakete auf dem Telefon.\n"
+"Tippe genau '{phrase}' ein, um fortzufahren; alles andere bricht ab."
 
 #: src/commands/linux.ts:75
 msgid "ssh target, for example user@phone.local"
@@ -2350,12 +2645,16 @@ msgid ""
 "forget the phone's stored SSH host key and store the one it shows (after a "
 "reinstall)"
 msgstr ""
+"den gespeicherten SSH-Host-Schlüssel des Telefons vergessen und den "
+"speichern, den es zeigt (nach einer Neuinstallation)"
 
 #: src/commands/linux.ts:95
 msgid ""
 "with --accept-new-host-key: the SHA256: fingerprint read on the phone; "
 "another key is refused"
 msgstr ""
+"mit --accept-new-host-key: der auf dem Telefon gelesene SHA256:-"
+"Fingerabdruck; ein anderer Schlüssel wird abgelehnt"
 
 #: src/commands/linux.ts:101
 msgid "show the plan without touching the phone"
@@ -2378,16 +2677,20 @@ msgstr ""
 
 #: src/commands/linux.ts:149
 msgid "check MANIFEST.sha256 first; --no-verify skips it"
-msgstr ""
+msgstr "zuerst MANIFEST.sha256 prüfen; --no-verify überspringt das"
 
 #: src/commands/linux.ts:153
 msgid ""
 "the confirmation --dry-run prints; without it the restore asks at a terminal"
 msgstr ""
+"die Bestätigung, die --dry-run ausgibt; ohne sie fragt das Zurückspielen an "
+"einem Terminal nach"
 
 #: src/commands/linux.ts:158
 msgid "install a deb from outside apt even when no checksum vouches for it"
 msgstr ""
+"ein deb von außerhalb apts installieren, auch wenn keine Prüfsumme dafür "
+"bürgt"
 
 #: src/commands/linux.ts:176
 msgid ""
@@ -2409,12 +2712,8 @@ msgid "serve the bench as an MCP server on stdio"
 msgstr "die Werkbank als MCP-Server über stdio anbieten"
 
 #: src/commands/mcp.ts:15
-#, fuzzy
-#| msgid "also offer the tools that reboot the console or write the SD card"
 msgid "also offer the tools that change a device or an account"
-msgstr ""
-"auch die Werkzeuge anbieten, die die Konsole neu starten oder die SD-Karte "
-"beschreiben"
+msgstr "auch die Werkzeuge anbieten, die ein Gerät oder ein Konto ändern"
 
 #: src/commands/switch-link.ts:13
 msgid "create the host key for Sphaira's bench channel if it is missing"
@@ -2425,49 +2724,38 @@ msgid "replace an existing key"
 msgstr "einen vorhandenen Schlüssel ersetzen"
 
 #: src/commands/switch-link.ts:23
-#, fuzzy
-#| msgid "Created the bench key %s"
 msgid "Created the bench key {path}"
-msgstr "Bench-Schlüssel %s angelegt"
+msgstr "Bench-Schlüssel {path} angelegt"
 
 #: src/commands/switch-link.ts:24
-#, fuzzy
-#| msgid "The bench key %s exists; it was not changed (--force replaces it)"
 msgid "The bench key {path} exists; it was not changed (--force replaces it)"
 msgstr ""
-"Der Bench-Schlüssel %s existiert und blieb unverändert (--force ersetzt ihn)"
+"Der Bench-Schlüssel {path} existiert und blieb unverändert (--force ersetzt "
+"ihn)"
 
 #: src/commands/switch-link.ts:29
-#, fuzzy
-#| msgid ""
-#| "Copy it to the SD card as %s (over MTP or UMS); this command does not "
-#| "write the card."
 msgid ""
 "Copy it to the SD card as {path} (over MTP or UMS); this command does not "
 "write the card."
 msgstr ""
-"Kopiere ihn als %s auf die SD-Karte (über MTP oder UMS); dieser Befehl "
+"Kopiere ihn als {path} auf die SD-Karte (über MTP oder UMS); dieser Befehl "
 "schreibt nicht auf die Karte."
 
 #: src/commands/switch.ts:78
 msgid "{name} must be a whole number"
-msgstr ""
+msgstr "{name} muss eine ganze Zahl sein"
 
 #: src/commands/switch.ts:90
 msgid "No Nintendo Switch in RCM mode found."
 msgstr "Kein Nintendo Switch im RCM-Modus gefunden."
 
 #: src/commands/switch.ts:91
-#, fuzzy
-#| msgid "RCM devices (%s):"
 msgid "RCM devices ({usb}):"
-msgstr "RCM-Geräte (%s):"
+msgstr "RCM-Geräte ({usb}):"
 
 #: src/commands/switch.ts:95
-#, fuzzy
-#| msgid "leased by %s"
 msgid "leased by {holder}"
-msgstr "belegt von %s"
+msgstr "belegt von {holder}"
 
 #: src/commands/switch.ts:96
 msgid "free"
@@ -2544,42 +2832,30 @@ msgid "--hekate-id and --hekate-ums require --expect-sha256"
 msgstr "--hekate-id und --hekate-ums erfordern --expect-sha256"
 
 #: src/commands/switch.ts:216 src/commands/switch.ts:251
-#, fuzzy
-#| msgid "Payload: {payload_bytes} bytes, SHA-256 {payload_sha256}"
 msgid "Payload: {bytes} bytes, SHA-256 {sha}"
-msgstr "Payload: {payload_bytes} Bytes, SHA-256 {payload_sha256}"
+msgstr "Payload: {bytes} Bytes, SHA-256 {sha}"
 
 #: src/commands/switch.ts:220
-#, fuzzy
-#| msgid "RCM envelope: {envelope_bytes} bytes in {usb_chunks} USB chunks"
 msgid "RCM envelope: {bytes} bytes in {chunks} USB chunks"
-msgstr "RCM-Paket: {envelope_bytes} Bytes in {usb_chunks} USB-Blöcken"
+msgstr "RCM-Paket: {bytes} Bytes in {chunks} USB-Blöcken"
 
 #: src/commands/switch.ts:224
-#, fuzzy
-#| msgid ""
-#| "Maximum payload: {max_payload_bytes} bytes with a {max_envelope_bytes}-"
-#| "byte envelope limit"
 msgid "Maximum payload: {max} bytes with a {envelope}-byte envelope limit"
 msgstr ""
-"Maximaler Payload: {max_payload_bytes} Bytes bei einem {max_envelope_bytes}-"
-"Byte-Limit für das RCM-Paket"
+"Maximaler Payload: {max} Bytes bei einem {envelope}-Byte-Limit für das RCM-"
+"Paket"
 
 #: src/commands/switch.ts:247
 msgid "Target: {device_id} ({usb_path})"
 msgstr "Ziel: {device_id} ({usb_path})"
 
 #: src/commands/switch.ts:259
-#, fuzzy
-#| msgid "RCM appeared after {elapsed_seconds} seconds and {attempts} checks"
 msgid "RCM appeared after {seconds} seconds and {attempts} checks"
-msgstr "RCM erschien nach {elapsed_seconds} Sekunden und {attempts} Prüfungen"
+msgstr "RCM erschien nach {seconds} Sekunden und {attempts} Prüfungen"
 
 #: src/commands/switch.ts:267
-#, fuzzy
-#| msgid "hekate boots the entry with id={entry_id}"
 msgid "hekate boots the entry with id={entry}"
-msgstr "hekate startet den Eintrag mit id={entry_id}"
+msgstr "hekate startet den Eintrag mit id={entry}"
 
 #: src/commands/switch.ts:269
 msgid "hekate opens USB mass storage for: {ums}"
@@ -2590,34 +2866,28 @@ msgid "RCM trigger submitted; the Switch may now disconnect from USB."
 msgstr "RCM-Trigger gesendet; der Switch kann sich jetzt vom USB trennen."
 
 #: src/commands/switch.ts:272
-#, fuzzy
-#| msgid "Trigger URB status: {urb_status}"
 msgid "Trigger URB status: {status}"
-msgstr "Status des Trigger-URB: {urb_status}"
+msgstr "Status des Trigger-URB: {status}"
 
 #: src/commands/switch.ts:282
 msgid "No removable disk found."
 msgstr "Kein Wechseldatenträger gefunden."
 
 #: src/commands/switch.ts:286
-#, fuzzy
-#| msgid "hekate layout, Linux {linux_mib} MiB"
 msgid "hekate layout, Linux {mib} MiB"
-msgstr "hekate-Aufteilung, Linux {linux_mib} MiB"
+msgstr "hekate-Aufteilung, Linux {mib} MiB"
 
 #: src/commands/switch.ts:287
 msgid "not hekate's layout"
 msgstr "nicht die Aufteilung von hekate"
 
 #: src/commands/switch.ts:289
-#, fuzzy
-#| msgid "{id}  {kind}  {path}  {state}"
 msgid "{path}  {bytes}  {state}"
-msgstr "{id}  {kind}  {path}  {state}"
+msgstr "{path}  {bytes}  {state}"
 
 #: src/commands/switch.ts:297
 msgid "  {path}  start {start}  sectors {sectors}  {type}  {fstype}  {label}"
-msgstr ""
+msgstr "  {path}  Start {start}  Sektoren {sectors}  {type}  {fstype}  {label}"
 
 #: src/commands/switch.ts:332
 msgid "Plan only, nothing written."
@@ -2705,16 +2975,12 @@ msgid "list Nintendo Switch devices in RCM mode"
 msgstr "Nintendo-Switch-Geräte im RCM-Modus auflisten"
 
 #: src/commands/switch.ts:459
-#, fuzzy
-#| msgid "list registered local Switch backups and external tools"
 msgid "list the registered Switch assets and whether they exist"
-msgstr "Registrierte lokale Switch-Backups und externe Werkzeuge auflisten"
+msgstr "die registrierten Switch-Assets auflisten und ob sie existieren"
 
 #: src/commands/switch.ts:465
-#, fuzzy
-#| msgid "explain a known Switch error code without touching USB or storage"
 msgid "explain a known Switch error code"
-msgstr "Bekannten Switch-Fehlercode erklären, ohne USB oder Speicher zu öffnen"
+msgstr "einen bekannten Switch-Fehlercode erklären"
 
 #: src/commands/switch.ts:472
 msgid "upload and trigger an RCM payload"
@@ -2761,10 +3027,8 @@ msgstr ""
 "ein Wurzeldateisystem über SSH auf die Linux-Partition der Konsole schreiben"
 
 #: src/commands/switch.ts:533
-#, fuzzy
-#| msgid "partition on the console (default: {default})"
 msgid "partition on the console (default: /dev/mmcblk0p2)"
-msgstr "Partition auf der Konsole (Standard: {default})"
+msgstr "Partition auf der Konsole (Standard: /dev/mmcblk0p2)"
 
 #: src/commands/switch.ts:535
 msgid "tar to unpack into the written root"
@@ -2776,136 +3040,101 @@ msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
 
 #: src/commands/xiaomi.ts:292
 msgid "the fastboot serial, with more than one phone attached"
-msgstr ""
+msgstr "die Fastboot-Seriennummer, wenn mehr als ein Telefon angeschlossen ist"
 
 #: src/commands/xiaomi.ts:293
-#, fuzzy
-#| msgid "expected fastboot product (default: apollo, the Mi 10T Pro)"
 msgid "the fastboot product (default: apollo)"
-msgstr "erwartetes Fastboot-Produkt (Standard: apollo, das Mi 10T Pro)"
+msgstr "das Fastboot-Produkt (Standard: apollo)"
 
 #: src/commands/xiaomi.ts:296
-#, fuzzy
-#| msgid "unlock server zone (default: from the account's region)"
 msgid "the unlock server zone (default: from the account)"
-msgstr "Zone des Unlock-Servers (Standard: aus der Region des Kontos)"
+msgstr "die Zone des Unlock-Servers (Standard: aus dem Konto)"
 
 #: src/commands/xiaomi.ts:297
-#, fuzzy
-#| msgid "the lease file is not a private regular file: %s"
 msgid "keep the login in a private file"
-msgstr "Die Sperrdatei ist keine private reguläre Datei: %s"
+msgstr "die Anmeldung in einer privaten Datei speichern"
 
 #: src/commands/xiaomi.ts:301
-#, fuzzy
-#| msgid "Xiaomi sent a code by %s."
 msgid "have Xiaomi send a code"
-msgstr "Xiaomi hat einen Code per %s gesendet."
+msgstr "Xiaomi einen Code senden lassen"
 
 #: src/commands/xiaomi.ts:302
 msgid "where the code goes"
-msgstr ""
+msgstr "wohin der Code geht"
 
 #: src/commands/xiaomi.ts:303
-#, fuzzy
-#| msgid "bind with the SMS code ('-' reads it from stdin)"
 msgid "the code that came; - reads it from stdin"
-msgstr "mit dem SMS-Code binden ('-' liest ihn von stdin)"
+msgstr "der erhaltene Code; - liest ihn von stdin"
 
 #: src/commands/xiaomi.ts:304
 msgid "the text a person read from the CAPTCHA picture"
-msgstr ""
+msgstr "der Text, den eine Person aus dem CAPTCHA-Bild gelesen hat"
 
 #: src/commands/xiaomi.ts:310
 msgid "read the phone in fastboot; changes nothing"
-msgstr ""
+msgstr "das Telefon im Fastboot lesen; ändert nichts"
 
 #: src/commands/xiaomi.ts:316
 msgid "ask the server how long the waiting period still runs"
-msgstr ""
+msgstr "den Server fragen, wie lange die Wartezeit noch läuft"
 
 #: src/commands/xiaomi.ts:323
 msgid "accept that a finished wait spends this month's token"
 msgstr ""
+"akzeptieren, dass eine beendete Wartezeit das Token dieses Monats verbraucht"
 
 #: src/commands/xiaomi.ts:330
-#, fuzzy
-#| msgid ""
-#| "unlock the bootloader; ERASES ALL DATA, asks for confirmation at a "
-#| "terminal"
 msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
 msgstr ""
-"Bootloader entsperren; LÖSCHT ALLE DATEN, fragt am Terminal nach Bestätigung"
+"den Bootloader entsperren; LÖSCHT ALLE DATEN, eine Person bestätigt an einem "
+"Terminal"
 
 #: src/commands/xiaomi.ts:337
-#, fuzzy
-#| msgid "acknowledge that all data on the phone is erased"
 msgid "accept that the phone is erased"
-msgstr "bestätigen, dass alle Daten auf dem Telefon gelöscht werden"
+msgstr "akzeptieren, dass das Telefon gelöscht wird"
 
 #: src/commands/xiaomi.ts:339
 msgid "print the plan and stop"
-msgstr ""
+msgstr "den Plan ausgeben und anhalten"
 
 #: src/commands/xiaomi.ts:345
-#, fuzzy
-#| msgid "stored the Xiaomi account in the login keyring (service %s)"
 msgid "store the account in the login keyring, or log in with a code"
-msgstr "Xiaomi-Konto im Anmeldeschlüsselbund gespeichert (Dienst %s)"
+msgstr ""
+"das Konto im Anmeldeschlüsselbund speichern oder sich mit einem Code anmelden"
 
 #: src/commands/xiaomi.ts:351
-#, fuzzy
-#| msgid "phone %s is bound to the Xiaomi account"
 msgid "bind a phone number to the Xiaomi account"
-msgstr "Telefonnummer %s ist an das Xiaomi-Konto gebunden"
+msgstr "eine Telefonnummer an das Xiaomi-Konto binden"
 
 #: src/commands/xiaomi.ts:356
-#, fuzzy
-#| msgid ""
-#| "with --code: the identity code Xiaomi sent after the SMS code (to the "
-#| "recovery e-mail)"
 msgid "the code of the identity check, from the recovery e-mail"
-msgstr ""
-"mit --code: der Identitätscode, den Xiaomi nach dem SMS-Code schickt (an die "
-"Wiederherstellungs-E-Mail)"
+msgstr "der Code der Identitätsprüfung aus der Wiederherstellungs-E-Mail"
 
 #: src/commands/xiaomi.ts:358
-#, fuzzy
-#| msgid "the number, international form"
 msgid "the number, international, e.g. +49..."
-msgstr "die Nummer in internationaler Form"
+msgstr "die Nummer, international, z. B. +49..."
 
 #: src/commands/xiaomi.ts:359
-#, fuzzy
-#| msgid "result of Xiaomi's slider check, if it asked for one"
 msgid "the result of Xiaomi's slider check (fallback)"
-msgstr ""
-"Ergebnis der Schieberegler-Prüfung von Xiaomi, falls sie verlangt wurde"
+msgstr "das Ergebnis von Xiaomis Schieberegler-Prüfung (Fallback)"
 
 #: src/commands/xiaomi.ts:363
-#, fuzzy
-#| msgid "replace a number the account already has"
 msgid "replace the number already on the account"
-msgstr "eine Nummer ersetzen, die das Konto schon hat"
+msgstr "die bereits am Konto hinterlegte Nummer ersetzen"
 
 #: src/commands/xiaomi.ts:370
-#, fuzzy
-#| msgid "delete the saved Xiaomi session file and keyring entry"
 msgid "delete the saved session and the keyring entry"
-msgstr ""
-"die gespeicherte Xiaomi-Sitzungsdatei und den Schlüsselbund-Eintrag löschen"
+msgstr "die gespeicherte Sitzung und den Schlüsselbund-Eintrag löschen"
 
 #: src/commands/xiaomi.ts:379
-#, fuzzy
-#| msgid "stored the Xiaomi account in the login keyring (service %s)"
 msgid "the Xiaomi account and the bootloader unlock"
-msgstr "Xiaomi-Konto im Anmeldeschlüsselbund gespeichert (Dienst %s)"
+msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 
 #. TRANSLATORS: Not shown. The language code of THIS catalogue ("de" in de.po); it selects the
 #. language of the --help chrome ("Options:", "Commands:").
-#: src/i18n.ts:66
+#: src/i18n.ts:7
 msgid "en"
-msgstr ""
+msgstr "de"
 
 #~ msgid "cannot open the lease directory {path}: {error}"
 #~ msgstr "Sperrverzeichnis {path} kann nicht geöffnet werden: {error}"
@@ -3054,29 +3283,12 @@ msgstr ""
 #~ msgid "phone-bench: interrupted"
 #~ msgstr "phone-bench: unterbrochen"
 
-#~ msgid "Connect the device to USB. The screen may show anything."
-#~ msgstr "Verbinde das Gerät mit USB. Der Bildschirm darf Beliebiges zeigen."
-
-#~ msgid ""
-#~ "Hold Power and Home together until the screen is black (about 10 seconds)."
-#~ msgstr ""
-#~ "Halte Power und Home zusammen gedrückt, bis der Bildschirm schwarz ist "
-#~ "(etwa 10 Sekunden)."
-
 #~ msgid ""
 #~ "Let go of Power and keep holding Home until the host reports DFU mode (up "
 #~ "to 15 seconds)."
 #~ msgstr ""
 #~ "Lass Power los und halte Home weiter gedrückt, bis der Host den DFU-Modus "
 #~ "meldet (bis zu 15 Sekunden)."
-
-#~ msgid ""
-#~ "An Apple logo or a cable-and-computer picture means recovery mode, not "
-#~ "DFU: hold Power and Home until the screen is black and try again."
-#~ msgstr ""
-#~ "Ein Apple-Logo oder ein Bild mit Kabel und Computer bedeutet Recovery-"
-#~ "Modus, nicht DFU: Halte Power und Home gedrückt, bis der Bildschirm "
-#~ "schwarz ist, und versuche es erneut."
 
 #~ msgid ""
 #~ "the {exploit} shellcode at {path} does not match the pinned size and "
