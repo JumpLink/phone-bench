@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-21 19:20+0100\n"
+"POT-Creation-Date: 2026-12-21 23:07+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -14,6 +14,853 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../core/src/apple-devices.ts:195
+msgid "Apple device"
+msgstr "Apple-Gerät"
+
+#: ../core/src/apple-devices.ts:197
+msgid "{model}, iOS {version}: iOS is running, not DFU mode"
+msgstr "{model}, iOS {version}: iOS läuft, nicht der DFU-Modus"
+
+#: ../core/src/apple-devices.ts:203
+msgid ""
+"recovery mode: the cable picture or Apple logo, not DFU mode; hold Power and "
+"Home again"
+msgstr ""
+"Recovery-Modus: das Kabel-Bild oder das Apple-Logo, nicht der DFU-Modus; "
+"Power und Home erneut drücken"
+
+#: ../core/src/apple-devices.ts:207
+msgid "DFU mode, pwned ({pwned}), SecureROM {boot}: ready for the boot chain"
+msgstr ""
+"DFU-Modus, gepwnnt ({pwned}), SecureROM {boot}: bereit für die Boot-Kette"
+
+#: ../core/src/apple-devices.ts:213
+msgid "DFU mode, SecureROM {boot}, not pwned: ready for the bootrom exploit"
+msgstr ""
+"DFU-Modus, SecureROM {boot}, nicht gepwnnt: bereit für den Bootrom-Exploit"
+
+#: ../core/src/apple-devices.ts:215
+msgid ""
+"DFU mode without a SecureROM version (LLB/iBSS DFU): enter DFU mode again"
+msgstr ""
+"DFU-Modus ohne SecureROM-Version (LLB/iBSS-DFU): DFU-Modus erneut aufrufen"
+
+#: ../core/src/apple-devices.ts:253
+msgid "DFU wait timeout must be between 1 and {limit} seconds"
+msgstr "Die DFU-Wartezeit muss zwischen 1 und {limit} Sekunden liegen"
+
+#: ../core/src/apple-devices.ts:282 ../core/src/apple-devices.ts:335
+#, fuzzy
+#| msgid "multiple Apple devices are in DFU mode: %s; select one with --port"
+msgid "multiple Apple devices are in DFU mode: {names}; select one with --port"
+msgstr "Mehrere Apple-Geräte sind im DFU-Modus: %s; wähle eines mit --port"
+
+#: ../core/src/apple-devices.ts:302
+msgid "no Apple device in DFU mode ({id}) appeared within {timeout} seconds"
+msgstr ""
+"Innerhalb von {timeout} Sekunden erschien kein Apple-Gerät im DFU-Modus "
+"({id})"
+
+#: ../core/src/apple-devices.ts:330 ../host/src/apple-pwn.ts:239
+msgid ""
+"no Apple device in DFU mode found; run 'phone-bench apple-dfu-enter' and "
+"follow its steps"
+msgstr ""
+"Kein Apple-Gerät im DFU-Modus gefunden; führe 'phone-bench apple-dfu-enter' "
+"aus und folge seinen Schritten"
+
+#: ../core/src/apple-devices.ts:385
+#, fuzzy
+#| msgid "unknown watch target: %s"
+msgid "unknown watch target: {target}"
+msgstr "Unbekanntes Beobachtungsziel: %s"
+
+#: ../core/src/apple-devices.ts:389
+msgid "watch timeout must be between 1 and {limit} seconds"
+msgstr "Die Beobachtungszeit muss zwischen 1 und {limit} Sekunden liegen"
+
+#: ../core/src/apple-linux.ts:55 ../core/src/apple-linux.ts:65
+msgid "cannot read the framebuffer geometry from {path}: {output}"
+msgstr "die Framebuffer-Geometrie aus {path} ist nicht lesbar: {output}"
+
+#: ../core/src/apple-linux.ts:142
+msgid ""
+"no scanout buffer to read: needs a simpledrm or simple-framebuffer region "
+"in /proc/iomem and an i2c-probe with the dump command on the phone"
+msgstr ""
+"kein angezeigter Bildspeicher lesbar: nötig sind ein simpledrm- oder simple-"
+"framebuffer-Bereich in /proc/iomem und ein i2c-probe mit dem Befehl dump auf "
+"dem Telefon"
+
+#: ../core/src/apple-linux.ts:199
+msgid "unknown key {key}; known: {known}"
+msgstr "unbekannte Taste {key}; bekannt: {known}"
+
+#: ../core/src/linux/commands.ts:81 ../host/src/lease.ts:43
+#, fuzzy
+#| msgid "invalid device identity: %s"
+msgid "invalid device identity: {id}"
+msgstr "Ungültige Geräteidentität: %s"
+
+#: ../core/src/linux/commands.ts:88
+msgid "unusable known_hosts path: {path}"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:39
+msgid "the sources map is an object of package name -> source object"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:47
+msgid "the source of {name} has no {key}"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:58
+msgid "the source of {name} uses the unknown field {field}"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:79
+msgid "unknown source type {type} for {name}"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:131
+msgid "{name}: the pinned sha256 is not 64 hex digits"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:136
+msgid "{name}: {url} is not https and its source pins no sha256"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:151
+msgid ""
+"{name}: its source publishes no SHA-256; pin its sha256 in the sources map"
+msgstr ""
+
+#: ../core/src/linux/sources.ts:159
+#, fuzzy
+#| msgid "payload SHA-256 mismatch: expected {expected}, got {actual}"
+msgid "{name}: SHA-256 mismatch, expected {expected}, got {actual}"
+msgstr ""
+"SHA-256 der Payload stimmt nicht: erwartet {expected}, erhalten {actual}"
+
+#: ../core/src/linux/sources.ts:168
+#, fuzzy
+#| msgid "{name} {action} at {path}"
+msgid "{name}: not found at {url}"
+msgstr "{name} {action} unter {path}"
+
+#: ../core/src/m7/boot-image.ts:36
+msgid "the file is not an Android boot image"
+msgstr ""
+
+#: ../core/src/m7/boot-image.ts:46
+msgid ""
+"cmdline is {bytes} bytes; HBOOT adds ~861 of its own and refuses past 1024, "
+"so at most {budget} fit"
+msgstr ""
+
+#: ../core/src/m7/boot-image.ts:66 ../core/src/switch/rcm.ts:388
+msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
+msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
+
+#: ../core/src/m7/boot-image.ts:69
+msgid "image SHA-256 is {actual}, not {wanted}"
+msgstr ""
+
+#: ../core/src/m7/pstore.ts:20
+#, fuzzy
+#| msgid "the button box did not answer within {seconds} s"
+msgid "the phone did not say where its pstore records are"
+msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#: ../core/src/m7/usb.ts:59
+msgid "Qualcomm emergency loader; cannot tell which phone it is"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:48
+msgid "this command takes no arguments"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:57
+msgid "the argument must be one of {allowed}"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:66
+msgid "EXPORT takes a title id and what"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:70
+msgid "not a title id (16 hex characters): {title}"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:75
+msgid "what must be one of {allowed}, not {what}"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:100
+msgid "refusing the command {command}: not on the allowlist"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:111
+msgid "malformed answer to {command}: {reason}"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:119
+#, fuzzy
+#| msgid "emit JSON"
+msgid "not JSON"
+msgstr "JSON ausgeben"
+
+#: ../core/src/switch-link/bench-channel.ts:122
+msgid "not a JSON object"
+msgstr ""
+
+#: ../core/src/switch-link/bench-channel.ts:128
+#, fuzzy
+#| msgid "kexec_load failed on the phone: {output}"
+msgid "{command} failed on the console: {error}"
+msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
+
+#: ../core/src/switch-link/bench-control.ts:65
+msgid "the console sent an empty reply"
+msgstr ""
+
+#: ../core/src/switch-link/bench-control.ts:91
+#, fuzzy
+#| msgid "unknown data centre zone %s"
+msgid "unknown action {action}"
+msgstr "unbekannte Rechenzentrums-Zone %s"
+
+#: ../core/src/switch-link/bench-control.ts:94
+#, fuzzy
+#| msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
+msgid "boot needs an id of 1 to 7 letters, digits, - or _"
+msgstr ""
+"eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder '_': "
+"%s"
+
+#: ../core/src/switch-link/botbase.ts:63
+msgid "refusing the command {command}: only input and screenshot are allowed"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:72
+msgid "{name} must be an integer"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:76
+msgid "{name} {value} is outside {low}..{high}"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:84
+msgid "{name} must be a non-empty list"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:87
+msgid "{name} has more than {limit} entries"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:98
+msgid "unknown button {button}: use one of {buttons}"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:114
+msgid "stick must be LEFT or RIGHT, not {side}"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:126
+msgid "the waits add up to more than {limit} ms"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:136
+msgid "a sequence step must be an object"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:150
+msgid ""
+"a step has exactly one of button, press, release, wait_ms, or stick with x "
+"and y"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:167
+msgid "a touch point is [x, y]"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:176
+msgid "hold is {x, y, ms}"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:190
+msgid "give exactly one of click, sequence, touch, hold, detach"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:194
+msgid "wait_ms goes with click only; a sequence has wait_ms steps"
+msgstr ""
+
+#: ../core/src/switch-link/botbase.ts:201
+msgid "detach must be true"
+msgstr ""
+
+#: ../core/src/switch-link/screen.ts:11
+msgid "screen capture failed on the console"
+msgstr ""
+
+#: ../core/src/switch-link/screen.ts:15
+msgid ""
+"it answered with nothing (Atmosphère may lack the debug flag capssc needs, "
+"or the screen is protected)"
+msgstr ""
+
+#: ../core/src/switch-link/screen.ts:20
+msgid "not a hex JPEG"
+msgstr ""
+
+#: ../core/src/switch-link/screen.ts:24
+msgid "the answer is not a JPEG"
+msgstr ""
+
+#: ../core/src/switch-link/screen.ts:29
+msgid "the JPEG is cut off"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-export.ts:58
+#: ../host/src/switch-link/sphaira-files.ts:121
+msgid "refusing the export name {name}"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-export.ts:97
+#: ../core/src/switch-link/sphaira-install.ts:65
+msgid "unknown command {command} from the console"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-export.ts:102
+msgid "the console announced a file name of {length} bytes"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-export.ts:148
+msgid "the console announced {length} bytes at once"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-install.ts:110
+msgid "the console asked for {length} bytes at once"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-packet.ts:47
+#, fuzzy
+#| msgid "short RCM write: {written} of {size} bytes"
+msgid "short packet: {got} of {size} bytes"
+msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
+
+#: ../core/src/switch-link/sphaira-packet.ts:53
+msgid "bad packet magic: is the console in Sphaira's USB screen?"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-packet.ts:55
+msgid "packet CRC32C mismatch"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:93
+msgid "the console sent empty transfers instead of data"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:129
+msgid "the console sent no header in {seconds} s: reopen its USB screen"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:148
+#, fuzzy
+#| msgid "cannot open the button box at {port}: {error}"
+msgid "cannot reset the console's USB port: {error}"
+msgstr "die Tasterbox unter {port} kann nicht geöffnet werden: {error}"
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:164
+msgid "the console stopped in the middle of a block: start the exchange again"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:197
+msgid "the console took no data"
+msgstr ""
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:203
+#, fuzzy
+#| msgid "RCM USB transfer on endpoint %(endpoint)#x failed: {error}"
+msgid "the USB transfer failed: {error}"
+msgstr "RCM-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: {error}"
+
+#: ../core/src/switch-link/sphaira-usb-link.ts:211
+#: ../host/src/switch-link/switch-usb.ts:173
+#, fuzzy
+#| msgid "the button box did not answer within {seconds} s"
+msgid "the console did not answer in time"
+msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#: ../core/src/switch/diagnosis.ts:49
+#, fuzzy
+#| msgid "unsupported error code: %s"
+msgid "unsupported error code: {value}"
+msgstr "Nicht unterstützter Fehlercode: %s"
+
+#: ../core/src/switch/diagnosis.ts:58
+msgid "GameCardInitializeAsicFailure"
+msgstr "GameCardInitializeAsicFailure"
+
+#: ../core/src/switch/diagnosis.ts:60
+msgid ""
+"The game-card ASIC did not initialize. The failure also occurs without "
+"Atmosphere, so an Atmosphere version mismatch is not the cause."
+msgstr ""
+"Der Gamecard-ASIC konnte nicht initialisiert werden. Der Fehler tritt auch "
+"ohne Atmosphère auf; ein Versionskonflikt von Atmosphère ist daher nicht die "
+"Ursache."
+
+#: ../core/src/switch/diagnosis.ts:64
+msgid "Add kip1patch=nogc to the hekate PKG3 boot entry."
+msgstr "Füge kip1patch=nogc zum hekate-PKG3-Booteintrag hinzu."
+
+#: ../core/src/switch/diagnosis.ts:66
+msgid ""
+"Set nogc = 1 under [stratosphere] in stratosphere.ini when fusee-secondary "
+"starts Atmosphere."
+msgstr ""
+"Setze nogc = 1 unter [stratosphere] in stratosphere.ini, wenn fusee-"
+"secondary Atmosphère startet."
+
+#: ../core/src/switch/diagnosis.ts:70
+msgid ""
+"NOGC disables the physical card reader and bypasses its initialization. It "
+"does not repair the reader or its controller."
+msgstr ""
+"NOGC deaktiviert den physischen Kartenleser und umgeht dessen "
+"Initialisierung. Es repariert weder den Leser noch seinen Controller."
+
+#: ../core/src/switch/diagnosis.ts:79
+msgid "Atmosphere emuMMC reached the HOME menu with kip1patch=nogc."
+msgstr "Atmosphere-EmuMMC hat mit kip1patch=nogc das HOME-Menü erreicht."
+
+#: ../core/src/switch/diagnosis.ts:83
+msgid ""
+"Do not run a HOS update, UMS, eMMC/NAND write or NAND repair for this error "
+"code."
+msgstr ""
+"Führe für diesen Fehlercode weder ein HOS-Update noch UMS, eMMC/NAND-"
+"Schreibvorgänge oder eine NAND-Reparatur aus."
+
+#: ../core/src/switch/diagnosis.ts:87
+msgid ""
+"Re-enabling the reader on an RCM console can update its firmware and burn "
+"fuses. Keep NOGC enabled until the hardware is repaired or replaced."
+msgstr ""
+"Beim Reaktivieren des Kartenlesers auf einer RCM-Konsole kann dessen "
+"Firmware aktualisiert und Fuses gebrannt werden. NOGC bleibt aktiv, bis die "
+"Hardware repariert oder ersetzt ist."
+
+#: ../core/src/switch/diagnosis.ts:91
+msgid ""
+"NAND-Fix-Pro repairs NAND and System corruption. It cannot fix a game-card "
+"ASIC failure."
+msgstr ""
+"NAND-Fix-Pro repariert NAND- und Systembeschädigungen. Es kann einen "
+"Gamecard-ASIC-Fehler nicht beheben."
+
+#: ../core/src/switch/rcm.ts:136
+#, fuzzy
+#| msgid "no RCM device matches %s"
+msgid "no RCM device matches {selector}"
+msgstr "Kein RCM-Gerät passt zu %s"
+
+#: ../core/src/switch/rcm.ts:139
+msgid ""
+"no Nintendo Switch in RCM mode found; check the cable, RCM jig and USB port"
+msgstr ""
+"Kein Nintendo Switch im RCM-Modus gefunden; Kabel, RCM-Jig und USB-Anschluss "
+"prüfen"
+
+#: ../core/src/switch/rcm.ts:145 ../core/src/switch/rcm.ts:216
+#: ../core/src/switch/rcm.ts:226
+#, fuzzy
+#| msgid "multiple RCM devices match: %s; select one with --device or --port"
+msgid ""
+"multiple RCM devices match: {devices}; select one with --device or --port"
+msgstr ""
+"Mehrere RCM-Geräte passen: %s; mit --device oder --port eines auswählen"
+
+#: ../core/src/switch/rcm.ts:159 ../host/src/switch/rcm.ts:184
+#, fuzzy
+#| msgid ""
+#| "RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
+#| "%s. Try a USB 3 port."
+msgid ""
+"RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
+"{controller}. Try a USB 3 port."
+msgstr ""
+"RCM-Injektion benötigt einen xHCI- oder dwc_otg-USB-Controller; dieses Gerät "
+"verwendet %s. Einen USB-3-Anschluss verwenden."
+
+#: ../core/src/switch/rcm.ts:161 ../host/src/switch/rcm.ts:186
+msgid "an unknown controller"
+msgstr "einen unbekannten Controller"
+
+#: ../core/src/switch/rcm.ts:195 src/commands/switch.ts:193
+msgid "RCM wait timeout must be between 1 and {limit} seconds"
+msgstr "Das RCM-Wartezeitlimit muss zwischen 1 und {limit} Sekunden liegen"
+
+#: ../core/src/switch/rcm.ts:250
+msgid ""
+"no Nintendo Switch in RCM mode matching {target} appeared within {timeout} "
+"seconds"
+msgstr ""
+"Kein Nintendo Switch im RCM-Modus, der zu {target} passt, erschien innerhalb "
+"von {timeout} Sekunden"
+
+#: ../core/src/switch/rcm.ts:257
+msgid "no Nintendo Switch in RCM mode appeared within {timeout} seconds"
+msgstr ""
+"Kein Nintendo Switch im RCM-Modus erschien innerhalb von {timeout} Sekunden"
+
+#: ../core/src/switch/rcm.ts:268
+msgid "payload is empty"
+msgstr "Payload ist leer"
+
+#: ../core/src/switch/rcm.ts:271 ../host/src/switch/rcm.ts:372
+msgid "payload is {size} bytes; the workbench limit is {limit} bytes"
+msgstr "Payload hat {size} Bytes; das Workbench-Limit liegt bei {limit} Bytes"
+
+#: ../core/src/switch/rcm.ts:278
+msgid "the embedded RCM relocator has the wrong size"
+msgstr "Die eingebettete RCM-Relocator-Routine hat die falsche Größe"
+
+#: ../core/src/switch/rcm.ts:281
+msgid "the embedded RCM relocator failed its checksum"
+msgstr "Die Prüfsumme der eingebetteten RCM-Relocator-Routine stimmt nicht"
+
+#: ../core/src/switch/rcm.ts:297
+msgid "the RCM relocator overlaps the final payload area"
+msgstr "Der RCM-Relocator überlappt den endgültigen Payload-Bereich"
+
+#: ../core/src/switch/rcm.ts:301
+msgid "the padded RCM envelope exceeds the workbench limit"
+msgstr "Das aufgefüllte RCM-Paket überschreitet das Workbench-Limit"
+
+#: ../core/src/switch/rcm.ts:315
+msgid "internal RCM envelope is not chunk aligned"
+msgstr "Internes RCM-Paket ist nicht auf Blockgröße ausgerichtet"
+
+#: ../core/src/switch/rcm.ts:335
+msgid "choose exactly one of a hekate entry ID or UMS"
+msgstr "genau eines wählen: hekate-Eintrags-ID oder UMS"
+
+#: ../core/src/switch/rcm.ts:342
+#, fuzzy
+#| msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
+msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': {id}"
+msgstr ""
+"eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder '_': "
+"%s"
+
+#: ../core/src/switch/rcm.ts:354
+#, fuzzy
+#| msgid "unsupported hekate UMS target: %s"
+msgid "unsupported hekate UMS target: {target}"
+msgstr "nicht unterstütztes hekate-UMS-Ziel: %s"
+
+#: ../core/src/switch/rcm.ts:366
+msgid "the hekate boot config has the wrong size"
+msgstr "die hekate-Bootkonfiguration hat die falsche Größe"
+
+#: ../core/src/switch/rcm.ts:371
+msgid "the payload is not a hekate image with a boot config block"
+msgstr "die Payload ist kein hekate-Abbild mit Bootkonfigurationsblock"
+
+#: ../core/src/switch/rcm.ts:374
+msgid "the hekate payload already carries a boot config"
+msgstr "die hekate-Payload enthält bereits eine Bootkonfiguration"
+
+#: ../core/src/switch/rcm.ts:399
+msgid "payload SHA-256 mismatch: expected {expected}, got {actual}"
+msgstr ""
+"SHA-256 der Payload stimmt nicht: erwartet {expected}, erhalten {actual}"
+
+#: ../core/src/switch/sd.ts:87
+msgid "Linux partition below {min} MiB: {size}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:94
+msgid "FAT partition would be {size} MiB, below {min}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:143
+msgid "{path} is read-only"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:145
+msgid "{path} is larger than any Switch SD card"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:149
+msgid "{path} has {bytes} bytes, the confirmation says {confirm}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:160
+msgid "{path} is mounted at {mount}, not by the desktop"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:171
+msgid "label must be 1-11 of A-Z a-z 0-9 space _ -: {label}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:186
+msgid "unmount and wipe the signature of {path}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:188
+msgid "new MBR on {path}"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:190
+msgid "FAT32 '{label}' at sector {start}, {sectors} sectors"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:198
+msgid "Linux (0x83) ext4 '{label}' at sector {start}, {sectors} sectors"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:211
+msgid "{path}: no FAT partition to copy to or from"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:216
+msgid "{path} is {fstype}, not FAT"
+msgstr ""
+
+#: ../core/src/switch/sd.ts:230
+msgid "subdir must stay inside the card: {subdir}"
+msgstr ""
+
+#: ../core/src/webcam.ts:102
+#, fuzzy
+#| msgid "the size must look like 640x480: %s"
+msgid "the size must look like 640x480: {size}"
+msgstr "die Größe muss wie 640x480 aussehen: %s"
+
+#: ../host/src/apple-boot.ts:66
+#, fuzzy
+#| msgid "{what} is missing at {path}; run 'phone-bench apple-fetch' first"
+msgid "{what} is missing; run 'phone-bench apple-fetch' first"
+msgstr "{what} fehlt unter {path}; führe zuerst 'phone-bench apple-fetch' aus"
+
+#: ../host/src/apple-boot.ts:105
+msgid ""
+"the device is in DFU mode but not pwned; run 'phone-bench apple-pwn' first"
+msgstr ""
+"Das Gerät ist im DFU-Modus, aber nicht gepwnnt; führe zuerst 'phone-bench "
+"apple-pwn' aus"
+
+#: ../host/src/apple-boot.ts:111
+msgid ""
+"the device is in recovery mode, where the chain cannot continue; enter DFU "
+"mode and run 'phone-bench apple-pwn' first"
+msgstr ""
+"Das Gerät ist im Recovery-Modus, in dem die Kette nicht weiterläuft; in den "
+"DFU-Modus wechseln und zuerst 'phone-bench apple-pwn' ausführen"
+
+#: ../host/src/apple-boot.ts:117
+#, fuzzy
+#| msgid ""
+#| "the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
+#| "CPID:%s"
+msgid ""
+"the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
+"CPID:{cpid}"
+msgstr ""
+"Die Boot-Kette ist für das iPhone 4 gebaut (CPID 8930); dieses Gerät meldet "
+"CPID:%s"
+
+#: ../host/src/apple-buttons.ts:113
+msgid "cannot open the button box at {port}: {error}"
+msgstr "die Tasterbox unter {port} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/apple-buttons.ts:139
+msgid "the button box did not answer within {seconds} s"
+msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#: ../host/src/apple-buttons.ts:151
+msgid "the button box closed the connection"
+msgstr "die Tasterbox hat die Verbindung geschlossen"
+
+#: ../host/src/apple-devices.ts:97 ../host/src/apple-devices.ts:176
+#: ../host/src/switch/rcm.ts:111 ../host/src/sysfs-usb.ts:43
+msgid "cannot read the USB device inventory at {path}: {error}"
+msgstr "USB-Geräteliste unter {path} kann nicht gelesen werden: {error}"
+
+#: ../host/src/apple-linux.ts:136
+msgid "the shell output exceeded {bytes} bytes"
+msgstr "die Shell-Ausgabe war größer als {bytes} Bytes"
+
+#: ../host/src/apple-linux.ts:151
+msgid "cannot reach the Linux shell at {host}:{port}: {error}"
+msgstr "Die Linux-Shell unter {host}:{port} ist nicht erreichbar: {error}"
+
+#: ../host/src/apple-linux.ts:206
+msgid "unknown screenshot source: {source}"
+msgstr "unbekannte Quelle für das Bildschirmfoto: {source}"
+
+#: ../host/src/apple-linux.ts:218
+msgid "the framebuffer has {bpp} bits per pixel; only 32 is supported"
+msgstr "der Framebuffer hat {bpp} Bit pro Pixel; nur 32 wird unterstützt"
+
+#: ../host/src/apple-linux.ts:231
+msgid "the framebuffer capture could not be decoded: {error}"
+msgstr "die Framebuffer-Aufnahme konnte nicht dekodiert werden: {error}"
+
+#: ../host/src/apple-linux.ts:239
+msgid "the framebuffer capture is short: {got} of {want} bytes"
+msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
+
+#: ../host/src/apple-linux.ts:277
+msgid "no {device} input device on the phone: {output}"
+msgstr "kein Eingabegerät {device} auf dem Telefon: {output}"
+
+#: ../host/src/apple-linux.ts:316
+msgid "cannot serve the kernel on {address}: {error}"
+msgstr "der Kernel kann nicht auf {address} bereitgestellt werden: {error}"
+
+#: ../host/src/apple-linux.ts:394
+msgid "{path} is not a device tree blob"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/apple-linux.ts:408
+msgid ""
+"the running kernel cannot kexec (no CONFIG_KEXEC or no {loader}); boot a "
+"kexec-capable kernel once over DFU"
+msgstr ""
+"der laufende Kernel kann kein kexec (kein CONFIG_KEXEC oder kein {loader}); "
+"einmal einen kexec-fähigen Kernel über DFU starten"
+
+#: ../host/src/apple-linux.ts:427 ../host/src/apple-linux.ts:556
+msgid "the {name} on the phone does not match (sha256 {got}, want {want})"
+msgstr ""
+"{name} auf dem Telefon stimmt nicht überein (sha256 {got}, erwartet {want})"
+
+#: ../host/src/apple-linux.ts:441
+msgid "kexec_load failed on the phone: {output}"
+msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
+
+#: ../host/src/apple-linux.ts:489
+msgid "no new boot within {seconds} s; the phone may need DFU"
+msgstr ""
+"kein neuer Start innerhalb von {seconds} s; das Telefon braucht womöglich DFU"
+
+#: ../host/src/apple-linux.ts:526
+msgid "not found in {dir}: {names}"
+msgstr "nicht in {dir} gefunden: {names}"
+
+#: ../host/src/apple-linux.ts:537
+msgid "no bring-up tools found in {dir}"
+msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
+
+#: ../host/src/apple-oib.ts:52
+msgid "not an address: {address}"
+msgstr ""
+
+#: ../host/src/apple-oib.ts:80
+msgid ""
+"expected exactly one openiBoot console (0525:1280), found {count}; use --port"
+msgstr ""
+"Genau eine openiBoot-Konsole (0525:1280) erwartet, gefunden {count}; --port "
+"verwenden"
+
+#: ../host/src/apple-pwn.ts:113
+#, fuzzy
+#| msgid ""
+#| "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
+#| "fetch' first"
+msgid "the {exploit} shellcode is missing; run 'phone-bench apple-fetch' first"
+msgstr ""
+"Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench apple-"
+"fetch' aus"
+
+#: ../host/src/apple-pwn.ts:134
+#, fuzzy
+#| msgid "bootrom exploit; the default is the one for the chip"
+msgid "no known bootrom exploit fits the chip CPID:{cpid}"
+msgstr "Bootrom-Exploit; standardmäßig der für den Chip passende"
+
+#: ../host/src/apple-pwn.ts:155
+#, fuzzy
+#| msgid ""
+#| "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
+#| "fetch' first"
+msgid ""
+"syringe's limera1n payload is missing; run 'phone-bench apple-fetch' first"
+msgstr ""
+"Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench apple-"
+"fetch' aus"
+
+#: ../host/src/apple-pwn.ts:182 ../host/src/apple-pwn.ts:268
+#, fuzzy
+#| msgid "unknown bootrom exploit: %s"
+msgid "unknown bootrom exploit: {exploit}"
+msgstr "Unbekannter Bootrom-Exploit: %s"
+
+#: ../host/src/apple-pwn.ts:256
+msgid ""
+"the chip is compatible, but this is not SecureROM DFU mode (LLB/iBSS DFU); "
+"reconnect the device in DFU mode"
+msgstr ""
+"Der Chip passt, aber dies ist nicht der SecureROM-DFU-Modus (LLB/iBSS-DFU); "
+"verbinde das Gerät erneut im DFU-Modus"
+
+#: ../host/src/apple-pwn.ts:261
+#, fuzzy
+#| msgid ""
+#| "limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:%s"
+msgid ""
+"limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:"
+"{cpid}"
+msgstr ""
+"limera1n ist für Geräte mit S5L8920, S5L8922 und S5L8930; dieser Chip ist "
+"CPID:%s"
+
+#: ../host/src/apple-pwn.ts:291
+#, fuzzy
+#| msgid "syringe's limera1n payload"
+msgid "syringe's limera1n payload is missing"
+msgstr "syringes limera1n-Payload"
+
+#: ../host/src/apple-pwn.ts:312
+msgid ""
+"the device did not report pwned DFU mode; retry, the exploit is not reliable "
+"({steps})"
+msgstr ""
+"Das Gerät hat den gepwnnten DFU-Modus nicht gemeldet; versuche es erneut, "
+"der Exploit trifft nicht immer zu ({steps})"
+
+#: ../host/src/camera.ts:116
+msgid "cannot open the camera {device}: {error}"
+msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+
+#: ../host/src/camera.ts:148
+#, fuzzy
+#| msgid "cannot record the lease for {device_id}: {error}"
+msgid "cannot start ffmpeg for {device}: {error}"
+msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+
+#: ../host/src/camera.ts:158
+#, fuzzy
+#| msgid "cannot open the camera {device}: {error}"
+msgid "the camera {device} gave no frame: {error}"
+msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+
+#: ../host/src/camera.ts:168
+#, fuzzy
+#| msgid "the framebuffer capture is short: {got} of {want} bytes"
+msgid "the camera {device} gave {got} of {want} bytes"
+msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
+
+#: ../host/src/fastboot.ts:23
+msgid "fastboot is not installed"
+msgstr "fastboot ist nicht installiert"
 
 #: ../host/src/jobs.ts:101
 msgid "no such job: {job}"
@@ -30,12 +877,6 @@ msgstr ""
 #: ../host/src/lease.ts:37
 msgid "XDG_RUNTIME_DIR must be an absolute path"
 msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
-
-#: ../host/src/lease.ts:43
-#, fuzzy
-#| msgid "invalid device identity: %s"
-msgid "invalid device identity: {id}"
-msgstr "Ungültige Geräteidentität: %s"
 
 #: ../host/src/lease.ts:59
 #, fuzzy
@@ -63,25 +904,1008 @@ msgstr "{device_id} ist belegt: {holder}"
 msgid "cannot take the lease of {device}"
 msgstr "Sperre für {device_id} kann nicht geöffnet werden: {error}"
 
+#: ../host/src/linux/devices.ts:38
+msgid "{path} is missing; the MCP tools take a Linux phone from it: {example}"
+msgstr ""
+
+#: ../host/src/linux/devices.ts:46
+msgid "{path} must be a regular file of yours that nobody else can change"
+msgstr ""
+
+#: ../host/src/linux/devices.ts:53
+#, fuzzy
+#| msgid "cannot open payload {path}: {error}"
+msgid "cannot read {path}: {error}"
+msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/linux/devices.ts:60
+#, fuzzy
+#| msgid "{device} is not a video capture device"
+msgid "{device} is not in {path}: {example}"
+msgstr "{device} ist kein Videoaufnahme-Gerät"
+
+#: ../host/src/linux/devices.ts:64
+msgid "{device} in {path} has no usable host"
+msgstr ""
+
+#: ../host/src/linux/devices.ts:72
+msgid "{device} in {path}: {name} must be an absolute path"
+msgstr ""
+
+#: ../host/src/linux/devices.ts:81
+msgid ""
+"{device} in {path}: host_key_fingerprint reads SHA256: and 43 characters"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:19
+#, fuzzy
+#| msgid "Apple device"
+msgid "lease {device}"
+msgstr "Apple-Gerät"
+
+#: ../host/src/linux/keyring.ts:20
+msgid "check that ~/{path} and the session bus are on the phone"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:22
+msgid ""
+"ChangeWithMasterPassword on the restored keyring through the running daemon "
+"(old and new password on stdin only)"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:24
+msgid ""
+"replace login.keyring with the rekeyed copy; the daemon is neither restarted "
+"nor unlocked"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:39
+msgid "each password file holds one non-empty line"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:46
+msgid ""
+"~/{path} or the user's session bus is missing: restore the home directory "
+"and log in on the phone first"
+msgstr ""
+
+#: ../host/src/linux/keyring.ts:52
+#, fuzzy
+#| msgid ""
+#| "rekey a restored login keyring to the new password through the running "
+#| "daemon"
+msgid "keyring: rekeying through the running daemon"
+msgstr ""
+"einen zurückgespielten Login-Schlüsselbund über den laufenden Daemon auf das "
+"neue Passwort umschlüsseln"
+
+#: ../host/src/linux/keyring.ts:56
+#, fuzzy
+#| msgid "removed the keyring entry"
+msgid "rekeying the keyring"
+msgstr "Schlüsselbund-Eintrag entfernt"
+
+#: ../host/src/linux/phone.ts:79
+#, fuzzy
+#| msgid "cannot record the lease for {device_id}: {error}"
+msgid "cannot read the password file: {error}"
+msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+
+#: ../host/src/linux/phone.ts:95
+msgid "not a host: {host}"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:130
+msgid "a new host key needs the fingerprint read on the phone"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:133
+msgid ""
+"forgot the stored host key; the next connection stores the one the phone "
+"shows"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:149
+msgid ""
+"the phone's host key does not have the fingerprint read on it; nothing was "
+"sent to it"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:155
+msgid ""
+"the phone shows the host key {keys}, not {expected}; nothing was sent to it"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:156
+msgid "none"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:165
+msgid "stored the new host key {fingerprint}"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:172
+msgid "no sudo password file: pass --sudo-password-file or set SUDO_PW_FILE"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:179
+#, fuzzy
+#| msgid "cannot record the lease for {device_id}: {error}"
+msgid "cannot read the sudo password file: {error}"
+msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
+
+#: ../host/src/linux/phone.ts:184
+msgid "{path} must be a regular file readable by you only (mode 600)"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:191
+msgid "{path} must hold one line: the sudo password"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:208
+msgid ""
+"the phone's SSH host key is not the stored one, or none is stored. If the "
+"phone is new or was reinstalled, read its fingerprint on the phone (ssh-"
+"keygen -lf /etc/ssh/ssh_host_ed25519_key.pub) and run again with --accept-"
+"new-host-key --host-key-fingerprint SHA256:..."
+msgstr ""
+
+#: ../host/src/linux/phone.ts:215
+msgid "{what} failed ({status}): {detail}"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:233
+msgid "reading the home directory"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:235
+msgid "the phone did not report a home directory"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:257
+msgid ""
+"the phone did not grant a sleep inhibitor (systemd-inhibit missing or "
+"refused)"
+msgstr ""
+
+#: ../host/src/linux/phone.ts:260
+msgid "sleep inhibitor held on the phone"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:88
+msgid ""
+"not confirmed: a restore overwrites files, host keys and packages on the "
+"phone; run it as a dry run first and pass the confirm text it returns"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:103
+msgid "lease {device} while the phone is written"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:105
+msgid "check the snapshot against MANIFEST.sha256 (skipped)"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:106
+msgid "check the snapshot against MANIFEST.sha256"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:107
+msgid "hold a sleep inhibitor on the phone until the end"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:109
+msgid ""
+"home.tar into the home directory (login.keyring is placed as "
+"atollrestored.keyring for the keyring step)"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:111
+msgid ""
+"system.tar: connections, host keys, pairings, accounts (sudo, staged, only "
+"the known paths)"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:112
+msgid ""
+"known_hosts: trust the host keys system.tar put back, next to the current one"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:113
+msgid ""
+"apt: install the {count} recorded packages the phone lacks and an apt source "
+"offers"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:117
+msgid "outside apt: {name} {version} from {source}"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:122
+msgid "no recorded source (will be reported)"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:126
+msgid "outside apt: a deb without a checksum is installed anyway (allowed)"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:127
+msgid ""
+"outside apt: a deb is installed only when a pinned or published SHA-256 "
+"matches"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:128
+msgid "flatpak: install the {count} recorded apps the phone lacks"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:131
+msgid "systemd user units: enable the {count} recorded ones"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:132
+msgid "count the groups again and compare with counts.txt"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:153
+msgid "the snapshot does not match its manifest: {names}"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:158
+msgid "restore: manifest ok"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:178
+msgid ""
+"{name}: the sources map pins another sha256 than the snapshot; nothing "
+"installed"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:197
+msgid "restore: counting"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:205
+msgid "counts short: {names}"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:213
+msgid ""
+"log out and in (or reboot) so NetworkManager, sshd and bluetoothd read their "
+"files again, then run the keyring step"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:222
+msgid "unpacking the home directory"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:226
+msgid "uploading system.tar"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:228
+msgid "restoring the system files"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:244
+msgid "reading the restored host keys"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:247
+msgid "restore: {count} restored host keys trusted"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:267
+msgid "mktemp on the phone answered no usable folder: {answer}"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:301
+msgid "restore: apt update"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:311
+msgid "apt offers no candidate for {count} packages"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:317
+msgid "restore: apt install {count} packages"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:339
+msgid "{name} {version}: no recorded source, install it by hand"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:343
+msgid "restore: {name} from its source"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:347
+msgid "{name}: installed as allowed, but no checksum vouches for it"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:362
+msgid "uploading a deb"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:364
+msgid "installing a deb"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:388
+msgid "restore: flatpak {application}"
+msgstr ""
+
+#: ../host/src/linux/restore.ts:416
+msgid "user unit {unit} could not be enabled"
+msgstr ""
+
+#: ../host/src/linux/run.ts:60
+msgid "action is one of {actions}"
+msgstr ""
+
+#: ../host/src/linux/run.ts:65
+msgid "{name} is required"
+msgstr ""
+
+#: ../host/src/linux/run.ts:71
+msgid ""
+"host_key_fingerprint goes with accept_new_host_key and reads SHA256: and 43 "
+"characters"
+msgstr ""
+
+#: ../host/src/linux/run.ts:75
+#, fuzzy
+#| msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgid "path must be absolute: {path}"
+msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+
+#: ../host/src/linux/run.ts:107
+msgid ""
+"forget the stored host key of {device} and store the one the phone shows"
+msgstr ""
+
+#: ../host/src/linux/run.ts:123
+#, fuzzy
+#| msgid "cannot create the lease directory {path}: {error}"
+msgid "cannot read the sources map {path}: {error}"
+msgstr "Sperrverzeichnis {path} kann nicht angelegt werden: {error}"
+
+#: ../host/src/linux/run.ts:142
+#, fuzzy
+#| msgid "cannot download {url}: {error}"
+msgid "download of {url} failed: {error}"
+msgstr "{url} lässt sich nicht laden: {error}"
+
+#: ../host/src/linux/run.ts:161
+msgid "it redirects to {target}, which is not https"
+msgstr ""
+
+#: ../host/src/linux/run.ts:170
+msgid "too many redirects"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:58
+#, fuzzy
+#| msgid "acknowledge that all data on the phone is erased"
+msgid "lease {device} while the phone is read"
+msgstr "bestätigen, dass alle Daten auf dem Telefon gelöscht werden"
+
+#: ../host/src/linux/snapshot.ts:59
+msgid "hold a sleep inhibitor on the phone"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:60
+msgid "check the free space at {path} against the home directory's size"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:61
+msgid "home.tar: the home directory without {excludes}"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:62
+msgid ""
+"system.tar: connections, host keys, pairings, accounts, apt configuration "
+"(sudo)"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:64
+msgid ""
+"packages.json: dpkg packages split into apt-offered and outside apt, with "
+"each outside package's source"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:66
+msgid "flatpaks.json, units.txt: Flatpaks and enabled systemd user units"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:67
+msgid "counts.txt: per-group file counts (sudo)"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:68
+msgid "MANIFEST.sha256 over every file"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:79
+msgid "measuring the home directory"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:82
+msgid "the phone did not report the size of its home directory"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:85
+msgid "snapshot: {need} MiB to copy, {free} MiB free"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:91
+msgid "the snapshot does not fit: it needs the home size plus 2 GiB free"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:104
+#, fuzzy
+#| msgid "back up a Debian-based Linux phone over SSH into a new directory"
+msgid "{path} exists already; a snapshot goes into a new directory"
+msgstr ""
+"ein Debian-basiertes Linux-Telefon über SSH in ein neues Verzeichnis sichern"
+
+#: ../host/src/linux/snapshot.ts:109 ../host/src/switch/sd-copy.ts:196
+#, fuzzy
+#| msgid "{path} is not a device tree blob"
+msgid "{path} is not a directory"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/linux/snapshot.ts:119
+#, fuzzy
+#| msgid "absolute path of the snapshot directory"
+msgid "tar of the home directory"
+msgstr "absoluter Pfad des Snapshot-Verzeichnisses"
+
+#: ../host/src/linux/snapshot.ts:124
+#, fuzzy
+#| msgid "file system label"
+msgid "tar of the system files"
+msgstr "Bezeichnung des Dateisystems"
+
+#: ../host/src/linux/snapshot.ts:129
+msgid "snapshot: packages"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:153
+msgid "snapshot: {files} files in the manifest"
+msgstr ""
+
+#: ../host/src/linux/snapshot.ts:174
+msgid "counting files"
+msgstr ""
+
+#: ../host/src/linux/store.ts:73
+#, fuzzy
+#| msgid "cannot open payload {path}: {error}"
+msgid "cannot hash {path}: {error}"
+msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/linux/store.ts:114 ../host/src/linux/store.ts:130
+#, fuzzy
+#| msgid "missing"
+msgid "{path} missing"
+msgstr "fehlt"
+
+#: ../host/src/linux/store.ts:138
+#, fuzzy
+#| msgid "{path} is not a device tree blob"
+msgid "{path} is not JSON: {error}"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/m7/bench.ts:61
+msgid "the M7 is not running Linux (USB state: {state})"
+msgstr ""
+
+#: ../host/src/m7/bench.ts:63
+msgid "the M7 gadget has no ACM tty yet"
+msgstr ""
+
+#: ../host/src/m7/console.ts:40
+msgid ""
+"{path} stays busy; the host's ModemManager probes a new ACM port for ~30 s "
+"(ID_MM_DEVICE_IGNORE in a host udev rule stops it)"
+msgstr ""
+
+#: ../host/src/m7/console.ts:96
+msgid "one command line only"
+msgstr ""
+
+#: ../host/src/m7/fastboot.ts:19
+msgid "the M7 is not in fastboot (HBOOT, FASTBOOT USB)"
+msgstr ""
+
+#: ../host/src/m7/fastboot.ts:26
+#, fuzzy
+#| msgid "expected one fastboot device with product {want}, found {n}"
+msgid "expected one fastboot device with product {product}, found {count}"
+msgstr "erwartet ein Fastboot-Gerät mit Produkt {want}, gefunden: {n}"
+
+#: ../host/src/m7/fastboot.ts:53
+#, fuzzy
+#| msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgid "image must be an absolute path to a file"
+msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+
+#: ../host/src/m7/fastboot.ts:66
+msgid "restart with how=fastboot_reboot, or a cold start by hand"
+msgstr ""
+
+#: ../host/src/m7/netroot.ts:27
+msgid ""
+"M7_REPO is not set; it names the linux-m7 checkout with tools/m7/netroot"
+msgstr ""
+
+#: ../host/src/m7/netroot.ts:36
+msgid "{script} is missing (set M7_REPO)"
+msgstr ""
+
+#: ../host/src/m7/netroot.ts:48
+msgid "unknown netroot action {action}"
+msgstr ""
+
+#: ../host/src/m7/pstore.ts:44
+msgid "{name}: local SHA-256 {local} differs from the phone's {phone}"
+msgstr ""
+
+#: ../host/src/m7/pstore.ts:57
+msgid "host_dir must be absolute"
+msgstr ""
+
+#: ../host/src/m7/pstore.ts:60
+#, fuzzy
+#| msgid "{path} is not a device tree blob"
+msgid "{path} is not an empty directory"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/m7/pstore.ts:67
+msgid "{command} did not complete"
+msgstr ""
+
+#: ../host/src/m7/restart.ts:56
+msgid "the phone did not go down after the SysRq crash"
+msgstr ""
+
+#: ../host/src/m7/restart.ts:74
+#, fuzzy
+#| msgid "unknown session"
+msgid "unknown restart {how}"
+msgstr "unbekannte Sitzung"
+
 #: ../host/src/private-files.ts:58
 #, fuzzy
 #| msgid "%s is readable by others; chmod 600 it or delete it"
 msgid "{path} is readable by others; chmod 600 it or delete it"
 msgstr "%s ist für andere lesbar; chmod 600 oder löschen"
 
-#: ../host/src/sysfs-usb.ts:40
-msgid "cannot read the USB device inventory at {path}: {error}"
-msgstr "USB-Geräteliste unter {path} kann nicht gelesen werden: {error}"
+#: ../host/src/switch-link/bench-channel.ts:98
+msgid ""
+"{where} refused the connection: the console does not run the Bench build of "
+"Sphaira"
+msgstr ""
 
-#: ../host/src/sysfs-usb.ts:84
+#: ../host/src/switch-link/bench-channel.ts:105
+msgid "connecting to {where} timed out"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:108
+#, fuzzy
+#| msgid "cannot download {url}: {error}"
+msgid "cannot reach {where}: {error}"
+msgstr "{url} lässt sich nicht laden: {error}"
+
+#: ../host/src/switch-link/bench-channel.ts:119
+msgid "{where} is not a Sphaira bench channel: {greeting}"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:133
+msgid ""
+"authentication failed: the console's /config/sphaira/bench.key differs from "
+"the host key"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:144
+msgid "the console serves another bench client right now"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:154
+#: ../host/src/switch-link/remote.ts:90
+#, fuzzy
+#| msgid "fastboot {step} failed: {why}"
+msgid "sending to {host} failed: {error}"
+msgstr "fastboot {step} ist fehlgeschlagen: {why}"
+
+#: ../host/src/switch-link/bench-channel.ts:170
+#, fuzzy
+#| msgid "the button box did not answer within {seconds} s"
+msgid "no answer from {host} within {seconds} s"
+msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#: ../host/src/switch-link/bench-channel.ts:177
+#: ../host/src/switch-link/remote.ts:142
+msgid "{host} closed the connection before it answered"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:181
+msgid "{host} sent a line longer than {limit} bytes"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:185
+#: ../host/src/switch-link/remote.ts:150
+msgid "reading from {host} failed: {error}"
+msgstr ""
+
+#: ../host/src/switch-link/bench-channel.ts:224
+#, fuzzy
+#| msgid "the unlock server's answer has no result code"
+msgid "the console's TITLES answer has no titles list"
+msgstr "die Antwort des Unlock-Servers hat keinen Ergebniscode"
+
+#: ../host/src/switch-link/bench-channel.ts:289
+msgid "a USB job is still running"
+msgstr ""
+
+#: ../host/src/switch-link/bench-key.ts:22
+msgid "cannot read random bytes"
+msgstr ""
+
+#: ../host/src/switch-link/bench-key.ts:43
+msgid ""
+"no bench key at {path}: run `phone-bench switch-bench-key` and copy it to "
+"the console"
+msgstr ""
+
+#: ../host/src/switch-link/bench-key.ts:49
+#, fuzzy
+#| msgid "payload is not a regular file: %s"
+msgid "the bench key {path} is not a regular file"
+msgstr "Payload ist keine reguläre Datei: %s"
+
+#: ../host/src/switch-link/bench-key.ts:54
+#, fuzzy
+#| msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
+msgid "the bench key {path} must hold exactly 64 hex characters"
+msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
+
+#: ../host/src/switch-link/console-address.ts:20
+msgid "host must be an IPv4 or IPv6 address or a host name"
+msgstr ""
+
+#: ../host/src/switch-link/console-address.ts:27
+msgid "not an IP address or host name: {host}"
+msgstr ""
+
+#: ../host/src/switch-link/console-address.ts:63
+msgid "no console address yet: pass host once, the console's IP on the WLAN"
+msgstr ""
+
+#: ../host/src/switch-link/remote.ts:108
+msgid ""
+"{where} refused the connection: sys-botbase is not installed on the console, "
+"or Atmosphère was not rebooted after it was copied"
+msgstr ""
+
+#: ../host/src/switch-link/remote.ts:116
+#, fuzzy
+#| msgid "cannot download {url}: {error}"
+msgid "cannot resolve {host}: {error}"
+msgstr "{url} lässt sich nicht laden: {error}"
+
+#: ../host/src/switch-link/remote.ts:121
+msgid ""
+"cannot reach {where}: {error}: is the console on (not asleep) and on the "
+"same WLAN?"
+msgstr ""
+
+#: ../host/src/switch-link/remote.ts:135
+#, fuzzy
+#| msgid "the button box did not answer within {seconds} s"
+msgid "no answer to {command} within {seconds} s"
+msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
+
+#: ../host/src/switch-link/remote.ts:146
+#, fuzzy
+#| msgid "the SHAtter shellcode is longer than 1024 bytes"
+msgid "the answer to {command} is longer than {limit} bytes"
+msgstr "Der SHAtter-Shellcode ist länger als 1024 Bytes"
+
+#: ../host/src/switch-link/sphaira-files.ts:56
+#, fuzzy
+#| msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgid "paths must be absolute: {path}"
+msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+
+#: ../host/src/switch-link/sphaira-files.ts:60
+msgid "no such file or folder: {path}"
+msgstr ""
+
+#: ../host/src/switch-link/sphaira-files.ts:63
+msgid "{name} is not one of {kinds}"
+msgstr ""
+
+#: ../host/src/switch-link/sphaira-files.ts:74
+msgid "a file name with a line break cannot be offered: {name}"
+msgstr ""
+
+#: ../host/src/switch-link/sphaira-files.ts:80
+msgid "nothing to install: no .nsp .xci .nsz .xcz or .msp file found"
+msgstr ""
+
+#: ../host/src/switch-link/switch-usb.ts:100
+msgid ""
+"no console in Sphaira's USB mode (057e:3000) after {seconds} s: open its USB "
+"install or export screen"
+msgstr ""
+
+#: ../host/src/switch-link/switch-usb.ts:125
+#, fuzzy
+#| msgid ""
+#| "permission denied for %s; install the uaccess udev rule from 'phone-bench "
+#| "udev-rule' and replug the Switch"
+msgid ""
+"install the rules from 'phone-bench udev-rule' and reopen the USB screen"
+msgstr ""
+"Zugriff verweigert für %s; die uaccess-udev-Regel aus 'phone-bench udev-"
+"rule' installieren und den Switch neu anstecken"
+
+#: ../host/src/switch-link/switch-usb.ts:128
+#, fuzzy
+#| msgid "cannot open the camera {device}: {error}"
+msgid "cannot open the console: {error}"
+msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
+
+#: ../host/src/switch-link/switch-usb.ts:137
+#, fuzzy
+#| msgid "cannot claim the RCM USB interface: %s"
+msgid "cannot claim Sphaira's USB interface: {error}"
+msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+
+#: ../host/src/switch-link/switch-usb.ts:142
+msgid "the console left the USB bus"
+msgstr ""
+
+#: ../host/src/switch-link/switch-usb.ts:145
+msgid "the console ended the exchange: see its screen for the reason"
+msgstr ""
+
+#: ../host/src/switch-link/switch-usb.ts:159
+msgid ""
+"no bench control device (11ec:a7e3): hekate must be in its menu with "
+"bench_control=1"
+msgstr ""
+
+#: ../host/src/switch-link/switch-usb.ts:178
+#, fuzzy
+#| msgid "cannot open the lease for %s"
+msgid "cannot open the console"
+msgstr "Sperre für %s kann nicht geöffnet werden"
+
+#: ../host/src/switch-link/switch-usb.ts:180
+#, fuzzy
+#| msgid "cannot claim the RCM USB interface: %s"
+msgid "cannot claim the bench interface"
+msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+
+#: ../host/src/switch-link/switch-usb.ts:181
+msgid "the USB transfer failed"
+msgstr ""
+
+#: ../host/src/switch-link/usb-job.ts:47
+msgid "{name} must be an existing absolute directory: {path}"
+msgstr ""
+
+#: ../host/src/switch-link/usb-job.ts:103
+msgid "some exports were incomplete or refused"
+msgstr ""
+
+#: ../host/src/switch/inventory.ts:65
+#, fuzzy
+#| msgid "local Switch inventory not found: %s"
+msgid "local Switch inventory not found: {path}"
+msgstr "Lokales Switch-Inventar nicht gefunden: %s"
+
+#: ../host/src/switch/inventory.ts:68
+#, fuzzy
+#| msgid "invalid local Switch inventory: %s"
+msgid "invalid local Switch inventory: {path}"
+msgstr "Ungültiges lokales Switch-Inventar: %s"
+
+#: ../host/src/switch/inventory.ts:73 ../host/src/switch/inventory.ts:77
+#, fuzzy
+#| msgid "unsupported local Switch inventory: %s"
+msgid "unsupported local Switch inventory: {path}"
+msgstr "Nicht unterstütztes lokales Switch-Inventar: %s"
+
+#: ../host/src/switch/inventory.ts:80
+#, fuzzy
+#| msgid "local Switch inventory has no asset list: %s"
+msgid "local Switch inventory has no asset list: {path}"
+msgstr "Lokales Switch-Inventar enthält keine Liste der lokalen Bestände: %s"
+
+#: ../host/src/switch/inventory.ts:91 ../host/src/switch/inventory.ts:95
+msgid "invalid asset in local Switch inventory"
+msgstr "Ungültiger Eintrag im lokalen Switch-Inventar"
+
+#: ../host/src/switch/inventory.ts:100
+#, fuzzy
+#| msgid "asset path escapes the Switch data directory: %s"
+msgid "asset path escapes the Switch data directory: {id}"
+msgstr "Asset-Pfad verlässt das Switch-Datenverzeichnis: %s"
+
+#: ../host/src/switch/rcm.ts:157
+#, fuzzy
+#| msgid ""
+#| "found an RCM USB device with incomplete sysfs data at %s; refusing to "
+#| "choose a target"
+msgid ""
+"found an RCM USB device with incomplete sysfs data at {path}; refusing to "
+"choose a target"
+msgstr ""
+"RCM-USB-Gerät unter %s hat unvollständige sysfs-Daten; kein Ziel wird "
+"ausgewählt"
+
+#: ../host/src/switch/rcm.ts:165
+#, fuzzy
+#| msgid "duplicate RCM device identity: %s"
+msgid "duplicate RCM device identity: {id}"
+msgstr "Doppelte RCM-Geräteidentität: %s"
+
+#: ../host/src/switch/rcm.ts:211
+msgid "USB timeout must be between 100 and 10000 milliseconds"
+msgstr "Das USB-Zeitlimit muss zwischen 100 und 10000 Millisekunden liegen"
+
+#: ../host/src/switch/rcm.ts:225
+#, fuzzy
+#| msgid "cannot claim the RCM USB interface: %s"
+msgid "cannot claim the RCM USB interface: {error}"
+msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
+
+#: ../host/src/switch/rcm.ts:248 ../host/src/switch/rcm.ts:270
+msgid "RCM USB transfer failed: {status}"
+msgstr ""
+
+#: ../host/src/switch/rcm.ts:257
+#, fuzzy
+#| msgid "RCM returned a short device ID: %s of 16 bytes"
+msgid "RCM returned a short device ID: {got} of 16 bytes"
+msgstr "RCM lieferte eine zu kurze Geräte-ID: %s von 16 Bytes"
+
+#: ../host/src/switch/rcm.ts:266
+msgid "RCM chunks must contain 1 to 4096 bytes"
+msgstr "RCM-Blöcke müssen 1 bis 4096 Bytes enthalten"
+
+#: ../host/src/switch/rcm.ts:274
+msgid "short RCM write: {written} of {size} bytes"
+msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
+
+#: ../host/src/switch/rcm.ts:284
+#, fuzzy
+#| msgid "invalid RCM stack-copy length: %s"
+msgid "invalid RCM stack-copy length: {length}"
+msgstr "Ungültige RCM-Stack-Kopierlänge: %s"
+
+#: ../host/src/switch/rcm.ts:361
+msgid "cannot open payload {path}: {error}"
+msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/switch/rcm.ts:367
+#, fuzzy
+#| msgid "payload is not a regular file: %s"
+msgid "payload is not a regular file: {path}"
+msgstr "Payload ist keine reguläre Datei: %s"
+
+#: ../host/src/switch/rcm.ts:369
+#, fuzzy
+#| msgid "payload is empty: %s"
+msgid "payload is empty: {path}"
+msgstr "Payload ist leer: %s"
+
+#: ../host/src/switch/rcm.ts:390
+#, fuzzy
+#| msgid "payload changed while it was being read: %s"
+msgid "payload changed while it was being read: {path}"
+msgstr "Payload %s wurde während des Lesens geändert"
+
+#: ../host/src/switch/root-install.ts:375
+msgid "a copy or install job is still running"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:137 ../host/src/switch/sd-copy.ts:177
+#: ../host/src/switch/sd-copy.ts:356
+msgid "a copy job is still running"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:172
+msgid "direction is restore or backup, not {direction}"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:182 ../host/src/switch/sd-copy.ts:362
+msgid "{path} is not mounted, call sd_mount first"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:191
+#, fuzzy
+#| msgid "XDG_RUNTIME_DIR must be an absolute path"
+msgid "host_dir must be absolute: {path}"
+msgstr "XDG_RUNTIME_DIR muss ein absoluter Pfad sein"
+
+#: ../host/src/switch/sd-copy.ts:198
+msgid "{path} holds no files"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:204
+#, fuzzy
+#| msgid "{path} is not a device tree blob"
+msgid "{path} is not a directory on the card"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/switch/sd-copy.ts:208
+msgid "{path} is not empty; a backup goes into a new directory"
+msgstr ""
+
+#: ../host/src/switch/sd-copy.ts:366
+#, fuzzy
+#| msgid "{path} is not a device tree blob"
+msgid "{path} is not a FAT file system"
+msgstr "{path} ist kein Device-Tree-Blob"
+
+#: ../host/src/switch/sd.ts:111
+#, fuzzy
+#| msgid "cannot open the lease for {device_id}: {error}"
+msgid "not a whole disk name: {device}"
+msgstr "Sperre für {device_id} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/switch/sd.ts:115
+#, fuzzy
+#| msgid "{device} is not a video capture device"
+msgid "{device}: not a removable disk or loop device"
+msgstr "{device} ist kein Videoaufnahme-Gerät"
+
+#: ../host/src/switch/sd.ts:220
+msgid "{device}: the new partitions are not the planned layout: {partitions}"
+msgstr ""
+
+#: ../host/src/switch/sd.ts:246
+msgid "{device}: no hekate layout with a Linux partition"
+msgstr ""
+
+#: ../host/src/sysfs-usb.ts:91
 msgid "the selected USB device disappeared or changed; replug and retry"
 msgstr ""
 "Das ausgewählte USB-Gerät ist verschwunden oder wurde geändert; neu "
 "anstecken und erneut versuchen"
 
-#: ../host/src/sysfs-usb.ts:87
+#: ../host/src/sysfs-usb.ts:94
 msgid "several identical USB devices are attached; unplug all but one"
 msgstr ""
+
+#: ../host/src/tty.ts:64
+#, fuzzy
+#| msgid "cannot open payload {path}: {error}"
+msgid "cannot set up {path}: {error}"
+msgstr "Payload {path} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/tty.ts:73
+msgid "the console {path} went away: {error}"
+msgstr ""
+
+#: ../host/src/tty.ts:85
+msgid "the console {path} takes no input"
+msgstr ""
+
+#: ../host/src/tty.ts:107
+msgid "{path} is busy"
+msgstr ""
+
+#: ../host/src/tty.ts:108
+#, fuzzy
+#| msgid "cannot open payload {path}: {error}"
+msgid "cannot open {path}: {error}"
+msgstr "Payload {path} kann nicht geöffnet werden: {error}"
 
 #: src/command.ts:26
 #, fuzzy
@@ -95,59 +1919,490 @@ msgstr "phone-bench: E/A-Fehler: %s"
 msgid "print JSON"
 msgstr "JSON ausgeben"
 
-#: src/commands/apple.ts:447
-msgid "allow a run that writes to the device"
+#: src/commands/apple.ts:70
+msgid "the phone's address (default: 10.0.0.2)"
+msgstr "Adresse des Telefons (Standard: 10.0.0.2)"
+
+#: src/commands/apple.ts:71
+msgid "shell port (default: 2323)"
+msgstr "Shell-Port (Standard: 2323)"
+
+#: src/commands/apple.ts:77
+msgid "list Apple devices on USB and their DFU state"
+msgstr "Apple-Geräte am USB und ihren DFU-Zustand auflisten"
+
+#: src/commands/apple.ts:84
+msgid "No Apple device found on USB."
+msgstr "Kein Apple-Gerät am USB gefunden."
+
+#: src/commands/apple.ts:87
+msgid "USB {usb}  {label}"
+msgstr "USB {usb}  {label}"
+
+#: src/commands/apple.ts:96
+msgid "show the button steps and wait until an Apple device is in DFU mode"
+msgstr ""
+"die Tastenschritte zeigen und warten, bis ein Apple-Gerät im DFU-Modus ist"
+
+#: src/commands/apple.ts:98
+msgid "USB sysfs name of one device, for example 1-9"
+msgstr "sysfs-Name eines Geräts am USB, zum Beispiel 1-9"
+
+#: src/commands/apple.ts:102
+msgid "seconds to wait (default: 120, maximum: 3600)"
+msgstr "Sekunden warten (Standard: 120, höchstens 3600)"
+
+#: src/commands/apple.ts:108
+#, fuzzy
+#| msgid "Entering DFU mode (%s):"
+msgid "Entering DFU mode ({id}):"
+msgstr "DFU-Modus aufrufen (%s):"
+
+#: src/commands/apple.ts:110
+msgid "  {number}. {step}"
+msgstr "  {number}. {step}"
+
+#: src/commands/apple.ts:120
+msgid "USB: {current}"
 msgstr ""
 
-#: src/commands/apple.ts:448 src/commands/xiaomi.ts:339
-msgid "print the plan and stop"
+#: src/commands/apple.ts:130
+#, fuzzy
+#| msgid ""
+#| "DFU mode reached, but not SecureROM DFU (next step: %s); reconnect the "
+#| "device in DFU mode"
+msgid ""
+"DFU mode reached, but not SecureROM DFU (next step: {next}); reconnect the "
+"device in DFU mode"
 msgstr ""
+"DFU-Modus erreicht, aber nicht der SecureROM-DFU-Modus (nächster Schritt: "
+"%s); verbinde das Gerät erneut im DFU-Modus"
 
-#: src/commands/apple.ts:454
-msgid "read the identity of the attached device; nothing is sent"
+#: src/commands/apple.ts:140
+msgid "DFU mode reached: USB {usb}, {next}"
+msgstr "DFU-Modus erreicht: USB {usb}, {next}"
+
+#: src/commands/apple.ts:152
+msgid "download the limera1n shellcode into the managed library"
+msgstr "den limera1n-Shellcode in die verwaltete Bibliothek laden"
+
+#: src/commands/apple.ts:156
+msgid "fetch only this exploit's shellcode"
+msgstr "nur den Shellcode dieses Exploits laden"
+
+#: src/commands/apple.ts:179
+msgid "{name} {action} at {path}"
+msgstr "{name} {action} unter {path}"
+
+#: src/commands/apple.ts:193
+msgid "run the limera1n bootrom exploit on an Apple device in DFU mode"
 msgstr ""
+"den Bootrom-Exploit limera1n auf einem Apple-Gerät im DFU-Modus ausführen"
 
-#: src/commands/apple.ts:460
+#: src/commands/apple.ts:195 src/commands/apple.ts:256
+#: src/commands/apple.ts:323
+msgid "USB sysfs name of one device"
+msgstr "sysfs-Name eines Geräts am USB"
+
+#: src/commands/apple.ts:196 src/commands/apple.ts:324
+msgid "chip ID from apple-status"
+msgstr "Chip-ID aus apple-status"
+
+#: src/commands/apple.ts:197
+msgid "wait this long for DFU mode first"
+msgstr "zuerst so lange auf den DFU-Modus warten"
+
+#: src/commands/apple.ts:200
 #, fuzzy
 #| msgid "bootrom exploit; the default is the one for the chip"
-msgid "run the bootrom exploit that fits the chip"
+msgid "bootrom exploit; the default is the one for the chip"
 msgstr "Bootrom-Exploit; standardmäßig der für den Chip passende"
 
-#: src/commands/apple.ts:466
-msgid "run the boot chain, up to a stage"
+#: src/commands/apple.ts:204
+msgid "shellcode file to use instead of the managed library"
+msgstr "Shellcode-Datei statt der verwalteten Bibliothek"
+
+#: src/commands/apple.ts:209
+msgid "build the payload without opening USB"
+msgstr "das Payload erstellen, ohne USB zu öffnen"
+
+#: src/commands/apple.ts:226
+#, fuzzy
+#| msgid "The device is already in pwned DFU mode (%s)."
+msgid "The device is already in pwned DFU mode ({pwned})."
+msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus (%s)."
+
+#: src/commands/apple.ts:231 src/commands/switch.ts:215
+msgid "Dry run; no USB device was opened."
+msgstr "Testlauf; kein USB-Gerät wurde geöffnet."
+
+#: src/commands/apple.ts:233
+#, fuzzy
+#| msgid ""
+#| "{exploit} payload for iBoot {bootrom}: {payload_bytes} bytes, SHA-256 "
+#| "{payload_sha256}"
+msgid "{exploit} payload for iBoot {bootrom}: {bytes} bytes, SHA-256 {sha256}"
+msgstr ""
+"{exploit}-Payload für iBoot {bootrom}: {payload_bytes} Bytes, SHA-256 "
+"{payload_sha256}"
+
+#: src/commands/apple.ts:242
+msgid "The device is now in pwned DFU mode ({exploit}, {pwned})."
+msgstr "Das Gerät ist jetzt im gepwnnten DFU-Modus ({exploit}, {pwned})."
+
+#: src/commands/apple.ts:254
+msgid "show the iPhone's mode live and report every change on USB"
+msgstr "den Modus des iPhones live anzeigen und jede Änderung am USB melden"
+
+#: src/commands/apple.ts:260
+msgid "stop when this is reached (default: DFU mode)"
+msgstr "anhalten, sobald dies erreicht ist (Standard: DFU-Modus)"
+
+#: src/commands/apple.ts:265
+msgid "seconds to watch (default: 120, maximum: 3600)"
+msgstr "Sekunden beobachten (Standard: 120, höchstens 3600)"
+
+#: src/commands/apple.ts:283
+msgid "{time}  no Apple device on USB"
+msgstr "{time}  kein Apple-Gerät am USB"
+
+#: src/commands/apple.ts:287
+msgid "{time}  USB {usb}  {label}"
+msgstr "{time}  USB {usb}  {label}"
+
+#: src/commands/apple.ts:302
+msgid "Reached: {until} after {elapsed} seconds"
+msgstr "Erreicht: {until} nach {elapsed} Sekunden"
+
+#: src/commands/apple.ts:309
+msgid "Not reached within {timeout} seconds: {until}"
+msgstr "Innerhalb von {timeout} Sekunden nicht erreicht: {until}"
+
+#: src/commands/apple.ts:321
+msgid "load iBSS and openiBoot over pwned DFU or recovery mode, all in RAM"
+msgstr ""
+"iBSS und openiBoot über den gepwnnten DFU-Modus oder den Recovery-Modus "
+"laden, nur im RAM"
+
+#: src/commands/apple.ts:328
+msgid "where to continue (default: from the device's USB state)"
+msgstr "wo fortgefahren wird (Standard: nach dem USB-Zustand des Geräts)"
+
+#: src/commands/apple.ts:332
+msgid "raw image to jump to (default: openiBoot from the library)"
+msgstr ""
+"rohes Image, zu dem gesprungen wird (Standard: openiBoot aus der Bibliothek)"
+
+#: src/commands/apple.ts:347
+msgid ""
+"Stages completed on USB {usb}: {steps}; the device is now in {state} mode."
+msgstr ""
+"Stufen an USB {usb} abgeschlossen: {steps}; das Gerät ist jetzt im Modus "
+"{state}."
+
+#: src/commands/apple.ts:360
+msgid "talk to the running openiBoot console: send files, run commands, jump"
+msgstr ""
+"mit der laufenden openiBoot-Konsole sprechen: Dateien senden, Befehle "
+"ausführen, springen"
+
+#: src/commands/apple.ts:362
+msgid "USB sysfs name of one console"
+msgstr "USB-sysfs-Name einer Konsole"
+
+#: src/commands/apple.ts:366
+msgid "upload a file to a RAM address (repeatable), e.g. zImage@0x10000000"
+msgstr ""
+"eine Datei an eine RAM-Adresse hochladen (wiederholbar), z. B. "
+"zImage@0x10000000"
+
+#: src/commands/apple.ts:371
+msgid "openiBoot console command to run (repeatable)"
+msgstr "openiBoot-Konsolenbefehl, der ausgeführt wird (wiederholbar)"
+
+#: src/commands/apple.ts:373
+msgid "jump to this address after sending"
+msgstr "nach dem Senden zu dieser Adresse springen"
+
+#: src/commands/apple.ts:383
+msgid "--send takes FILE@ADDRESS, e.g. zImage@0x10000000"
+msgstr "--send erwartet FILE@ADRESSE, z. B. zImage@0x10000000"
+
+#: src/commands/apple.ts:398
+msgid "Jumped to {address}."
 msgstr ""
 
-#: src/commands/apple.ts:469
-msgid "the stage to run"
-msgstr ""
+#: src/commands/apple.ts:404
+#, fuzzy
+#| msgid "Sent {bytes} bytes to %(address)#x from {path}."
+msgid "Sent {bytes} bytes to {address} from {path}."
+msgstr "{bytes} Bytes an %(address)#x aus {path} gesendet."
 
-#: src/commands/apple.ts:473
-msgid "fetch the payloads into the library"
-msgstr ""
+#: src/commands/apple.ts:420
+msgid "run commands in the Linux shell on the iPhone over TCP"
+msgstr "Befehle in der Linux-Shell auf dem iPhone über TCP ausführen"
 
-#: src/commands/apple.ts:476
-msgid "upload a kernel and a device tree over the openiBoot console"
-msgstr ""
+#: src/commands/apple.ts:423
+msgid "command to run (repeatable)"
+msgstr "Befehl, der laufen soll (wiederholbar)"
 
-#: src/commands/apple.ts:479
+#: src/commands/apple.ts:424
+msgid "seconds per command (default: 10)"
+msgstr "Sekunden pro Befehl (Standard: 10)"
+
+#: src/commands/apple.ts:429
+msgid "give at least one --cmd to run in the shell"
+msgstr "gib mindestens ein --cmd an, das in der Shell laufen soll"
+
+#: src/commands/apple.ts:449
+msgid "grab the iPhone's framebuffer over the Linux shell and save it as a PNG"
+msgstr ""
+"den Framebuffer des iPhones über die Linux-Shell auslesen und als PNG "
+"speichern"
+
+#: src/commands/apple.ts:452 src/commands/apple.ts:505
+msgid "seconds per command (default: 30)"
+msgstr "Sekunden pro Befehl (Standard: 30)"
+
+#: src/commands/apple.ts:453
+msgid "PNG file to write (default: phone-screen.png)"
+msgstr "PNG-Datei, die geschrieben wird (Standard: phone-screen.png)"
+
+#: src/commands/apple.ts:458
+msgid ""
+"what to read: /dev/fb0, the scanout buffer under simpledrm, or auto "
+"(default: auto)"
+msgstr ""
+"was gelesen wird: /dev/fb0, der angezeigte Bildspeicher unter simpledrm oder "
+"auto (Standard: auto)"
+
+#: src/commands/apple.ts:475
+msgid "Wrote {width}x{height} from {host} to {path} ({bytes} bytes)."
+msgstr "{width}x{height} von {host} nach {path} geschrieben ({bytes} Bytes)."
+
+#: src/commands/apple.ts:490
+msgid "press the iPhone's buttons from the host by injecting input events"
+msgstr ""
+"die Tasten des iPhones vom Host aus drücken, über eingespeiste "
+"Eingabeereignisse"
+
+#: src/commands/apple.ts:495
+msgid "home, power, volup, voldown or ringer; pressed in order"
+msgstr "home, power, volup, voldown oder ringer; der Reihe nach gedrückt"
+
+#: src/commands/apple.ts:503
+msgid "milliseconds each key stays down (default: 100)"
+msgstr "Millisekunden, die jede Taste gedrückt bleibt (Standard: 100)"
+
+#: src/commands/apple.ts:519
+msgid "Pressed {keys} on {device}."
+msgstr "{keys} auf {device} gedrückt."
+
+#: src/commands/apple.ts:531
+msgid "boot a new kernel from the iPhone's running Linux, without DFU"
+msgstr ""
+"einen neuen Kernel aus dem laufenden Linux des iPhones starten, ohne DFU"
+
+#: src/commands/apple.ts:533
 #, fuzzy
 #| msgid "kernel zImage"
-msgid "the kernel image"
+msgid "kernel zImage"
 msgstr "Kernel-zImage"
 
-#: src/commands/apple.ts:480
+#: src/commands/apple.ts:534
 #, fuzzy
 #| msgid "device tree blob"
-msgid "the device tree"
+msgid "device tree blob"
 msgstr "Device-Tree-Blob"
 
-#: src/commands/apple.ts:481
-msgid "the entry stub (default: built in)"
+#: src/commands/apple.ts:539 src/commands/apple.ts:590
+msgid "host address the phone fetches the files from (default: 10.0.0.1)"
 msgstr ""
+"Host-Adresse, von der das Telefon die Dateien holt (Standard: 10.0.0.1)"
 
-#: src/commands/job.ts:22
+#: src/commands/apple.ts:544
+msgid "load and check the kernel, but do not jump"
+msgstr "den Kernel laden und prüfen, aber nicht hineinspringen"
+
+#: src/commands/apple.ts:549
+msgid "seconds to wait for the new kernel's shell (default: 180)"
+msgstr ""
+"Sekunden, die auf die Shell des neuen Kernels gewartet wird (Standard: 180)"
+
+#: src/commands/apple.ts:567
+#, fuzzy
+#| msgid "Booted {new_version} after {seconds} s (was {old_version})."
+msgid "Booted {new} after {seconds} s (was {old})."
+msgstr "{new_version} nach {seconds} s gestartet (vorher {old_version})."
+
+#: src/commands/apple.ts:574
+msgid "Loaded the kernel; it boots on the next kexec reboot."
+msgstr "Kernel geladen; er startet beim nächsten kexec-Neustart."
+
+#: src/commands/apple.ts:582
+msgid "copy the bring-up tools to the phone's /tmp"
+msgstr "die Bring-up-Werkzeuge nach /tmp auf dem Telefon kopieren"
+
+#: src/commands/apple.ts:584
+msgid "directory with the built tools"
+msgstr "Verzeichnis mit den gebauten Werkzeugen"
+
+#: src/commands/apple.ts:585
+msgid "only this file (repeatable)"
+msgstr "nur diese Datei (wiederholbar)"
+
+#: src/commands/apple.ts:605
+msgid "Copied to the phone: {files}"
+msgstr "Auf das Telefon kopiert: {files}"
+
+#: src/commands/apple.ts:613
+msgid "send a command to the Pico button box of the phone bench"
+msgstr "einen Befehl an die Pico-Tasterbox der Telefon-Werkbank senden"
+
+#: src/commands/apple.ts:618
+msgid "box command, e.g. dfu, restart, press home 500 or hold power"
+msgstr "Befehl der Box, z. B. dfu, restart, press home 500 oder hold power"
+
+#: src/commands/apple.ts:624
+msgid "serial port (default: the Pico found under /dev/serial/by-id)"
+msgstr "serielle Schnittstelle (Standard: der Pico unter /dev/serial/by-id)"
+
+#: src/commands/apple.ts:629
+msgid "seconds to wait for the box's answer (default: 60)"
+msgstr "Sekunden, die auf die Antwort der Box gewartet wird (Standard: 60)"
+
+#: src/commands/camera.ts:15
+msgid "list the webcams and grab a frame as a PNG"
+msgstr "die Webcams auflisten und ein Bild als PNG aufnehmen"
+
+#: src/commands/camera.ts:17
+msgid "only list the cameras"
+msgstr "nur die Kameras auflisten"
+
+#: src/commands/camera.ts:21
+msgid "camera device (default: /dev/video1)"
+msgstr "Kamera-Gerät (Standard: /dev/video1)"
+
+#: src/commands/camera.ts:26
+msgid "frame size WIDTHxHEIGHT (default: 640x480)"
+msgstr "Bildgröße BREITExHÖHE (Standard: 640x480)"
+
+#: src/commands/camera.ts:31
+msgid "PNG file to write (default: camera.png)"
+msgstr "PNG-Datei, die geschrieben wird (Standard: camera.png)"
+
+#: src/commands/camera.ts:51
+msgid "{width}x{height} from {device} written to {path} ({bytes} bytes)."
+msgstr "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
+
+#: src/commands/job.ts:26
 msgid "unknown background job: {worker}"
 msgstr ""
+
+#: src/commands/linux.ts:24
+msgid "Confirmation: {confirm}"
+msgstr ""
+
+#: src/commands/linux.ts:26
+msgid "Plan for {action}:"
+msgstr "Plan für {action}:"
+
+#: src/commands/linux.ts:44
+msgid ""
+"a restore must be confirmed: pass --confirm with the text its --dry-run "
+"prints, or run it at a terminal"
+msgstr ""
+
+#: src/commands/linux.ts:51
+#, fuzzy
+#| msgid ""
+#| "This unlocks the bootloader of {product} ({serial}) and ERASES ALL DATA "
+#| "on it.\n"
+#| "Type exactly '{phrase}' to go on, anything else aborts."
+msgid ""
+"This restores {path} onto {device}: it overwrites files, host keys and "
+"packages on the phone.\n"
+"Type exactly '{phrase}' to go on, anything else aborts."
+msgstr ""
+"Das entsperrt den Bootloader von {product} ({serial}) und LÖSCHT ALLE DATEN "
+"darauf.\n"
+"'{phrase}' genau so eintippen, um fortzufahren; alles andere bricht ab."
+
+#: src/commands/linux.ts:75
+msgid "ssh target, for example user@phone.local"
+msgstr "SSH-Ziel, zum Beispiel user@phone.local"
+
+#: src/commands/linux.ts:80
+msgid "lease name of the phone, for example fajita"
+msgstr "Lease-Name des Telefons, zum Beispiel fajita"
+
+#: src/commands/linux.ts:84
+msgid "file with the phone user's sudo password (default: $SUDO_PW_FILE)"
+msgstr ""
+"Datei mit dem sudo-Passwort des Telefon-Benutzers (Standard: $SUDO_PW_FILE)"
+
+#: src/commands/linux.ts:86
+msgid "JSON map: package name to its download source"
+msgstr "JSON-Zuordnung: Paketname zu seiner Download-Quelle"
+
+#: src/commands/linux.ts:90
+msgid ""
+"forget the phone's stored SSH host key and store the one it shows (after a "
+"reinstall)"
+msgstr ""
+
+#: src/commands/linux.ts:95
+msgid ""
+"with --accept-new-host-key: the SHA256: fingerprint read on the phone; "
+"another key is refused"
+msgstr ""
+
+#: src/commands/linux.ts:101
+msgid "show the plan without touching the phone"
+msgstr "den Plan zeigen, ohne das Telefon anzufassen"
+
+#: src/commands/linux.ts:108
+msgid "absolute path of the snapshot directory"
+msgstr "absoluter Pfad des Snapshot-Verzeichnisses"
+
+#: src/commands/linux.ts:134
+msgid "back up a Debian-based Linux phone over SSH into a new directory"
+msgstr ""
+"ein Debian-basiertes Linux-Telefon über SSH in ein neues Verzeichnis sichern"
+
+#: src/commands/linux.ts:141
+msgid "restore a snapshot onto a fresh install of a Linux phone over SSH"
+msgstr ""
+"einen Snapshot über SSH auf eine frische Installation eines Linux-Telefons "
+"zurückspielen"
+
+#: src/commands/linux.ts:149
+msgid "check MANIFEST.sha256 first; --no-verify skips it"
+msgstr ""
+
+#: src/commands/linux.ts:153
+msgid ""
+"the confirmation --dry-run prints; without it the restore asks at a terminal"
+msgstr ""
+
+#: src/commands/linux.ts:158
+msgid "install a deb from outside apt even when no checksum vouches for it"
+msgstr ""
+
+#: src/commands/linux.ts:176
+msgid ""
+"rekey a restored login keyring to the new password through the running daemon"
+msgstr ""
+"einen zurückgespielten Login-Schlüsselbund über den laufenden Daemon auf das "
+"neue Passwort umschlüsseln"
+
+#: src/commands/linux.ts:182
+msgid "file with the old login password"
+msgstr "Datei mit dem alten Login-Passwort"
+
+#: src/commands/linux.ts:186
+msgid "file with the new password (default: the sudo password file)"
+msgstr "Datei mit dem neuen Passwort (Standard: die sudo-Passwortdatei)"
 
 #: src/commands/mcp.ts:10
 msgid "serve the bench as an MCP server on stdio"
@@ -160,6 +2415,364 @@ msgid "also offer the tools that change a device or an account"
 msgstr ""
 "auch die Werkzeuge anbieten, die die Konsole neu starten oder die SD-Karte "
 "beschreiben"
+
+#: src/commands/switch-link.ts:13
+msgid "create the host key for Sphaira's bench channel if it is missing"
+msgstr "den Host-Schlüssel für Sphairas Bench-Kanal anlegen, falls er fehlt"
+
+#: src/commands/switch-link.ts:15
+msgid "replace an existing key"
+msgstr "einen vorhandenen Schlüssel ersetzen"
+
+#: src/commands/switch-link.ts:23
+#, fuzzy
+#| msgid "Created the bench key %s"
+msgid "Created the bench key {path}"
+msgstr "Bench-Schlüssel %s angelegt"
+
+#: src/commands/switch-link.ts:24
+#, fuzzy
+#| msgid "The bench key %s exists; it was not changed (--force replaces it)"
+msgid "The bench key {path} exists; it was not changed (--force replaces it)"
+msgstr ""
+"Der Bench-Schlüssel %s existiert und blieb unverändert (--force ersetzt ihn)"
+
+#: src/commands/switch-link.ts:29
+#, fuzzy
+#| msgid ""
+#| "Copy it to the SD card as %s (over MTP or UMS); this command does not "
+#| "write the card."
+msgid ""
+"Copy it to the SD card as {path} (over MTP or UMS); this command does not "
+"write the card."
+msgstr ""
+"Kopiere ihn als %s auf die SD-Karte (über MTP oder UMS); dieser Befehl "
+"schreibt nicht auf die Karte."
+
+#: src/commands/switch.ts:78
+msgid "{name} must be a whole number"
+msgstr ""
+
+#: src/commands/switch.ts:90
+msgid "No Nintendo Switch in RCM mode found."
+msgstr "Kein Nintendo Switch im RCM-Modus gefunden."
+
+#: src/commands/switch.ts:91
+#, fuzzy
+#| msgid "RCM devices (%s):"
+msgid "RCM devices ({usb}):"
+msgstr "RCM-Geräte (%s):"
+
+#: src/commands/switch.ts:95
+#, fuzzy
+#| msgid "leased by %s"
+msgid "leased by {holder}"
+msgstr "belegt von %s"
+
+#: src/commands/switch.ts:96
+msgid "free"
+msgstr "frei"
+
+#: src/commands/switch.ts:98
+msgid ""
+"{device_id}  USB {bus}/{address}  port {usb_path}  {controller}  {lease}"
+msgstr ""
+"{device_id}  USB {bus}/{address}  Port {usb_path}  {controller}  {lease}"
+
+#: src/commands/switch.ts:103
+msgid "unknown"
+msgstr "unbekannt"
+
+#: src/commands/switch.ts:117
+msgid "Switch data: {root}"
+msgstr "Switch-Daten: {root}"
+
+#: src/commands/switch.ts:120
+msgid "{id}  {kind}  {path}  {state}"
+msgstr "{id}  {kind}  {path}  {state}"
+
+#: src/commands/switch.ts:124
+msgid "present"
+msgstr "vorhanden"
+
+#: src/commands/switch.ts:124
+msgid "missing"
+msgstr "fehlt"
+
+#: src/commands/switch.ts:138
+msgid "Error code: {code} ({result_hex})"
+msgstr "Fehlercode: {code} ({result_hex})"
+
+#: src/commands/switch.ts:142
+msgid "Name: {name}"
+msgstr "Name: {name}"
+
+#: src/commands/switch.ts:143
+msgid "Meaning: {meaning}"
+msgstr "Bedeutung: {meaning}"
+
+#: src/commands/switch.ts:144
+msgid "Verified workaround:"
+msgstr "Verifizierter Workaround:"
+
+#: src/commands/switch.ts:145
+msgid "Hekate PKG3: {hekate_pkg3}"
+msgstr "Hekate PKG3: {hekate_pkg3}"
+
+#: src/commands/switch.ts:148
+msgid "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
+msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
+
+#: src/commands/switch.ts:151
+msgid "Effect: {effect}"
+msgstr "Wirkung: {effect}"
+
+#: src/commands/switch.ts:152
+msgid "Warnings:"
+msgstr "Warnungen:"
+
+#: src/commands/switch.ts:179
+msgid "--wait-timeout requires --wait"
+msgstr "--wait-timeout benötigt --wait"
+
+#: src/commands/switch.ts:182
+msgid "--wait requires --expect-sha256"
+msgstr "--wait benötigt --expect-sha256"
+
+#: src/commands/switch.ts:203
+msgid "--hekate-id and --hekate-ums require --expect-sha256"
+msgstr "--hekate-id und --hekate-ums erfordern --expect-sha256"
+
+#: src/commands/switch.ts:216 src/commands/switch.ts:251
+#, fuzzy
+#| msgid "Payload: {payload_bytes} bytes, SHA-256 {payload_sha256}"
+msgid "Payload: {bytes} bytes, SHA-256 {sha}"
+msgstr "Payload: {payload_bytes} Bytes, SHA-256 {payload_sha256}"
+
+#: src/commands/switch.ts:220
+#, fuzzy
+#| msgid "RCM envelope: {envelope_bytes} bytes in {usb_chunks} USB chunks"
+msgid "RCM envelope: {bytes} bytes in {chunks} USB chunks"
+msgstr "RCM-Paket: {envelope_bytes} Bytes in {usb_chunks} USB-Blöcken"
+
+#: src/commands/switch.ts:224
+#, fuzzy
+#| msgid ""
+#| "Maximum payload: {max_payload_bytes} bytes with a {max_envelope_bytes}-"
+#| "byte envelope limit"
+msgid "Maximum payload: {max} bytes with a {envelope}-byte envelope limit"
+msgstr ""
+"Maximaler Payload: {max_payload_bytes} Bytes bei einem {max_envelope_bytes}-"
+"Byte-Limit für das RCM-Paket"
+
+#: src/commands/switch.ts:247
+msgid "Target: {device_id} ({usb_path})"
+msgstr "Ziel: {device_id} ({usb_path})"
+
+#: src/commands/switch.ts:259
+#, fuzzy
+#| msgid "RCM appeared after {elapsed_seconds} seconds and {attempts} checks"
+msgid "RCM appeared after {seconds} seconds and {attempts} checks"
+msgstr "RCM erschien nach {elapsed_seconds} Sekunden und {attempts} Prüfungen"
+
+#: src/commands/switch.ts:267
+#, fuzzy
+#| msgid "hekate boots the entry with id={entry_id}"
+msgid "hekate boots the entry with id={entry}"
+msgstr "hekate startet den Eintrag mit id={entry_id}"
+
+#: src/commands/switch.ts:269
+msgid "hekate opens USB mass storage for: {ums}"
+msgstr "hekate öffnet USB-Massenspeicher für: {ums}"
+
+#: src/commands/switch.ts:271
+msgid "RCM trigger submitted; the Switch may now disconnect from USB."
+msgstr "RCM-Trigger gesendet; der Switch kann sich jetzt vom USB trennen."
+
+#: src/commands/switch.ts:272
+#, fuzzy
+#| msgid "Trigger URB status: {urb_status}"
+msgid "Trigger URB status: {status}"
+msgstr "Status des Trigger-URB: {urb_status}"
+
+#: src/commands/switch.ts:282
+msgid "No removable disk found."
+msgstr "Kein Wechseldatenträger gefunden."
+
+#: src/commands/switch.ts:286
+#, fuzzy
+#| msgid "hekate layout, Linux {linux_mib} MiB"
+msgid "hekate layout, Linux {mib} MiB"
+msgstr "hekate-Aufteilung, Linux {linux_mib} MiB"
+
+#: src/commands/switch.ts:287
+msgid "not hekate's layout"
+msgstr "nicht die Aufteilung von hekate"
+
+#: src/commands/switch.ts:289
+#, fuzzy
+#| msgid "{id}  {kind}  {path}  {state}"
+msgid "{path}  {bytes}  {state}"
+msgstr "{id}  {kind}  {path}  {state}"
+
+#: src/commands/switch.ts:297
+msgid "  {path}  start {start}  sectors {sectors}  {type}  {fstype}  {label}"
+msgstr ""
+
+#: src/commands/switch.ts:332
+msgid "Plan only, nothing written."
+msgstr "Nur der Plan, nichts geschrieben."
+
+#: src/commands/switch.ts:332
+msgid "Partitioned."
+msgstr "Partitioniert."
+
+#: src/commands/switch.ts:349
+msgid "Would format {partition} as ext4 '{label}'."
+msgstr "Würde {partition} als ext4 „{label}“ formatieren."
+
+#: src/commands/switch.ts:353
+msgid "Formatted {partition} as ext4 '{label}'."
+msgstr "{partition} als ext4 „{label}“ formatiert."
+
+#: src/commands/switch.ts:371
+msgid ""
+"{folders} folders: would set the archive bit on {set}, clear it on {cleared}."
+msgstr ""
+"{folders} Ordner: würde das Archiv-Bit bei {set} setzen und bei {cleared} "
+"löschen."
+
+#: src/commands/switch.ts:376
+msgid "{folders} folders: archive bit set on {set}, cleared on {cleared}."
+msgstr ""
+"{folders} Ordner: Archiv-Bit bei {set} gesetzt, bei {cleared} gelöscht."
+
+#: src/commands/switch.ts:403
+msgid "Would write {size} bytes from {image} to {partition}."
+msgstr "Würde {size} Bytes aus {image} nach {partition} schreiben."
+
+#: src/commands/switch.ts:408
+msgid "Started job {job}: {size} bytes to {partition}."
+msgstr "Auftrag {job} gestartet: {size} Bytes nach {partition}."
+
+#: src/commands/switch.ts:419
+msgid "exact workbench device identity"
+msgstr "Genaue Workbench-Geräteidentität"
+
+#: src/commands/switch.ts:420
+msgid "USB sysfs name or device port path"
+msgstr "USB-sysfs-Name oder Geräteportpfad"
+
+#: src/commands/switch.ts:421
+msgid "lease purpose"
+msgstr "Zweck der Sperre"
+
+#: src/commands/switch.ts:425
+msgid "USB transfer timeout in milliseconds (default: 1000)"
+msgstr "USB-Übertragungszeitlimit in Millisekunden (Standard: 1000)"
+
+#: src/commands/switch.ts:427
+msgid "wait for one RCM device before injecting"
+msgstr "Auf ein RCM-Gerät warten, bevor injiziert wird"
+
+#: src/commands/switch.ts:430
+msgid "RCM wait timeout in seconds (default: 120, maximum: 3600)"
+msgstr "RCM-Wartezeitlimit in Sekunden (Standard: 120, Maximum: 3600)"
+
+#: src/commands/switch.ts:432
+msgid "expected payload SHA-256; required with --wait"
+msgstr "Erwartete SHA-256 der Payload; mit --wait erforderlich"
+
+#: src/commands/switch.ts:435
+msgid "let a hekate payload boot the ini entry with this id= at once"
+msgstr ""
+"eine hekate-Payload den ini-Eintrag mit dieser id= sofort starten lassen"
+
+#: src/commands/switch.ts:440
+msgid "let a hekate payload open USB mass storage at once"
+msgstr "eine hekate-Payload sofort USB-Massenspeicher öffnen lassen"
+
+#: src/commands/switch.ts:442
+msgid "validate without opening USB"
+msgstr "Prüfen, ohne USB zu öffnen"
+
+#: src/commands/switch.ts:448
+msgid "print the udev rules for unprivileged USB access"
+msgstr "udev-Regeln für USB-Zugriff ohne Root-Rechte ausgeben"
+
+#: src/commands/switch.ts:453
+msgid "list Nintendo Switch devices in RCM mode"
+msgstr "Nintendo-Switch-Geräte im RCM-Modus auflisten"
+
+#: src/commands/switch.ts:459
+#, fuzzy
+#| msgid "list registered local Switch backups and external tools"
+msgid "list the registered Switch assets and whether they exist"
+msgstr "Registrierte lokale Switch-Backups und externe Werkzeuge auflisten"
+
+#: src/commands/switch.ts:465
+#, fuzzy
+#| msgid "explain a known Switch error code without touching USB or storage"
+msgid "explain a known Switch error code"
+msgstr "Bekannten Switch-Fehlercode erklären, ohne USB oder Speicher zu öffnen"
+
+#: src/commands/switch.ts:472
+msgid "upload and trigger an RCM payload"
+msgstr "RCM-Payload hochladen und auslösen"
+
+#: src/commands/switch.ts:479
+msgid "list removable disks and whether they carry hekate's SD layout"
+msgstr "Wechseldatenträger auflisten und ob sie hekates SD-Aufteilung tragen"
+
+#: src/commands/switch.ts:485
+msgid "wipe and repartition a Switch SD card as hekate does"
+msgstr "eine Switch-SD-Karte löschen und wie hekate neu partitionieren"
+
+#: src/commands/switch.ts:492
+msgid "size of the Linux partition, 0 for none"
+msgstr "Größe der Linux-Partition, 0 für keine"
+
+#: src/commands/switch.ts:497
+msgid "the disk's size in bytes, as sd-status shows it"
+msgstr "Größe des Datenträgers in Byte, wie sd-status sie zeigt"
+
+#: src/commands/switch.ts:499 src/commands/switch.ts:510
+#: src/commands/switch.ts:520 src/commands/switch.ts:537
+msgid "show the plan without writing"
+msgstr "den Plan zeigen, ohne zu schreiben"
+
+#: src/commands/switch.ts:505
+msgid "format the Linux partition of a hekate SD card as ext4"
+msgstr "die Linux-Partition einer hekate-SD-Karte als ext4 formatieren"
+
+#: src/commands/switch.ts:509
+msgid "file system label"
+msgstr "Bezeichnung des Dateisystems"
+
+#: src/commands/switch.ts:516
+msgid "set the FAT archive bit Horizon needs on game folders, as hekate does"
+msgstr ""
+"das FAT-Archiv-Bit setzen, das Horizon an Spielordnern braucht, wie hekate "
+"es tut"
+
+#: src/commands/switch.ts:526
+msgid "write a root file system onto the console's Linux partition over SSH"
+msgstr ""
+"ein Wurzeldateisystem über SSH auf die Linux-Partition der Konsole schreiben"
+
+#: src/commands/switch.ts:533
+#, fuzzy
+#| msgid "partition on the console (default: {default})"
+msgid "partition on the console (default: /dev/mmcblk0p2)"
+msgstr "Partition auf der Konsole (Standard: {default})"
+
+#: src/commands/switch.ts:535
+msgid "tar to unpack into the written root"
+msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
+
+#: src/commands/switch.ts:536
+msgid "directory of .deb files for the first boot"
+msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
 
 #: src/commands/xiaomi.ts:292
 msgid "the fastboot serial, with more than one phone attached"
@@ -230,6 +2843,10 @@ msgstr ""
 msgid "accept that the phone is erased"
 msgstr "bestätigen, dass alle Daten auf dem Telefon gelöscht werden"
 
+#: src/commands/xiaomi.ts:339
+msgid "print the plan and stop"
+msgstr ""
+
 #: src/commands/xiaomi.ts:345
 #, fuzzy
 #| msgid "stored the Xiaomi account in the login keyring (service %s)"
@@ -286,61 +2903,9 @@ msgstr "Xiaomi-Konto im Anmeldeschlüsselbund gespeichert (Dienst %s)"
 
 #. TRANSLATORS: Not shown. The language code of THIS catalogue ("de" in de.po); it selects the
 #. language of the --help chrome ("Options:", "Commands:").
-#: src/i18n.ts:68
+#: src/i18n.ts:66
 msgid "en"
 msgstr ""
-
-#~ msgid ""
-#~ "found an RCM USB device with incomplete sysfs data at %s; refusing to "
-#~ "choose a target"
-#~ msgstr ""
-#~ "RCM-USB-Gerät unter %s hat unvollständige sysfs-Daten; kein Ziel wird "
-#~ "ausgewählt"
-
-#~ msgid "duplicate RCM device identity: %s"
-#~ msgstr "Doppelte RCM-Geräteidentität: %s"
-
-#~ msgid "no RCM device matches %s"
-#~ msgstr "Kein RCM-Gerät passt zu %s"
-
-#~ msgid ""
-#~ "no Nintendo Switch in RCM mode found; check the cable, RCM jig and USB "
-#~ "port"
-#~ msgstr ""
-#~ "Kein Nintendo Switch im RCM-Modus gefunden; Kabel, RCM-Jig und USB-"
-#~ "Anschluss prüfen"
-
-#~ msgid "multiple RCM devices match: %s; select one with --device or --port"
-#~ msgstr ""
-#~ "Mehrere RCM-Geräte passen: %s; mit --device oder --port eines auswählen"
-
-#~ msgid ""
-#~ "RCM injection needs an xHCI or dwc_otg USB controller; this device uses "
-#~ "%s. Try a USB 3 port."
-#~ msgstr ""
-#~ "RCM-Injektion benötigt einen xHCI- oder dwc_otg-USB-Controller; dieses "
-#~ "Gerät verwendet %s. Einen USB-3-Anschluss verwenden."
-
-#~ msgid "an unknown controller"
-#~ msgstr "einen unbekannten Controller"
-
-#~ msgid "RCM wait timeout must be between 1 and {limit} seconds"
-#~ msgstr "Das RCM-Wartezeitlimit muss zwischen 1 und {limit} Sekunden liegen"
-
-#~ msgid ""
-#~ "no Nintendo Switch in RCM mode matching {target} appeared within "
-#~ "{timeout} seconds"
-#~ msgstr ""
-#~ "Kein Nintendo Switch im RCM-Modus, der zu {target} passt, erschien "
-#~ "innerhalb von {timeout} Sekunden"
-
-#~ msgid "no Nintendo Switch in RCM mode appeared within {timeout} seconds"
-#~ msgstr ""
-#~ "Kein Nintendo Switch im RCM-Modus erschien innerhalb von {timeout} "
-#~ "Sekunden"
-
-#~ msgid "cannot create the lease directory {path}: {error}"
-#~ msgstr "Sperrverzeichnis {path} kann nicht angelegt werden: {error}"
 
 #~ msgid "cannot open the lease directory {path}: {error}"
 #~ msgstr "Sperrverzeichnis {path} kann nicht geöffnet werden: {error}"
@@ -348,84 +2913,10 @@ msgstr ""
 #~ msgid "the lease directory belongs to another user: %s"
 #~ msgstr "Das Sperrverzeichnis gehört einem anderen Benutzer: %s"
 
-#~ msgid "cannot open the lease for %s"
-#~ msgstr "Sperre für %s kann nicht geöffnet werden"
-
-#~ msgid "cannot record the lease for {device_id}: {error}"
-#~ msgstr "Sperre für {device_id} kann nicht gespeichert werden: {error}"
-
-#~ msgid "cannot open payload {path}: {error}"
-#~ msgstr "Payload {path} kann nicht geöffnet werden: {error}"
-
-#~ msgid "payload is not a regular file: %s"
-#~ msgstr "Payload ist keine reguläre Datei: %s"
-
-#~ msgid "payload is empty: %s"
-#~ msgstr "Payload ist leer: %s"
-
-#~ msgid "payload is {size} bytes; the workbench limit is {limit} bytes"
-#~ msgstr ""
-#~ "Payload hat {size} Bytes; das Workbench-Limit liegt bei {limit} Bytes"
-
-#~ msgid "payload changed while it was being read: %s"
-#~ msgstr "Payload %s wurde während des Lesens geändert"
-
-#~ msgid "expected SHA-256 must contain exactly 64 hexadecimal characters"
-#~ msgstr "Die erwartete SHA-256 muss genau 64 hexadezimale Zeichen enthalten"
-
-#~ msgid "payload SHA-256 mismatch: expected {expected}, got {actual}"
-#~ msgstr ""
-#~ "SHA-256 der Payload stimmt nicht: erwartet {expected}, erhalten {actual}"
-
-#~ msgid "choose exactly one of a hekate entry ID or UMS"
-#~ msgstr "genau eines wählen: hekate-Eintrags-ID oder UMS"
-
-#~ msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': %s"
-#~ msgstr ""
-#~ "eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder "
-#~ "'_': %s"
-
-#~ msgid "unsupported hekate UMS target: %s"
-#~ msgstr "nicht unterstütztes hekate-UMS-Ziel: %s"
-
-#~ msgid "the hekate boot config has the wrong size"
-#~ msgstr "die hekate-Bootkonfiguration hat die falsche Größe"
-
-#~ msgid "the payload is not a hekate image with a boot config block"
-#~ msgstr "die Payload ist kein hekate-Abbild mit Bootkonfigurationsblock"
-
-#~ msgid "the hekate payload already carries a boot config"
-#~ msgstr "die hekate-Payload enthält bereits eine Bootkonfiguration"
-
-#~ msgid "payload is empty"
-#~ msgstr "Payload ist leer"
-
-#~ msgid "the embedded RCM relocator has the wrong size"
-#~ msgstr "Die eingebettete RCM-Relocator-Routine hat die falsche Größe"
-
-#~ msgid "the embedded RCM relocator failed its checksum"
-#~ msgstr "Die Prüfsumme der eingebetteten RCM-Relocator-Routine stimmt nicht"
-
-#~ msgid "the RCM relocator overlaps the final payload area"
-#~ msgstr "Der RCM-Relocator überlappt den endgültigen Payload-Bereich"
-
-#~ msgid "the padded RCM envelope exceeds the workbench limit"
-#~ msgstr "Das aufgefüllte RCM-Paket überschreitet das Workbench-Limit"
-
 #~ msgid "the opened USB device does not match %s; replug and retry"
 #~ msgstr ""
 #~ "Das geöffnete USB-Gerät passt nicht zu %s; neu anstecken und erneut "
 #~ "versuchen"
-
-#~ msgid "USB timeout must be between 100 and 10000 milliseconds"
-#~ msgstr "Das USB-Zeitlimit muss zwischen 100 und 10000 Millisekunden liegen"
-
-#~ msgid ""
-#~ "permission denied for %s; install the uaccess udev rule from 'phone-bench "
-#~ "udev-rule' and replug the Switch"
-#~ msgstr ""
-#~ "Zugriff verweigert für %s; die uaccess-udev-Regel aus 'phone-bench udev-"
-#~ "rule' installieren und den Switch neu anstecken"
 
 #~ msgid "cannot open RCM device {path}: {error}"
 #~ msgstr "RCM-Gerät {path} kann nicht geöffnet werden: {error}"
@@ -436,30 +2927,11 @@ msgstr ""
 #~ "Ein anderer USB-Treiber hat die RCM-Schnittstelle belegt; andere RCM-"
 #~ "Werkzeuge trennen"
 
-#~ msgid "cannot claim the RCM USB interface: %s"
-#~ msgstr "RCM-USB-Schnittstelle kann nicht belegt werden: %s"
-
 #~ msgid "internal USB buffer length mismatch"
 #~ msgstr "Interne USB-Puffergröße stimmt nicht"
 
-#~ msgid "RCM USB transfer on endpoint %(endpoint)#x failed: {error}"
-#~ msgstr ""
-#~ "RCM-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: {error}"
-
-#~ msgid "RCM returned a short device ID: %s of 16 bytes"
-#~ msgstr "RCM lieferte eine zu kurze Geräte-ID: %s von 16 Bytes"
-
-#~ msgid "RCM chunks must contain 1 to 4096 bytes"
-#~ msgstr "RCM-Blöcke müssen 1 bis 4096 Bytes enthalten"
-
 #~ msgid "internal USB write returned receive data"
 #~ msgstr "Interne USB-Schreiboperation hat Empfangsdaten zurückgegeben"
-
-#~ msgid "short RCM write: {written} of {size} bytes"
-#~ msgstr "Zu kurzer RCM-Schreibvorgang: {written} von {size} Bytes"
-
-#~ msgid "invalid RCM stack-copy length: %s"
-#~ msgstr "Ungültige RCM-Stack-Kopierlänge: %s"
 
 #~ msgid "cannot submit the RCM trigger: %s"
 #~ msgstr "RCM-Trigger kann nicht abgesendet werden: %s"
@@ -473,575 +2945,26 @@ msgstr ""
 #~ msgid "the RCM trigger returned an unexpected URB"
 #~ msgstr "Der RCM-Trigger hat einen unerwarteten URB zurückgegeben"
 
-#~ msgid "internal RCM envelope is not chunk aligned"
-#~ msgstr "Internes RCM-Paket ist nicht auf Blockgröße ausgerichtet"
-
-#~ msgid "local Switch inventory not found: %s"
-#~ msgstr "Lokales Switch-Inventar nicht gefunden: %s"
-
-#~ msgid "invalid local Switch inventory: %s"
-#~ msgstr "Ungültiges lokales Switch-Inventar: %s"
-
-#~ msgid "unsupported local Switch inventory: %s"
-#~ msgstr "Nicht unterstütztes lokales Switch-Inventar: %s"
-
-#~ msgid "local Switch inventory has no asset list: %s"
-#~ msgstr ""
-#~ "Lokales Switch-Inventar enthält keine Liste der lokalen Bestände: %s"
-
-#~ msgid "invalid asset in local Switch inventory"
-#~ msgstr "Ungültiger Eintrag im lokalen Switch-Inventar"
-
-#~ msgid "asset path escapes the Switch data directory: %s"
-#~ msgstr "Asset-Pfad verlässt das Switch-Datenverzeichnis: %s"
-
-#~ msgid "Switch data: {root}"
-#~ msgstr "Switch-Daten: {root}"
-
-#~ msgid "present"
-#~ msgstr "vorhanden"
-
-#~ msgid "missing"
-#~ msgstr "fehlt"
-
-#~ msgid "{id}  {kind}  {path}  {state}"
-#~ msgstr "{id}  {kind}  {path}  {state}"
-
-#~ msgid "unsupported error code: %s"
-#~ msgstr "Nicht unterstützter Fehlercode: %s"
-
-#~ msgid "GameCardInitializeAsicFailure"
-#~ msgstr "GameCardInitializeAsicFailure"
-
-#~ msgid ""
-#~ "The game-card ASIC did not initialize. The failure also occurs without "
-#~ "Atmosphere, so an Atmosphere version mismatch is not the cause."
-#~ msgstr ""
-#~ "Der Gamecard-ASIC konnte nicht initialisiert werden. Der Fehler tritt "
-#~ "auch ohne Atmosphère auf; ein Versionskonflikt von Atmosphère ist daher "
-#~ "nicht die Ursache."
-
-#~ msgid "Add kip1patch=nogc to the hekate PKG3 boot entry."
-#~ msgstr "Füge kip1patch=nogc zum hekate-PKG3-Booteintrag hinzu."
-
-#~ msgid ""
-#~ "Set nogc = 1 under [stratosphere] in stratosphere.ini when fusee-"
-#~ "secondary starts Atmosphere."
-#~ msgstr ""
-#~ "Setze nogc = 1 unter [stratosphere] in stratosphere.ini, wenn fusee-"
-#~ "secondary Atmosphère startet."
-
-#~ msgid ""
-#~ "NOGC disables the physical card reader and bypasses its initialization. "
-#~ "It does not repair the reader or its controller."
-#~ msgstr ""
-#~ "NOGC deaktiviert den physischen Kartenleser und umgeht dessen "
-#~ "Initialisierung. Es repariert weder den Leser noch seinen Controller."
-
-#~ msgid "Atmosphere emuMMC reached the HOME menu with kip1patch=nogc."
-#~ msgstr "Atmosphere-EmuMMC hat mit kip1patch=nogc das HOME-Menü erreicht."
-
-#~ msgid ""
-#~ "Do not run a HOS update, UMS, eMMC/NAND write or NAND repair for this "
-#~ "error code."
-#~ msgstr ""
-#~ "Führe für diesen Fehlercode weder ein HOS-Update noch UMS, eMMC/NAND-"
-#~ "Schreibvorgänge oder eine NAND-Reparatur aus."
-
-#~ msgid ""
-#~ "Re-enabling the reader on an RCM console can update its firmware and burn "
-#~ "fuses. Keep NOGC enabled until the hardware is repaired or replaced."
-#~ msgstr ""
-#~ "Beim Reaktivieren des Kartenlesers auf einer RCM-Konsole kann dessen "
-#~ "Firmware aktualisiert und Fuses gebrannt werden. NOGC bleibt aktiv, bis "
-#~ "die Hardware repariert oder ersetzt ist."
-
-#~ msgid ""
-#~ "NAND-Fix-Pro repairs NAND and System corruption. It cannot fix a game-"
-#~ "card ASIC failure."
-#~ msgstr ""
-#~ "NAND-Fix-Pro repariert NAND- und Systembeschädigungen. Es kann einen "
-#~ "Gamecard-ASIC-Fehler nicht beheben."
-
-#~ msgid "Error code: {code} ({result_hex})"
-#~ msgstr "Fehlercode: {code} ({result_hex})"
-
-#~ msgid "Name: {name}"
-#~ msgstr "Name: {name}"
-
-#~ msgid "Meaning: {meaning}"
-#~ msgstr "Bedeutung: {meaning}"
-
-#~ msgid "Verified workaround:"
-#~ msgstr "Verifizierter Workaround:"
-
-#~ msgid "Hekate PKG3: {hekate_pkg3}"
-#~ msgstr "Hekate PKG3: {hekate_pkg3}"
-
-#~ msgid "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
-#~ msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
-
-#~ msgid "Effect: {effect}"
-#~ msgstr "Wirkung: {effect}"
-
-#~ msgid "Warnings:"
-#~ msgstr "Warnungen:"
-
-#~ msgid "No Nintendo Switch in RCM mode found."
-#~ msgstr "Kein Nintendo Switch im RCM-Modus gefunden."
-
-#~ msgid "RCM devices (%s):"
-#~ msgstr "RCM-Geräte (%s):"
-
-#~ msgid "unknown"
-#~ msgstr "unbekannt"
-
-#~ msgid "leased by %s"
-#~ msgstr "belegt von %s"
-
-#~ msgid "free"
-#~ msgstr "frei"
-
-#~ msgid ""
-#~ "{device_id}  USB {bus}/{address}  port {usb_path}  {controller}  {lease}"
-#~ msgstr ""
-#~ "{device_id}  USB {bus}/{address}  Port {usb_path}  {controller}  {lease}"
-
-#~ msgid "--wait-timeout requires --wait"
-#~ msgstr "--wait-timeout benötigt --wait"
-
-#~ msgid "--wait requires --expect-sha256"
-#~ msgstr "--wait benötigt --expect-sha256"
-
-#~ msgid "--hekate-id and --hekate-ums require --expect-sha256"
-#~ msgstr "--hekate-id und --hekate-ums erfordern --expect-sha256"
-
-#~ msgid "Dry run; no USB device was opened."
-#~ msgstr "Testlauf; kein USB-Gerät wurde geöffnet."
-
-#~ msgid "Payload: {payload_bytes} bytes, SHA-256 {payload_sha256}"
-#~ msgstr "Payload: {payload_bytes} Bytes, SHA-256 {payload_sha256}"
-
-#~ msgid "RCM envelope: {envelope_bytes} bytes in {usb_chunks} USB chunks"
-#~ msgstr "RCM-Paket: {envelope_bytes} Bytes in {usb_chunks} USB-Blöcken"
-
-#~ msgid ""
-#~ "Maximum payload: {max_payload_bytes} bytes with a {max_envelope_bytes}-"
-#~ "byte envelope limit"
-#~ msgstr ""
-#~ "Maximaler Payload: {max_payload_bytes} Bytes bei einem "
-#~ "{max_envelope_bytes}-Byte-Limit für das RCM-Paket"
-
-#~ msgid "Target: {device_id} ({usb_path})"
-#~ msgstr "Ziel: {device_id} ({usb_path})"
-
-#~ msgid "RCM appeared after {elapsed_seconds} seconds and {attempts} checks"
-#~ msgstr ""
-#~ "RCM erschien nach {elapsed_seconds} Sekunden und {attempts} Prüfungen"
-
-#~ msgid "hekate boots the entry with id={entry_id}"
-#~ msgstr "hekate startet den Eintrag mit id={entry_id}"
-
-#~ msgid "hekate opens USB mass storage for: {ums}"
-#~ msgstr "hekate öffnet USB-Massenspeicher für: {ums}"
-
-#~ msgid "RCM trigger submitted; the Switch may now disconnect from USB."
-#~ msgstr "RCM-Trigger gesendet; der Switch kann sich jetzt vom USB trennen."
-
-#~ msgid "Trigger URB status: {urb_status}"
-#~ msgstr "Status des Trigger-URB: {urb_status}"
-
-#~ msgid "No removable disk found."
-#~ msgstr "Kein Wechseldatenträger gefunden."
-
-#~ msgid "hekate layout, Linux {linux_mib} MiB"
-#~ msgstr "hekate-Aufteilung, Linux {linux_mib} MiB"
-
-#~ msgid "not hekate's layout"
-#~ msgstr "nicht die Aufteilung von hekate"
-
-#~ msgid "Plan only, nothing written."
-#~ msgstr "Nur der Plan, nichts geschrieben."
-
-#~ msgid "Partitioned."
-#~ msgstr "Partitioniert."
-
-#~ msgid "Would format {partition} as ext4 '{label}'."
-#~ msgstr "Würde {partition} als ext4 „{label}“ formatieren."
-
-#~ msgid "Formatted {partition} as ext4 '{label}'."
-#~ msgstr "{partition} als ext4 „{label}“ formatiert."
-
-#~ msgid ""
-#~ "{folders} folders: would set the archive bit on {set}, clear it on "
-#~ "{cleared}."
-#~ msgstr ""
-#~ "{folders} Ordner: würde das Archiv-Bit bei {set} setzen und bei {cleared} "
-#~ "löschen."
-
-#~ msgid "{folders} folders: archive bit set on {set}, cleared on {cleared}."
-#~ msgstr ""
-#~ "{folders} Ordner: Archiv-Bit bei {set} gesetzt, bei {cleared} gelöscht."
-
-#~ msgid "Would write {size} bytes from {image} to {partition}."
-#~ msgstr "Würde {size} Bytes aus {image} nach {partition} schreiben."
-
-#~ msgid "Started job {job}: {size} bytes to {partition}."
-#~ msgstr "Auftrag {job} gestartet: {size} Bytes nach {partition}."
-
-#~ msgid "Plan for {action}:"
-#~ msgstr "Plan für {action}:"
-
-#~ msgid "Created the bench key %s"
-#~ msgstr "Bench-Schlüssel %s angelegt"
-
-#~ msgid "The bench key %s exists; it was not changed (--force replaces it)"
-#~ msgstr ""
-#~ "Der Bench-Schlüssel %s existiert und blieb unverändert (--force ersetzt "
-#~ "ihn)"
-
-#~ msgid ""
-#~ "Copy it to the SD card as %s (over MTP or UMS); this command does not "
-#~ "write the card."
-#~ msgstr ""
-#~ "Kopiere ihn als %s auf die SD-Karte (über MTP oder UMS); dieser Befehl "
-#~ "schreibt nicht auf die Karte."
-
 #~ msgid "invalid arguments: %s"
 #~ msgstr "Ungültige Argumente: %s"
 
 #~ msgid "Linux USB workbench for phones and the Nintendo Switch RCM mode."
 #~ msgstr "Linux-USB-Workbench für Telefone und den Nintendo-Switch-RCM-Modus."
 
-#~ msgid "list Nintendo Switch devices in RCM mode"
-#~ msgstr "Nintendo-Switch-Geräte im RCM-Modus auflisten"
-
-#~ msgid "list registered local Switch backups and external tools"
-#~ msgstr "Registrierte lokale Switch-Backups und externe Werkzeuge auflisten"
-
-#~ msgid "explain a known Switch error code without touching USB or storage"
-#~ msgstr ""
-#~ "Bekannten Switch-Fehlercode erklären, ohne USB oder Speicher zu öffnen"
-
 #~ msgid "error code, for example 2002-2629 or 0x148a02"
 #~ msgstr "Fehlercode, zum Beispiel 2002-2629 oder 0x148a02"
-
-#~ msgid "upload and trigger an RCM payload"
-#~ msgstr "RCM-Payload hochladen und auslösen"
 
 #~ msgid "trusted RCM payload file"
 #~ msgstr "Vertrauenswürdige RCM-Payload-Datei"
 
-#~ msgid "exact workbench device identity"
-#~ msgstr "Genaue Workbench-Geräteidentität"
-
-#~ msgid "USB sysfs name or device port path"
-#~ msgstr "USB-sysfs-Name oder Geräteportpfad"
-
-#~ msgid "lease purpose"
-#~ msgstr "Zweck der Sperre"
-
-#~ msgid "USB transfer timeout in milliseconds (default: 1000)"
-#~ msgstr "USB-Übertragungszeitlimit in Millisekunden (Standard: 1000)"
-
-#~ msgid "wait for one RCM device before injecting"
-#~ msgstr "Auf ein RCM-Gerät warten, bevor injiziert wird"
-
-#~ msgid "RCM wait timeout in seconds (default: 120, maximum: 3600)"
-#~ msgstr "RCM-Wartezeitlimit in Sekunden (Standard: 120, Maximum: 3600)"
-
-#~ msgid "expected payload SHA-256; required with --wait"
-#~ msgstr "Erwartete SHA-256 der Payload; mit --wait erforderlich"
-
-#~ msgid "let a hekate payload boot the ini entry with this id= at once"
-#~ msgstr ""
-#~ "eine hekate-Payload den ini-Eintrag mit dieser id= sofort starten lassen"
-
-#~ msgid "let a hekate payload open USB mass storage at once"
-#~ msgstr "eine hekate-Payload sofort USB-Massenspeicher öffnen lassen"
-
-#~ msgid "validate without opening USB"
-#~ msgstr "Prüfen, ohne USB zu öffnen"
-
-#~ msgid "print the udev rules for unprivileged USB access"
-#~ msgstr "udev-Regeln für USB-Zugriff ohne Root-Rechte ausgeben"
-
-#~ msgid "list removable disks and whether they carry hekate's SD layout"
-#~ msgstr ""
-#~ "Wechseldatenträger auflisten und ob sie hekates SD-Aufteilung tragen"
-
-#~ msgid "wipe and repartition a Switch SD card as hekate does"
-#~ msgstr "eine Switch-SD-Karte löschen und wie hekate neu partitionieren"
-
 #~ msgid "whole disk, for example /dev/sdc"
 #~ msgstr "ganzer Datenträger, zum Beispiel /dev/sdc"
-
-#~ msgid "size of the Linux partition, 0 for none"
-#~ msgstr "Größe der Linux-Partition, 0 für keine"
-
-#~ msgid "the disk's size in bytes, as sd-status shows it"
-#~ msgstr "Größe des Datenträgers in Byte, wie sd-status sie zeigt"
-
-#~ msgid "show the plan without writing"
-#~ msgstr "den Plan zeigen, ohne zu schreiben"
-
-#~ msgid "format the Linux partition of a hekate SD card as ext4"
-#~ msgstr "die Linux-Partition einer hekate-SD-Karte als ext4 formatieren"
-
-#~ msgid "file system label"
-#~ msgstr "Bezeichnung des Dateisystems"
-
-#~ msgid ""
-#~ "set the FAT archive bit Horizon needs on game folders, as hekate does"
-#~ msgstr ""
-#~ "das FAT-Archiv-Bit setzen, das Horizon an Spielordnern braucht, wie "
-#~ "hekate es tut"
-
-#~ msgid "write a root file system onto the console's Linux partition over SSH"
-#~ msgstr ""
-#~ "ein Wurzeldateisystem über SSH auf die Linux-Partition der Konsole "
-#~ "schreiben"
 
 #~ msgid "VibeOS system zip or ext4 image"
 #~ msgstr "VibeOS-System-Zip oder ext4-Abbild"
 
-#~ msgid "partition on the console (default: {default})"
-#~ msgstr "Partition auf der Konsole (Standard: {default})"
-
-#~ msgid "tar to unpack into the written root"
-#~ msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
-
-#~ msgid "directory of .deb files for the first boot"
-#~ msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
-
-#~ msgid "back up a Debian-based Linux phone over SSH into a new directory"
-#~ msgstr ""
-#~ "ein Debian-basiertes Linux-Telefon über SSH in ein neues Verzeichnis "
-#~ "sichern"
-
-#~ msgid "restore a snapshot onto a fresh install of a Linux phone over SSH"
-#~ msgstr ""
-#~ "einen Snapshot über SSH auf eine frische Installation eines Linux-"
-#~ "Telefons zurückspielen"
-
-#~ msgid ""
-#~ "rekey a restored login keyring to the new password through the running "
-#~ "daemon"
-#~ msgstr ""
-#~ "einen zurückgespielten Login-Schlüsselbund über den laufenden Daemon auf "
-#~ "das neue Passwort umschlüsseln"
-
-#~ msgid "ssh target, for example user@phone.local"
-#~ msgstr "SSH-Ziel, zum Beispiel user@phone.local"
-
-#~ msgid "lease name of the phone, for example fajita"
-#~ msgstr "Lease-Name des Telefons, zum Beispiel fajita"
-
-#~ msgid "file with the phone user's sudo password (default: $SUDO_PW_FILE)"
-#~ msgstr ""
-#~ "Datei mit dem sudo-Passwort des Telefon-Benutzers (Standard: "
-#~ "$SUDO_PW_FILE)"
-
-#~ msgid "JSON map: package name to its download source"
-#~ msgstr "JSON-Zuordnung: Paketname zu seiner Download-Quelle"
-
-#~ msgid "show the plan without touching the phone"
-#~ msgstr "den Plan zeigen, ohne das Telefon anzufassen"
-
-#~ msgid "absolute path of the snapshot directory"
-#~ msgstr "absoluter Pfad des Snapshot-Verzeichnisses"
-
-#~ msgid "file with the old login password"
-#~ msgstr "Datei mit dem alten Login-Passwort"
-
-#~ msgid "file with the new password (default: the sudo password file)"
-#~ msgstr "Datei mit dem neuen Passwort (Standard: die sudo-Passwortdatei)"
-
 #~ msgid "skip the MANIFEST.sha256 check"
 #~ msgstr "die Prüfung gegen MANIFEST.sha256 überspringen"
-
-#~ msgid "create the host key for Sphaira's bench channel if it is missing"
-#~ msgstr "den Host-Schlüssel für Sphairas Bench-Kanal anlegen, falls er fehlt"
-
-#~ msgid "replace an existing key"
-#~ msgstr "einen vorhandenen Schlüssel ersetzen"
-
-#~ msgid "list Apple devices on USB and their DFU state"
-#~ msgstr "Apple-Geräte am USB und ihren DFU-Zustand auflisten"
-
-#~ msgid "show the button steps and wait until an Apple device is in DFU mode"
-#~ msgstr ""
-#~ "die Tastenschritte zeigen und warten, bis ein Apple-Gerät im DFU-Modus ist"
-
-#~ msgid "USB sysfs name of one device, for example 1-9"
-#~ msgstr "sysfs-Name eines Geräts am USB, zum Beispiel 1-9"
-
-#~ msgid "seconds to wait (default: 120, maximum: 3600)"
-#~ msgstr "Sekunden warten (Standard: 120, höchstens 3600)"
-
-#~ msgid "download the limera1n shellcode into the managed library"
-#~ msgstr "den limera1n-Shellcode in die verwaltete Bibliothek laden"
-
-#~ msgid "fetch only this exploit's shellcode"
-#~ msgstr "nur den Shellcode dieses Exploits laden"
-
-#~ msgid "run the limera1n bootrom exploit on an Apple device in DFU mode"
-#~ msgstr ""
-#~ "den Bootrom-Exploit limera1n auf einem Apple-Gerät im DFU-Modus ausführen"
-
-#~ msgid "USB sysfs name of one device"
-#~ msgstr "sysfs-Name eines Geräts am USB"
-
-#~ msgid "chip ID from apple-status"
-#~ msgstr "Chip-ID aus apple-status"
-
-#~ msgid "wait this long for DFU mode first"
-#~ msgstr "zuerst so lange auf den DFU-Modus warten"
-
-#~ msgid "shellcode file to use instead of the managed library"
-#~ msgstr "Shellcode-Datei statt der verwalteten Bibliothek"
-
-#~ msgid "build the payload without opening USB"
-#~ msgstr "das Payload erstellen, ohne USB zu öffnen"
-
-#~ msgid "load iBSS and openiBoot over pwned DFU or recovery mode, all in RAM"
-#~ msgstr ""
-#~ "iBSS und openiBoot über den gepwnnten DFU-Modus oder den Recovery-Modus "
-#~ "laden, nur im RAM"
-
-#~ msgid "where to continue (default: from the device's USB state)"
-#~ msgstr "wo fortgefahren wird (Standard: nach dem USB-Zustand des Geräts)"
-
-#~ msgid "raw image to jump to (default: openiBoot from the library)"
-#~ msgstr ""
-#~ "rohes Image, zu dem gesprungen wird (Standard: openiBoot aus der "
-#~ "Bibliothek)"
-
-#~ msgid "show the iPhone's mode live and report every change on USB"
-#~ msgstr "den Modus des iPhones live anzeigen und jede Änderung am USB melden"
-
-#~ msgid "stop when this is reached (default: DFU mode)"
-#~ msgstr "anhalten, sobald dies erreicht ist (Standard: DFU-Modus)"
-
-#~ msgid "seconds to watch (default: 120, maximum: 3600)"
-#~ msgstr "Sekunden beobachten (Standard: 120, höchstens 3600)"
-
-#~ msgid ""
-#~ "talk to the running openiBoot console: send files, run commands, jump"
-#~ msgstr ""
-#~ "mit der laufenden openiBoot-Konsole sprechen: Dateien senden, Befehle "
-#~ "ausführen, springen"
-
-#~ msgid "USB sysfs name of one console"
-#~ msgstr "USB-sysfs-Name einer Konsole"
-
-#~ msgid "upload a file to a RAM address (repeatable), e.g. zImage@0x10000000"
-#~ msgstr ""
-#~ "eine Datei an eine RAM-Adresse hochladen (wiederholbar), z. B. "
-#~ "zImage@0x10000000"
-
-#~ msgid "openiBoot console command to run (repeatable)"
-#~ msgstr "openiBoot-Konsolenbefehl, der ausgeführt wird (wiederholbar)"
-
-#~ msgid "jump to this address after sending"
-#~ msgstr "nach dem Senden zu dieser Adresse springen"
-
-#~ msgid "run commands in the Linux shell on the iPhone over TCP"
-#~ msgstr "Befehle in der Linux-Shell auf dem iPhone über TCP ausführen"
-
-#~ msgid "the phone's address (default: 10.0.0.2)"
-#~ msgstr "Adresse des Telefons (Standard: 10.0.0.2)"
-
-#~ msgid "shell port (default: 2323)"
-#~ msgstr "Shell-Port (Standard: 2323)"
-
-#~ msgid "command to run (repeatable)"
-#~ msgstr "Befehl, der laufen soll (wiederholbar)"
-
-#~ msgid "seconds per command (default: 10)"
-#~ msgstr "Sekunden pro Befehl (Standard: 10)"
-
-#~ msgid ""
-#~ "grab the iPhone's framebuffer over the Linux shell and save it as a PNG"
-#~ msgstr ""
-#~ "den Framebuffer des iPhones über die Linux-Shell auslesen und als PNG "
-#~ "speichern"
-
-#~ msgid "seconds per command (default: 30)"
-#~ msgstr "Sekunden pro Befehl (Standard: 30)"
-
-#~ msgid "PNG file to write (default: phone-screen.png)"
-#~ msgstr "PNG-Datei, die geschrieben wird (Standard: phone-screen.png)"
-
-#~ msgid ""
-#~ "what to read: /dev/fb0, the scanout buffer under simpledrm, or auto "
-#~ "(default: auto)"
-#~ msgstr ""
-#~ "was gelesen wird: /dev/fb0, der angezeigte Bildspeicher unter simpledrm "
-#~ "oder auto (Standard: auto)"
-
-#~ msgid "press the iPhone's buttons from the host by injecting input events"
-#~ msgstr ""
-#~ "die Tasten des iPhones vom Host aus drücken, über eingespeiste "
-#~ "Eingabeereignisse"
-
-#~ msgid "home, power, volup, voldown or ringer; pressed in order"
-#~ msgstr "home, power, volup, voldown oder ringer; der Reihe nach gedrückt"
-
-#~ msgid "milliseconds each key stays down (default: 100)"
-#~ msgstr "Millisekunden, die jede Taste gedrückt bleibt (Standard: 100)"
-
-#~ msgid "boot a new kernel from the iPhone's running Linux, without DFU"
-#~ msgstr ""
-#~ "einen neuen Kernel aus dem laufenden Linux des iPhones starten, ohne DFU"
-
-#~ msgid "host address the phone fetches the files from (default: 10.0.0.1)"
-#~ msgstr ""
-#~ "Host-Adresse, von der das Telefon die Dateien holt (Standard: 10.0.0.1)"
-
-#~ msgid "load and check the kernel, but do not jump"
-#~ msgstr "den Kernel laden und prüfen, aber nicht hineinspringen"
-
-#~ msgid "seconds to wait for the new kernel's shell (default: 180)"
-#~ msgstr ""
-#~ "Sekunden, die auf die Shell des neuen Kernels gewartet wird (Standard: "
-#~ "180)"
-
-#~ msgid "copy the bring-up tools to the phone's /tmp"
-#~ msgstr "die Bring-up-Werkzeuge nach /tmp auf dem Telefon kopieren"
-
-#~ msgid "directory with the built tools"
-#~ msgstr "Verzeichnis mit den gebauten Werkzeugen"
-
-#~ msgid "only this file (repeatable)"
-#~ msgstr "nur diese Datei (wiederholbar)"
-
-#~ msgid "send a command to the Pico button box of the phone bench"
-#~ msgstr "einen Befehl an die Pico-Tasterbox der Telefon-Werkbank senden"
-
-#~ msgid "box command, e.g. dfu, restart, press home 500 or hold power"
-#~ msgstr "Befehl der Box, z. B. dfu, restart, press home 500 oder hold power"
-
-#~ msgid "serial port (default: the Pico found under /dev/serial/by-id)"
-#~ msgstr "serielle Schnittstelle (Standard: der Pico unter /dev/serial/by-id)"
-
-#~ msgid "seconds to wait for the box's answer (default: 60)"
-#~ msgstr "Sekunden, die auf die Antwort der Box gewartet wird (Standard: 60)"
-
-#~ msgid "list the webcams and grab a frame as a PNG"
-#~ msgstr "die Webcams auflisten und ein Bild als PNG aufnehmen"
-
-#~ msgid "only list the cameras"
-#~ msgstr "nur die Kameras auflisten"
-
-#~ msgid "camera device (default: /dev/video1)"
-#~ msgstr "Kamera-Gerät (Standard: /dev/video1)"
-
-#~ msgid "frame size WIDTHxHEIGHT (default: 640x480)"
-#~ msgstr "Bildgröße BREITExHÖHE (Standard: 640x480)"
-
-#~ msgid "PNG file to write (default: camera.png)"
-#~ msgstr "PNG-Datei, die geschrieben wird (Standard: camera.png)"
 
 #~ msgid ""
 #~ "Xiaomi bootloader: status, unlock-check, unlock, login (Mi 10T Pro, "
@@ -1155,34 +3078,6 @@ msgstr ""
 #~ "Modus, nicht DFU: Halte Power und Home gedrückt, bis der Bildschirm "
 #~ "schwarz ist, und versuche es erneut."
 
-#~ msgid "DFU wait timeout must be between 1 and {limit} seconds"
-#~ msgstr "Die DFU-Wartezeit muss zwischen 1 und {limit} Sekunden liegen"
-
-#~ msgid "multiple Apple devices are in DFU mode: %s; select one with --port"
-#~ msgstr "Mehrere Apple-Geräte sind im DFU-Modus: %s; wähle eines mit --port"
-
-#~ msgid "no Apple device in DFU mode ({id}) appeared within {timeout} seconds"
-#~ msgstr ""
-#~ "Innerhalb von {timeout} Sekunden erschien kein Apple-Gerät im DFU-Modus "
-#~ "({id})"
-
-#~ msgid ""
-#~ "no Apple device in DFU mode found; run 'phone-bench apple-dfu-enter' and "
-#~ "follow its steps"
-#~ msgstr ""
-#~ "Kein Apple-Gerät im DFU-Modus gefunden; führe 'phone-bench apple-dfu-"
-#~ "enter' aus und folge seinen Schritten"
-
-#~ msgid "unknown bootrom exploit: %s"
-#~ msgstr "Unbekannter Bootrom-Exploit: %s"
-
-#~ msgid ""
-#~ "the {exploit} shellcode is missing at {path}; run 'phone-bench apple-"
-#~ "fetch' first"
-#~ msgstr ""
-#~ "Der {exploit}-Shellcode fehlt unter {path}; führe zuerst 'phone-bench "
-#~ "apple-fetch' aus"
-
 #~ msgid ""
 #~ "the {exploit} shellcode at {path} does not match the pinned size and "
 #~ "SHA-256"
@@ -1243,30 +3138,11 @@ msgstr ""
 #~ msgid "cannot submit the stalled DFU request: %s"
 #~ msgstr "Die steckenbleibende DFU-Anfrage lässt sich nicht abschicken: %s"
 
-#~ msgid "the SHAtter shellcode is longer than 1024 bytes"
-#~ msgstr "Der SHAtter-Shellcode ist länger als 1024 Bytes"
-
-#~ msgid "syringe's limera1n payload"
-#~ msgstr "syringes limera1n-Payload"
-
 #~ msgid "nothing"
 #~ msgstr "nichts"
 
 #~ msgid "{error} (completed steps: {done})"
 #~ msgstr "{error} (abgeschlossene Schritte: {done})"
-
-#~ msgid ""
-#~ "the chip is compatible, but this is not SecureROM DFU mode (LLB/iBSS "
-#~ "DFU); reconnect the device in DFU mode"
-#~ msgstr ""
-#~ "Der Chip passt, aber dies ist nicht der SecureROM-DFU-Modus (LLB/iBSS-"
-#~ "DFU); verbinde das Gerät erneut im DFU-Modus"
-
-#~ msgid ""
-#~ "limera1n is for S5L8920, S5L8922 and S5L8930 devices; this chip is CPID:%s"
-#~ msgstr ""
-#~ "limera1n ist für Geräte mit S5L8920, S5L8922 und S5L8930; dieser Chip ist "
-#~ "CPID:%s"
 
 #~ msgid "SHAtter is for S5L8930 devices only; this chip is CPID:%s"
 #~ msgstr "SHAtter ist nur für Geräte mit S5L8930; dieser Chip ist CPID:%s"
@@ -1280,13 +3156,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Die DFU-Anfrage nach dem Auslöser wurde beantwortet; limera1n hat nicht "
 #~ "gegriffen. Versuche es erneut, es trifft nicht immer zu"
-
-#~ msgid ""
-#~ "the device did not report pwned DFU mode; retry, the exploit is not "
-#~ "reliable ({steps})"
-#~ msgstr ""
-#~ "Das Gerät hat den gepwnnten DFU-Modus nicht gemeldet; versuche es erneut, "
-#~ "der Exploit trifft nicht immer zu ({steps})"
 
 #~ msgid "the DFU device did not settle after its reset: %s"
 #~ msgstr "Das DFU-Gerät kam nach seinem Reset nicht zur Ruhe: %s"
@@ -1326,13 +3195,6 @@ msgstr ""
 #~ msgid "syringe's %s payload"
 #~ msgstr "syringes %s-Payload"
 
-#~ msgid "cannot download {url}: {error}"
-#~ msgstr "{url} lässt sich nicht laden: {error}"
-
-#~ msgid "{what} is missing at {path}; run 'phone-bench apple-fetch' first"
-#~ msgstr ""
-#~ "{what} fehlt unter {path}; führe zuerst 'phone-bench apple-fetch' aus"
-
 #~ msgid "{what} at {path} does not match the pinned size and SHA-256"
 #~ msgstr ""
 #~ "{what} unter {path} stimmt nicht mit der festgelegten Größe und SHA-256 "
@@ -1343,26 +3205,6 @@ msgstr ""
 
 #~ msgid "the payload stage needs a payload file"
 #~ msgstr "Die Payload-Stufe braucht eine Payload-Datei"
-
-#~ msgid ""
-#~ "the device is in DFU mode but not pwned; run 'phone-bench apple-pwn' first"
-#~ msgstr ""
-#~ "Das Gerät ist im DFU-Modus, aber nicht gepwnnt; führe zuerst 'phone-bench "
-#~ "apple-pwn' aus"
-
-#~ msgid ""
-#~ "the device is in recovery mode, where the chain cannot continue; enter "
-#~ "DFU mode and run 'phone-bench apple-pwn' first"
-#~ msgstr ""
-#~ "Das Gerät ist im Recovery-Modus, in dem die Kette nicht weiterläuft; in "
-#~ "den DFU-Modus wechseln und zuerst 'phone-bench apple-pwn' ausführen"
-
-#~ msgid ""
-#~ "the boot chain is built for the iPhone 4 (CPID 8930); this device reports "
-#~ "CPID:%s"
-#~ msgstr ""
-#~ "Die Boot-Kette ist für das iPhone 4 gebaut (CPID 8930); dieses Gerät "
-#~ "meldet CPID:%s"
 
 #~ msgid "{error} (completed steps: {steps})"
 #~ msgstr "{error} (abgeschlossene Schritte: {steps})"
@@ -1381,100 +3223,11 @@ msgstr ""
 #~ "Mehrere Apple-Geräte sind im DFU- oder Recovery-Modus: %s; wähle eines "
 #~ "mit --port"
 
-#~ msgid "No Apple device found on USB."
-#~ msgstr "Kein Apple-Gerät am USB gefunden."
-
-#~ msgid "USB {usb}  {label}"
-#~ msgstr "USB {usb}  {label}"
-
-#~ msgid "Entering DFU mode (%s):"
-#~ msgstr "DFU-Modus aufrufen (%s):"
-
-#~ msgid "  {number}. {step}"
-#~ msgstr "  {number}. {step}"
-
 #~ msgid "USB: %s"
 #~ msgstr "USB: %s"
 
-#~ msgid ""
-#~ "DFU mode reached, but not SecureROM DFU (next step: %s); reconnect the "
-#~ "device in DFU mode"
-#~ msgstr ""
-#~ "DFU-Modus erreicht, aber nicht der SecureROM-DFU-Modus (nächster Schritt: "
-#~ "%s); verbinde das Gerät erneut im DFU-Modus"
-
-#~ msgid "DFU mode reached: USB {usb}, {next}"
-#~ msgstr "DFU-Modus erreicht: USB {usb}, {next}"
-
-#~ msgid "{model}, iOS {version}: iOS is running, not DFU mode"
-#~ msgstr "{model}, iOS {version}: iOS läuft, nicht der DFU-Modus"
-
-#~ msgid "Apple device"
-#~ msgstr "Apple-Gerät"
-
-#~ msgid ""
-#~ "recovery mode: the cable picture or Apple logo, not DFU mode; hold Power "
-#~ "and Home again"
-#~ msgstr ""
-#~ "Recovery-Modus: das Kabel-Bild oder das Apple-Logo, nicht der DFU-Modus; "
-#~ "Power und Home erneut drücken"
-
-#~ msgid ""
-#~ "DFU mode, pwned ({pwned}), SecureROM {boot}: ready for the boot chain"
-#~ msgstr ""
-#~ "DFU-Modus, gepwnnt ({pwned}), SecureROM {boot}: bereit für die Boot-Kette"
-
-#~ msgid "DFU mode, SecureROM {boot}, not pwned: ready for the bootrom exploit"
-#~ msgstr ""
-#~ "DFU-Modus, SecureROM {boot}, nicht gepwnnt: bereit für den Bootrom-Exploit"
-
-#~ msgid ""
-#~ "DFU mode without a SecureROM version (LLB/iBSS DFU): enter DFU mode again"
-#~ msgstr ""
-#~ "DFU-Modus ohne SecureROM-Version (LLB/iBSS-DFU): DFU-Modus erneut aufrufen"
-
-#~ msgid "unknown watch target: %s"
-#~ msgstr "Unbekanntes Beobachtungsziel: %s"
-
-#~ msgid "watch timeout must be between 1 and {limit} seconds"
-#~ msgstr "Die Beobachtungszeit muss zwischen 1 und {limit} Sekunden liegen"
-
-#~ msgid "{time}  no Apple device on USB"
-#~ msgstr "{time}  kein Apple-Gerät am USB"
-
-#~ msgid "{time}  USB {usb}  {label}"
-#~ msgstr "{time}  USB {usb}  {label}"
-
-#~ msgid "Reached: {until} after {elapsed} seconds"
-#~ msgstr "Erreicht: {until} nach {elapsed} Sekunden"
-
-#~ msgid "Not reached within {timeout} seconds: {until}"
-#~ msgstr "Innerhalb von {timeout} Sekunden nicht erreicht: {until}"
-
 #~ msgid "{exploit} shellcode {action} at {path}"
 #~ msgstr "{exploit}-Shellcode {action} unter {path}"
-
-#~ msgid "{name} {action} at {path}"
-#~ msgstr "{name} {action} unter {path}"
-
-#~ msgid ""
-#~ "Stages completed on USB {usb}: {steps}; the device is now in {state} mode."
-#~ msgstr ""
-#~ "Stufen an USB {usb} abgeschlossen: {steps}; das Gerät ist jetzt im Modus "
-#~ "{state}."
-
-#~ msgid "The device is already in pwned DFU mode (%s)."
-#~ msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus (%s)."
-
-#~ msgid ""
-#~ "{exploit} payload for iBoot {bootrom}: {payload_bytes} bytes, SHA-256 "
-#~ "{payload_sha256}"
-#~ msgstr ""
-#~ "{exploit}-Payload für iBoot {bootrom}: {payload_bytes} Bytes, SHA-256 "
-#~ "{payload_sha256}"
-
-#~ msgid "The device is now in pwned DFU mode ({exploit}, {pwned})."
-#~ msgstr "Das Gerät ist jetzt im gepwnnten DFU-Modus ({exploit}, {pwned})."
 
 #~ msgid "cannot open the openiBoot device {path}: {error}"
 #~ msgstr "openiBoot-Gerät {path} lässt sich nicht öffnen: {error}"
@@ -1494,128 +3247,11 @@ msgstr ""
 #~ "openiBoot-USB-Übertragung an Endpunkt %(endpoint)#x fehlgeschlagen: "
 #~ "{error}"
 
-#~ msgid ""
-#~ "expected exactly one openiBoot console (0525:1280), found {count}; use --"
-#~ "port"
-#~ msgstr ""
-#~ "Genau eine openiBoot-Konsole (0525:1280) erwartet, gefunden {count}; --"
-#~ "port verwenden"
-
-#~ msgid "--send takes FILE@ADDRESS, e.g. zImage@0x10000000"
-#~ msgstr "--send erwartet FILE@ADRESSE, z. B. zImage@0x10000000"
-
 #~ msgid "Jumped to %(jumped)#x."
 #~ msgstr "Zu %(jumped)#x gesprungen."
 
-#~ msgid "Sent {bytes} bytes to %(address)#x from {path}."
-#~ msgstr "{bytes} Bytes an %(address)#x aus {path} gesendet."
-
-#~ msgid "the shell output exceeded {bytes} bytes"
-#~ msgstr "die Shell-Ausgabe war größer als {bytes} Bytes"
-
-#~ msgid "cannot reach the Linux shell at {host}:{port}: {error}"
-#~ msgstr "Die Linux-Shell unter {host}:{port} ist nicht erreichbar: {error}"
-
-#~ msgid "give at least one --cmd to run in the shell"
-#~ msgstr "gib mindestens ein --cmd an, das in der Shell laufen soll"
-
-#~ msgid "unknown screenshot source: {source}"
-#~ msgstr "unbekannte Quelle für das Bildschirmfoto: {source}"
-
-#~ msgid "cannot read the framebuffer geometry from {path}: {output}"
-#~ msgstr "die Framebuffer-Geometrie aus {path} ist nicht lesbar: {output}"
-
-#~ msgid "the framebuffer has {bpp} bits per pixel; only 32 is supported"
-#~ msgstr "der Framebuffer hat {bpp} Bit pro Pixel; nur 32 wird unterstützt"
-
-#~ msgid ""
-#~ "no scanout buffer to read: needs a simpledrm or simple-framebuffer region "
-#~ "in /proc/iomem and an i2c-probe with the dump command on the phone"
-#~ msgstr ""
-#~ "kein angezeigter Bildspeicher lesbar: nötig sind ein simpledrm- oder "
-#~ "simple-framebuffer-Bereich in /proc/iomem und ein i2c-probe mit dem "
-#~ "Befehl dump auf dem Telefon"
-
-#~ msgid "the framebuffer capture could not be decoded: {error}"
-#~ msgstr "die Framebuffer-Aufnahme konnte nicht dekodiert werden: {error}"
-
-#~ msgid "the framebuffer capture is short: {got} of {want} bytes"
-#~ msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
-
-#~ msgid "Wrote {width}x{height} from {host} to {path} ({bytes} bytes)."
-#~ msgstr ""
-#~ "{width}x{height} von {host} nach {path} geschrieben ({bytes} Bytes)."
-
-#~ msgid "unknown key {key}; known: {known}"
-#~ msgstr "unbekannte Taste {key}; bekannt: {known}"
-
-#~ msgid "no {device} input device on the phone: {output}"
-#~ msgstr "kein Eingabegerät {device} auf dem Telefon: {output}"
-
-#~ msgid "Pressed {keys} on {device}."
-#~ msgstr "{keys} auf {device} gedrückt."
-
-#~ msgid "cannot serve the kernel on {address}: {error}"
-#~ msgstr "der Kernel kann nicht auf {address} bereitgestellt werden: {error}"
-
-#~ msgid "{path} is not a device tree blob"
-#~ msgstr "{path} ist kein Device-Tree-Blob"
-
-#~ msgid ""
-#~ "the running kernel cannot kexec (no CONFIG_KEXEC or no {loader}); boot a "
-#~ "kexec-capable kernel once over DFU"
-#~ msgstr ""
-#~ "der laufende Kernel kann kein kexec (kein CONFIG_KEXEC oder kein "
-#~ "{loader}); einmal einen kexec-fähigen Kernel über DFU starten"
-
-#~ msgid "the {name} on the phone does not match (sha256 {got}, want {want})"
-#~ msgstr ""
-#~ "{name} auf dem Telefon stimmt nicht überein (sha256 {got}, erwartet "
-#~ "{want})"
-
-#~ msgid "kexec_load failed on the phone: {output}"
-#~ msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
-
-#~ msgid "no new boot within {seconds} s; the phone may need DFU"
-#~ msgstr ""
-#~ "kein neuer Start innerhalb von {seconds} s; das Telefon braucht womöglich "
-#~ "DFU"
-
-#~ msgid "Booted {new_version} after {seconds} s (was {old_version})."
-#~ msgstr "{new_version} nach {seconds} s gestartet (vorher {old_version})."
-
-#~ msgid "Loaded the kernel; it boots on the next kexec reboot."
-#~ msgstr "Kernel geladen; er startet beim nächsten kexec-Neustart."
-
-#~ msgid "cannot open the button box at {port}: {error}"
-#~ msgstr "die Tasterbox unter {port} kann nicht geöffnet werden: {error}"
-
-#~ msgid "the button box did not answer within {seconds} s"
-#~ msgstr "die Tasterbox hat innerhalb von {seconds} s nicht geantwortet"
-
-#~ msgid "the button box closed the connection"
-#~ msgstr "die Tasterbox hat die Verbindung geschlossen"
-
-#~ msgid "not found in {dir}: {names}"
-#~ msgstr "nicht in {dir} gefunden: {names}"
-
-#~ msgid "no bring-up tools found in {dir}"
-#~ msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
-
-#~ msgid "Copied to the phone: {files}"
-#~ msgstr "Auf das Telefon kopiert: {files}"
-
 #~ msgid "the camera request 0x%(request)x failed: {error}"
 #~ msgstr "die Kamera-Anfrage 0x%(request)x ist fehlgeschlagen: {error}"
-
-#~ msgid "the size must look like 640x480: %s"
-#~ msgstr "die Größe muss wie 640x480 aussehen: %s"
-
-#~ msgid "cannot open the camera {device}: {error}"
-#~ msgstr "die Kamera {device} lässt sich nicht öffnen: {error}"
-
-#~ msgid "{device} is not a video capture device"
-#~ msgstr "{device} ist kein Videoaufnahme-Gerät"
 
 #~ msgid "the camera gave the pixel format {fourcc}; YUYV or RGB24 is needed"
 #~ msgstr ""
@@ -1624,21 +3260,11 @@ msgstr ""
 #~ msgid "the camera handed out no buffers"
 #~ msgstr "die Kamera hat keine Puffer bereitgestellt"
 
-#~ msgid "{width}x{height} from {device} written to {path} ({bytes} bytes)."
-#~ msgstr ""
-#~ "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
-
-#~ msgid "fastboot is not installed"
-#~ msgstr "fastboot ist nicht installiert"
-
 #~ msgid "no fastboot device; boot the phone with Power + Volume down"
 #~ msgstr "kein Fastboot-Gerät; Telefon mit Power + Leiser starten"
 
 #~ msgid "{serial} answers product {got}, not {want}"
 #~ msgstr "{serial} antwortet mit Produkt {got}, nicht {want}"
-
-#~ msgid "expected one fastboot device with product {want}, found {n}"
-#~ msgstr "erwartet ein Fastboot-Gerät mit Produkt {want}, gefunden: {n}"
 
 #~ msgid "the bootloader gave no device token"
 #~ msgstr "der Bootloader gab kein Geräte-Token"
@@ -1796,9 +3422,6 @@ msgstr ""
 #~ "nicht bestätigt: das Entsperren löscht ALLE Daten auf dem Telefon; die "
 #~ "Bestätigung ist exakt der Text '%s'"
 
-#~ msgid "fastboot {step} failed: {why}"
-#~ msgstr "fastboot {step} ist fehlgeschlagen: {why}"
-
 #~ msgid "yes"
 #~ msgstr "ja"
 
@@ -1858,15 +3481,6 @@ msgstr ""
 #~ msgstr ""
 #~ "unlock löscht ALLE Daten auf dem Telefon; den Befehl mit --erase-all-data "
 #~ "wiederholen"
-
-#~ msgid ""
-#~ "This unlocks the bootloader of {product} ({serial}) and ERASES ALL DATA "
-#~ "on it.\n"
-#~ "Type exactly '{phrase}' to go on, anything else aborts."
-#~ msgstr ""
-#~ "Das entsperrt den Bootloader von {product} ({serial}) und LÖSCHT ALLE "
-#~ "DATEN darauf.\n"
-#~ "'{phrase}' genau so eintippen, um fortzufahren; alles andere bricht ab."
 
 #~ msgid "dry run for {product} ({serial}): {steps}; erases user data"
 #~ msgstr "Probelauf für {product} ({serial}): {steps}; löscht Nutzerdaten"
@@ -2037,9 +3651,6 @@ msgstr ""
 #~ msgid "no saved session"
 #~ msgstr "keine gespeicherte Sitzung"
 
-#~ msgid "removed the keyring entry"
-#~ msgstr "Schlüsselbund-Eintrag entfernt"
-
 #~ msgid "no keyring entry"
 #~ msgstr "kein Schlüsselbund-Eintrag"
 
@@ -2056,9 +3667,6 @@ msgstr ""
 
 #~ msgid "the unlock server's answer could not be read"
 #~ msgstr "die Antwort des Unlock-Servers ließ sich nicht lesen"
-
-#~ msgid "the unlock server's answer has no result code"
-#~ msgstr "die Antwort des Unlock-Servers hat keinen Ergebniscode"
 
 #~ msgid "HTTP {status} from {host}"
 #~ msgstr "HTTP {status} von {host}"
@@ -2158,9 +3766,6 @@ msgstr ""
 #~ msgid "the pending Xiaomi login has expired; send a new code"
 #~ msgstr ""
 #~ "die offene Xiaomi-Anmeldung ist abgelaufen; einen neuen Code senden lassen"
-
-#~ msgid "unknown data centre zone %s"
-#~ msgstr "unbekannte Rechenzentrums-Zone %s"
 
 #~ msgid "empty answer from the unlock server"
 #~ msgstr "leere Antwort vom Unlock-Server"
