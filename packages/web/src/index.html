@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>phone-bench web</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                font-family: system-ui, sans-serif;
+                line-height: 1.5;
+            }
+            body {
+                margin: 0;
+                padding: 2rem 1rem 4rem;
+            }
+            main {
+                max-width: 44rem;
+                margin: 0 auto;
+            }
+            h1 {
+                margin: 0;
+                font-size: 1.8rem;
+            }
+            h2 {
+                margin-top: 2.5rem;
+            }
+            section {
+                border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+            }
+            fieldset {
+                display: grid;
+                gap: 0.6rem;
+                justify-items: start;
+                margin-top: 1.5rem;
+                padding: 1rem;
+                border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+                border-radius: 0.5rem;
+            }
+            button,
+            select,
+            input {
+                font: inherit;
+            }
+            button {
+                padding: 0.4rem 1rem;
+                border-radius: 0.4rem;
+                border: 1px solid currentColor;
+                background: transparent;
+                cursor: pointer;
+            }
+            button[disabled] {
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+            p[role='status'] {
+                min-height: 1.5em;
+            }
+            .hint {
+                font-size: 0.9rem;
+                opacity: 0.8;
+            }
+            .language {
+                display: flex;
+                gap: 0.5rem;
+                align-items: center;
+                justify-content: flex-end;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="app">
+            <noscript>phone-bench web needs JavaScript and WebUSB.</noscript>
+        </main>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

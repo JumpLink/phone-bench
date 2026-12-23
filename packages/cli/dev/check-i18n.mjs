@@ -29,7 +29,10 @@ const DOMAINS = [
                 .filter((d) => d.isDirectory())
                 .map((d) => join(PACKAGES, d.name, 'src')),
         ],
-        skip: () => false,
+        // The web page runs in a browser, where GJS's gettext does not exist:
+        // its German catalogue is a typed TS record (packages/web/src/locales/de.ts),
+        // so a missing translation is a compile error there, not a po entry.
+        skip: (file) => file.startsWith(`${join(PACKAGES, 'web')}/`),
     },
 ];
 
