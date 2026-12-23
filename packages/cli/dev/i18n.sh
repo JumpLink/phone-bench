@@ -4,7 +4,7 @@
 #   dev/i18n.sh extract    refresh po/phone-bench.pot and merge it into every po/*.po
 #   dev/i18n.sh compile    build dist/locale/<lang>/LC_MESSAGES/phone-bench.mo
 #
-# Sources live in src and in the core and host packages, which raise most messages.
+# Sources live in src and in the core, host and app packages, which raise most messages.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -14,7 +14,7 @@ POT="po/$DOMAIN.pot"
 case "${1:-}" in
 extract)
     # Paths are relative to packages/cli, so the #: references stay stable for every checkout.
-    find src ../core/src ../host/src -type f -name '*.ts' ! -name '*.spec.ts' | LC_ALL=C sort > po/POTFILES.in
+    find src ../core/src ../host/src ../app/src -type f -name '*.ts' ! -name '*.spec.ts' | LC_ALL=C sort > po/POTFILES.in
     xgettext \
         --files-from=po/POTFILES.in \
         --output="$POT" \

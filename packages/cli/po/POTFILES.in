@@ -1,3 +1,11 @@
+../app/src/bus-watcher.ts
+../app/src/constants.ts
+../app/src/guide-page.ts
+../app/src/i18n-init.ts
+../app/src/main.ts
+../app/src/request.ts
+../app/src/widgets/device-drawing.ts
+../app/src/window.ts
 ../core/src/apple-devices.ts
 ../core/src/apple-dfu.ts
 ../core/src/apple-linux.ts
@@ -5,6 +13,10 @@
 ../core/src/boot-chain.ts
 ../core/src/dfu-connection.ts
 ../core/src/errors.ts
+../core/src/guide/index.ts
+../core/src/guide/modes.ts
+../core/src/guide/profiles.ts
+../core/src/guide/run.ts
 ../core/src/i18n.ts
 ../core/src/index.ts
 ../core/src/linux/commands.ts
@@ -60,6 +72,7 @@
 ../host/src/files.ts
 ../host/src/gzip.ts
 ../host/src/http.ts
+../host/src/i18n.ts
 ../host/src/index.ts
 ../host/src/jobs.ts
 ../host/src/lease.ts
