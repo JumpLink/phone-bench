@@ -1,0 +1,32 @@
+{
+    "name": "@phone-bench/app",
+    "version": "0.1.0",
+    "private": true,
+    "description": "The phone-bench app: which mode each device is in, and which keys to press",
+    "type": "module",
+    "license": "AGPL-3.0-or-later",
+    "scripts": {
+        "clear": "gjsify clear dist tsconfig.tsbuildinfo",
+        "check": "gjsify tsc --noEmit",
+        "build": "gjsify build src/main.ts --app gjs --outfile dist/phone-bench-app.gjs.mjs",
+        "test": "gjsify build src/test.mts --app gjs --outfile dist/test.mjs && gjsify run dist/test.mjs"
+    },
+    "dependencies": {
+        "@gjsify/adwaita-app": "^0.64.73",
+        "@gjsify/node-globals": "^0.64.73",
+        "@phone-bench/core": "^0.1.0",
+        "@phone-bench/host": "^0.1.0"
+    },
+    "devDependencies": {
+        "@girs/adw-1": "5.4.0",
+        "@girs/gdk-4.0": "5.4.0",
+        "@girs/gio-2.0": "5.4.0",
+        "@girs/gjs": "5.4.0",
+        "@girs/glib-2.0": "5.4.0",
+        "@girs/gobject-2.0": "5.4.0",
+        "@girs/gtk-4.0": "5.4.0",
+        "@gjsify/cli": "^0.64.73",
+        "@gjsify/unit": "^0.64.73",
+        "typescript": "^5.6.0"
+    }
+}

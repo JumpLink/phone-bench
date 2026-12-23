@@ -183,3 +183,6 @@ export { shellQuote } from './shell.js';
 // The Switch RCM protocols: the RCM payload envelope and the SD card layout.
 // The host runs them against USB and UDisks.
 export * from './switch/index.js';
+
+// The devices, their keys and their USB modes, for the app and the tools.
+export * from './guide/index.js';
