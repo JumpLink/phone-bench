@@ -52,6 +52,7 @@ interface UnlockFlags extends PhoneOptions {
     readonly eraseAllData: boolean;
     readonly dryRun: boolean;
 }
+export type { CheckOptions, UnlockFlags };
 interface CodeOptions extends JsonOption {
     readonly sendCode: boolean;
     readonly channel?: 'sms' | 'email';
@@ -82,11 +83,25 @@ function cmdStatus(options: PhoneOptions): number {
     return EXIT.ok;
 }
 
+/** The guards of `unlock-check`: without a terminal, --yes is the consent. */
+export function unlockCheckGuard(options: CheckOptions, interactive: boolean = isInteractive()): void {
+    if (!options.yes && !interactive) {
+        throw new UsageError('unlock-check needs --yes when there is no terminal');
+    }
+}
+
+/** The guards of `unlock`: a dry run is free, anything else needs a person and the flag. */
+export function unlockGuard(options: UnlockFlags, interactive: boolean = isInteractive()): void {
+    if (options.dryRun) return;
+    if (!interactive) throw new UsageError('unlock must be confirmed at a terminal');
+    if (!options.eraseAllData) {
+        throw new UsageError('unlock erases ALL data on the phone; repeat the command with --erase-all-data');
+    }
+}
+
 async function cmdUnlockCheck(options: CheckOptions): Promise<number> {
+    unlockCheckGuard(options);
     if (!options.yes) {
-        if (!isInteractive()) {
-            throw new UsageError('unlock-check needs --yes when there is no terminal');
-        }
         console.log(
             "If the waiting period is already over, the server's answer is this month's unlock token; " +
                 'you are then asked whether to unlock at once, otherwise it is discarded and the real ' +
@@ -135,14 +150,7 @@ function askPhrase(serial: string, product: string): string {
 }
 
 async function cmdUnlock(options: UnlockFlags): Promise<number> {
-    if (!options.dryRun) {
-        if (!isInteractive()) throw new UsageError('unlock must be confirmed at a terminal');
-        if (!options.eraseAllData) {
-            throw new UsageError(
-                'unlock erases ALL data on the phone; repeat the command with --erase-all-data',
-            );
-        }
-    }
+    unlockGuard(options);
     const found = findDevice(realFastboot, options.serial, options.product);
     let confirm = '';
     if (!options.dryRun) {

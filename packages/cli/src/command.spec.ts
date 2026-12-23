@@ -13,7 +13,7 @@ import { linuxParams, runLinux } from '@phone-bench/host';
 
 import { COMMANDS } from './commands/index.js';
 import { linuxText } from './commands/linux.js';
-import { cmdBindPhone } from './commands/xiaomi.js';
+import { cmdBindPhone, unlockCheckGuard, unlockGuard } from './commands/xiaomi.js';
 import { McpServer } from './mcp/server.js';
 import { schema } from './mcp/tool.js';
 import type { Tool } from './mcp/tool.js';
@@ -117,6 +117,38 @@ export default async () => {
                     caught = error;
                 }
                 expect(caught instanceof UsageError).toBe(true);
+            }
+        });
+    });
+
+    await describe('the xiaomi guards', async () => {
+        const refuses = (run: () => void): string => {
+            try {
+                run();
+                return '';
+            } catch (error) {
+                return String(error);
+            }
+        };
+
+        await it('needs a terminal and --erase-all-data unless it is a dry run', async () => {
+            const base = { json: false, saveSession: false, eraseAllData: false, dryRun: false };
+            expect(refuses(() => unlockGuard(base, false)).includes('terminal')).toBe(true);
+            expect(refuses(() => unlockGuard(base, true)).includes('--erase-all-data')).toBe(true);
+            expect(refuses(() => unlockGuard({ ...base, eraseAllData: true }, true))).toBe('');
+            expect(refuses(() => unlockGuard({ ...base, dryRun: true }, false))).toBe('');
+        });
+
+        await it('needs --yes when unlock-check has no terminal', async () => {
+            const base = { json: false, yes: false, saveSession: false };
+            expect(refuses(() => unlockCheckGuard(base, false)).includes('--yes')).toBe(true);
+            expect(refuses(() => unlockCheckGuard(base, true))).toBe('');
+            expect(refuses(() => unlockCheckGuard({ ...base, yes: true }, false))).toBe('');
+        });
+
+        await it('carries no password flag', async () => {
+            for (const sub of ['status', 'unlock-check', 'unlock']) {
+                expect((await parse(['xiaomi', sub, '--password', 'x'])) instanceof Error).toBe(true);
             }
         });
     });
@@ -287,7 +319,22 @@ export default async () => {
             const names = TOOLS.map((tool) => tool.name);
             expect(new Set(names).size).toBe(names.length);
             expect(names.includes('xiaomi_unlock')).toBe(false);
-            for (const tool of TOOLS.filter((entry) => entry.name.startsWith('xiaomi_'))) {
+            const xiaomi = TOOLS.filter((entry) => entry.name.startsWith('xiaomi_'));
+            expect(xiaomi.map((tool) => tool.name)).toStrictEqual([
+                'xiaomi_status',
+                'xiaomi_unlock_check',
+                'xiaomi_login_send_code',
+                'xiaomi_login_verify',
+                'xiaomi_bind_phone_send',
+                'xiaomi_bind_phone_verify',
+            ]);
+            // The status only reads; the check can burn the month's token, so it needs --allow-write.
+            expect(xiaomi.filter((tool) => tool.readOnly).map((tool) => tool.name)).toStrictEqual([
+                'xiaomi_status',
+            ]);
+            const check = xiaomi.find((tool) => tool.name === 'xiaomi_unlock_check') as Tool;
+            expect(check.inputSchema.required).toStrictEqual(['accept_token_burn']);
+            for (const tool of xiaomi) {
                 const inputs = Object.keys(tool.inputSchema.properties as object);
                 expect(inputs.some((name) => /password|token$|user/.test(name))).toBe(false);
             }

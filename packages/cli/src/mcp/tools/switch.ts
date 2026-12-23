@@ -50,7 +50,8 @@ export const switchTools: readonly Tool[] = [
     },
     {
         name: 'boot_queue',
-        description: 'What hekate does on the next RCM visits (one line each); an empty queue means the hekate menu.',
+        description:
+            'What hekate does on the next RCM visits (one line each); an empty queue means the hekate menu.',
         inputSchema: schema(),
         readOnly: true,
         handler: () => readBootQueue(),

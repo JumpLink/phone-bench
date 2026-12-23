@@ -99,7 +99,13 @@ export function inventoryRecord(root: string = switchDataDir()): InventoryRecord
         if (resolvedTarget !== resolvedRoot && !resolvedTarget.startsWith(resolvedRoot + sep)) {
             throw new BenchError(fmt(_('asset path escapes the Switch data directory: {id}'), { id }));
         }
-        return { ...(asset as Record<string, unknown>), id, path, absolute_path: target, exists: existsSync(target) };
+        return {
+            ...(asset as Record<string, unknown>),
+            id,
+            path,
+            absolute_path: target,
+            exists: existsSync(target),
+        };
     });
     return { root: resolvedRoot, assets };
 }

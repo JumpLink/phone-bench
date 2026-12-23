@@ -79,10 +79,7 @@ export function diagnosisRecord(value: string): DiagnosisRecord {
             result: _('Atmosphere emuMMC reached the HOME menu with kip1patch=nogc.'),
         },
         warnings: [
-            _(
-                'Do not run a HOS update, UMS, eMMC/NAND write or NAND repair ' +
-                    'for this error code.',
-            ),
+            _('Do not run a HOS update, UMS, eMMC/NAND write or NAND repair ' + 'for this error code.'),
             _(
                 'Re-enabling the reader on an RCM console can update its firmware ' +
                     'and burn fuses. Keep NOGC enabled until the hardware is repaired ' +

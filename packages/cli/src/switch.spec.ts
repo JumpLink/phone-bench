@@ -331,7 +331,8 @@ export default async () => {
             for (const name of ['scan', 'inventory', 'diagnose', 'boot_queue', 'sd_status', 'sd_job']) {
                 expect(tools.get(name)?.readOnly).toBe(true);
             }
-            expect(tools.get('boot_queue_clear')?.readOnly).toBe(false);            for (const name of ['sd_partition', 'sd_format_linux']) {
+            expect(tools.get('boot_queue_clear')?.readOnly).toBe(false);
+            for (const name of ['sd_partition', 'sd_format_linux']) {
                 expect(tools.get(name)?.destructive).toBe(true);
             }
             expect(tools.get('sd_copy')?.inputSchema.required).toStrictEqual([
@@ -357,9 +358,7 @@ export default async () => {
             const server = new McpServer(TOOLS, true);
             const known = content(await ask(server, { name: 'diagnose', arguments: { code: '0x148a02' } }));
             expect(known.isError).toBeUndefined();
-            expect((JSON.parse(known.content[0]?.text ?? '{}') as { code?: string }).code).toBe(
-                '2002-2629',
-            );
+            expect((JSON.parse(known.content[0]?.text ?? '{}') as { code?: string }).code).toBe('2002-2629');
             const unknown = content(
                 await ask(server, { name: 'diagnose', arguments: { code: '9999-0000' } }),
             );
