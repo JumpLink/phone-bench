@@ -28,13 +28,15 @@ export interface RecoveryRecipe {
     readonly enter: RecoveryEntry;
     /** The Android version of the maker's firmware the system needs, e.g. `11` or `7.0`. */
     readonly android?: string;
+    /** The LineageOS package brings modem and bootloader firmware and writes it itself. */
+    readonly shipsFirmware?: true;
 }
 
 /**
- * Why a phone is only guided. `tool`: not installed with fastboot. `firmware`: the install also writes
- * modem or bootloader partitions. `special`: its guide has steps the bench does not know.
+ * Why a phone is only guided. `tool`: not installed with fastboot. `slots`: its guide copies the
+ * bootloader and modem from one slot to the other first. `special`: its guide has steps the bench does not know.
  */
-export type ManualReason = 'tool' | 'firmware' | 'special';
+export type ManualReason = 'tool' | 'slots' | 'special';
 
 export interface RecoveryPhone extends PhoneModel {
     readonly recipe?: RecoveryRecipe;
@@ -45,9 +47,9 @@ export function manualNote(reason: ManualReason): string {
     switch (reason) {
         case 'tool':
             return _('This phone is not installed with fastboot. The guide of the project shows the way.');
-        case 'firmware':
+        case 'slots':
             return _(
-                'This install also writes the modem or bootloader partitions. The bench leaves that to the guide of the project.',
+                'The guide of this phone first copies its bootloader and modem firmware to the other half of the storage. The bench leaves that to the guide.',
             );
         case 'special':
             return _('This phone needs steps of its own. Follow the guide of the project.');
@@ -128,6 +130,23 @@ export function recoverySteps(recipe: RecoveryRecipe, system: string): readonly 
                     'When the recovery reports success, go back to its main menu and select "Reboot system now". If it asks to restart into the recovery first, select No. The first start can take 15 minutes.',
                 ),
         },
+    ];
+}
+
+/** `sure`: the project says so of its own package, not only of the one it is built from. */
+export function packageWarnings(recipe: RecoveryRecipe | undefined, sure: boolean): readonly string[] {
+    if (recipe?.shipsFirmware !== true) return [];
+    return [
+        sure
+            ? _(
+                  'The package also writes modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
+              )
+            : _(
+                  'The package can also write modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
+              ),
+        _(
+            'The phone must not lose power or the cable while the package is installed: it might never start again.',
+        ),
     ];
 }
 

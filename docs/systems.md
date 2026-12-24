@@ -22,8 +22,9 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
    next write. Chip names (`sdm845`) name no model.
 2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
    manufacturer's way, never a command.
-3. **Only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist or partition
-   table. A project whose install needs those stays `guided`.
+3. **The bench writes only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist
+   or partition table. An official package may write the firmware it ships; a project whose install needs
+   more than that stays `guided`.
 4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
    files are downloaded and checked before the first write.
 5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> <plan id>`, which only
@@ -50,8 +51,16 @@ says what it reads. It gives a phone a recipe only when it knows every field of 
 
 ## What rule 3 means for sideloading
 
-A package installed from the recovery writes by itself. If the project says it also writes the modem, the
-bootloader or the partition table, the phone is guided: LineageOS phones with `ships_fw` or the
-`copy-partitions` step, and most VibeOS images.
+A package installed from the recovery writes by itself. It may write the modem and bootloader firmware it
+ships when all of this is true:
+
+- the project gives this package to every user of the phone, to be sideloaded;
+- the bench checks its SHA-256, and the recovery its signature;
+- the plan asks for the Android version the project requires, when it names one, and warns that the package
+  writes firmware for exactly this model and must not be interrupted.
+
+LineageOS marks these phones with `ships_fw`. Guided stay the phones whose guide copies firmware between
+the slots (`ab_copy_partitions`), and everything that changes the partition table, such as most VibeOS
+images.
 
 [Installers of other projects](reference-projects.md) lists what we compared this with.

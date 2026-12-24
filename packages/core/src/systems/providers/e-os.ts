@@ -8,7 +8,14 @@ import type { IndexBodies } from '../provider.js';
 import type { ImageFile, PhoneModel, Release } from '../types.js';
 import { E_OS_PHONES } from './data/e-os.js';
 import { fields, isSha256, isoDate, list, parseJson, size, str } from './json.js';
-import { firmwareWarnings, imageRoles, manualNote, newestFirst, recoverySteps } from './recovery.js';
+import {
+    firmwareWarnings,
+    imageRoles,
+    manualNote,
+    newestFirst,
+    packageWarnings,
+    recoverySteps,
+} from './recovery.js';
 import type { RecoveryRecipe } from './recovery.js';
 import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
@@ -97,6 +104,7 @@ export const eOs: PhoneProvider = {
     warnings: (model, _release, facts) => [
         // Every install page of doc.e.foundation starts with this.
         _('Going back to an older Android than the one on the phone can damage some phones for good.'),
+        ...packageWarnings(find(model)?.recipe, false),
         ...firmwareWarnings(find(model)?.recipe, facts),
     ],
 };

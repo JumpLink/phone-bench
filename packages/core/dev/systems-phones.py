@@ -65,6 +65,9 @@ E_NAMES = {
     "two": ("Murena", "Two"),
     "zirconia": ("Teracube", "2e (2020)"),
 }
+# What a bootloader answers besides the codename. `apollo` is a Sony codename too: the maker decides then.
+# Sources: openandroidinstaller, assets/configs/apollo.yaml; packages/host/src/xiaomi/fastboot.ts.
+ALIASES = {"apollon": ["apollo"]}
 # Vendors as the UBports names spell them.
 VENDORS = {"Oneplus": "OnePlus", "Asus": "ASUS", "Nexus": "Google"}
 # Chips, true for many phones.
@@ -107,11 +110,10 @@ def firmware(device):
         return None, None
     if before["instructions"] != "needs_specific_android_fw":
         return "special", None
-    # The package itself writes modem and bootloader partitions: rule 3 of docs/systems.md.
-    if before.get("ships_fw"):
-        return "firmware", None
     version = str(before.get("version", ""))
-    # Without one plain version the requirement differs by model number.
+    # Without one plain version there is a choice, or the requirement differs by model number.
+    if device.get("before_install_device_variants"):
+        return "special", None
     return (None, version) if re.fullmatch(r"\d+(\.\d+)*", version) else ("special", None)
 
 
@@ -123,7 +125,7 @@ def recipe(device):
         return "special", None
     if device.get("before_lineage_install"):
         slots = device["before_lineage_install"] == "ab_copy_partitions"
-        return ("firmware" if slots else "special"), None
+        return ("slots" if slots else "special"), None
     reason, android = firmware(device)
     if reason:
         return reason, None
@@ -146,6 +148,9 @@ def recipe(device):
         result["before"] = before
     if android:
         result["android"] = android
+    # The package writes firmware by itself: a warning, see rule 3 of docs/systems.md.
+    if (device.get("before_install") or {}).get("ships_fw"):
+        result["shipsFirmware"] = True
     return None, result
 
 
@@ -175,6 +180,7 @@ def lineage(sources):
 
 
 def row_of(codename, name, aliases=()):
+    aliases = [*ALIASES.get(codename, []), *aliases]
     return {"codename": codename, "vendor": name[0], "name": name[1], "aliases": list(aliases)}
 
 

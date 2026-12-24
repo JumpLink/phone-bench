@@ -7,7 +7,14 @@ import type { IndexBodies } from '../provider.js';
 import type { ImageFile, PhoneModel, Release } from '../types.js';
 import { LINEAGEOS_PHONES } from './data/lineageos.js';
 import { isSha256, isoDate, list, parseJson, size, str } from './json.js';
-import { firmwareWarnings, imageRoles, manualNote, newestFirst, recoverySteps } from './recovery.js';
+import {
+    firmwareWarnings,
+    imageRoles,
+    manualNote,
+    newestFirst,
+    packageWarnings,
+    recoverySteps,
+} from './recovery.js';
 import type { RecoveryRecipe } from './recovery.js';
 import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
@@ -76,5 +83,8 @@ export const lineageos: PhoneProvider = {
         const recipe = find(model)?.recipe;
         return recipe === undefined ? [] : recoverySteps(recipe, 'LineageOS');
     },
-    warnings: (model, _release, facts) => firmwareWarnings(find(model)?.recipe, facts),
+    warnings: (model, _release, facts) => [
+        ...packageWarnings(find(model)?.recipe, true),
+        ...firmwareWarnings(find(model)?.recipe, facts),
+    ],
 };

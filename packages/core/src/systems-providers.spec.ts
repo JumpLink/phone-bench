@@ -8,6 +8,7 @@ import {
     LINEAGEOS_SHARK,
     NURA,
 } from './systems-providers.samples.js';
+import { PHONE_MODELS as EXPORTED_MODELS } from './index.js';
 import {
     PHONE_MODELS,
     PINNED_KEYS,
@@ -19,6 +20,7 @@ import {
     planInstall,
     requireReady,
 } from './systems/index.js';
+import { LINEAGEOS_PHONES } from './systems/providers/data/lineageos.js';
 import type { InstallStep, PhoneFacts, PhoneModel, Release, SystemProvider } from './systems/index.js';
 
 const facts: PhoneFacts = { link: 'fastboot', names: [], unlocked: true, currentSlot: 'a' };
@@ -78,6 +80,26 @@ function madeUp(system: SystemProvider, phone: PhoneModel): Release {
 
 export default async () => {
     await describe('the phones of all systems', async () => {
+        await it('are what the package exports, beside the Apple ones', async () => {
+            expect(EXPORTED_MODELS).toBe(PHONE_MODELS);
+            expect(EXPORTED_MODELS.some(({ codename }) => codename === 'fajita')).toBe(true);
+        });
+        await it('are told apart by the maker where two makers use one name', async () => {
+            const byName = matchPhone({ names: ['apollo'] }, PHONE_MODELS);
+            expect(
+                byName.kind === 'ambiguous' && byName.models.map(({ vendor }) => vendor).sort(),
+            ).toStrictEqual(['Sony', 'Xiaomi']);
+            const by = (names: string[], manufacturer: string) => {
+                const match = matchPhone({ names, manufacturer }, PHONE_MODELS);
+                return match.kind === 'exact' ? match.model.codename : match.kind;
+            };
+            expect(by(['apollo'], 'Xiaomi')).toBe('apollon');
+            expect(by(['apollo', 'apollon'], 'xiaomi')).toBe('apollon');
+            expect(by(['apollo'], 'Sony')).toBe('apollo');
+            expect(by(['apollo'], 'OnePlus')).toBe('ambiguous');
+            // Names that contradict each other stay ambiguous, whoever made the phone.
+            expect(by(['apollon', 'fajita'], 'Xiaomi')).toBe('ambiguous');
+        });
         await it('are each found by all of their names, and by no other phone', async () => {
             const wrong = PHONE_MODELS.flatMap((phone) =>
                 [phone.codename, ...phone.aliases].filter((name) => {
@@ -85,7 +107,8 @@ export default async () => {
                     return match.kind !== 'exact' || match.model.codename !== phone.codename;
                 }),
             );
-            expect(wrong).toStrictEqual([]);
+            // Once as the Sony's codename, once as the Xiaomi's alias.
+            expect(wrong).toStrictEqual(['apollo', 'apollo']);
         });
         await it('merge what the projects call one phone', async () => {
             expect(matchPhone({ names: ['oneplus-fajita', 'OnePlus6T'] }, PHONE_MODELS).kind).toBe('exact');
@@ -103,9 +126,9 @@ export default async () => {
 
     await describe('every automatic recipe', async () => {
         const recipes = PROVIDERS.flatMap((system) =>
-            PHONE_MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'automatic').map(
-                (phone) => ({ system, phone }),
-            ),
+            PHONE_MODELS.filter(
+                (phone) => system.supports(phone) && system.support(phone) === 'automatic',
+            ).map((phone) => ({ system, phone })),
         );
         await it('is safe to run', async () => {
             for (const { system, phone } of recipes) {
@@ -144,9 +167,9 @@ export default async () => {
         });
         await it('never stands beside a reason to be guided', async () => {
             const guided = PROVIDERS.flatMap((system) =>
-                PHONE_MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'guided').map(
-                    (phone) => ({ system, phone }),
-                ),
+                PHONE_MODELS.filter(
+                    (phone) => system.supports(phone) && system.support(phone) === 'guided',
+                ).map((phone) => ({ system, phone })),
             );
             for (const { system, phone } of guided) {
                 expect(system.sources(phone).length + system.steps(phone, NO_FILES, facts).length).toBe(0);
@@ -198,8 +221,27 @@ export default async () => {
             expect(warn(13).length).toBe(0);
             expect(warn(12).length).toBe(1);
         });
-        await it('leaves phones to the wiki when the install writes firmware', async () => {
-            for (const codename of ['fajita', 'oriole', 'alioth']) {
+        await it('warns when the package brings firmware', async () => {
+            const warnings = (codename: string) =>
+                lineageos.warnings!(model(codename), madeUp(lineageos, model(codename)), facts).length;
+            expect(warnings('fajita')).toBe(2);
+            expect(warnings('shark')).toBe(0);
+            const steps = lineageos.steps(model('fajita'), madeUp(lineageos, model('fajita')), facts);
+            expect(outline(steps).slice(0, 4)).toStrictEqual([
+                'person',
+                'flash dtbo dtbo',
+                'reboot bootloader',
+                'flash boot recovery-image',
+            ]);
+        });
+        await it('asks for the Android version wherever the package brings firmware', async () => {
+            const silent = LINEAGEOS_PHONES.filter(
+                ({ recipe }) => recipe?.shipsFirmware === true && recipe.android === undefined,
+            );
+            expect(silent).toStrictEqual([]);
+        });
+        await it('leaves phones to the wiki that copy slots or need firmware by model number', async () => {
+            for (const codename of ['alioth', 'miatoll', 'vayu']) {
                 expect(lineageos.support(model(codename))).toBe('guided');
             }
         });
