@@ -16,7 +16,10 @@ export type SystemId =
     | 'e-os'
     | 'grapheneos'
     | 'calyxos'
-    | 'ubuntu-touch';
+    | 'ubuntu-touch'
+    | 'iode-os'
+    | 'sailfish-os'
+    | 'droidian';
 
 export interface SystemInfo {
     readonly id: SystemId;
@@ -42,6 +45,11 @@ export interface PhoneFacts {
     readonly model?: string;
     /** undefined: the phone did not say. */
     readonly unlocked?: boolean;
+    /**
+     * The phone runs the install screen of this system, a fastboot of its own.
+     * Only an unlocked bootloader starts one, and it answers no lock state.
+     */
+    readonly installScreen?: SystemId;
     readonly currentSlot?: 'a' | 'b';
     readonly slotCount?: number;
     readonly batteryOk?: boolean;
