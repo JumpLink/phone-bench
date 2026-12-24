@@ -9,7 +9,7 @@ import {
     NURA,
 } from './systems-providers.samples.js';
 import {
-    MODELS,
+    PHONE_MODELS,
     PINNED_KEYS,
     PROVIDERS,
     checkSteps,
@@ -23,7 +23,7 @@ import type { InstallStep, PhoneFacts, PhoneModel, Release, SystemProvider } fro
 
 const facts: PhoneFacts = { link: 'fastboot', names: [], unlocked: true, currentSlot: 'a' };
 
-const model = (codename: string): PhoneModel => MODELS.find((one) => one.codename === codename)!;
+const model = (codename: string): PhoneModel => PHONE_MODELS.find((one) => one.codename === codename)!;
 const provider = (id: string): SystemProvider => findProvider(PROVIDERS, id)!;
 
 const NO_FILES: Release = {
@@ -79,21 +79,21 @@ function madeUp(system: SystemProvider, phone: PhoneModel): Release {
 export default async () => {
     await describe('the phones of all systems', async () => {
         await it('are each found by all of their names, and by no other phone', async () => {
-            const wrong = MODELS.flatMap((phone) =>
+            const wrong = PHONE_MODELS.flatMap((phone) =>
                 [phone.codename, ...phone.aliases].filter((name) => {
-                    const match = matchPhone({ names: [name] }, MODELS);
+                    const match = matchPhone({ names: [name] }, PHONE_MODELS);
                     return match.kind !== 'exact' || match.model.codename !== phone.codename;
                 }),
             );
             expect(wrong).toStrictEqual([]);
         });
         await it('merge what the projects call one phone', async () => {
-            expect(matchPhone({ names: ['oneplus-fajita', 'OnePlus6T'] }, MODELS).kind).toBe('exact');
-            expect(MODELS.filter(({ codename }) => codename.toLowerCase() === 'fp4').length).toBe(1);
+            expect(matchPhone({ names: ['oneplus-fajita', 'OnePlus6T'] }, PHONE_MODELS).kind).toBe('exact');
+            expect(PHONE_MODELS.filter(({ codename }) => codename.toLowerCase() === 'fp4').length).toBe(1);
         });
         await it('have a system each, and a page for it over https', async () => {
             expect(new Set(PROVIDERS.map(({ info }) => info.id)).size).toBe(PROVIDERS.length);
-            for (const phone of MODELS) {
+            for (const phone of PHONE_MODELS) {
                 const systems = PROVIDERS.filter((one) => one.supports(phone));
                 expect(systems.length > 0).toBe(true);
                 expect(systems.every((one) => one.url(phone).startsWith('https://'))).toBe(true);
@@ -103,7 +103,7 @@ export default async () => {
 
     await describe('every automatic recipe', async () => {
         const recipes = PROVIDERS.flatMap((system) =>
-            MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'automatic').map(
+            PHONE_MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'automatic').map(
                 (phone) => ({ system, phone }),
             ),
         );
@@ -144,7 +144,7 @@ export default async () => {
         });
         await it('never stands beside a reason to be guided', async () => {
             const guided = PROVIDERS.flatMap((system) =>
-                MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'guided').map(
+                PHONE_MODELS.filter((phone) => system.supports(phone) && system.support(phone) === 'guided').map(
                     (phone) => ({ system, phone }),
                 ),
             );
@@ -302,7 +302,7 @@ export default async () => {
         await it('goes on in its install screen, which answers no lock state', async () => {
             const [release] = denial.releases(model('aston'), bodies);
             const plan = planInstall(denial, model('aston'), release!, facts);
-            const match = matchPhone({ names: ['aston'] }, MODELS);
+            const match = matchPhone({ names: ['aston'] }, PHONE_MODELS);
             const silent: PhoneFacts = { link: 'fastboot', names: ['aston'] };
             expect(() => requireReady(plan, match, silent)).toThrow();
             expect(() => requireReady(plan, match, { ...silent, installScreen: 'nura' })).toThrow();

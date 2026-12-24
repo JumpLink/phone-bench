@@ -56,4 +56,4 @@ function mergeModels(providers: readonly PhoneProvider[]): readonly PhoneModel[]
 export const PROVIDERS: readonly SystemProvider[] = ALL;
 
 /** Every phone a provider names, merged by codename. */
-export const MODELS: readonly PhoneModel[] = mergeModels(ALL);
+export const PHONE_MODELS: readonly PhoneModel[] = mergeModels(ALL);
