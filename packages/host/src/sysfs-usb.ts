@@ -4,8 +4,8 @@
 // needs it: two consoles in RCM have the same ids and no serial, so only the
 // port tells them apart, and the lease is named after it.
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 import { _, BenchError, fmt } from '@phone-bench/core';
 import { createUsb } from '@gjsify/webusb';
@@ -69,6 +69,52 @@ export function listUsb(root: string = SYSFS_USB): BusDevice[] {
         }
     }
     return devices;
+}
+
+/** One interface of a device: `ff/42/01` is adb. */
+export interface UsbInterface {
+    /** Class, subclass and protocol in hex, e.g. `ff/42/03`. */
+    readonly type: string;
+    /** The label, e.g. `MTP`; empty when it has none. */
+    readonly label: string;
+}
+
+/** The interfaces of a device in its active configuration. */
+export function listInterfaces(device: BusDevice, root: string = SYSFS_USB): UsbInterface[] {
+    const read = (path: string): string => {
+        try {
+            return readFileSync(path, 'utf8').trim();
+        } catch {
+            return '';
+        }
+    };
+    return readdirSync(root)
+        .filter((name) => name.startsWith(`${device.name}:`))
+        .sort()
+        .map((name) => ({
+            type: ['bInterfaceClass', 'bInterfaceSubClass', 'bInterfaceProtocol']
+                .map((attribute) => read(join(root, name, attribute)).toLowerCase())
+                .join('/'),
+            label: read(join(root, name, 'interface')),
+        }));
+}
+
+/**
+ * The other name of the same socket. A USB 3 port is on two buses: a phone that
+ * runs Android on the fast one shows its bootloader on the slow one. Ask while
+ * the device is attached.
+ */
+export function peerPort(port: string, root: string = SYSFS_USB): string | undefined {
+    let target: string;
+    try {
+        target = basename(readlinkSync(join(root, port, 'port', 'peer')));
+    } catch {
+        return undefined;
+    }
+    // `usb1-port3` is a port of a root hub, `1-2-port3` one of the hub at 1-2.
+    const parts = /^(?:usb(\d+)|(\d+-[\d.]+))-port(\d+)$/.exec(target);
+    if (parts === null) return undefined;
+    return parts[1] === undefined ? `${parts[2]}.${parts[3]}` : `${parts[1]}-${parts[3]}`;
 }
 
 /**

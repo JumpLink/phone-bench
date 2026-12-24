@@ -15,7 +15,7 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import { chmodSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
@@ -137,4 +137,13 @@ export function leaseHolder(deviceId: string): string | null {
     if (!requireOwn(leaseDirectory(), 'directory') || !requireOwn(path, 'file')) return null;
     const probe = runProgram(['flock', '--nonblock', '--conflict-exit-code', String(BUSY), path, 'true']);
     return probe.status === BUSY ? holderOf(path) : null;
+}
+
+/** Whether any device of this computer is leased, by the bench or by scripts/phone-lease. */
+export function anyLeaseHeld(): boolean {
+    if (!requireOwn(leaseDirectory(), 'directory')) return false;
+    return readdirSync(leaseDirectory())
+        .filter((name) => name.endsWith('.lock'))
+        .map((name) => name.slice(0, -'.lock'.length))
+        .some((id) => LEASE_ID.test(id) && leaseHolder(id) !== null);
 }

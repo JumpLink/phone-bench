@@ -217,3 +217,77 @@ export async function httpRequest(request: HttpRequest): Promise<HttpResponse> {
     }
     return { status, headers, rawHeaders, body: bytes };
 }
+
+/** A body that is read piece by piece, for a file too large for memory. */
+export interface HttpStream {
+    readonly status: number;
+    /** The headers the server answered with, in lower case. */
+    readonly headers: Readonly<Record<string, string>>;
+    /** The next bytes, or `undefined` at the end. */
+    read(): Promise<Uint8Array | undefined>;
+    /** Ends the transfer; safe to call twice. */
+    close(): void;
+}
+
+const STREAM_CHUNK = 256 * 1024;
+
+const networkError = (url: string, error: unknown): HttpError =>
+    new HttpError(url, 0, (error as { message?: string } | null)?.message ?? String(error));
+
+/**
+ * Opens a GET whose body is streamed. A redirect is an answer here, never
+ * followed: the caller has to look at its target. The bytes are the ones on
+ * the server; a content encoding is not undone, or a resumed file would not fit.
+ */
+export async function httpStream(
+    url: string,
+    headers: Readonly<Record<string, string>> = {},
+): Promise<HttpStream> {
+    const message = Soup.Message.new('GET', url);
+    if (message === null) throw new HttpError(url, 0, `the URL ${url} has no host`);
+    message.add_flags(Soup.MessageFlags.NO_REDIRECT);
+    message.disable_feature(Soup.ContentDecoder.$gtype);
+    for (const [name, value] of Object.entries(headers)) message.request_headers.replace(name, value);
+    const cancellable = new Gio.Cancellable();
+    const input = await new Promise<Gio.InputStream>((resolve, reject) => {
+        httpSession().send_async(message, GLib.PRIORITY_DEFAULT, cancellable, (_source, result) => {
+            try {
+                resolve(httpSession().send_finish(result));
+            } catch (error) {
+                reject(networkError(url, error));
+            }
+        });
+    });
+    const answered: Record<string, string> = {};
+    message.get_response_headers()?.foreach((name: string, value: string) => {
+        answered[name.toLowerCase()] = value;
+    });
+    return {
+        status: message.get_status(),
+        headers: answered,
+        read: () =>
+            new Promise((resolve, reject) => {
+                input.read_bytes_async(
+                    STREAM_CHUNK,
+                    GLib.PRIORITY_DEFAULT,
+                    cancellable,
+                    (_source, result) => {
+                        try {
+                            const bytes = input.read_bytes_finish(result).toArray();
+                            resolve(bytes.length === 0 ? undefined : bytes);
+                        } catch (error) {
+                            reject(networkError(url, error));
+                        }
+                    },
+                );
+            }),
+        close: () => {
+            cancellable.cancel();
+            try {
+                input.close(null);
+            } catch {
+                // The transfer is over either way.
+            }
+        },
+    };
+}
