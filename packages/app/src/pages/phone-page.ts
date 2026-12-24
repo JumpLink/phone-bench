@@ -1,0 +1,203 @@
+// One phone on the cable: what it is, and what the person can do with it.
+
+import GObject from 'gi://GObject?version=2.0';
+import type Gtk from 'gi://Gtk?version=4.0';
+
+import { _, fmt } from '@phone-bench/core';
+import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
+
+import { guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
+import type { Shell } from '../shell.js';
+import type { DetectedPhone } from '../systems-api.js';
+import { modelName, sentence } from '../text.js';
+import { emptyState, group, infoRow, linkRow } from '../widgets/parts.js';
+import { BenchPage } from './bench-page.js';
+import { SearchPage } from './search-page.js';
+import { SystemsPage } from './systems-page.js';
+
+export class PhonePage extends BenchPage {
+    static {
+        GObject.registerClass({ GTypeName: 'PhoneBenchPhonePage' }, this);
+    }
+
+    private readonly port: string;
+    private shown = '';
+
+    constructor(shell: Shell, port: string) {
+        super(shell, _('Phone'));
+        this.port = port;
+        this.keep(shell.phones.subscribe(() => this.update()));
+        this.update();
+    }
+
+    private update(): void {
+        const phone = this.shell.phones.at(this.port);
+        const state = JSON.stringify(phone ?? null);
+        // Another phone changed: a rebuild would take the focus away.
+        if (state === this.shown) return;
+        this.shown = state;
+        if (phone === undefined) {
+            this.view.set_content(
+                emptyState(
+                    'phone-symbolic',
+                    _('The phone is not connected'),
+                    _('Connect it again. If it restarts, wait until it shows up.'),
+                ),
+            );
+            return;
+        }
+        this.set_title(phoneLine(phone).title);
+        this.showColumn(...this.content(phone));
+    }
+
+    private content(phone: DetectedPhone): Gtk.Widget[] {
+        const view = phoneView(phone);
+        switch (view.kind) {
+            case 'known':
+                return [
+                    emptyState(
+                        'phone-symbolic',
+                        modelName(view.model),
+                        fmt(_('Codename {codename}'), { codename: view.model.codename }),
+                    ),
+                    this.actions(view.model),
+                    this.facts(phone.facts),
+                ];
+            case 'blocked':
+                return [
+                    emptyState(
+                        'dialog-warning-symbolic',
+                        view.model === undefined
+                            ? _('The phone needs your help')
+                            : fmt(_('{phone} needs your help'), { phone: modelName(view.model) }),
+                        sentence(view.problem),
+                    ),
+                    group(_('What to try'), [
+                        infoRow(
+                            _('Look at the screen of the phone'),
+                            _('Unlock it. When it asks about USB debugging, allow it for this computer.'),
+                        ),
+                        infoRow(
+                            _('No question on the screen?'),
+                            _(
+                                'Switch on USB debugging in the developer options of the phone, then unplug the cable and connect it again.',
+                            ),
+                        ),
+                        infoRow(
+                            _('No permission for the USB device?'),
+                            _(
+                                'Install the Android udev rules of your Linux distribution, then connect the phone again.',
+                            ),
+                        ),
+                    ]),
+                    group(_('Meanwhile'), [
+                        view.model === undefined ? this.searchRow() : this.systemsRow(view.model),
+                    ]),
+                ];
+            case 'choose':
+                return [
+                    emptyState(
+                        'dialog-question-symbolic',
+                        _('Which phone is it?'),
+                        _(
+                            'The names this phone gives fit several models. You can look at the systems of each one, but the bench does not install: an image for the wrong model can break the phone.',
+                        ),
+                    ),
+                    group(
+                        _('It could be'),
+                        view.models.map((model) =>
+                            linkRow(modelName(model), model.codename, () => this.openSystems(model)),
+                        ),
+                    ),
+                    group(_('What to try'), [
+                        infoRow(
+                            _('Restart it into the bootloader'),
+                            _('There the phone gives its real name, and the bench reads it again.'),
+                        ),
+                    ]),
+                ];
+            case 'unknown':
+                return [
+                    emptyState(
+                        'dialog-question-symbolic',
+                        _('This phone is not in the list'),
+                        _('No system the bench knows names this phone, so the bench does not write to it.'),
+                    ),
+                    group(_('What the phone says'), [
+                        infoRow(
+                            _('Its names'),
+                            view.names.length === 0 ? _('It gives none.') : view.names.join(', '),
+                        ),
+                    ]),
+                    group(_('What to try'), [
+                        infoRow(
+                            _('Restart it into the bootloader'),
+                            _('Some phones give their real name only there.'),
+                        ),
+                        this.searchRow(),
+                    ]),
+                ];
+        }
+    }
+
+    private actions(model: PhoneModel): Gtk.Widget {
+        const rows = [this.systemsRow(model)];
+        const profile = guideFor(model);
+        if (profile !== undefined) {
+            rows.push(
+                linkRow(
+                    _('Key guide'),
+                    _('Which keys to hold for the bootloader and the recovery'),
+                    () => this.shell.pushGuide(profile),
+                    'input-keyboard-symbolic',
+                ),
+            );
+        }
+        return group('', rows);
+    }
+
+    private systemsRow(model: PhoneModel): Gtk.Widget {
+        return linkRow(
+            _('Systems for this phone'),
+            _('What it can run, and who has tested it'),
+            () => this.openSystems(model),
+            'folder-download-symbolic',
+        );
+    }
+
+    private searchRow(): Gtk.Widget {
+        return linkRow(
+            _('Find your phone in the list'),
+            _('See what a known phone could get'),
+            () => this.shell.push(new SearchPage(this.shell)),
+            'system-search-symbolic',
+        );
+    }
+
+    private openSystems(model: PhoneModel): void {
+        this.shell.push(new SystemsPage(this.shell, model, this.port));
+    }
+
+    private facts({ link, unlocked, androidVersion, batteryOk }: PhoneFacts): Gtk.Widget {
+        const rows = [
+            infoRow(_('State'), linkName(link)),
+            infoRow(
+                _('Bootloader'),
+                unlocked === undefined
+                    ? _(
+                          'The phone does not say here whether it is unlocked. The bench asks before it writes.',
+                      )
+                    : unlocked
+                      ? _('Unlocked: another system can be installed.')
+                      : _(
+                            'Locked: unlock it with the way the manufacturer offers before you install a system. That erases the phone.',
+                        ),
+            ),
+        ];
+        if (androidVersion !== undefined) rows.push(infoRow(_('Android version'), String(androidVersion)));
+        if (batteryOk === false) {
+            rows.push(infoRow(_('Battery'), _('Too low for an install. Charge the phone first.')));
+        }
+        return group(_('This phone'), rows);
+    }
+}

@@ -12,9 +12,18 @@ import { SYSFS_USB, listUsb } from '@phone-bench/host';
 
 import { BusWatcher } from './bus-watcher.js';
 import { APP_ID, APP_NAME, APP_VERSION } from './constants.js';
+import { demoBench } from './demo-systems.js';
+import { PhoneWatcher } from './phone-watcher.js';
 import { guideRequest, requestFromArgs } from './request.js';
 import type { GuideRequest } from './request.js';
+import { NO_SYSTEMS } from './systems-api.js';
+import type { Bench } from './systems-api.js';
+import { CSS } from './widgets/parts.js';
 import { MainWindow } from './window.js';
+
+// MERGE: the real bench goes here:
+// { backend: realSystems(), models: MODELS, systems: PROVIDERS.map(({ info }) => info), demo: false }
+const REAL_BENCH: Bench = NO_SYSTEMS;
 
 async function main(args: readonly string[]): Promise<number> {
     let request: GuideRequest | undefined;
@@ -26,8 +35,12 @@ async function main(args: readonly string[]): Promise<number> {
     }
 
     // Another directory plays a USB bus without a device, for a demo or a screenshot.
-    const root = GLib.getenv('PHONE_BENCH_SYSFS_USB') ?? SYSFS_USB;
-    const bus = new BusWatcher(() => listUsb(root));
+    const played = GLib.getenv('PHONE_BENCH_SYSFS_USB');
+    // PHONE_BENCH_DEMO=1 plays the phones and their installs; the devices of the person stay out of it.
+    const demo = GLib.getenv('PHONE_BENCH_DEMO') === '1';
+    const bench = demo ? demoBench() : REAL_BENCH;
+    const bus = new BusWatcher(() => (demo && played === null ? [] : listUsb(played ?? SYSFS_USB)));
+    const phones = new PhoneWatcher(bench.backend, bus);
     let window: MainWindow | undefined;
     const app = new AdwaitaApp({
         applicationId: APP_ID,
@@ -38,15 +51,25 @@ async function main(args: readonly string[]): Promise<number> {
             version: APP_VERSION,
             website: 'https://github.com/JumpLink/phone-bench',
             license: 'AGPL-3.0-or-later',
-            comments: _('Shows which mode a phone or console is in, and which keys lead to another one.'),
+            comments: _(
+                'Shows which mode a phone or console is in, which keys lead to another one, and which systems a phone can get.',
+            ),
         },
+        css: CSS,
+        // The own action below: this one would end the app in the middle of an install.
+        quitAction: false,
         argv: [APP_ID],
         createWindow: (application) => {
             bus.start();
-            window = new MainWindow(application, bus);
+            window = new MainWindow(application, bus, bench, phones);
             return window;
         },
     });
+
+    const quit = new Gio.SimpleAction({ name: 'quit' });
+    quit.connect('activate', () => (window === undefined ? app.quit() : window.close()));
+    app.add_action(quit);
+    app.set_accels_for_action('app.quit', ['<primary>q']);
 
     // `guide(device, combo, reason)`: the same request from a second start or over D-Bus.
     const guide = new Gio.SimpleAction({ name: 'guide', parameterType: new GLib.VariantType('(sss)') });
