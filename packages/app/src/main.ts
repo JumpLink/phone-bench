@@ -22,7 +22,7 @@ import { CSS } from './widgets/parts.js';
 import { MainWindow } from './window.js';
 
 // MERGE: the real bench goes here:
-// { backend: realSystems(), models: MODELS, systems: PROVIDERS.map(({ info }) => info), demo: false }
+// { backend: realSystems(), models: PHONE_MODELS, systems: PROVIDERS.map(({ info }) => info), demo: false }
 const REAL_BENCH: Bench = NO_SYSTEMS;
 
 async function main(args: readonly string[]): Promise<number> {
