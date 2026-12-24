@@ -152,14 +152,17 @@ export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts)
     if (facts.batteryOk === false) {
         throw new InstallError(_('the battery is too low; charge the phone first'));
     }
-    // Only the bootloader answers this for sure, and it is the one that writes.
+    // Android's word is enough for a no: it saves the download and the restart.
+    if (facts.unlocked === false) {
+        throw new InstallError(
+            _('the bootloader is locked. Unlock it with the way the manufacturer offers, then try again.'),
+        );
+    }
+    // Only the bootloader says yes for sure, and it is the one that writes.
     if (facts.link !== 'fastboot' && facts.link !== 'fastbootd') return;
-    if (facts.unlocked === true) return;
-    if (facts.unlocked === undefined && facts.installScreen === plan.release.system) return;
+    if (facts.unlocked === true || facts.installScreen === plan.release.system) return;
     throw new InstallError(
-        facts.unlocked === false
-            ? _('the bootloader is locked. Unlock it with the way the manufacturer offers, then try again.')
-            : _('the phone does not say whether its bootloader is unlocked; the bench does not write to it'),
+        _('the phone does not say whether its bootloader is unlocked; the bench does not write to it'),
     );
 }
 

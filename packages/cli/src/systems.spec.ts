@@ -77,6 +77,10 @@ export default async () => {
             ]) {
                 expect(text).toContain(part);
             }
+            expect(text.includes('cannot start')).toBe(false);
+            expect(planText({ ...plan, blocked: 'it is locked' })).toContain(
+                'This cannot start now: it is locked',
+            );
         });
 
         await it('print phones, offers, runs and reports for a person', async () => {

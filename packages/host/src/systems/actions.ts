@@ -15,6 +15,7 @@ import {
     reportText,
     reportTitle,
     reportUrl,
+    requireReady,
     stepText,
 } from '@phone-bench/core';
 import type {
@@ -29,6 +30,7 @@ import type {
 } from '@phone-bench/core';
 
 import type { DetectedPhone, InstallEvent, InstallOptions, SystemsBackend } from './api.js';
+import { messageOf } from './seams.js';
 
 const phoneName = ({ vendor, name }: PhoneModel): string => `${vendor} ${name}`;
 
@@ -207,6 +209,17 @@ const releaseName = ({ version, channel, variant }: Release): string =>
 export interface ChosenPlan {
     readonly plan: InstallPlan;
     readonly port: string;
+    /** Why the phone cannot take it as it is now. */
+    readonly blocked?: string;
+}
+
+function blockedBy(plan: InstallPlan, { match, facts }: DetectedPhone): string | undefined {
+    try {
+        requireReady(plan, match, facts);
+        return undefined;
+    } catch (error) {
+        return messageOf(error);
+    }
 }
 
 export async function choosePlan(backend: SystemsBackend, request: PlanRequest): Promise<ChosenPlan> {
@@ -245,11 +258,15 @@ export async function choosePlan(backend: SystemsBackend, request: PlanRequest):
             }),
         );
     }
-    return { plan: backend.plan(model, release, phone.facts), port: phone.port };
+    const plan = backend.plan(model, release, phone.facts);
+    const blocked = blockedBy(plan, phone);
+    return { plan, port: phone.port, ...(blocked !== undefined && { blocked }) };
 }
 
 export interface PlanRecord {
     readonly dry_run: true;
+    /** Why the real run would refuse the phone as it is now. */
+    readonly blocked?: string;
     readonly plan_id: string;
     readonly port: string;
     readonly phone: string;
@@ -268,10 +285,11 @@ export interface PlanRecord {
     readonly confirm: string;
 }
 
-export function planRecord({ plan, port }: ChosenPlan): PlanRecord {
+export function planRecord({ plan, port, blocked }: ChosenPlan): PlanRecord {
     const { release, model } = plan;
     return {
         dry_run: true,
+        ...(blocked !== undefined && { blocked }),
         plan_id: plan.id,
         port,
         phone: phoneName(model),

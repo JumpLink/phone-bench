@@ -299,6 +299,10 @@ export default async () => {
             const plan = planInstall(provider(), model, release, facts);
             expect(() => requireReady(plan, match, facts)).not.toThrow();
             expect(() => requireReady(plan, match, { ...facts, unlocked: false })).toThrow();
+            expect(() => requireReady(plan, match, { ...facts, link: 'adb', unlocked: false })).toThrow();
+            expect(() =>
+                requireReady(plan, match, { ...facts, link: 'adb', unlocked: undefined }),
+            ).not.toThrow();
             expect(() => requireReady(plan, match, { ...facts, unlocked: undefined })).toThrow();
             expect(() => requireReady(plan, match, { ...facts, batteryOk: false })).toThrow();
             expect(() => requireReady(plan, { kind: 'exact', model: other }, facts)).toThrow();

@@ -36,7 +36,7 @@ import type { JobSpec } from './jobs.js';
 import { runProgram, runProgramAsync } from './program.js';
 import type { ProgramResult } from './program.js';
 import { listUsb, peerPort } from './sysfs-usb.js';
-import { runPlan, systemOffers, systemPhones, systemReport } from './systems/actions.js';
+import { choosePlan, runPlan, systemOffers, systemPhones, systemReport } from './systems/actions.js';
 import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
 import type { InstallEvent, InstallOptions } from './systems/api.js';
@@ -68,6 +68,7 @@ class FakePhone {
     codename = 'fajita';
     vars: Record<string, string> = { unlocked: 'yes', 'battery-soc-ok': 'yes', 'current-slot': 'a' };
     adbState = '';
+    androidLock = '0';
     recoveryLog = '';
     sideload: ProgramResult = answer('Total xfer: 1.00x');
     /** What a restart does; it returns the new link, or undefined for a phone that stays away. */
@@ -190,7 +191,7 @@ class FakePhone {
         const [verb, ...rest] = args.slice(2);
         if (verb === 'shell' && rest[0] === 'getprop') {
             return answer(
-                `[ro.product.device]: [${this.codename}]\n[ro.product.model]: [ONEPLUS A6013]\n[ro.build.version.release]: [11]\n[ro.boot.flash.locked]: [0]\n[ro.boot.slot_suffix]: [_b]\n`,
+                `[ro.product.device]: [${this.codename}]\n[ro.product.model]: [ONEPLUS A6013]\n[ro.build.version.release]: [11]\n[ro.boot.flash.locked]: [${this.androidLock}]\n[ro.boot.slot_suffix]: [_b]\n`,
             );
         }
         if (verb === 'shell') return answer(this.recoveryLog);
@@ -923,6 +924,19 @@ const installs = async () => {
                 phone.codename = 'enchilada';
                 expect(await failure(install(plan([flashBoot])))).toContain('not a OnePlus 6T');
                 expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('refuses a phone whose Android calls it locked before it downloads or restarts', async () => {
+            await onBench(async ({ phone, site, plan, install, system }) => {
+                phone.plug('adb');
+                phone.androidLock = '1';
+                expect(await failure(install(plan([toBootloader, flashBoot])))).toContain('locked');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+                const backend = system({ providers: [provider([flashBoot])] });
+                expect((await choosePlan(backend, { system: 'mobian' })).blocked).toContain('locked');
+                phone.androidLock = '0';
+                expect((await choosePlan(backend, { system: 'mobian' })).blocked).toBe(undefined);
             });
         });
 

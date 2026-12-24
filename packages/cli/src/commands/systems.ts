@@ -7,6 +7,7 @@ import type { CommandModule } from 'yargs';
 import {
     BenchError,
     FEEDBACK_CHECKS,
+    InstallError,
     PHONE_MODELS,
     UsageError,
     _,
@@ -95,6 +96,9 @@ export function planText(plan: PlanRecord): string {
             phone: `${plan.phone} (${plan.codename})`,
             port: plan.port,
         }),
+        ...(plan.blocked === undefined
+            ? []
+            : [fmt(_('This cannot start now: {reason}'), { reason: plan.blocked })]),
         evidenceText(plan.evidence),
         ...(plan.download_bytes === undefined
             ? []
@@ -137,6 +141,7 @@ function confirmation(chosen: ChosenPlan, given: string | undefined): string {
         );
     }
     console.error(planText(planRecord(chosen)));
+    if (chosen.blocked !== undefined) throw new InstallError(chosen.blocked);
     console.error(
         fmt(_("Type exactly '{phrase}' to go on, anything else aborts."), {
             phrase: installConfirmation(chosen.plan),
