@@ -189,3 +189,5 @@ export * from './guide/index.js';
 
 // The systems a phone can get: the providers, the install plan, the report.
 export * from './systems/index.js';
+// `MODELS` is the table of the Apple boards above; an explicit export hides a starred one.
+export { MODELS as PHONE_MODELS } from './systems/index.js';

@@ -86,7 +86,8 @@ export function planInstall(
     const steps = provider.steps(model, release, facts);
     checkSteps(release, steps);
     const evidence = evidenceFor(provider.info.id, model.codename);
-    const sizes = release.files.map(({ size }) => size);
+    // Two files can be members of one archive, which is downloaded once.
+    const sizes = [...new Map(release.files.map(({ url, size }) => [url, size])).values()];
     return {
         id: hex(sha1(utf8([JSON.stringify(release), ...steps.map(stepKey)].join('\n')))).slice(0, 10),
         model,
@@ -126,7 +127,7 @@ export function requireConfirmation(plan: InstallPlan, given: string | undefined
 export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts): void {
     if (match.kind !== 'exact' || match.model.codename !== plan.model.codename) {
         throw new InstallError(
-            fmt(_('the phone on the cable is not a {phone}; nothing was written'), {
+            fmt(_('the phone on the cable is not a {phone}; the bench does not write to it'), {
                 phone: `${plan.model.vendor} ${plan.model.name}`,
             }),
         );

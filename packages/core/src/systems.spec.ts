@@ -144,6 +144,22 @@ export default async () => {
             expect(() => requireConfirmation(plan, installConfirmation(newer))).toThrow();
             expect(() => requireConfirmation(plan, undefined)).toThrow();
         });
+        await it('counts an archive with two images once', async () => {
+            const [file] = release.files;
+            const files = [file!, { ...file!, role: 'dtbo' }];
+            expect(planInstall(provider(), model, { ...release, files }, facts).downloadBytes).toBe(10);
+        });
+        await it('does not claim that nothing was written: it is asked again during a run', async () => {
+            const plan = planInstall(provider(), model, release, facts);
+            let message = '';
+            try {
+                requireReady(plan, { kind: 'exact', model: other }, facts);
+            } catch (error) {
+                message = (error as Error).message;
+            }
+            expect(message).toContain('not a OnePlus 6T');
+            expect(message.includes('nothing was written')).toBe(false);
+        });
         await it('refuses a release of another phone', async () => {
             expect(() => planInstall(provider(), other, release, facts)).toThrow();
         });
