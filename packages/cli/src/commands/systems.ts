@@ -1,0 +1,316 @@
+// The systems a phone can get: `system-phones`, `system-offers`, `system-plan`,
+// `system-install`, `system-report`.
+
+import GLib from 'gi://GLib';
+import type { CommandModule } from 'yargs';
+
+import {
+    BenchError,
+    FEEDBACK_CHECKS,
+    PHONE_MODELS,
+    UsageError,
+    _,
+    fmt,
+    installConfirmation,
+} from '@phone-bench/core';
+import {
+    OUTCOMES,
+    choosePlan,
+    eventLines,
+    isInteractive,
+    planRecord,
+    readLine,
+    realSystems,
+    runPlan,
+    runProgram,
+    systemOffers,
+    systemPhones,
+    systemReport,
+} from '@phone-bench/host';
+import type {
+    ChosenPlan,
+    EvidenceRecord,
+    OffersRecord,
+    PhoneRecord,
+    PlanRecord,
+    ReportRecord,
+    RunRecord,
+} from '@phone-bench/host';
+
+import { command, emit, jsonOption } from '../command.js';
+import { EXIT } from '../exit.js';
+
+const evidenceText = ({ name, hint }: EvidenceRecord): string => `${name}. ${hint}`;
+
+function lockText(unlocked: boolean | undefined): string {
+    if (unlocked === undefined) return _('the lock state is unknown');
+    return unlocked ? _('the bootloader is unlocked') : _('the bootloader is locked');
+}
+
+export function phonesText({ phones }: { readonly phones: readonly PhoneRecord[] }): string {
+    if (phones.length === 0) return _('There is no phone on the cable.');
+    return phones
+        .flatMap((phone) => [
+            `${phone.port}  ${phone.phone}${phone.codename === undefined ? '' : ` (${phone.codename})`}`,
+            `    ${phone.link}, ${lockText(phone.unlocked)}`,
+            ...(phone.codename === undefined && phone.names.length > 0
+                ? [`    ${fmt(_('it calls itself {names}'), { names: phone.names.join(', ') })}`]
+                : []),
+            ...(phone.battery_ok === false ? [`    ${_('the battery is too low for an install')}`] : []),
+            ...(phone.problem === undefined ? [] : [`    ${phone.problem}`]),
+        ])
+        .join('\n');
+}
+
+export function offersText({ phone, codename, offers, problems }: OffersRecord): string {
+    const systems = offers.flatMap((offer) => [
+        '',
+        `${offer.name} (${offer.system})`,
+        `  ${offer.summary}`,
+        `  ${evidenceText(offer.evidence)}`,
+        ...offer.notes.map((note) => `  ${note}`),
+        ...offer.releases.map(
+            ({ version, channel, variant, date }) =>
+                `  - ${[version, channel, variant, date].filter(Boolean).join('  ')}`,
+        ),
+        offer.support === 'automatic'
+            ? `  ${fmt(_('The bench can install it: phone-bench system-plan {system}'), { system: offer.system })}`
+            : `  ${fmt(_('Install it the way of the project: {url}'), { url: offer.installer?.url ?? offer.url })}`,
+    ]);
+    return [
+        `${phone} (${codename})`,
+        ...(offers.length === 0 ? [_('No system the bench knows is offered for this phone.')] : systems),
+        ...problems.map(
+            ({ system, error }) => `\n${fmt(_('{system} could not be asked: {error}'), { system, error })}`,
+        ),
+    ].join('\n');
+}
+
+export function planText(plan: PlanRecord): string {
+    const list = (rows: readonly string[]): string[] => rows.map((row) => `  - ${row}`);
+    return [
+        fmt(_('{system} {version} on the {phone} at port {port}'), {
+            system: plan.system,
+            version: [plan.version, plan.channel, plan.variant].filter(Boolean).join(' '),
+            phone: `${plan.phone} (${plan.codename})`,
+            port: plan.port,
+        }),
+        evidenceText(plan.evidence),
+        ...(plan.download_bytes === undefined
+            ? []
+            : [fmt(_('Download: {size}'), { size: GLib.format_size(plan.download_bytes) })]),
+        _('Steps:'),
+        ...plan.steps.map((step, index) => `  ${index + 1}. ${step}`),
+        _('This is gone afterwards:'),
+        ...list(plan.erases),
+        _('Warnings:'),
+        ...list(plan.warnings),
+        fmt(_('Confirmation: {confirm}'), { confirm: plan.confirm }),
+    ].join('\n');
+}
+
+export function runText(record: RunRecord): string {
+    const steps = record.steps.map(
+        ({ text, result, seconds }, index) => `  ${index + 1}. ${text}: ${result} (${Math.round(seconds)} s)`,
+    );
+    return [
+        ...steps,
+        ...(record.error === undefined ? [] : [record.error]),
+        record.next,
+        fmt(_('Record: {id}'), { id: record.record_id }),
+    ].join('\n');
+}
+
+export const reportRecordText = ({ text, url }: ReportRecord): string =>
+    [text, '', _('Nothing was sent. Read the text above, then open this address to send it:'), url].join(
+        '\n',
+    );
+
+/** `--confirm`, else typed at a terminal after the plan. */
+function confirmation(chosen: ChosenPlan, given: string | undefined): string {
+    if (given !== undefined) return given;
+    if (!isInteractive()) {
+        throw new UsageError(
+            _(
+                'an install must be confirmed: pass --confirm with the text its --dry-run prints, or run it at a terminal',
+            ),
+        );
+    }
+    console.error(planText(planRecord(chosen)));
+    console.error(
+        fmt(_("Type exactly '{phrase}' to go on, anything else aborts."), {
+            phrase: installConfirmation(chosen.plan),
+        }),
+    );
+    return readLine('> ').trim();
+}
+
+/** Runs `work` while Ctrl+C only asks to stop: a run that writes goes on to its end. */
+async function withInterrupt<T>(work: (cancelled: () => boolean) => Promise<T>): Promise<T> {
+    let asked = false;
+    const handler = (): void => {
+        asked = true;
+        console.error(
+            _('Stopping, unless the bench writes to the phone already: then it goes on. Do not unplug it.'),
+        );
+    };
+    process.on('SIGINT', handler);
+    try {
+        return await work(() => asked);
+    } finally {
+        process.off('SIGINT', handler);
+    }
+}
+
+async function install(chosen: ChosenPlan, confirm: string | undefined, json: boolean): Promise<number> {
+    const given = confirmation(chosen, confirm);
+    const record = await withInterrupt((cancelled) =>
+        runPlan(realSystems(), chosen, {
+            confirm: given,
+            cancelled,
+            // The progress goes to stderr: stdout is the record.
+            onEvent: eventLines(chosen.plan.steps.length, (line) => console.error(line)),
+            ...(isInteractive() && {
+                personDone: async () => {
+                    readLine(_('Press Enter when it is done. '));
+                },
+            }),
+        }),
+    );
+    emit(record, json, runText);
+    return record.result === 'done' ? EXIT.ok : EXIT.readOnly;
+}
+
+const port = {
+    type: 'string',
+    describe: _('USB port of the phone from system-phones, when several are attached'),
+} as const;
+const system = {
+    system: {
+        type: 'string',
+        demandOption: true,
+        describe: _('the system from system-offers, for example lineageos'),
+    },
+} as const;
+const releaseOptions = {
+    json: jsonOption(),
+    port,
+    'release-version': { type: 'string', describe: _('the version (default: the first one offered)') },
+    channel: { type: 'string', describe: _('the channel, for example stable') },
+    variant: { type: 'string', describe: _('the variant, for example phosh') },
+} as const;
+const planRequest = (args: {
+    system: string;
+    port?: string;
+    releaseVersion?: string;
+    channel?: string;
+    variant?: string;
+}) => ({
+    system: args.system,
+    port: args.port,
+    version: args.releaseVersion,
+    channel: args.channel,
+    variant: args.variant,
+});
+const names = (list: string | undefined): string[] =>
+    (list ?? '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+
+export const systemCommands: readonly CommandModule[] = [
+    command({
+        name: 'system-phones',
+        describe: _('list the phones on the cable, their model and lock state; only reads'),
+        options: { json: jsonOption() },
+        run: async ({ json }) => emit(await systemPhones(realSystems()), json, phonesText),
+    }),
+    command({
+        name: 'system-offers [codename]',
+        describe: _('list the mobile systems for the phone on the cable, or for a codename'),
+        positionals: { codename: { type: 'string', describe: _('for example fajita') } },
+        options: {
+            json: jsonOption(),
+            port,
+            refresh: {
+                type: 'boolean',
+                default: false,
+                describe: _('fetch the lists again instead of using a copy younger than an hour'),
+            },
+        },
+        run: async ({ json, ...request }) =>
+            emit(await systemOffers(realSystems(), PHONE_MODELS, request), json, offersText),
+    }),
+    command({
+        name: 'system-plan <system>',
+        describe: _('show the steps, warnings and the confirmation of an install; only reads'),
+        positionals: system,
+        options: releaseOptions,
+        run: async (args) =>
+            emit(planRecord(await choosePlan(realSystems(), planRequest(args))), args.json, planText),
+    }),
+    command({
+        name: 'system-install <system>',
+        describe: _('ERASE the phone and install a system on it; the bootloader must be unlocked'),
+        positionals: system,
+        options: {
+            ...releaseOptions,
+            'dry-run': {
+                type: 'boolean',
+                default: false,
+                describe: _('show the plan and the confirmation, and write nothing'),
+            },
+            confirm: {
+                type: 'string',
+                describe: _('the confirmation --dry-run prints; without it the install asks at a terminal'),
+            },
+        },
+        run: async (args) => {
+            const chosen = await choosePlan(realSystems(), planRequest(args));
+            if (args.dryRun) {
+                emit(planRecord(chosen), args.json, planText);
+                return EXIT.ok;
+            }
+            return install(chosen, args.confirm, args.json);
+        },
+    }),
+    command({
+        name: 'system-report [record]',
+        describe: _('print the report of an install and the address to send it from; sends nothing'),
+        positionals: {
+            record: { type: 'string', describe: _('the record of the install (default: the newest)') },
+        },
+        options: {
+            json: jsonOption(),
+            outcome: {
+                choices: OUTCOMES,
+                demandOption: true,
+                describe: _('how it went, by your own look at the phone'),
+            },
+            comment: { type: 'string', describe: _('what others should know') },
+            works: {
+                type: 'string',
+                describe: fmt(_('what works, with commas: {checks}'), { checks: FEEDBACK_CHECKS.join(', ') }),
+            },
+            broken: { type: 'string', describe: _('what does not work, from the same list') },
+            open: {
+                type: 'boolean',
+                default: false,
+                describe: _('open the address in the browser; the report is sent only from there'),
+            },
+        },
+        run: ({ json, record, outcome, comment, works, broken, open }) => {
+            const report = systemReport(realSystems(), {
+                record,
+                outcome,
+                comment,
+                works: names(works),
+                broken: names(broken),
+            });
+            emit(report, json, reportRecordText);
+            if (open && !runProgram(['xdg-open', report.url]).ok) {
+                throw new BenchError(_('the browser could not be opened'));
+            }
+        },
+    }),
+];
