@@ -4,7 +4,15 @@ import type { InstallPlan, PhoneFacts, PhoneModel, Release } from '@phone-bench/
 import { matchPhone } from '@phone-bench/core';
 
 import { DEMO_MODELS, demoSystems } from './demo-systems.js';
-import { guideFor, installProblem, phoneLine, phoneProblem, phoneView, searchModels } from './phone-view.js';
+import {
+    androidCanName,
+    guideFor,
+    installProblem,
+    phoneLine,
+    phoneProblem,
+    phoneView,
+    searchModels,
+} from './phone-view.js';
 import { releaseGroups } from './release-choice.js';
 import type { DetectedPhone } from './systems-api.js';
 
@@ -48,6 +56,14 @@ export default async () => {
             expect(phoneLine(phone({ names: ['x'] })).title).toBe('Unknown phone');
         });
 
+        await it('sends a person to Android for the name, never to the bootloader', async () => {
+            // The OnePlus 6 and 6T both answer the chip.
+            expect(phoneView(phone({ names: ['sdm845'] })).kind).toBe('unknown');
+            expect(androidCanName('fastboot')).toBe(true);
+            expect(androidCanName('usb')).toBe(true);
+            expect(androidCanName('adb')).toBe(false);
+        });
+
         await it('has a key guide only for the body in the drawing', async () => {
             expect(guideFor(FAJITA)?.name).toBe('OnePlus 6T');
             expect(guideFor(DEMO_MODELS[1] as PhoneModel)).toBe(undefined);
@@ -66,6 +82,13 @@ export default async () => {
             ]) {
                 expect(typeof phoneProblem(FAJITA, other)).toBe('string');
             }
+        });
+
+        await it('is open for a running phone: the plan restarts it', async () => {
+            const running = phone({ link: 'adb', unlocked: undefined });
+            const plan = await planFor(running.facts);
+            expect(JSON.stringify(plan.steps[0])).toBe('{"kind":"reboot","to":"bootloader"}');
+            expect(installProblem(plan, running)).toBe(undefined);
         });
 
         await it('is closed for a locked phone, an empty battery and a bootloader that does not say', async () => {

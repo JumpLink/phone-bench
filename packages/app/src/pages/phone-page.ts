@@ -6,7 +6,7 @@ import type Gtk from 'gi://Gtk?version=4.0';
 import { _, fmt } from '@phone-bench/core';
 import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import { guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
+import { androidCanName, guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
 import type { Shell } from '../shell.js';
 import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
@@ -109,19 +109,20 @@ export class PhonePage extends BenchPage {
                             linkRow(modelName(model), model.codename, () => this.openSystems(model)),
                         ),
                     ),
-                    group(_('What to try'), [
-                        infoRow(
-                            _('Restart it into the bootloader'),
-                            _('There the phone gives its real name, and the bench reads it again.'),
-                        ),
-                    ]),
+                    this.naming(phone),
                 ];
             case 'unknown':
                 return [
                     emptyState(
                         'dialog-question-symbolic',
-                        _('This phone is not in the list'),
-                        _('No system the bench knows names this phone, so the bench does not write to it.'),
+                        androidCanName(phone.facts.link)
+                            ? _('The bench cannot tell which phone this is')
+                            : _('This phone is not in the list'),
+                        androidCanName(phone.facts.link)
+                            ? _('What the phone says here names no model, so the bench does not write to it.')
+                            : _(
+                                  'No system the bench knows names this phone, so the bench does not write to it.',
+                              ),
                     ),
                     group(_('What the phone says'), [
                         infoRow(
@@ -129,15 +130,41 @@ export class PhonePage extends BenchPage {
                             view.names.length === 0 ? _('It gives none.') : view.names.join(', '),
                         ),
                     ]),
-                    group(_('What to try'), [
-                        infoRow(
-                            _('Restart it into the bootloader'),
-                            _('Some phones give their real name only there.'),
-                        ),
-                        this.searchRow(),
-                    ]),
+                    this.naming(phone),
+                    group(_('Meanwhile'), [this.searchRow()]),
                 ];
         }
+    }
+
+    /** How the phone gets a clear name. */
+    private naming({ facts }: DetectedPhone): Gtk.Widget {
+        if (!androidCanName(facts.link)) {
+            return group(_('What to try'), [
+                infoRow(
+                    _('Nothing more on this phone'),
+                    _(
+                        'The bench has already asked the running system, and nothing else knows the name better.',
+                    ),
+                ),
+            ]);
+        }
+        return group(
+            _('What to try'),
+            [
+                infoRow(_('1. Start the Android that is on the phone')),
+                infoRow(
+                    _('2. Allow USB debugging'),
+                    _('Switch it on in the developer options, then answer the question on the screen.'),
+                ),
+                infoRow(
+                    _('3. Leave the phone on the cable'),
+                    _(
+                        'The bench reads the name from Android. For an install it restarts the phone by itself.',
+                    ),
+                ),
+            ],
+            _('In this state many phones name only their chip. Android knows the model.'),
+        );
     }
 
     private actions(model: PhoneModel): Gtk.Widget {

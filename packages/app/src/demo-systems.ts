@@ -77,13 +77,14 @@ const PHONES: readonly DetectedPhone[] = [
         'the phone has not allowed USB debugging for this computer yet',
     ),
     phone('1-4', {
-        link: 'adb',
+        link: 'fastboot',
         names: ['enchilada', 'fajita'],
         manufacturer: 'OnePlus',
         model: 'A6000',
-        androidVersion: 11,
     }),
-    phone('1-5', { link: 'adb', names: ['demo_phone'], manufacturer: 'Demo', model: 'Phone 1' }),
+    phone('1-5', { link: 'fastboot', names: ['sdm845'] }),
+    phone('1-6', { link: 'adb', names: ['demo_phone'], manufacturer: 'Demo', model: 'Phone 1' }),
+    phone('1-7', { link: 'adb', names: ['FP4'], batteryOk: true, androidVersion: 15 }),
 ];
 
 const file = (role: string, name: string, size: number): ImageFile => ({
@@ -238,7 +239,9 @@ function provider({
                 ...(variant !== undefined && { variant }),
                 files,
             })),
-        steps: () => steps,
+        // The host restarts a running phone itself; nobody has to hold keys for that.
+        steps: (_model, _release, { link }) =>
+            link === 'adb' ? [{ kind: 'reboot', to: 'bootloader' }, ...steps] : steps,
     };
 }
 const PROVIDERS = PLAYED.map(provider);

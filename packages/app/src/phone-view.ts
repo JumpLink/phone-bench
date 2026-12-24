@@ -48,7 +48,7 @@ export function phoneLine(phone: DetectedPhone): PhoneLine {
         case 'choose':
             return { title: label || _('A phone'), subtitle: _('Fits several models') };
         case 'unknown':
-            return { title: label || _('Unknown phone'), subtitle: _('Not in the list of known phones') };
+            return { title: label || _('Unknown phone'), subtitle: _('Model not recognised') };
     }
 }
 
@@ -67,6 +67,12 @@ export function linkName(link: PhoneFacts['link']): string {
             return _('Connected by USB');
     }
 }
+
+/**
+ * Whether a start of Android could tell more about the model. Bootloaders often
+ * answer the chip (`sdm845`) or a name that several models share.
+ */
+export const androidCanName = (link: PhoneFacts['link']): boolean => link !== 'adb';
 
 /** The drawings show one body each, so only a model with that body gets it. */
 const GUIDES: Readonly<Record<string, string>> = {
