@@ -23,6 +23,6 @@ export {
     reportUrl,
 } from './report.js';
 export type { Feedback, FeedbackCheck } from './report.js';
-export { MODELS, PROVIDERS } from './providers/index.js';
+export { PHONE_MODELS, PROVIDERS } from './providers/index.js';
 export { PINNED_KEYS } from './keys.js';
 export type { PinnedKeyData } from './keys.js';

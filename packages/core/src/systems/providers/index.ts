@@ -6,4 +6,4 @@ import type { PhoneModel } from '../types.js';
 export const PROVIDERS: readonly SystemProvider[] = [];
 
 /** Every phone a provider names, merged by codename. */
-export const MODELS: readonly PhoneModel[] = [];
+export const PHONE_MODELS: readonly PhoneModel[] = [];
