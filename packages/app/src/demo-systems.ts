@@ -1,0 +1,404 @@
+// A bench that is played: phones, offers, a slow install and one that fails.
+//
+// `PHONE_BENCH_DEMO=1` selects it, for a look at every page without a phone.
+// The plans come from the real `planInstall`, so the texts and checks are the
+// real ones; only the releases, the reports and the phones are made up.
+
+import {
+    InstallError,
+    evidenceHint,
+    findProvider,
+    matchPhone,
+    offerOf,
+    planInstall,
+    requireConfirmation,
+    requireReady,
+    sortOffers,
+    stepText,
+} from '@phone-bench/core';
+import type {
+    Evidence,
+    ImageFile,
+    InstallPlan,
+    InstallRecord,
+    InstallStep,
+    PhoneFacts,
+    PhoneModel,
+    Release,
+    SystemId,
+    SystemInfo,
+    SystemProvider,
+    TestedInstall,
+} from '@phone-bench/core';
+
+import type { Bench, DetectedPhone, InstallOptions, StoredRecord, SystemsBackend } from './systems-api.js';
+
+const model = (codename: string, vendor: string, name: string, ...aliases: string[]): PhoneModel => ({
+    codename,
+    vendor,
+    name,
+    aliases,
+});
+
+export const DEMO_MODELS: readonly PhoneModel[] = [
+    model('fajita', 'OnePlus', '6T', 'OnePlus6T'),
+    model('enchilada', 'OnePlus', '6', 'OnePlus6'),
+    model('apollo', 'Xiaomi', 'Mi 10T Pro', 'apollon'),
+    model('starlte', 'Samsung', 'Galaxy S9'),
+    model('sargo', 'Google', 'Pixel 3a'),
+    model('bonito', 'Google', 'Pixel 3a XL'),
+    model('beryllium', 'Xiaomi', 'Poco F1'),
+    model('axolotl', 'SHIFT', '6mq'),
+    model('FP4', 'Fairphone', '4'),
+    model('FP5', 'Fairphone', '5'),
+];
+
+const phone = (port: string, facts: PhoneFacts, problem?: string): DetectedPhone => ({
+    port,
+    facts,
+    match: matchPhone(facts, DEMO_MODELS),
+    ...(problem !== undefined && { problem }),
+});
+
+const PHONES: readonly DetectedPhone[] = [
+    phone('1-1', {
+        link: 'fastboot',
+        serial: 'DEMO-SERIAL-1',
+        names: ['fajita', 'OnePlus6T'],
+        unlocked: true,
+        currentSlot: 'a',
+        slotCount: 2,
+        batteryOk: true,
+    }),
+    phone('1-2', { link: 'fastboot', names: ['sargo'], unlocked: false, batteryOk: true }),
+    phone(
+        '1-3',
+        { link: 'usb', names: [], manufacturer: 'Fairphone', model: 'FP5' },
+        'the phone has not allowed USB debugging for this computer yet',
+    ),
+    phone('1-4', {
+        link: 'adb',
+        names: ['enchilada', 'fajita'],
+        manufacturer: 'OnePlus',
+        model: 'A6000',
+        androidVersion: 11,
+    }),
+    phone('1-5', { link: 'adb', names: ['demo_phone'], manufacturer: 'Demo', model: 'Phone 1' }),
+];
+
+const file = (role: string, name: string, size: number): ImageFile => ({
+    role,
+    name,
+    url: `https://example.org/demo/${name}`,
+    size,
+    check: { kind: 'sha256', sha256: 'a'.repeat(64) },
+});
+
+const FLASH: readonly InstallStep[] = [
+    { kind: 'erase', partition: 'dtbo' },
+    { kind: 'flash', partition: 'boot', file: 'boot', slot: 'active' },
+    { kind: 'flash', partition: 'userdata', file: 'userdata' },
+    { kind: 'reboot', to: 'system' },
+];
+const SIDELOAD: readonly InstallStep[] = [
+    { kind: 'flash', partition: 'recovery', file: 'recovery' },
+    {
+        kind: 'person',
+        text: () => 'Choose “Recovery mode” with the volume keys and press Power.',
+        until: 'recovery',
+    },
+    { kind: 'person', text: () => 'In the recovery, choose “Factory reset”, then “Format data”.' },
+    { kind: 'person', text: () => 'Choose “Apply update”, then “Apply from ADB”.', until: 'sideload' },
+    { kind: 'sideload', file: 'zip' },
+    { kind: 'reboot', to: 'system' },
+];
+
+interface Played {
+    readonly info: SystemInfo;
+    readonly phones: readonly string[];
+    readonly notes?: readonly string[];
+    readonly releases?: readonly (readonly [
+        version: string,
+        channel: string,
+        date: string,
+        variant?: string,
+    ])[];
+    readonly files?: readonly ImageFile[];
+    readonly steps?: readonly InstallStep[];
+    readonly results?: readonly TestedInstall['result'][];
+}
+
+const PLAYED: readonly Played[] = [
+    {
+        info: {
+            id: 'lineageos',
+            name: 'LineageOS',
+            family: 'android',
+            summary: () => 'Android without the extras of the manufacturer, with regular updates.',
+            homepage: 'https://lineageos.org',
+            guide: 'https://wiki.lineageos.org',
+        },
+        phones: ['fajita', 'enchilada', 'sargo', 'starlte', 'FP4', 'FP5'],
+        releases: [
+            ['23.0', 'nightly', '2026-12-20'],
+            ['22.2', 'nightly', '2026-11-29'],
+        ],
+        files: [
+            file('recovery', 'recovery.img', 100_663_296),
+            file('zip', 'lineage-23.0-signed.zip', 1_240_000_000),
+        ],
+        steps: SIDELOAD,
+        results: ['worked', 'worked'],
+    },
+    {
+        info: {
+            id: 'mobian',
+            name: 'Mobian',
+            family: 'linux',
+            summary: () => 'Debian for phones, with the apps of the Linux desktop.',
+            homepage: 'https://mobian-project.org',
+            guide: 'https://wiki.debian.org/Mobian',
+        },
+        phones: ['fajita', 'enchilada', 'beryllium', 'axolotl', 'sargo'],
+        releases: [
+            ['20261221', 'weekly', '2026-12-21', 'phosh'],
+            ['20261221', 'weekly', '2026-12-21', 'plasma-mobile'],
+            ['13.0', 'stable', '2026-08-15', 'phosh'],
+        ],
+        files: [
+            file('boot', 'mobian-sdm845.boot.img', 41_000_000),
+            file('userdata', 'mobian-sdm845.rootfs.img', 1_600_000_000),
+        ],
+        steps: FLASH,
+    },
+    {
+        info: {
+            id: 'e-os',
+            name: '/e/OS',
+            family: 'android',
+            summary: () => 'Android without Google, with its own cloud & app store.',
+            homepage: 'https://e.foundation',
+            guide: 'https://doc.e.foundation',
+            installer: { name: '/e/OS Installer', url: 'https://e.foundation/installer/' },
+        },
+        phones: ['fajita', 'FP4', 'FP5', 'starlte'],
+        notes: ['The install changes parts of the phone that the bench does not write to.'],
+        results: ['worked', 'failed'],
+    },
+    {
+        info: {
+            id: 'ubuntu-touch',
+            name: 'Ubuntu Touch',
+            family: 'linux',
+            summary: () => 'A Linux system of its own for phones, made by the UBports community.',
+            homepage: 'https://ubuntu-touch.io',
+            guide: 'https://docs.ubports.com',
+            installer: { name: 'UBports Installer', url: 'https://devices.ubuntu-touch.io/installer/' },
+        },
+        phones: ['fajita', 'enchilada', 'sargo', 'bonito', 'FP4', 'axolotl'],
+        notes: ['The project has its own installer, which knows the firmware each phone needs.'],
+    },
+    {
+        info: {
+            id: 'calyxos',
+            name: 'CalyxOS',
+            family: 'android',
+            summary: () => 'Android with a focus on privacy and signed updates.',
+            homepage: 'https://calyxos.org',
+            guide: 'https://calyxos.org/install/',
+        },
+        phones: ['sargo', 'bonito', 'FP4', 'FP5', 'axolotl'],
+        notes: ['The install locks the bootloader again, and the bench does not do that.'],
+        results: ['failed'],
+    },
+];
+
+function provider({
+    info,
+    phones,
+    notes = [],
+    releases = [],
+    files = [],
+    steps = [],
+}: Played): SystemProvider {
+    return {
+        info,
+        supports: ({ codename }) => phones.includes(codename),
+        support: () => (releases.length > 0 ? 'automatic' : 'guided'),
+        url: () => info.guide,
+        notes: () => notes,
+        sources: () => [],
+        releases: ({ codename }) =>
+            releases.map(([version, channel, date, variant]) => ({
+                system: info.id,
+                codename,
+                version,
+                channel,
+                date,
+                ...(variant !== undefined && { variant }),
+                files,
+            })),
+        steps: () => steps,
+    };
+}
+const PROVIDERS = PLAYED.map(provider);
+
+/** The reports are made up like the phones, so they are not in the real list. */
+function evidence(system: SystemId, codename: string): Evidence {
+    const results = PLAYED.find(({ info }) => info.id === system)?.results ?? [];
+    const reports = results.map((result, at) => ({
+        system,
+        codename,
+        version: 'demo',
+        date: `2026-11-${10 + at}`,
+        result,
+        ...(result === 'failed' && { note: 'The phone stays at the logo.' }),
+    }));
+    if (reports.length === 0) return { kind: 'untested' };
+    const worked = results.filter((result) => result === 'worked').length;
+    return { kind: worked === results.length ? 'worked' : worked === 0 ? 'failed' : 'mixed', reports };
+}
+
+const record = (
+    system: SystemId,
+    codename: string,
+    startedAt: string,
+    failed?: { readonly step: number; readonly error: string },
+): StoredRecord => ({
+    id: `${startedAt}-${system}`,
+    secrets: ['DEMO-SERIAL-1'],
+    record: {
+        planId: '0123456789',
+        system,
+        codename,
+        version: 'demo',
+        channel: 'stable',
+        startedAt,
+        result: failed === undefined ? 'done' : 'failed',
+        ...(failed !== undefined && { failedStep: failed.step, error: failed.error }),
+        steps: FLASH.map((step, at) => ({
+            text: stepText(step),
+            result:
+                failed === undefined || at + 1 < failed.step
+                    ? 'done'
+                    : at + 1 === failed.step
+                      ? 'failed'
+                      : 'skipped',
+            seconds: 4,
+        })),
+        tools: { fastboot: '35.0.2' },
+    },
+});
+
+/** `pace` is the length of one beat in milliseconds; the tests play without waiting. */
+export function demoSystems(pace = 700): SystemsBackend {
+    const beat = (count = 1): Promise<void> => new Promise((resolve) => setTimeout(resolve, pace * count));
+    const records: StoredRecord[] = [
+        record('lineageos', 'enchilada', '2026-12-12T10:00:00Z'),
+        record('mobian', 'beryllium', '2026-11-30T18:30:00Z', { step: 1, error: 'FAILED (remote: unknown)' }),
+    ];
+
+    async function download(plan: InstallPlan, { onEvent, cancelled }: InstallOptions): Promise<void> {
+        for (const { name, size = 0 } of plan.release.files) {
+            for (let part = 1; part <= 5; part++) {
+                if (cancelled?.() === true) throw new InstallError('the install was cancelled');
+                onEvent?.({ kind: 'download', file: name, received: (size * part) / 5, total: size });
+                await beat();
+            }
+            onEvent?.({ kind: 'verify', file: name });
+            await beat();
+        }
+        if (cancelled?.() === true) throw new InstallError('the install was cancelled');
+    }
+
+    return {
+        phones: async () => PHONES,
+        offers: async (wanted) => {
+            await beat();
+            const offers = PROVIDERS.filter((entry) => entry.supports(wanted)).map((entry) => ({
+                ...offerOf(entry, wanted, new Map()),
+                evidence: evidence(entry.info.id, wanted.codename),
+            }));
+            return {
+                offers: sortOffers(offers),
+                problems: [{ system: 'grapheneos', error: 'the server does not answer' }],
+            };
+        },
+        plan: (wanted, release: Release, facts) => {
+            const from = findProvider(PROVIDERS, release.system);
+            if (from === undefined) throw new InstallError('this system is not in the demo');
+            const plan = planInstall(from, wanted, release, facts);
+            const known = evidence(release.system, wanted.codename);
+            return {
+                ...plan,
+                evidence: known,
+                warnings: plan.warnings.map((text) =>
+                    text === evidenceHint(plan.evidence) ? evidenceHint(known) : text,
+                ),
+            };
+        },
+        install: async (plan, options) => {
+            const { onEvent, personDone } = options;
+            requireConfirmation(plan, options.confirm);
+            const target = PHONES.find(({ port }) => port === options.port);
+            if (target === undefined) throw new InstallError('the phone is gone');
+            requireReady(plan, target.match, target.facts);
+            const startedAt = new Date().toISOString();
+            await download(plan, options);
+            onEvent?.({ kind: 'ready' });
+            await beat();
+
+            const failsAt = plan.release.system === 'mobian' ? 3 : undefined;
+            const steps: InstallRecord['steps'][number][] = [];
+            for (const [index, step] of plan.steps.entries()) {
+                const text = stepText(step);
+                if (failsAt !== undefined && index + 1 > failsAt) {
+                    steps.push({ text, result: 'skipped', seconds: 0 });
+                    continue;
+                }
+                if (step.kind === 'person') {
+                    onEvent?.({ kind: 'person', index, text, waits: step.until !== undefined });
+                    if (step.until === undefined) await personDone?.(index);
+                    else await beat(5);
+                } else {
+                    onEvent?.({ kind: 'step', index, text });
+                    await beat(4);
+                }
+                const failed = index + 1 === failsAt;
+                steps.push({ text, result: failed ? 'failed' : 'done', seconds: 3 });
+                if (!failed) onEvent?.({ kind: 'step-done', index });
+            }
+            const { system, codename, version, channel, variant } = plan.release;
+            const stored: StoredRecord = {
+                id: startedAt,
+                secrets: [target.facts.serial ?? ''],
+                record: {
+                    planId: plan.id,
+                    system,
+                    codename,
+                    version,
+                    channel,
+                    ...(variant !== undefined && { variant }),
+                    startedAt,
+                    result: failsAt === undefined ? 'done' : 'failed',
+                    ...(failsAt !== undefined && {
+                        failedStep: failsAt,
+                        error: "Sending sparse 'userdata' 3/12 (262140 KB)\nFAILED (Write to device failed (no link))",
+                    }),
+                    steps,
+                    tools: { fastboot: '35.0.2' },
+                },
+            };
+            records.unshift(stored);
+            return stored;
+        },
+        records: () => records,
+    };
+}
+
+export const demoBench = (): Bench => ({
+    systems: PLAYED.map(({ info }) => info),
+    backend: demoSystems(),
+    models: DEMO_MODELS,
+    demo: true,
+});
