@@ -287,7 +287,9 @@ export class RunView {
             next.push(
                 infoRow(
                     _('It does not start?'),
-                    _('Wait ten minutes. Then restart the phone into the bootloader and install again.'),
+                    _(
+                        'Wait ten minutes. If nothing changes, hold the keys for the bootloader and install again.',
+                    ),
                 ),
                 infoRow(
                     _('Help the next person'),
@@ -299,14 +301,16 @@ export class RunView {
                 ...(touched
                     ? [
                           infoRow(
-                              _('Bring the phone back into the bootloader'),
+                              _('The phone does not start?'),
                               _(
-                                  'Use the keys of the phone if it does not start. The bench did not touch the bootloader.',
+                                  'Hold the keys for the bootloader. The bench did not touch it, so it still works.',
                               ),
                           ),
                           infoRow(
-                              _('Then try again'),
-                              _('Use another cable or USB port if the connection broke.'),
+                              _('Try again'),
+                              _(
+                                  'Use another cable or USB port if the connection broke. A phone that is still running needs no keys: the bench restarts it.',
+                              ),
                           ),
                       ]
                     : [infoRow(_('Try again'), _('Check the cable and the message below first.'))]),
