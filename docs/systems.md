@@ -1,0 +1,46 @@
+# Systems: which one a phone can get, and how it gets there
+
+Status: active, 2026-12-24.
+
+The bench finds the phone on the cable, looks up which mobile systems support that model, and either
+installs one itself or opens the project's own installer. Most of this was written without the
+phones: until somebody reports a run, the bench says **Not tested yet**.
+
+## The parts
+
+| Part | Where | Does |
+|---|---|---|
+| types | `core/src/systems/types.ts` | facts, models, releases, steps, plans, records |
+| providers | `core/src/systems/providers/<system>.ts` | one system: its phones, its published index, its steps |
+| engine | `match.ts`, `plan.ts`, `evidence.ts`, `report.ts` in `core/src/systems/` | pure rules, tested without a phone |
+| host | `host/src/systems/` (`api.ts` is the interface) | reads the phone, downloads, checks, writes |
+| frontends | CLI `system-*`, MCP `system_*`, the app | show it and ask |
+
+## Rules
+
+1. **Only an exact match is written to.** The phone is read again after every restart, before the
+   next write. Chip names (`sdm845`) name no model.
+2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
+   manufacturer's way, never a command.
+3. **Only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist or partition
+   table. A project whose install needs those stays `guided`.
+4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
+   files are downloaded and checked before the first write.
+5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> <plan id>`, which only
+   the plan prints.
+6. **A run that writes is never cut off.** Cancelling works until the first write.
+7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
+   recipe comes with the source of each step in a comment.
+8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
+
+## Tested list
+
+`core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The
+report ends with a JSON line that has the fields of an entry.
+
+## Adding a system
+
+1. Write the provider and register it in `providers/index.ts`.
+2. Name the phones by their Android codename; put the project's other names into `aliases`.
+3. Take the steps from the project's guide and name it in the comment.
+4. Add a test with a cut-down copy of the real index.

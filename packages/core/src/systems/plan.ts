@@ -1,0 +1,168 @@
+// From a release to steps, and the checks before and during a run.
+
+import { UsageError } from '../errors.js';
+import { _, fmt } from '../i18n.js';
+import { hex, sha1, utf8 } from '../xiaomi/digest.js';
+import { InstallError } from './errors.js';
+import { evidenceFor, evidenceHint } from './evidence.js';
+import type { SystemProvider } from './provider.js';
+import { WRITABLE_PARTITIONS } from './types.js';
+import type { ImageFile, InstallPlan, InstallStep, Match, PhoneFacts, PhoneModel, Release } from './types.js';
+
+const SHA256 = /^[0-9a-f]{64}$/;
+
+const broken = (reason: string): InstallError =>
+    new InstallError(fmt(_('this install plan is not safe to run: {reason}'), { reason }));
+
+const isHttps = (url: string): boolean => /^https:\/\/[^\s/]+\/\S*$/.test(url);
+
+function checkFile(file: ImageFile): void {
+    const { check, unpack } = file;
+    const signature = check.kind === 'sha256' ? undefined : check.signature;
+    const urls = [
+        file.url,
+        ...(check.kind === 'sha256-file' ? [check.url] : []),
+        ...(signature === undefined ? [] : [signature.url]),
+    ];
+    if (!urls.every(isHttps)) throw broken(fmt(_('{file} does not come over https'), { file: file.name }));
+    if (check.kind === 'sha256' && !SHA256.test(check.sha256)) {
+        throw broken(fmt(_('{file} has no valid checksum'), { file: file.name }));
+    }
+    // The names become paths on this computer.
+    const paths = [
+        file.role,
+        file.name,
+        ...(unpack !== undefined && 'member' in unpack ? [unpack.member] : []),
+    ];
+    if (paths.some((path) => path === '' || path.startsWith('/') || path.split('/').includes('..'))) {
+        throw broken(fmt(_('{file} is not a plain file name'), { file: file.name }));
+    }
+    if (file.role.includes('/') || file.name.includes('/')) {
+        throw broken(fmt(_('{file} is not a plain file name'), { file: file.name }));
+    }
+}
+
+/** Refuses a plan that writes outside the list or names a file it does not have. */
+export function checkSteps(release: Release, steps: readonly InstallStep[]): void {
+    const roles = new Set(release.files.map(({ role }) => role));
+    if (roles.size !== release.files.length) throw broken(_('two files have the same role'));
+    release.files.forEach(checkFile);
+    if (steps.length === 0) throw broken(_('it has no steps'));
+    for (const step of steps) {
+        // The lists are types, but the steps can come from a table: check them again.
+        if (step.kind === 'flash' && !(WRITABLE_PARTITIONS as readonly string[]).includes(step.partition)) {
+            throw broken(fmt(_('it writes the partition {partition}'), { partition: step.partition }));
+        }
+        if (step.kind === 'erase' && step.partition !== 'dtbo' && step.partition !== 'userdata') {
+            throw broken(fmt(_('it erases the partition {partition}'), { partition: step.partition }));
+        }
+        if ('file' in step && !roles.has(step.file)) {
+            throw broken(fmt(_('it has no file {file}'), { file: step.file }));
+        }
+    }
+}
+
+const stepKey = (step: InstallStep): string =>
+    JSON.stringify(step.kind === 'person' ? { kind: step.kind, until: step.until } : step);
+
+/** The plan of an install. Pure: nothing is fetched or written. */
+export function planInstall(
+    provider: SystemProvider,
+    model: PhoneModel,
+    release: Release,
+    facts: PhoneFacts,
+): InstallPlan {
+    if (provider.support(model) !== 'automatic') {
+        throw new UsageError(
+            fmt(_('the bench cannot install {system} on this phone itself; see {url}'), {
+                system: provider.info.name,
+                url: provider.url(model),
+            }),
+        );
+    }
+    if (release.system !== provider.info.id || release.codename !== model.codename) {
+        throw broken(_('the release is for another phone or system'));
+    }
+    const steps = provider.steps(model, release, facts);
+    checkSteps(release, steps);
+    const evidence = evidenceFor(provider.info.id, model.codename);
+    const sizes = release.files.map(({ size }) => size);
+    return {
+        id: hex(sha1(utf8([JSON.stringify(release), ...steps.map(stepKey)].join('\n')))).slice(0, 10),
+        model,
+        release,
+        evidence,
+        steps,
+        erases: [_('Everything on the phone: apps, photos, messages and accounts.')],
+        warnings: [
+            ...(provider.warnings?.(model, release, facts) ?? []),
+            ...(evidence.kind === 'worked' ? [] : [evidenceHint(evidence)]),
+            _('Back up what you want to keep. The bench cannot bring it back.'),
+        ],
+        ...(sizes.every((size) => size !== undefined) && {
+            downloadBytes: sizes.reduce((sum, size) => sum + size, 0),
+        }),
+    };
+}
+
+/** What the person has to type or pass. It names the phone, so a stale one does not fit. */
+export function installConfirmation(plan: InstallPlan): string {
+    return `INSTALL ${plan.release.system} ON ${plan.model.codename} ${plan.id}`;
+}
+
+export function requireConfirmation(plan: InstallPlan, given: string | undefined): void {
+    if (given === installConfirmation(plan)) return;
+    throw new UsageError(
+        fmt(_("an install erases the phone and must be confirmed with '{phrase}'"), {
+            phrase: installConfirmation(plan),
+        }),
+    );
+}
+
+/**
+ * Refuses a phone that is not the one of the plan or cannot take it. The host
+ * calls this again after every restart of the phone, before the next write.
+ */
+export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts): void {
+    if (match.kind !== 'exact' || match.model.codename !== plan.model.codename) {
+        throw new InstallError(
+            fmt(_('the phone on the cable is not a {phone}; nothing was written'), {
+                phone: `${plan.model.vendor} ${plan.model.name}`,
+            }),
+        );
+    }
+    if (facts.batteryOk === false) {
+        throw new InstallError(_('the battery is too low; charge the phone first'));
+    }
+    // Only the bootloader answers this for sure, and it is the one that writes.
+    if (facts.link !== 'fastboot' && facts.link !== 'fastbootd') return;
+    if (facts.unlocked === true) return;
+    throw new InstallError(
+        facts.unlocked === false
+            ? _('the bootloader is locked. Unlock it with the way the manufacturer offers, then try again.')
+            : _('the phone does not say whether its bootloader is unlocked; the bench does not write to it'),
+    );
+}
+
+/** One step for a person. */
+export function stepText(step: InstallStep): string {
+    switch (step.kind) {
+        case 'flash':
+            return fmt(_('Write {file} to the partition {partition}'), {
+                file: step.file,
+                partition: step.partition,
+            });
+        case 'erase':
+            return fmt(_('Erase the partition {partition}'), { partition: step.partition });
+        case 'boot':
+            return fmt(_('Start {file} once, without writing it'), { file: step.file });
+        case 'reboot':
+            if (step.to === 'bootloader') return _('Restart into the bootloader');
+            if (step.to === 'recovery') return _('Restart into the recovery');
+            return _('Restart into the new system');
+        case 'sideload':
+            return fmt(_('Send {file} to the recovery'), { file: step.file });
+        case 'person':
+            return step.text();
+    }
+}

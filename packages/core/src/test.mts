@@ -13,6 +13,7 @@ import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
 import testSuiteSwitchDiagnosis from './switch-diagnosis.spec.js';
 import testSuiteSwitchLink from './switch-link.spec.js';
+import testSuiteSystems from './systems.spec.js';
 import testSuiteWebcam from './webcam.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
 
@@ -30,6 +31,7 @@ run({
     testSuiteSwitch,
     testSuiteSwitchDiagnosis,
     testSuiteSwitchLink,
+    testSuiteSystems,
     testSuiteWebcam,
     testSuiteXiaomi,
 });

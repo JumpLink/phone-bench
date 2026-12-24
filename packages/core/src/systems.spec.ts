@@ -1,0 +1,209 @@
+import { describe, expect, it } from '@gjsify/unit';
+
+import {
+    MAX_URL_LENGTH,
+    checkSteps,
+    cleanText,
+    evidenceFor,
+    installConfirmation,
+    matchPhone,
+    offerOf,
+    planInstall,
+    reportText,
+    reportTitle,
+    reportUrl,
+    requireConfirmation,
+    requireReady,
+    sortOffers,
+} from './systems/index.js';
+import type {
+    Feedback,
+    InstallRecord,
+    InstallStep,
+    PhoneFacts,
+    PhoneModel,
+    Release,
+    SystemProvider,
+    TestedInstall,
+} from './systems/index.js';
+
+const model: PhoneModel = {
+    codename: 'fajita',
+    vendor: 'OnePlus',
+    name: '6T',
+    aliases: ['OnePlus6T', 'oneplus-fajita'],
+};
+const other: PhoneModel = { codename: 'enchilada', vendor: 'OnePlus', name: '6', aliases: ['OnePlus6'] };
+
+const release: Release = {
+    system: 'nura',
+    codename: 'fajita',
+    version: 'v26.12',
+    channel: 'stable',
+    date: '2026-12-13',
+    files: [
+        {
+            role: 'boot',
+            name: 'boot.img',
+            url: 'https://example.org/boot.img',
+            size: 10,
+            check: { kind: 'sha256', sha256: 'a'.repeat(64) },
+        },
+    ],
+};
+const flashBoot: InstallStep = { kind: 'flash', partition: 'boot', file: 'boot' };
+
+const provider = (steps: readonly InstallStep[] = [flashBoot], releases = [release]): SystemProvider => ({
+    info: {
+        id: 'nura',
+        name: 'Nura',
+        family: 'linux',
+        summary: () => '',
+        homepage: 'https://example.org',
+        guide: 'https://example.org/guide',
+    },
+    supports: () => true,
+    support: () => 'automatic',
+    url: () => 'https://example.org/fajita',
+    notes: () => [],
+    sources: () => [],
+    releases: () => releases,
+    steps: () => steps,
+});
+
+const facts: PhoneFacts = { link: 'fastboot', names: ['fajita'], unlocked: true };
+const match = matchPhone(facts, [model, other]);
+
+const record: InstallRecord = {
+    planId: '0123456789',
+    system: 'nura',
+    codename: 'fajita',
+    version: 'v26.12',
+    channel: 'stable',
+    startedAt: '2026-12-24T17:00:00Z',
+    result: 'failed',
+    failedStep: 1,
+    steps: [{ text: 'Write boot', result: 'failed', seconds: 1.4 }],
+    error: "serial ABCD1234: cannot open '/home/anna/x.img', 192.168.1.5, aa:bb:cc:dd:ee:ff, 356938035643809",
+    tools: { fastboot: '37.0.3' },
+};
+const feedback: Feedback = { outcome: 'failed', checks: { starts: false }, comment: 'mail me@example.org' };
+
+export default async () => {
+    await describe('the model of a phone', async () => {
+        await it('is found by any of its names, however they are written', async () => {
+            for (const name of ['fajita', 'OnePlus6T', 'oneplus_6t', 'ONEPLUS-FAJITA']) {
+                expect(matchPhone({ names: [name] }, [model, other]).kind).toBe('exact');
+            }
+        });
+        await it('is ambiguous when two names disagree', async () => {
+            expect(matchPhone({ names: ['fajita', 'enchilada'] }, [model, other]).kind).toBe('ambiguous');
+        });
+        await it('is unknown when only the chip answers', async () => {
+            const chip: PhoneModel = { ...model, aliases: ['sdm845'] };
+            expect(matchPhone({ names: ['sdm845', ''] }, [chip]).kind).toBe('unknown');
+        });
+    });
+
+    await describe('an install plan', async () => {
+        await it('refuses what could break a phone for good', async () => {
+            const bad = [
+                { kind: 'flash', partition: 'modemst1', file: 'boot' },
+                { kind: 'flash', partition: 'xbl', file: 'boot' },
+                { kind: 'erase', partition: 'persist' },
+                { kind: 'flash', partition: 'boot', file: 'missing' },
+            ] as unknown as InstallStep[];
+            for (const step of bad) expect(() => checkSteps(release, [step])).toThrow();
+            expect(() => checkSteps(release, [])).toThrow();
+            expect(() => checkSteps(release, [flashBoot])).not.toThrow();
+        });
+        await it('refuses a file over http, without a checksum or outside its folder', async () => {
+            const [file] = release.files;
+            const broken = [
+                { ...file!, url: 'http://example.org/boot.img' },
+                { ...file!, check: { kind: 'sha256' as const, sha256: 'abc' } },
+                { ...file!, name: '../boot.img' },
+                { ...file!, unpack: { kind: 'zip' as const, member: '../../x' } },
+            ];
+            for (const one of broken) {
+                expect(() => checkSteps({ ...release, files: [one] }, [flashBoot])).toThrow();
+            }
+        });
+        await it('changes its confirmation with the release and the steps', async () => {
+            const plan = planInstall(provider(), model, release, facts);
+            const newer = planInstall(provider(), model, { ...release, version: 'edge' }, facts);
+            const longer = planInstall(
+                provider([{ kind: 'erase', partition: 'dtbo' }, flashBoot]),
+                model,
+                release,
+                facts,
+            );
+            expect(new Set([plan.id, newer.id, longer.id]).size).toBe(3);
+            expect(plan.downloadBytes).toBe(10);
+            expect(() => requireConfirmation(plan, installConfirmation(plan))).not.toThrow();
+            expect(() => requireConfirmation(plan, installConfirmation(newer))).toThrow();
+            expect(() => requireConfirmation(plan, undefined)).toThrow();
+        });
+        await it('refuses a release of another phone', async () => {
+            expect(() => planInstall(provider(), other, release, facts)).toThrow();
+        });
+        await it('only runs on the right, unlocked and charged phone', async () => {
+            const plan = planInstall(provider(), model, release, facts);
+            expect(() => requireReady(plan, match, facts)).not.toThrow();
+            expect(() => requireReady(plan, match, { ...facts, unlocked: false })).toThrow();
+            expect(() => requireReady(plan, match, { ...facts, unlocked: undefined })).toThrow();
+            expect(() => requireReady(plan, match, { ...facts, batteryOk: false })).toThrow();
+            expect(() => requireReady(plan, { kind: 'exact', model: other }, facts)).toThrow();
+            expect(() => requireReady(plan, { kind: 'unknown', names: [] }, facts)).toThrow();
+        });
+    });
+
+    await describe('the evidence', async () => {
+        const entry = (result: 'worked' | 'failed'): TestedInstall => ({
+            system: 'nura',
+            codename: 'fajita',
+            version: 'v26.12',
+            date: '2026-12-24',
+            result,
+        });
+        await it('is untested until somebody reports this very phone', async () => {
+            expect(evidenceFor('nura', 'enchilada', [entry('worked')]).kind).toBe('untested');
+            expect(evidenceFor('nura', 'fajita', [entry('worked')]).kind).toBe('worked');
+            expect(evidenceFor('nura', 'fajita', [entry('failed')]).kind).toBe('failed');
+            expect(evidenceFor('nura', 'fajita', [entry('worked'), entry('failed')]).kind).toBe('mixed');
+        });
+        await it('puts tested and automatic offers first', async () => {
+            const plain = offerOf(provider(), model, new Map());
+            const guided = offerOf(provider([flashBoot], []), model, new Map());
+            const tested = { ...guided, evidence: { kind: 'worked' as const, reports: [entry('worked')] } };
+            expect(guided.support).toBe('guided');
+            expect(sortOffers([guided, plain, tested])).toStrictEqual([tested, plain, guided]);
+        });
+    });
+
+    await describe('the report', async () => {
+        await it('names no person and no single phone', async () => {
+            const text = reportText(record, feedback, ['ABCD1234']);
+            for (const secret of [
+                'ABCD1234',
+                'anna',
+                '192.168',
+                'aa:bb',
+                '356938035643809',
+                'me@example.org',
+            ]) {
+                expect(text.includes(secret)).toBe(false);
+            }
+            expect(text).toContain('Write boot: failed (1 s)');
+            expect(text).toContain('"result":"failed"');
+            expect(reportTitle(record, feedback)).toBe('Install report: nura on fajita: failed');
+        });
+        await it('fits into an address, whatever the comment holds', async () => {
+            const text = reportText(record, { ...feedback, comment: 'ü😀 '.repeat(5000) });
+            const url = reportUrl('title', text);
+            expect(url.length <= MAX_URL_LENGTH).toBe(true);
+            expect(decodeURIComponent(url)).toContain('shortened');
+            expect(cleanText('nothing to hide')).toBe('nothing to hide');
+        });
+    });
+};

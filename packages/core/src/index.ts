@@ -186,3 +186,6 @@ export * from './switch/index.js';
 
 // The devices, their keys and their USB modes, for the app and the tools.
 export * from './guide/index.js';
+
+// The systems a phone can get: the providers, the install plan, the report.
+export * from './systems/index.js';
