@@ -14,19 +14,34 @@ const SAYS_NOTHING =
  *
  * Every name that is known has to agree: a phone that answers one model in
  * the bootloader and another in its system is `ambiguous`, never a guess.
+ *
+ * Two makers can use one name: `apollo` is a Sony codename and what a Xiaomi
+ * `apollon` answers in its bootloader. The maker decides then, if only one
+ * model of it fits every known name.
  */
-export function matchPhone(facts: Pick<PhoneFacts, 'names'>, models: readonly PhoneModel[]): Match {
+export function matchPhone(
+    facts: Pick<PhoneFacts, 'names' | 'manufacturer'>,
+    models: readonly PhoneModel[],
+): Match {
     const found = new Map<string, PhoneModel>();
+    const fits: PhoneModel[][] = [];
     for (const name of facts.names.map(plain)) {
         if (name === '' || SAYS_NOTHING.test(name)) continue;
-        for (const model of models) {
-            if ([model.codename, ...model.aliases].some((known) => plain(known) === name)) {
-                found.set(model.codename, model);
-            }
-        }
+        const named = models.filter((model) =>
+            [model.codename, ...model.aliases].some((known) => plain(known) === name),
+        );
+        if (named.length > 0) fits.push(named);
+        for (const model of named) found.set(model.codename, model);
     }
     const [first, ...rest] = found.values();
     if (first === undefined) return { kind: 'unknown', names: facts.names };
-    if (rest.length > 0) return { kind: 'ambiguous', models: [first, ...rest] };
+    if (rest.length > 0) {
+        const maker = plain(facts.manufacturer ?? '');
+        const [only, ...others] = [first, ...rest].filter(
+            (model) => plain(model.vendor) === maker && fits.every((named) => named.includes(model)),
+        );
+        if (only !== undefined && others.length === 0) return { kind: 'exact', model: only };
+        return { kind: 'ambiguous', models: [first, ...rest] };
+    }
     return { kind: 'exact', model: first };
 }
