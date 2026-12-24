@@ -7,8 +7,8 @@ import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 
-import { _, fmt } from '@phone-bench/core';
-import { SYSFS_USB, listUsb } from '@phone-bench/host';
+import { PHONE_MODELS, PROVIDERS, _, fmt } from '@phone-bench/core';
+import { SYSFS_USB, listUsb, realSystems } from '@phone-bench/host';
 
 import { BusWatcher } from './bus-watcher.js';
 import { APP_ID, APP_NAME, APP_VERSION } from './constants.js';
@@ -16,14 +16,16 @@ import { demoBench } from './demo-systems.js';
 import { PhoneWatcher } from './phone-watcher.js';
 import { guideRequest, requestFromArgs } from './request.js';
 import type { GuideRequest } from './request.js';
-import { NO_SYSTEMS } from './systems-api.js';
 import type { Bench } from './systems-api.js';
 import { CSS } from './widgets/parts.js';
 import { MainWindow } from './window.js';
 
-// MERGE: the real bench goes here:
-// { backend: realSystems(), models: PHONE_MODELS, systems: PROVIDERS.map(({ info }) => info), demo: false }
-const REAL_BENCH: Bench = NO_SYSTEMS;
+const REAL_BENCH: Bench = {
+    backend: realSystems(),
+    models: PHONE_MODELS,
+    systems: PROVIDERS.map(({ info }) => info),
+    demo: false,
+};
 
 async function main(args: readonly string[]): Promise<number> {
     let request: GuideRequest | undefined;
