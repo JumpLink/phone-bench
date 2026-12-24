@@ -44,3 +44,14 @@ report ends with a JSON line that has the fields of an entry.
 2. Name the phones by their Android codename; put the project's other names into `aliases`.
 3. Take the steps from the project's guide and name it in the comment.
 4. Add a test with a cut-down copy of the real index.
+
+The phones of LineageOS, /e/OS and Ubuntu Touch are generated: `packages/core/dev/systems-phones.py`
+says what it reads. It gives a phone a recipe only when it knows every field of the source.
+
+## What rule 3 means for sideloading
+
+A package installed from the recovery writes by itself. If the project says it also writes the modem, the
+bootloader or the partition table, the phone is guided: LineageOS phones with `ships_fw` or the
+`copy-partitions` step, and most VibeOS images.
+
+[Installers of other projects](reference-projects.md) lists what we compared this with.
