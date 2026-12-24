@@ -5,7 +5,7 @@
 // and every answer belongs to one port.
 
 import { _, fmt, matchPhone, modeHint, modeName, usbMode } from '@phone-bench/core';
-import type { PhoneFacts, SystemId } from '@phone-bench/core';
+import type { PhoneFacts } from '@phone-bench/core';
 
 import { lines, value } from '../fastboot.js';
 import type { ProgramResult } from '../program.js';
@@ -48,10 +48,9 @@ export interface SeenPhone extends DetectedPhone {
     readonly address: number;
     /** What `fastboot -s` and `adb -s` take. */
     readonly target: string;
+    /** The serials of everything on the bus, this phone included. */
+    readonly serials: readonly string[];
 }
-
-/** The facts with the install screen of a system, which answers fastboot in place of the bootloader. */
-type FactsWithScreen = PhoneFacts & { readonly installScreen?: SystemId };
 
 /** The lease name of a port. An install holds it, so that nobody asks the phone meanwhile. */
 export const portLease = (port: string): string => `usb-${port.replaceAll('.', '_')}`;
@@ -158,7 +157,7 @@ async function readFastboot(
     // Denial's install screen speaks fastboot itself and has no word for the lock
     // (github.com/denialwm/phonewave, image/fastboot/fastboot.c, value()).
     const denial = locks.at(-1) === undefined && meaning(await ask('denial-install')) === true;
-    const facts = known<FactsWithScreen>({
+    const facts = known<PhoneFacts>({
         ...base,
         link: meaning(await ask('is-userspace')) === true ? 'fastbootd' : 'fastboot',
         names: [product, device.product].filter((name): name is string => !!name),
@@ -269,7 +268,11 @@ function readUsb({ device }: Candidate): Reading {
  * is for the run that holds the lease itself.
  */
 export async function readPhones(context: SystemsContext, ports?: ReadonlySet<string>): Promise<SeenPhone[]> {
-    const all = candidates(context).filter(({ device }) => ports?.has(device.name) ?? true);
+    const everything = candidates(context);
+    const serials = listUsb(context.sysfsRoot)
+        .map(({ serial }) => serial)
+        .filter(Boolean);
+    const all = everything.filter(({ device }) => ports?.has(device.name) ?? true);
     const holders = new Map(
         ports === undefined
             ? all.map(({ device }) => [device.name, context.leaseHolder(portLease(device.name))])
@@ -315,6 +318,7 @@ export async function readPhones(context: SystemsContext, ports?: ReadonlySet<st
                     port: candidate.device.name,
                     address: candidate.device.address,
                     target: candidate.target,
+                    serials,
                     match: matchPhone(reading.facts, context.models),
                     ...reading,
                 };

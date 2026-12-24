@@ -973,6 +973,84 @@ const installs = async () => {
             });
         });
 
+        await it('takes a phone that names only its chip over the restart it does itself', async () => {
+            await onBench(async ({ phone, plan, install, system }) => {
+                const begin = (): InstallPlan => {
+                    phone.codename = 'fajita';
+                    phone.plug('adb');
+                    return planInstall(provider([flashBoot, flashData]), fajita, releaseOf(FILES), {
+                        link: 'adb',
+                        names: ['fajita'],
+                    });
+                };
+                phone.onReboot = () => {
+                    phone.codename = 'sdm845';
+                    return 'fastboot';
+                };
+                const { record } = await install(begin());
+                expect(record.result).toBe('done');
+                expect(phone.log).toStrictEqual([
+                    'reboot bootloader',
+                    '--slot=all flash boot 0-boot.img',
+                    'flash userdata 1-userdata.img',
+                ]);
+
+                // The same phone, but the person starts from the bootloader.
+                phone.log.length = 0;
+                const blocked = await failure(install(plan([flashBoot])));
+                expect(blocked).toContain('allow USB debugging');
+                const { phones } = await systemPhones(system());
+                expect(phones[0]?.problem).toContain('by itself');
+
+                // Another serial after the restart.
+                phone.onReboot = () => {
+                    phone.unplug();
+                    phone.codename = 'sdm845';
+                    phone.serial = 'OTHER0002';
+                    return 'fastboot';
+                };
+                const text = await failure(install(begin()));
+                expect(text).toContain('does not prove');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('refuses a plan for the bootloader when the phone runs Android', async () => {
+            await onBench(async ({ phone, site, plan, install }) => {
+                phone.plug('adb');
+                expect(await failure(install(plan([flashBoot])))).toContain('make the plan again');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('goes on in the install screen that its own images started', async () => {
+            await onBench(async ({ phone, install }) => {
+                const files = FILES;
+                const release: Release = { ...releaseOf(files), system: 'denial' };
+                const own = provider([], files, { info: { ...provider([]).info, id: 'denial' } });
+                const until: InstallStep = { kind: 'person', text: () => 'Wait', until: 'fastboot' };
+                const steps = [flashBoot, toSystem, until, flashData, toSystem];
+                const chosen = planInstall({ ...own, steps: () => steps }, fajita, release, {
+                    link: 'fastboot',
+                    names: ['fajita'],
+                });
+                let screens = 0;
+                phone.onReboot = () => {
+                    screens += 1;
+                    if (screens > 1) return undefined;
+                    phone.unplug();
+                    phone.serial = '6.18.2-denial';
+                    phone.codename = 'OnePlus Technology 6T';
+                    phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
+                    return 'fastboot';
+                };
+                const { record, secrets } = await install(chosen);
+                expect(record.error).toBe(undefined);
+                expect(phone.log.at(-2)).toBe('flash userdata 1-userdata.img');
+                expect(secrets).toStrictEqual([SERIAL]);
+            });
+        });
+
         await it('fails when the phone does not come back', async () => {
             await onBench(async ({ phone, plan, install }) => {
                 phone.onReboot = () => undefined;

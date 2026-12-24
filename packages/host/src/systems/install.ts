@@ -19,12 +19,23 @@ import {
     _,
     checkSteps,
     cleanText,
+    firstBootloaderStep,
     fmt,
+    matchAgain,
+    recognitionHint,
+    rememberPhone,
     requireConfirmation,
     requireReady,
     stepText,
 } from '@phone-bench/core';
-import type { InstallPlan, InstallRecord, InstallStep, PhoneFacts } from '@phone-bench/core';
+import type {
+    InstallPlan,
+    InstallRecord,
+    InstallStep,
+    KnownPhone,
+    Match,
+    PhoneFacts,
+} from '@phone-bench/core';
 
 import { pidAlive } from '../jobs.js';
 import type { ProgramResult } from '../program.js';
@@ -64,20 +75,23 @@ const RECOVERY: readonly Link[] = ['recovery', 'sideload'];
 /** The run stopped by a rule, not by a broken step. Before the first write it is thrown as it is. */
 class Refusal extends InstallError {}
 
-/** `requireReady`, with the words of the phone when it says nothing yet. */
-function requirePhone(plan: InstallPlan, { match, facts, problem }: SeenPhone): void {
+/** `requireReady`, with the words that help when the phone is only not recognised. */
+function requirePhone(
+    plan: InstallPlan,
+    { facts, problem }: SeenPhone,
+    match: Match,
+    hint = recognitionHint(),
+): void {
     if (problem !== undefined) throw new Refusal(problem);
     try {
         requireReady(plan, match, facts);
     } catch (error) {
-        throw new Refusal(messageOf(error));
+        const lost = match.kind !== 'exact' && BOOTLOADER.includes(facts.link);
+        throw new Refusal(lost ? `${messageOf(error)}. ${hint}` : messageOf(error));
     }
 }
 
 const cancelled = (): Refusal => new Refusal(_('cancelled; nothing was written to the phone'));
-
-const needsBootloader = (step: InstallStep): boolean =>
-    step.kind === 'flash' || step.kind === 'erase' || step.kind === 'boot';
 
 /** What a program said last. */
 function lastWords({ stderr, stdout }: ProgramResult): string {
@@ -102,6 +116,8 @@ class InstallRun {
     private readonly texts: string[];
     private readonly results: InstallRecord['steps'][number][] = [];
     private wrote = false;
+    /** The phone as it was when its own system or recovery named it; nothing learns from a phone after a write. */
+    private known: KnownPhone | undefined;
     /**
      * Sideloads since the bench started the recovery, whose log starts empty. After a
      * restart by hand the number is too high, and the log then proves nothing.
@@ -116,10 +132,11 @@ class InstallRun {
         /** The phone as it was before the download: only this one gets the install. */
         chosen: SeenPhone,
     ) {
-        this.requireSame(chosen);
         const peer = peerPort(options.port, context.sysfsRoot);
         this.ports = new Set([options.port, ...(peer === undefined ? [] : [peer])]);
         this.texts = plan.steps.map(stepText);
+        this.remember(chosen);
+        this.requireSame(chosen);
     }
 
     /** What must stay out of a report. */
@@ -211,8 +228,21 @@ class InstallRun {
     /** The phone in the socket of the run, or undefined while it restarts. */
     private async look(): Promise<SeenPhone | undefined> {
         const [phone] = await readPhones(this.context, this.ports);
-        if (phone !== undefined) this.requireSame(phone);
+        if (phone !== undefined) {
+            this.requireSame(phone);
+            this.remember(phone);
+        }
         return phone;
+    }
+
+    private remember({ match, facts }: SeenPhone): void {
+        if (this.wrote || this.known?.overAdb === true) return;
+        this.known = rememberPhone(match, facts, [...this.ports]) ?? this.known;
+    }
+
+    /** The install screen of this system, which this run has put on the phone. */
+    private isOwnScreen({ facts }: SeenPhone): boolean {
+        return this.wrote && facts.installScreen === this.plan.release.system;
     }
 
     private async phoneNow(): Promise<SeenPhone> {
@@ -222,7 +252,10 @@ class InstallRun {
     }
 
     /** One serial per program: some phones show another one in the bootloader than in Android. */
-    private requireSame({ facts }: SeenPhone): void {
+    private requireSame(phone: SeenPhone): void {
+        const { facts } = phone;
+        // An install screen has a serial of its own; `matchAgain` says what stands for it.
+        if (this.isOwnScreen(phone)) return;
         if (facts.serial === undefined || facts.link === 'usb') return;
         const way = BOOTLOADER.includes(facts.link) ? 'fastboot' : 'adb';
         const before = this.serials[way];
@@ -233,7 +266,15 @@ class InstallRun {
     }
 
     private ready(phone: SeenPhone): void {
-        requirePhone(this.plan, phone);
+        const again = { ...phone, ...(this.wrote && { startedScreen: this.plan.release.system }) };
+        // Android was asked already: to start it again would lead here again.
+        const hint =
+            this.known?.overAdb === true
+                ? _(
+                      'The bootloader does not say which model this is, and its serial number or port does not prove that it is the phone from before. The bench cannot install on such a phone.',
+                  )
+                : undefined;
+        requirePhone(this.plan, phone, matchAgain(this.known, again, this.context.models), hint);
     }
 
     /** Waits until `wanted` says yes to what is in the socket. */
@@ -369,6 +410,7 @@ class InstallRun {
         while (clock.now() < end) {
             await clock.sleep(LIMITS.poll);
             const phone = await this.look();
+            if (phone !== undefined && this.isOwnScreen(phone)) return;
             if (phone !== undefined && phone.facts.link === 'fastboot') {
                 throw new InstallError(_('the phone came back into its bootloader instead of the system'));
             }
@@ -517,9 +559,14 @@ export async function installSystem(
     if (phone === undefined) {
         throw new InstallError(fmt(_('there is no phone at the USB port {port}'), { port: options.port }));
     }
-    requirePhone(plan, phone);
-    if (needsBootloader(steps[0] as InstallStep) && !BOOTLOADER.includes(phone.facts.link)) {
-        throw new InstallError(_('start the phone into its bootloader first; the install begins there'));
+    requirePhone(plan, phone, phone.match);
+    // `planInstall` adds the restart, but this plan was made while the phone was in its bootloader.
+    if (firstBootloaderStep(steps) !== -1 && !BOOTLOADER.includes(phone.facts.link)) {
+        throw new InstallError(
+            _(
+                'the plan was made for a phone in its bootloader, and the phone is not there now; make the plan again',
+            ),
+        );
     }
 
     const directory = workDirectory(context);

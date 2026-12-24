@@ -11,6 +11,7 @@ import {
     fmt,
     installConfirmation,
     matchPhone,
+    recognitionHint,
     reportText,
     reportTitle,
     reportUrl,
@@ -49,6 +50,8 @@ export interface PhoneRecord {
 }
 
 function phoneRecord({ port, facts, match, problem }: DetectedPhone): PhoneRecord {
+    const lost = match.kind !== 'exact' && (facts.link === 'fastboot' || facts.link === 'fastbootd');
+    const hint = problem ?? (lost ? recognitionHint() : undefined);
     let phone = _('unknown model');
     if (match.kind === 'exact') phone = phoneName(match.model);
     if (match.kind === 'ambiguous') phone = match.models.map(phoneName).join(' / ');
@@ -63,7 +66,7 @@ function phoneRecord({ port, facts, match, problem }: DetectedPhone): PhoneRecor
         ...(facts.batteryOk !== undefined && { battery_ok: facts.batteryOk }),
         ...(facts.currentSlot !== undefined && { current_slot: facts.currentSlot }),
         ...(facts.androidVersion !== undefined && { android_version: facts.androidVersion }),
-        ...(problem !== undefined && { problem }),
+        ...(hint !== undefined && { problem: hint }),
     };
 }
 
@@ -98,6 +101,7 @@ async function choosePhone(backend: SystemsBackend, port: string | undefined): P
 function modelOf({ match, facts, problem }: DetectedPhone): PhoneModel {
     if (match.kind === 'exact') return match.model;
     if (problem !== undefined) throw new InstallError(problem);
+    if (facts.link === 'fastboot' || facts.link === 'fastbootd') throw new InstallError(recognitionHint());
     if (match.kind === 'ambiguous') {
         throw new InstallError(
             fmt(_('the phone fits several models: {models}. The bench does not guess.'), {
@@ -107,9 +111,7 @@ function modelOf({ match, facts, problem }: DetectedPhone): PhoneModel {
     }
     throw new InstallError(
         fmt(
-            _(
-                'the bench does not know this phone (it says: {names}). A bootloader often names only the chip: start Android with USB debugging, or give the codename.',
-            ),
+            _('the bench does not know this phone (it says: {names}). system-offers also takes a codename.'),
             { names: facts.names.join(', ') || '-' },
         ),
     );
