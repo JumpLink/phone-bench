@@ -129,8 +129,8 @@ request. An install **erases the phone**. The rules are in [docs/systems.md](doc
 ```
 phone-bench system-phones
 phone-bench system-offers
-phone-bench system-install mobian --dry-run
-phone-bench system-install mobian --confirm 'INSTALL mobian ON fajita 0123456789'
+phone-bench system-install nura --dry-run
+phone-bench system-install nura --confirm 'INSTALL nura ON fajita 0123456789'
 phone-bench system-report --outcome worked --works wifi,touch --broken camera --comment '...'
 ```
 
