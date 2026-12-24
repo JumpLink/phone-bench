@@ -29,7 +29,7 @@ import type { InstallPlan, InstallRecord, InstallStep, PhoneFacts } from '@phone
 import { pidAlive } from '../jobs.js';
 import type { ProgramResult } from '../program.js';
 import { peerPort } from '../sysfs-usb.js';
-import { DEFAULT_PRODUCT, LEASE_ID } from '../xiaomi/fastboot.js';
+import { LEASE_ID } from '../xiaomi/fastboot.js';
 import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { DownloadCache } from './download.js';
 import { portLease, readPhones } from './phones.js';
@@ -485,8 +485,11 @@ async function prepareFiles(
     return paths;
 }
 
-/** The name other tools lease this phone by; the Xiaomi tools have their own for the apollo. */
-const modelLease = (codename: string): string => (codename === DEFAULT_PRODUCT ? LEASE_ID : codename);
+/**
+ * The name other tools lease this phone by. The Xiaomi tools have their own for
+ * the Mi 10T Pro: codename `apollon`, although its bootloader answers `apollo`.
+ */
+const modelLease = (codename: string): string => (codename === 'apollon' ? LEASE_ID : codename);
 
 /** See `SystemsBackend.install`. */
 export async function installSystem(
