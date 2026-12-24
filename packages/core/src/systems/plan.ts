@@ -138,6 +138,7 @@ export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts)
     // Only the bootloader answers this for sure, and it is the one that writes.
     if (facts.link !== 'fastboot' && facts.link !== 'fastbootd') return;
     if (facts.unlocked === true) return;
+    if (facts.unlocked === undefined && facts.installScreen === plan.release.system) return;
     throw new InstallError(
         facts.unlocked === false
             ? _('the bootloader is locked. Unlock it with the way the manufacturer offers, then try again.')
