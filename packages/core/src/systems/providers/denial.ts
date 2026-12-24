@@ -178,7 +178,7 @@ export const denial: PhoneProvider = {
                     _(
                         'Wait until the install screen of Denial appears. If another system starts instead, restart the phone and hold a volume key from the logo on.',
                     ),
-                until: 'fastboot',
+                until: 'installScreen',
             },
             { kind: 'flash', partition: 'userdata', file: 'userdata' },
             { kind: 'reboot', to: 'system' },

@@ -146,11 +146,15 @@ export type InstallStep =
     | { readonly kind: 'reboot'; readonly to: 'bootloader' | 'recovery' | 'system' }
     /** `adb sideload`; the phone waits in its recovery. */
     | { readonly kind: 'sideload'; readonly file: string }
-    /** Something only a person can do. `until` ends it by itself when the phone shows up there. */
+    /**
+     * Something only a person can do. `until` ends it by itself when the phone shows up there.
+     * After `installScreen` the bench writes only to the install screen of this system, until the
+     * next restart: the bootloader speaks fastboot too, but there the images would go elsewhere.
+     */
     | {
           readonly kind: 'person';
           readonly text: () => string;
-          readonly until?: 'fastboot' | 'recovery' | 'sideload';
+          readonly until?: 'fastboot' | 'recovery' | 'sideload' | 'installScreen';
       };
 
 /** Whether an install was ever seen to work. */

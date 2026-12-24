@@ -116,6 +116,8 @@ class InstallRun {
     private readonly texts: string[];
     private readonly results: InstallRecord['steps'][number][] = [];
     private wrote = false;
+    /** The next writes are for the install screen, not for the bootloader. */
+    private needsScreen = false;
     /** The phone as it was when its own system or recovery named it; nothing learns from a phone after a write. */
     private known: KnownPhone | undefined;
     /**
@@ -266,6 +268,11 @@ class InstallRun {
     }
 
     private ready(phone: SeenPhone): void {
+        if (this.needsScreen && !this.isOwnScreen(phone)) {
+            throw new Refusal(
+                _('the phone is not in the install screen of the new system; the bench does not write to it'),
+            );
+        }
         const again = { ...phone, ...(this.wrote && { startedScreen: this.plan.release.system }) };
         // Android was asked already: to start it again would lead here again.
         const hint =
@@ -388,6 +395,7 @@ class InstallRun {
         // The exit status says little: the phone may leave before it answers. Its restart counts.
         await this.waitUntilGone(phone, result.ok ? '' : lastWords(result));
         this.sideloads = 0;
+        this.needsScreen = false;
         if (to === 'bootloader') {
             await this.waitForLink(
                 BOOTLOADER,
@@ -473,7 +481,14 @@ class InstallRun {
     private async person(step: InstallStep & { readonly kind: 'person' }, index: number): Promise<void> {
         const { until } = step;
         this.emit({ kind: 'person', index, text: this.texts[index] as string, waits: until !== undefined });
-        if (until !== undefined) {
+        if (until === 'installScreen') {
+            await this.wait(
+                LIMITS.person,
+                (phone) => phone !== undefined && this.isOwnScreen(phone),
+                _('the install screen of the new system did not appear'),
+            );
+            this.needsScreen = true;
+        } else if (until !== undefined) {
             await this.waitForLink(
                 [until],
                 LIMITS.person,

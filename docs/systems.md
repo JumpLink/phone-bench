@@ -30,6 +30,8 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
    The install screen a system starts from the images of this run (`installScreen`) has its own serial
    and names; there the port, an exact match before the first write and no name of another model decide.
    The rules are `matchAgain` in `match.ts`.
+   A step with `until: 'installScreen'` holds back every write until that screen answers: the
+   bootloader speaks fastboot too, and `userdata` must not go there.
 2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
    manufacturer's way, never a command.
 3. **The bench writes only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist

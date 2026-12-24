@@ -324,7 +324,7 @@ export default async () => {
                 'flash boot boot',
                 'flash init_boot init_boot',
                 'reboot system',
-                'person until fastboot',
+                'person until installScreen',
                 'flash userdata userdata',
                 'reboot system',
             ]);

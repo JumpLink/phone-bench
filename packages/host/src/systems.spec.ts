@@ -1023,31 +1023,69 @@ const installs = async () => {
             });
         });
 
-        await it('goes on in the install screen that its own images started', async () => {
-            await onBench(async ({ phone, install }) => {
-                const files = FILES;
-                const release: Release = { ...releaseOf(files), system: 'denial' };
-                const own = provider([], files, { info: { ...provider([]).info, id: 'denial' } });
-                const until: InstallStep = { kind: 'person', text: () => 'Wait', until: 'fastboot' };
-                const steps = [flashBoot, toSystem, until, flashData, toSystem];
-                const chosen = planInstall({ ...own, steps: () => steps }, fajita, release, {
+        await describe('with an install screen', async () => {
+            const until: InstallStep = { kind: 'person', text: () => 'Wait', until: 'installScreen' };
+            const screenPlan = (steps: readonly InstallStep[]) => {
+                const release: Release = { ...releaseOf(FILES), system: 'denial' };
+                const own = provider([], FILES, { info: { ...provider([]).info, id: 'denial' } });
+                return planInstall({ ...own, steps: () => steps }, fajita, release, {
                     link: 'fastboot',
                     names: ['fajita'],
                 });
-                let screens = 0;
-                phone.onReboot = () => {
-                    screens += 1;
-                    if (screens > 1) return undefined;
-                    phone.unplug();
-                    phone.serial = '6.18.2-denial';
-                    phone.codename = 'OnePlus Technology 6T';
-                    phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
-                    return 'fastboot';
-                };
-                const { record, secrets } = await install(chosen);
-                expect(record.error).toBe(undefined);
-                expect(phone.log.at(-2)).toBe('flash userdata 1-userdata.img');
-                expect(secrets).toStrictEqual([SERIAL]);
+            };
+            const showScreen = (phone: FakePhone) => {
+                phone.unplug();
+                phone.serial = '6.18.2-denial';
+                phone.codename = 'OnePlus Technology 6T';
+                phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
+            };
+
+            await it('goes on in the screen that its own images started', async () => {
+                await onBench(async ({ phone, install }) => {
+                    let screens = 0;
+                    phone.onReboot = () => {
+                        screens += 1;
+                        if (screens > 1) return undefined;
+                        showScreen(phone);
+                        return 'fastboot';
+                    };
+                    const steps = [flashBoot, toSystem, until, flashData, toSystem];
+                    const { record, secrets } = await install(screenPlan(steps));
+                    expect(record.error).toBe(undefined);
+                    expect(phone.log.at(-2)).toBe('flash userdata 1-userdata.img');
+                    expect(secrets).toStrictEqual([SERIAL]);
+                });
+            });
+
+            await it('writes nothing more when the phone is in its bootloader instead', async () => {
+                await onBench(async ({ phone, install }) => {
+                    const { record } = await install(screenPlan([flashBoot, until, flashData]));
+                    expect(record.failedStep).toBe(2);
+                    expect(record.error).toContain('install screen');
+                    expect(phone.log.some((line) => line.includes('userdata'))).toBe(false);
+                });
+            });
+
+            await it('stops when the phone leaves the screen before the write', async () => {
+                await onBench(async ({ phone, install }) => {
+                    const { vars, serial, codename } = phone;
+                    phone.onReboot = () => {
+                        showScreen(phone);
+                        return 'fastboot';
+                    };
+                    const leave: InstallStep = { kind: 'person', text: () => 'Leave' };
+                    const personDone = () => {
+                        phone.unplug();
+                        Object.assign(phone, { vars, serial, codename });
+                        phone.plug('fastboot');
+                        return Promise.resolve();
+                    };
+                    const steps = [flashBoot, toSystem, until, leave, flashData];
+                    const { record } = await install(screenPlan(steps), { personDone });
+                    expect(record.failedStep).toBe(5);
+                    expect(record.error).toContain('not in the install screen');
+                    expect(phone.log.some((line) => line.includes('userdata'))).toBe(false);
+                });
             });
         });
 
