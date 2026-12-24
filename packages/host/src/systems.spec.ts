@@ -571,7 +571,7 @@ const detection = async () => {
     });
 };
 
-const KEY_SCRIPT = `
+const GPG_SCRIPT = `
 export GNUPGHOME="$PWD/home"; mkdir -m 700 home
 gpg --batch --quiet --passphrase '' --quick-gen-key 'Test <test@example.org>' ed25519 sign never
 gpg --batch --armor --export > key.asc
@@ -579,7 +579,6 @@ gpg --batch --with-colons --list-keys | awk -F: '$1=="fpr"{print $10; exit}' > f
 printf 'signed text\\n' > doc
 gpg --batch --clearsign --output doc.asc doc
 gpgconf --kill all
-ssh-keygen -q -t ed25519 -N '' -C '' -f ssh
 `;
 
 const offers = async () => {
@@ -646,7 +645,7 @@ const offers = async () => {
     await describe('a signed index', async () => {
         await it('reaches the provider only with the pinned key, and only its signed part', async () => {
             await onBench(async ({ root, site, system }) => {
-                const file = made(join(root, 'gpg'), KEY_SCRIPT);
+                const file = made(join(root, 'gpg'), GPG_SCRIPT);
                 const text = (name: string) => new TextDecoder().decode(file(name));
                 const key: PinnedKeyData = {
                     kind: 'pgp',
@@ -818,7 +817,7 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
             await onBench(async ({ root, phone, site, plan, install }) => {
                 const file = made(
                     join(root, 'keys'),
-                    `${KEY_SCRIPT}
+                    `printf 'signed text\\n' > doc; ssh-keygen -q -t ed25519 -N '' -C '' -f ssh
                      ssh-keygen -q -Y sign -f ssh -n file < doc > doc.ssh
                      sha256sum doc > SUMS; ssh-keygen -q -Y sign -f ssh -n file < SUMS > SUMS.ssh`,
                 );
