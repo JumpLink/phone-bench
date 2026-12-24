@@ -40,6 +40,8 @@ export interface ProgramOptions {
     readonly cwd?: string;
     /** How long to wait before it is killed, in milliseconds (0 waits forever). */
     readonly timeoutMs?: number;
+    /** Runs it in a session of its own: a Ctrl+C at the terminal ends the bench, not this program. */
+    readonly ownSession?: boolean;
 }
 
 const decode = (bytes: GLib.Bytes | null): string => new TextDecoder().decode(bytes?.toArray());
@@ -82,16 +84,12 @@ function waitFor<T>(
     }
 }
 
-/**
- * Runs a program and waits for it.
- *
- * The output is captured, never printed: the bench's own output is the
- * report, and a program that writes into it makes the report unreadable.
- * A non-zero exit is a RESULT, not an exception: fastboot answers many
- * questions with one.
- */
-export function runProgram(argv: readonly string[], options: ProgramOptions = {}): ProgramResult {
-    const failure = (stderr: string): ProgramResult => ({ ok: false, status: -1, stdout: '', stderr });
+const failure = (stderr: string): ProgramResult => ({ ok: false, status: -1, stdout: '', stderr });
+
+const timedOut = (timeoutMs: number): ProgramResult => failure(`timed out after ${timeoutMs} ms`);
+
+/** Starts the program, or answers why it did not start. */
+function start(argv: readonly string[], options: ProgramOptions): Gio.Subprocess | ProgramResult {
     const [program, ...args] = argv;
     if (program === undefined) return failure('no program to run');
     const launcher = new Gio.SubprocessLauncher({
@@ -102,27 +100,52 @@ export function runProgram(argv: readonly string[], options: ProgramOptions = {}
     });
     if (options.cwd !== undefined) launcher.set_cwd(options.cwd);
     if (options.stdinPath !== undefined) launcher.set_stdin_file_path(options.stdinPath);
-
-    let subprocess: Gio.Subprocess;
     try {
         if (options.stdoutPath !== undefined) {
             // GLib opens the file without truncating it, and creates it readable by others.
             closeSync(openSync(options.stdoutPath, 'w', 0o600));
             launcher.set_stdout_file_path(options.stdoutPath);
         }
-        subprocess = launcher.spawnv([program, ...args]);
+        return launcher.spawnv([...(options.ownSession === true ? ['setsid'] : []), program, ...args]);
     } catch (error) {
         return failure(error instanceof Error ? error.message : String(error));
     }
+}
 
-    const { stdin } = options;
-    const input = typeof stdin === 'string' ? new TextEncoder().encode(stdin) : stdin;
+function inputBytes({ stdin }: ProgramOptions): GLib.Bytes | null {
+    if (stdin === undefined) return null;
+    return new GLib.Bytes(typeof stdin === 'string' ? new TextEncoder().encode(stdin) : stdin);
+}
+
+function resultOf(
+    subprocess: Gio.Subprocess,
+    [, stdout, stderr]: [boolean, GLib.Bytes | null, GLib.Bytes | null],
+): ProgramResult {
+    return {
+        ok: subprocess.get_successful(),
+        status: subprocess.get_if_exited() ? subprocess.get_exit_status() : -1,
+        stdout: decode(stdout),
+        stderr: decode(stderr),
+    };
+}
+
+/**
+ * Runs a program and waits for it.
+ *
+ * The output is captured, never printed: the bench's own output is the
+ * report, and a program that writes into it makes the report unreadable.
+ * A non-zero exit is a RESULT, not an exception: fastboot answers many
+ * questions with one.
+ */
+export function runProgram(argv: readonly string[], options: ProgramOptions = {}): ProgramResult {
+    const subprocess = start(argv, options);
+    if (!(subprocess instanceof Gio.Subprocess)) return subprocess;
     const timeoutMs = options.timeoutMs ?? 30_000;
     const output = waitFor(
         timeoutMs,
         (cancellable, done) =>
             subprocess.communicate_async(
-                input === undefined ? null : new GLib.Bytes(input),
+                inputBytes(options),
                 cancellable,
                 done as Gio.AsyncReadyCallback<Gio.Subprocess>,
             ),
@@ -131,15 +154,46 @@ export function runProgram(argv: readonly string[], options: ProgramOptions = {}
     if (output === undefined) {
         subprocess.force_exit();
         subprocess.wait(null);
-        return failure(`timed out after ${timeoutMs} ms`);
+        return timedOut(timeoutMs);
     }
-    const [, stdout, stderr] = output;
-    return {
-        ok: subprocess.get_successful(),
-        status: subprocess.get_if_exited() ? subprocess.get_exit_status() : -1,
-        stdout: decode(stdout),
-        stderr: decode(stderr),
-    };
+    return resultOf(subprocess, output);
+}
+
+/**
+ * `runProgram` on the main loop: other work goes on while the program runs.
+ * For programs that take minutes, or several at once.
+ */
+export function runProgramAsync(
+    argv: readonly string[],
+    options: ProgramOptions = {},
+): Promise<ProgramResult> {
+    const subprocess = start(argv, options);
+    if (!(subprocess instanceof Gio.Subprocess)) return Promise.resolve(subprocess);
+    const timeoutMs = options.timeoutMs ?? 30_000;
+    return new Promise((resolve) => {
+        let late = false;
+        let timer = 0;
+        if (timeoutMs > 0) {
+            timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, timeoutMs, () => {
+                late = true;
+                timer = 0;
+                subprocess.force_exit();
+                // A grandchild can hold the pipes open: do not wait for their end.
+                resolve(timedOut(timeoutMs));
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+        subprocess.communicate_async(inputBytes(options), null, (_source, result) => {
+            if (timer !== 0) GLib.source_remove(timer);
+            let answer: ProgramResult;
+            try {
+                answer = resultOf(subprocess, subprocess.communicate_finish(result));
+            } catch (error) {
+                answer = failure(error instanceof Error ? error.message : String(error));
+            }
+            if (!late) resolve(answer);
+        });
+    });
 }
 
 /** A program that holds something for as long as its stdin is open. */

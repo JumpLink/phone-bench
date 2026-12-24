@@ -1,17 +1,28 @@
 // The hidden command a background job runs as; see host's jobs.ts.
 
 import { BenchError, _, fmt } from '@phone-bench/core';
-import { LINUX_WORKER, USB_JOB_WORKER, finishJob, linuxWorker, runUsbJob } from '@phone-bench/host';
+import {
+    LINUX_WORKER,
+    SYSTEM_WORKER,
+    USB_JOB_WORKER,
+    finishJob,
+    linuxWorker,
+    realSystems,
+    runUsbJob,
+    systemWorker,
+} from '@phone-bench/host';
 import type { JobSpec, JobStatus } from '@phone-bench/host';
 
 import { command } from '../command.js';
 import { EXIT } from '../exit.js';
 
 /** The code that runs a job, by `spec.worker`. */
-export const WORKERS: Record<string, (spec: JobSpec) => Promise<JobStatus>> = {
+export const WORKERS: Record<string, (spec: JobSpec, directory: string) => Promise<JobStatus>> = {
     // The worker's stdout is the job's log.
     [USB_JOB_WORKER]: (spec) => runUsbJob(spec, (line) => console.log(line)),
     [LINUX_WORKER]: (spec) => linuxWorker(spec, { say: (text) => console.log(text) }),
+    [SYSTEM_WORKER]: (spec, directory) =>
+        systemWorker(spec, directory, realSystems(), (line) => console.log(line)),
 };
 
 export const jobCommands = [
@@ -25,7 +36,7 @@ export const jobCommands = [
                 if (worker === undefined) {
                     throw new BenchError(fmt(_('unknown background job: {worker}'), { worker: spec.worker }));
                 }
-                return worker(spec);
+                return worker(spec, directory);
             });
             return status.state === 'done' ? EXIT.ok : EXIT.readOnly;
         },

@@ -158,7 +158,7 @@ export * from './switch/index.js';
 
 export { deviceLease, leaseHolder, withLease } from './lease.js';
 export type { Lease } from './lease.js';
-export { holdProgram, programPath, runProgram } from './program.js';
+export { holdProgram, programPath, runProgram, runProgramAsync } from './program.js';
 export type { HeldProgram, ProgramOptions, ProgramResult } from './program.js';
 export { isInteractive, readLine, readSecret } from './terminal.js';
 export { cacheDir, configDir, dataDir, readPrivate, removeFile, writePrivate } from './private-files.js';
@@ -168,4 +168,7 @@ export { SYSFS_USB, findUsbDevice, listUsb } from './sysfs-usb.js';
 export type { BusDevice } from './sysfs-usb.js';
 
 export * from './switch-link/index.js';
+
+// Finding a phone's systems and installing one.
+export * from './systems/index.js';
 export { TEXT_DOMAIN, defaultLocaleDir, initI18n } from './i18n.js';

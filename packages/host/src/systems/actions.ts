@@ -1,0 +1,419 @@
+// What the commands and the MCP tools do with a `SystemsBackend`, as plain
+// records. Both frontends call these, so both show the same.
+
+import {
+    FEEDBACK_CHECKS,
+    InstallError,
+    UsageError,
+    _,
+    evidenceHint,
+    evidenceName,
+    fmt,
+    installConfirmation,
+    matchPhone,
+    recognitionHint,
+    reportText,
+    reportTitle,
+    reportUrl,
+    stepText,
+} from '@phone-bench/core';
+import type {
+    Evidence,
+    Feedback,
+    FeedbackCheck,
+    InstallPlan,
+    InstallRecord,
+    Offer,
+    PhoneModel,
+    Release,
+} from '@phone-bench/core';
+
+import type { DetectedPhone, InstallEvent, InstallOptions, SystemsBackend } from './api.js';
+
+const phoneName = ({ vendor, name }: PhoneModel): string => `${vendor} ${name}`;
+
+/** A phone without its serial: the port is enough to choose one. */
+export interface PhoneRecord {
+    readonly port: string;
+    /** The model for a person, or that it is not known. */
+    readonly phone: string;
+    /** Only with an exact match. */
+    readonly codename?: string;
+    readonly match: DetectedPhone['match']['kind'];
+    readonly link: string;
+    readonly names: readonly string[];
+    readonly unlocked?: boolean;
+    readonly battery_ok?: boolean;
+    readonly current_slot?: string;
+    readonly android_version?: number;
+    readonly problem?: string;
+}
+
+function phoneRecord({ port, facts, match, problem }: DetectedPhone): PhoneRecord {
+    const lost = match.kind !== 'exact' && (facts.link === 'fastboot' || facts.link === 'fastbootd');
+    const hint = problem ?? (lost ? recognitionHint() : undefined);
+    let phone = _('unknown model');
+    if (match.kind === 'exact') phone = phoneName(match.model);
+    if (match.kind === 'ambiguous') phone = match.models.map(phoneName).join(' / ');
+    return {
+        port,
+        phone,
+        ...(match.kind === 'exact' && { codename: match.model.codename }),
+        match: match.kind,
+        link: facts.link,
+        names: facts.names,
+        ...(facts.unlocked !== undefined && { unlocked: facts.unlocked }),
+        ...(facts.batteryOk !== undefined && { battery_ok: facts.batteryOk }),
+        ...(facts.currentSlot !== undefined && { current_slot: facts.currentSlot }),
+        ...(facts.androidVersion !== undefined && { android_version: facts.androidVersion }),
+        ...(hint !== undefined && { problem: hint }),
+    };
+}
+
+export async function systemPhones(
+    backend: SystemsBackend,
+): Promise<{ readonly phones: readonly PhoneRecord[] }> {
+    return { phones: (await backend.phones()).map(phoneRecord) };
+}
+
+/** The phone at a port, or the only one there is. */
+async function choosePhone(backend: SystemsBackend, port: string | undefined): Promise<DetectedPhone> {
+    const phones = await backend.phones();
+    if (port !== undefined) {
+        const phone = phones.find((one) => one.port === port);
+        if (phone === undefined) {
+            throw new UsageError(fmt(_('there is no phone at the USB port {port}'), { port }));
+        }
+        return phone;
+    }
+    const [phone, ...others] = phones;
+    if (phone === undefined) throw new InstallError(_('there is no phone on the cable'));
+    if (others.length > 0) {
+        throw new UsageError(
+            fmt(_('several phones are attached; choose one with its port: {ports}'), {
+                ports: phones.map((one) => one.port).join(', '),
+            }),
+        );
+    }
+    return phone;
+}
+
+function modelOf({ match, facts, problem }: DetectedPhone): PhoneModel {
+    if (match.kind === 'exact') return match.model;
+    if (problem !== undefined) throw new InstallError(problem);
+    if (facts.link === 'fastboot' || facts.link === 'fastbootd') throw new InstallError(recognitionHint());
+    if (match.kind === 'ambiguous') {
+        throw new InstallError(
+            fmt(_('the phone fits several models: {models}. The bench does not guess.'), {
+                models: match.models.map(({ codename }) => codename).join(', '),
+            }),
+        );
+    }
+    throw new InstallError(
+        fmt(
+            _('the bench does not know this phone (it says: {names}). system-offers also takes a codename.'),
+            { names: facts.names.join(', ') || '-' },
+        ),
+    );
+}
+
+export interface EvidenceRecord {
+    readonly kind: Evidence['kind'];
+    readonly name: string;
+    readonly hint: string;
+}
+
+const evidenceRecord = (evidence: Evidence): EvidenceRecord => ({
+    kind: evidence.kind,
+    name: evidenceName(evidence),
+    hint: evidenceHint(evidence),
+});
+
+export interface OfferRecord {
+    readonly system: string;
+    readonly name: string;
+    readonly summary: string;
+    readonly support: Offer['support'];
+    readonly evidence: EvidenceRecord;
+    readonly notes: readonly string[];
+    readonly url: string;
+    readonly installer?: { readonly name: string; readonly url: string };
+    readonly releases: readonly {
+        readonly version: string;
+        readonly channel: string;
+        readonly variant?: string;
+        readonly date: string;
+    }[];
+}
+
+const offerRecord = ({ system, support, evidence, notes, url, releases }: Offer): OfferRecord => ({
+    system: system.id,
+    name: system.name,
+    summary: system.summary(),
+    support,
+    evidence: evidenceRecord(evidence),
+    notes,
+    url,
+    ...(system.installer !== undefined && { installer: system.installer }),
+    releases: releases.map(({ version, channel, variant, date }) => ({
+        version,
+        channel,
+        ...(variant !== undefined && { variant }),
+        date,
+    })),
+});
+
+export interface OffersRecord {
+    readonly phone: string;
+    readonly codename: string;
+    readonly offers: readonly OfferRecord[];
+    readonly problems: readonly { readonly system: string; readonly error: string }[];
+}
+
+/** The offers for a codename, or for the phone on the cable. */
+export async function systemOffers(
+    backend: SystemsBackend,
+    models: readonly PhoneModel[],
+    request: { readonly codename?: string; readonly port?: string; readonly refresh?: boolean },
+): Promise<OffersRecord> {
+    let model: PhoneModel;
+    if (request.codename === undefined) model = modelOf(await choosePhone(backend, request.port));
+    else {
+        const match = matchPhone({ names: [request.codename] }, models);
+        if (match.kind !== 'exact') {
+            throw new UsageError(
+                fmt(_('the bench knows no phone called {name}'), { name: request.codename }),
+            );
+        }
+        model = match.model;
+    }
+    const { offers, problems } = await backend.offers(model, request.refresh);
+    return { phone: phoneName(model), codename: model.codename, offers: offers.map(offerRecord), problems };
+}
+
+/** Which release to install, and on which phone. Without a version the first one of the system. */
+export interface PlanRequest {
+    readonly system: string;
+    readonly port?: string;
+    readonly version?: string;
+    readonly channel?: string;
+    readonly variant?: string;
+    readonly refresh?: boolean;
+}
+
+const releaseName = ({ version, channel, variant }: Release): string =>
+    [version, channel, variant].filter(Boolean).join(' ');
+
+export interface ChosenPlan {
+    readonly plan: InstallPlan;
+    readonly port: string;
+}
+
+export async function choosePlan(backend: SystemsBackend, request: PlanRequest): Promise<ChosenPlan> {
+    const phone = await choosePhone(backend, request.port);
+    const model = modelOf(phone);
+    const { offers, problems } = await backend.offers(model, request.refresh);
+    const offer = offers.find(({ system }) => system.id === request.system);
+    if (offer === undefined) {
+        const problem = problems.find(({ system }) => system === request.system);
+        if (problem !== undefined) throw new InstallError(problem.error);
+        throw new UsageError(
+            fmt(_('{system} is not offered for the {phone}; there are: {systems}'), {
+                system: request.system,
+                phone: phoneName(model),
+                systems: offers.map(({ system }) => system.id).join(', ') || '-',
+            }),
+        );
+    }
+    if (offer.support === 'guided') {
+        throw new UsageError(
+            fmt(_('the bench cannot install {system} on this phone itself; see {url}'), {
+                system: offer.system.name,
+                url: offer.url,
+            }),
+        );
+    }
+    const release = offer.releases.find((one) =>
+        (['version', 'channel', 'variant'] as const).every(
+            (key) => request[key] === undefined || request[key] === one[key],
+        ),
+    );
+    if (release === undefined) {
+        throw new UsageError(
+            fmt(_('there is no such release; there are: {releases}'), {
+                releases: offer.releases.map(releaseName).join('; '),
+            }),
+        );
+    }
+    return { plan: backend.plan(model, release, phone.facts), port: phone.port };
+}
+
+export interface PlanRecord {
+    readonly dry_run: true;
+    readonly plan_id: string;
+    readonly port: string;
+    readonly phone: string;
+    readonly codename: string;
+    readonly system: string;
+    readonly version: string;
+    readonly channel: string;
+    readonly variant?: string;
+    readonly date: string;
+    readonly evidence: EvidenceRecord;
+    readonly steps: readonly string[];
+    readonly erases: readonly string[];
+    readonly warnings: readonly string[];
+    readonly download_bytes?: number;
+    /** What the real run needs as its confirmation. */
+    readonly confirm: string;
+}
+
+export function planRecord({ plan, port }: ChosenPlan): PlanRecord {
+    const { release, model } = plan;
+    return {
+        dry_run: true,
+        plan_id: plan.id,
+        port,
+        phone: phoneName(model),
+        codename: model.codename,
+        system: release.system,
+        version: release.version,
+        channel: release.channel,
+        ...(release.variant !== undefined && { variant: release.variant }),
+        date: release.date,
+        evidence: evidenceRecord(plan.evidence),
+        steps: plan.steps.map(stepText),
+        erases: plan.erases,
+        warnings: plan.warnings,
+        ...(plan.downloadBytes !== undefined && { download_bytes: plan.downloadBytes }),
+        confirm: installConfirmation(plan),
+    };
+}
+
+export interface RunRecord extends InstallRecord {
+    readonly dry_run: false;
+    /** For `system-report`. */
+    readonly record_id: string;
+    readonly next: string;
+}
+
+/** Runs a chosen plan. The caller has shown it to the person. */
+export async function runPlan(
+    backend: SystemsBackend,
+    { plan, port }: ChosenPlan,
+    options: Omit<InstallOptions, 'port'>,
+): Promise<RunRecord> {
+    const { id, record } = await backend.install(plan, { ...options, port });
+    return {
+        dry_run: false,
+        record_id: id,
+        ...record,
+        next:
+            record.result === 'done'
+                ? _(
+                      'All steps ran. The bench cannot see whether the system starts: look at the phone. The first start can take some minutes. Then tell others with system-report.',
+                  )
+                : _('The run ended with an error. system-report makes a report of it that helps others.'),
+    };
+}
+
+/** Turns events into lines for a person; a download is a line per ten percent. */
+export function eventLines(stepCount: number, say: (line: string) => void): (event: InstallEvent) => void {
+    let shown = '';
+    const place = (index: number) => ({ number: index + 1, count: stepCount });
+    return (event) => {
+        switch (event.kind) {
+            case 'download': {
+                const { file, received, total } = event;
+                const tenth =
+                    total === undefined
+                        ? `${Math.floor(received / 100e6) * 100} MB`
+                        : `${total === 0 ? 100 : Math.floor((received / total) * 10) * 10}%`;
+                const line = fmt(_('Downloading {file}: {progress}'), { file, progress: tenth });
+                if (line !== shown) say(line);
+                shown = line;
+                return;
+            }
+            case 'verify':
+                say(fmt(_('Checking {file}'), { file: event.file }));
+                return;
+            case 'unpack':
+                say(fmt(_('Unpacking {file}'), { file: event.file }));
+                return;
+            case 'ready':
+                say(_('Everything is downloaded and checked.'));
+                return;
+            case 'step':
+                say(fmt(_('Step {number} of {count}: {text}'), { ...place(event.index), text: event.text }));
+                return;
+            case 'person':
+                say(
+                    fmt(
+                        event.waits
+                            ? _('Your turn: {text} (the run goes on by itself)')
+                            : _('Your turn: {text} (step {number}; say when it is done)'),
+                        { ...place(event.index), text: event.text },
+                    ),
+                );
+                return;
+            case 'step-done':
+                say(fmt(_('Step {number} of {count} is done'), place(event.index)));
+        }
+    };
+}
+
+export interface ReportRequest {
+    /** The id of a record; without it the newest one. */
+    readonly record?: string;
+    readonly outcome: string;
+    readonly comment?: string;
+    readonly works?: readonly string[];
+    readonly broken?: readonly string[];
+}
+
+export interface ReportRecord {
+    readonly record_id: string;
+    readonly title: string;
+    readonly text: string;
+    /** Opens a new issue with the text in it; the person sends it there. */
+    readonly url: string;
+    readonly sent: false;
+}
+
+export const OUTCOMES = ['worked', 'partly', 'failed'] as const;
+
+export function systemReport(backend: SystemsBackend, request: ReportRequest): ReportRecord {
+    const outcome = OUTCOMES.find((one) => one === request.outcome);
+    if (outcome === undefined) {
+        throw new UsageError(fmt(_('outcome is one of {outcomes}'), { outcomes: OUTCOMES.join(', ') }));
+    }
+    const checks: Partial<Record<FeedbackCheck, boolean>> = {};
+    for (const [names, works] of [
+        [request.works ?? [], true],
+        [request.broken ?? [], false],
+    ] as const) {
+        for (const name of names) {
+            const check = FEEDBACK_CHECKS.find((one) => one === name);
+            if (check === undefined || checks[check] === !works) {
+                throw new UsageError(
+                    fmt(_('name each of these once: {checks}'), { checks: FEEDBACK_CHECKS.join(', ') }),
+                );
+            }
+            checks[check] = works;
+        }
+    }
+    const records = backend.records();
+    const stored =
+        request.record === undefined ? records[0] : records.find(({ id }) => id === request.record);
+    if (stored === undefined) {
+        throw new InstallError(
+            fmt(_('there is no such record; there are: {records}'), {
+                records: records.map(({ id }) => id).join(', ') || '-',
+            }),
+        );
+    }
+    const feedback: Feedback = { outcome, checks, comment: request.comment ?? '' };
+    const title = reportTitle(stored.record, feedback);
+    const text = reportText(stored.record, feedback, stored.secrets);
+    return { record_id: stored.id, title, text, url: reportUrl(title, text), sent: false };
+}

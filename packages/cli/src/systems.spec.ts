@@ -1,0 +1,156 @@
+// The system commands and tools: their texts and flags, without a phone.
+
+import { describe, expect, it } from '@gjsify/unit';
+import yargs from 'yargs';
+
+import type { OffersRecord, PlanRecord, ReportRecord, RunRecord } from '@phone-bench/host';
+
+import {
+    offersText,
+    phonesText,
+    planText,
+    reportRecordText,
+    runText,
+    systemCommands,
+} from './commands/systems.js';
+import { WORKERS } from './commands/job.js';
+import { TOOLS } from './mcp/tools/index.js';
+import type { Tool } from './mcp/tool.js';
+
+const evidence = { kind: 'untested', name: 'Not tested yet', hint: 'Nobody has reported a run.' } as const;
+
+const plan: PlanRecord = {
+    dry_run: true,
+    plan_id: '0123456789',
+    port: '1-2',
+    phone: 'OnePlus 6T',
+    codename: 'fajita',
+    system: 'mobian',
+    version: '2026.12',
+    channel: 'stable',
+    variant: 'phosh',
+    date: '2026-12-01',
+    evidence,
+    steps: ['Write boot', 'Restart'],
+    erases: ['Everything on the phone.'],
+    warnings: ['Back up first.'],
+    download_bytes: 2_000_000,
+    confirm: 'INSTALL mobian ON fajita 0123456789',
+};
+
+const parses = async (line: string[]): Promise<boolean> => {
+    try {
+        await yargs(line)
+            .command(systemCommands.map((one) => ({ ...one, handler: () => undefined })))
+            .strict()
+            .exitProcess(false)
+            .fail((message, error) => {
+                throw error ?? new Error(message);
+            })
+            .parseAsync();
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+export default async () => {
+    await describe('the system commands', async () => {
+        await it('take their flags and refuse others', async () => {
+            expect(await parses(['system-offers', 'fajita', '--refresh', '--json'])).toBe(true);
+            expect(await parses(['system-install', 'mobian', '--dry-run', '--port', '1-2'])).toBe(true);
+            expect(await parses(['system-install', 'mobian', '--yes'])).toBe(false);
+            expect(await parses(['system-install'])).toBe(false);
+            expect(await parses(['system-report', '--outcome', 'worked', '--comment', 'fine'])).toBe(true);
+            expect(await parses(['system-report'])).toBe(false);
+            expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
+        });
+
+        await it('print the plan with its evidence, warnings and confirmation', async () => {
+            const text = planText(plan);
+            for (const part of [
+                'Not tested yet. Nobody has reported a run.',
+                '1. Write boot',
+                'Everything on the phone.',
+                'Back up first.',
+                'Confirmation: INSTALL mobian ON fajita 0123456789',
+            ]) {
+                expect(text).toContain(part);
+            }
+        });
+
+        await it('print phones, offers, runs and reports for a person', async () => {
+            expect(phonesText({ phones: [] })).toContain('no phone');
+            const phones = phonesText({
+                phones: [
+                    {
+                        port: '1-2',
+                        phone: 'unknown model',
+                        match: 'unknown',
+                        link: 'fastboot',
+                        names: ['sdm845'],
+                        unlocked: false,
+                        problem: 'plug it in again',
+                    },
+                ],
+            });
+            for (const part of ['1-2', 'sdm845', 'is locked', 'plug it in again']) {
+                expect(phones).toContain(part);
+            }
+            const offers: OffersRecord = {
+                phone: 'OnePlus 6T',
+                codename: 'fajita',
+                offers: [
+                    {
+                        system: 'ubuntu-touch',
+                        name: 'Ubuntu Touch',
+                        summary: 'Linux',
+                        support: 'guided',
+                        evidence,
+                        notes: [],
+                        url: 'https://example.org/device',
+                        installer: { name: 'Installer', url: 'https://example.org/installer' },
+                        releases: [],
+                    },
+                ],
+                problems: [{ system: 'nura', error: 'HTTP 500' }],
+            };
+            const text = offersText(offers);
+            for (const part of ['Not tested yet', 'https://example.org/installer', 'nura', 'HTTP 500']) {
+                expect(text).toContain(part);
+            }
+            const run = {
+                record_id: 'r1',
+                steps: [{ text: 'Write boot', result: 'failed', seconds: 1.2 }],
+                error: 'no space',
+                next: 'Report it.',
+            } as unknown as RunRecord;
+            expect(runText(run)).toContain('1. Write boot: failed (1 s)\nno space\nReport it.\nRecord: r1');
+            const report: ReportRecord = {
+                record_id: 'r1',
+                title: 't',
+                text: 'the report',
+                url: 'https://github.com/x',
+                sent: false,
+            };
+            expect(reportRecordText(report)).toContain('Nothing was sent.');
+        });
+    });
+
+    await describe('the system tools', async () => {
+        const own = TOOLS.filter((tool) => tool.name.startsWith('system_'));
+        const names = (keep: (tool: Tool) => boolean) => own.filter(keep).map((tool) => tool.name);
+        await it('only write where they say so', async () => {
+            expect(names((tool) => !tool.readOnly)).toStrictEqual(['system_install', 'system_continue']);
+            expect(names((tool) => tool.destructive === true)).toStrictEqual(['system_install']);
+            expect(names((tool) => tool.readOnly)).toStrictEqual([
+                'system_phones',
+                'system_offers',
+                'system_plan',
+                'system_job',
+                'system_report',
+            ]);
+            expect(typeof WORKERS.system).toBe('function');
+        });
+    });
+};

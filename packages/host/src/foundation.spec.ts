@@ -20,7 +20,7 @@ import { LeaseBusy } from '@phone-bench/core';
 import { finishJob, jobStatus as anyJobStatus, pidAlive, runningJobs, startJob } from './jobs.js';
 import type { JobRecord } from './jobs.js';
 import { deviceLease, leaseHolder } from './lease.js';
-import { holdProgram, runProgram } from './program.js';
+import { holdProgram, runProgram, runProgramAsync } from './program.js';
 import { listUsb } from './sysfs-usb.js';
 
 /** Runs `fn` in a fresh directory that is also $XDG_RUNTIME_DIR. */
@@ -124,6 +124,22 @@ export default async () => {
     });
 
     await describe('a program', async () => {
+        await it('runs next to others on the main loop, and is killed at its limit', async () => {
+            const [slow, quick] = await Promise.all([
+                runProgramAsync(['sleep', '20'], { timeoutMs: 300 }),
+                runProgramAsync(['cat'], { stdin: 'text', ownSession: true }),
+            ]);
+            expect([slow.status, slow.stderr]).toStrictEqual([-1, 'timed out after 300 ms']);
+            expect([quick.ok, quick.stdout]).toStrictEqual([true, 'text']);
+            expect((await runProgramAsync(['/nowhere/program'])).status).toBe(-1);
+            // The program leads its own session, so a Ctrl+C at the terminal does not reach it.
+            const own = await runProgramAsync(['sh', '-c', 'cut -d" " -f1,6 /proc/$$/stat'], {
+                ownSession: true,
+            });
+            const [pid, session] = own.stdout.trim().split(' ');
+            expect(session).toBe(pid);
+        });
+
         await it('gets its input from bytes or a file and writes into a private file', async () => {
             await inDirectory((directory) => {
                 const input = join(directory, 'in');

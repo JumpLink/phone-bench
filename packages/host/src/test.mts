@@ -17,6 +17,7 @@ import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
 import testSuiteSwitchRemote from './switch-remote.spec.js';
 import testSuiteSwitchUsb from './switch-usb.spec.js';
+import testSuiteSystems from './systems.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
 import testSuiteXiaomiBind from './xiaomi-bind.spec.js';
 
@@ -38,6 +39,7 @@ run({
     testSuiteM7,
     testSuiteSwitchRemote,
     testSuiteSwitchUsb,
+    testSuiteSystems,
     testSuiteXiaomi,
     testSuiteXiaomiBind,
 });

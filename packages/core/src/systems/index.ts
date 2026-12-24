@@ -3,9 +3,11 @@ export { InstallError } from './errors.js';
 export type { IndexBodies, IndexSource, SystemProvider } from './provider.js';
 export { evidenceFor, evidenceHint, evidenceName } from './evidence.js';
 export { TESTED } from './tested.js';
-export { matchPhone } from './match.js';
+export { matchAgain, matchPhone, recognitionHint, rememberPhone } from './match.js';
+export type { KnownPhone, PhoneAgain } from './match.js';
 export {
     checkSteps,
+    firstBootloaderStep,
     installConfirmation,
     planInstall,
     requireConfirmation,

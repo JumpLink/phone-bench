@@ -19,7 +19,17 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 ## Rules
 
 1. **Only an exact match is written to.** The phone is read again after every restart, before the
-   next write. Chip names (`sdm845`) name no model.
+   next write. Chip names (`sdm845`) name no model. A phone whose bootloader names only its chip, or a
+   name two makers use (`apollo`), keeps the model it had before the restart if **all** of this holds:
+   - in this run, before the first write, its own system or recovery named the model over adb;
+   - the serial is the same, no placeholder, and no other device on the bus has it;
+   - it is on the same port;
+   - no name it gives now is unknown or belongs only to another model.
+
+   Without that history it stays blocked, and so does a phone with another serial in its bootloader.
+   The install screen a system starts from the images of this run (`installScreen`) has its own serial
+   and names; there the port, an exact match before the first write and no name of another model decide.
+   The rules are `matchAgain` in `match.ts`.
 2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
    manufacturer's way, never a command.
 3. **The bench writes only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist
@@ -33,6 +43,29 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
    recipe comes with the source of each step in a comment.
 8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
+
+## A run on this computer
+
+- **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only
+  when there is one. The bench ends an adb server it started itself, unless some device is leased.
+  Two phones with the same serial are addressed by their port.
+- **One socket, two names.** A USB 3 port is on two buses. The run follows the phone to the `peer`
+  port, where its bootloader may show up.
+- **Leases.** A run holds the lease of the codename and one of the port (`usb-1-2_3`). While the
+  second is held, `system-phones` lists the phone but asks it nothing.
+- **Before each write** the phone is read again: port, serial, model, lock state, battery. Another
+  serial ends the run.
+- **The start.** The steps of a provider begin in the bootloader. For a phone that runs its system or
+  recovery the plan has the restart as a step of its own. The person only starts Android with USB
+  debugging allowed, which is also where the bench recognises the phone.
+- **Restarts** count when the phone left the bus and came back with a new address: 90 s for the
+  bootloader, 5 min for the recovery, 20 min for a person. After the restart into the system the
+  bench watches 20 s for a fall back into the bootloader. It cannot see whether the system starts.
+- **Sideload.** adb often loses the recovery at 47% although the install worked. That counts as done
+  only when the log of the recovery says status 0. Else the step fails and tells the person to read
+  the screen.
+- **Before the first write** a refusal or a cancel throws and leaves no record. Later every failure
+  is in the record.
 
 ## Tested list
 
