@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-23 09:46+0100\n"
+"POT-Creation-Date: 2026-12-24 18:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: ../app/src/guide-page.ts:54
+#: ../app/src/feedback.ts:48
+msgid "It worked"
+msgstr ""
+
+#: ../app/src/feedback.ts:50
+msgid "Partly"
+msgstr ""
+
+#: ../app/src/feedback.ts:52
+msgid "It failed"
+msgstr ""
+
+#: ../app/src/feedback.ts:59
+msgid "The phone starts"
+msgstr ""
+
+#: ../app/src/feedback.ts:61
+msgid "Screen"
+msgstr ""
+
+#: ../app/src/feedback.ts:63
+msgid "Touch"
+msgstr ""
+
+#: ../app/src/feedback.ts:65
+msgid "Wi-Fi"
+msgstr ""
+
+#: ../app/src/feedback.ts:67
+msgid "Bluetooth"
+msgstr ""
+
+#: ../app/src/feedback.ts:69
+msgid "Phone calls"
+msgstr ""
+
+#: ../app/src/feedback.ts:71
+msgid "Mobile data"
+msgstr ""
+
+#: ../app/src/feedback.ts:73
+msgid "Sound"
+msgstr ""
+
+#: ../app/src/feedback.ts:75
+msgid "Camera"
+msgstr ""
+
+#: ../app/src/feedback.ts:77
+msgid "Charging"
+msgstr ""
+
+#: ../app/src/guide-page.ts:54 ../app/src/pages/feedback-page.ts:197
+#: ../app/src/pages/run-view.ts:224
 msgid "Cancel"
 msgstr ""
 
@@ -40,7 +93,9 @@ msgid ""
 "answered."
 msgstr ""
 
-#: ../app/src/guide-page.ts:143
+#: ../app/src/guide-page.ts:143 ../app/src/pages/run-view.ts:221
+#: ../app/src/pages/run-view.ts:310 ../app/src/pages/run-view.ts:316
+#: ../app/src/pages/systems-page.ts:65
 msgid "Try again"
 msgstr ""
 
@@ -66,7 +121,7 @@ msgstr ""
 msgid "The steps are over. Keep holding the keys until the device answers."
 msgstr ""
 
-#: ../app/src/guide-page.ts:173
+#: ../app/src/guide-page.ts:173 ../app/src/pages/run-view.ts:33
 msgid "Done"
 msgstr ""
 
@@ -78,7 +133,8 @@ msgstr ""
 msgid "Let go of the keys."
 msgstr ""
 
-#: ../app/src/guide-page.ts:178
+#: ../app/src/guide-page.ts:178 ../app/src/pages/feedback-page.ts:224
+#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:267
 msgid "Close"
 msgstr ""
 
@@ -94,18 +150,869 @@ msgstr ""
 msgid "Let go of the keys, check the cable and try again."
 msgstr ""
 
-#: ../app/src/main.ts:41
+#: ../app/src/main.ts:57
 msgid ""
-"Shows which mode a phone or console is in, and which keys lead to another "
-"one."
+"Shows which mode a phone or console is in, which keys lead to another one, "
+"and which systems a phone can get."
 msgstr ""
 
-#: ../app/src/main.ts:71
+#: ../app/src/main.ts:96 ../app/src/pages/run-view.ts:172
+#: ../app/src/window.ts:200
 msgid "Your hands are needed"
 msgstr ""
 
-#: ../app/src/main.ts:72
+#: ../app/src/main.ts:97
 msgid "Open the key guide for {device}."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:25
+msgid "Yes"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:26
+msgid "No"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:26
+msgid "Not tried"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:36
+msgid "The report"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:37
+msgid "Choose how it went to see the report."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:39
+msgid ""
+"The report is too long for a link. The bench copies all of it, and you paste "
+"it on GitHub."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:44
+msgid "Report an install"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:51
+msgid "Open as a GitHub issue"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:52
+msgid "Copy"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:54
+msgid "Report copied"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:56
+msgid "Save as a file"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:61
+msgid "{system} on {codename}"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:69 ../app/src/pages/feedback-page.ts:121
+msgid "How did it go?"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:71
+msgid "What works?"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:73
+msgid "Only what you have tried yourself."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:77
+msgid "This is the report"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:80
+msgid ""
+"Exactly this text. The bench has taken out what it knows to be private, such "
+"as the serial number. Please read it once more."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:84
+msgid "Share it"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:87
+msgid ""
+"Nothing is sent from here. The button opens GitHub in your browser with the "
+"report filled in, and only when you submit it there it is sent. The issue is "
+"public: everybody can read it, together with the name of your GitHub account."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:166 ../app/src/pages/feedback-page.ts:173
+msgid "Comment"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:176
+msgid ""
+"What went differently than expected? Write in English if you can, and leave "
+"out names and numbers."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:192
+msgid "Paste the report on GitHub"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:194
+msgid ""
+"The link holds only the beginning of the report. All of it is copied: on "
+"GitHub, delete the text in the form and paste the whole report."
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:196
+msgid "Open GitHub"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:210
+msgid "Save the report"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:222
+msgid "Report saved"
+msgstr ""
+
+#: ../app/src/pages/feedback-page.ts:224
+msgid "The report could not be saved"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:36
+msgid "Install {system}"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:56
+msgid "Type {codename} to confirm"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:59
+msgid "Erase the phone and install"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:65 ../app/src/pages/phone-page.ts:27
+msgid "Phone"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:70
+msgid "This will be erased"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:74
+msgid "Before you start"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:77
+msgid ""
+"Leave the phone on the cable until the end, and use a cable that sits firmly."
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:80
+msgid "Download"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:84
+msgid "What happens"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:87
+msgid ""
+"First the bench downloads and checks all files. You can cancel until it "
+"starts to write to the phone."
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:91
+msgid "Are you sure?"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:95
+msgid ""
+"The install erases your {phone}. To start it, type the codename of the "
+"phone: {codename}"
+msgstr ""
+
+#: ../app/src/pages/install-page.ts:120
+msgid "The phone changed, so the steps changed. Read them again."
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:42
+msgid "Good to know"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:47
+msgid "More about it"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:48
+msgid "Install guide of the project"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:49
+msgid "Website"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:59
+msgid "Reports"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:61
+msgid "Worked"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:61 ../app/src/pages/run-view.ts:35
+#: ../app/src/pages/runs-page.ts:50
+msgid "Failed"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:87
+msgid "How to get it"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:91
+msgid ""
+"Phone Bench does not install this system itself. The guide of the project "
+"leads you through it."
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:95
+msgid ""
+"Phone Bench does not install this system itself. The project has its own "
+"program for it: {installer}."
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:105
+msgid "Open {installer}"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:111
+msgid "Open the page for this phone"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:122
+msgid "Release"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:125
+msgid "Variant"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:145
+msgid "Continue"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:154
+msgid "Nothing is written yet. You see all the steps first."
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:159
+msgid "What to install"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:171
+msgid "This release cannot be installed"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:43
+msgid "The phone is not connected"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:44
+msgid "Connect it again. If it restarts, wait until it shows up."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:61
+msgid "Codename {codename}"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:71
+msgid "The phone needs your help"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:72
+msgid "{phone} needs your help"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:75 ../app/src/pages/phone-page.ts:142
+#: ../app/src/pages/phone-page.ts:152
+msgid "What to try"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:77
+msgid "Look at the screen of the phone"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:78
+msgid ""
+"Unlock it. When it asks about USB debugging, allow it for this computer."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:81
+msgid "No question on the screen?"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:83
+msgid ""
+"Switch on USB debugging in the developer options of the phone, then unplug "
+"the cable and connect it again."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:87
+msgid "No permission for the USB device?"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:89
+msgid ""
+"Install the Android udev rules of your Linux distribution, then connect the "
+"phone again."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:93 ../app/src/pages/phone-page.ts:134
+msgid "Meanwhile"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:101
+msgid "Which phone is it?"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:103
+msgid ""
+"The names this phone gives fit several models. You can look at the systems "
+"of each one, but the bench does not install: an image for the wrong model "
+"can break the phone."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:107
+msgid "It could be"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:119
+msgid "The bench cannot tell which phone this is"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:120
+msgid "This phone is not in the list"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:122
+msgid ""
+"What the phone says here names no model, so the bench does not write to it."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:124
+msgid ""
+"No system the bench knows names this phone, so the bench does not write to "
+"it."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:127
+msgid "What the phone says"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:129
+msgid "Its names"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:130
+msgid "It gives none."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:144
+msgid "Nothing more on this phone"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:146
+msgid ""
+"The bench has already asked the running system, and nothing else knows the "
+"name better."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:154
+msgid "1. Start the Android that is on the phone"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:156
+msgid "2. Allow USB debugging"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:157
+msgid ""
+"Switch it on in the developer options, then answer the question on the "
+"screen."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:160
+msgid "3. Leave the phone on the cable"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:162
+msgid ""
+"The bench reads the name from Android. For an install it restarts the phone "
+"by itself."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:166
+msgid ""
+"In this state many phones name only their chip. Android knows the model."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:176
+msgid "Key guide"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:177
+msgid "Which keys to hold for the bootloader and the recovery"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:188
+msgid "Systems for this phone"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:189
+msgid "What it can run, and who has tested it"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:197
+msgid "Find your phone in the list"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:198
+msgid "See what a known phone could get"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:210
+msgid "State"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:212
+msgid "Bootloader"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:215
+msgid ""
+"The phone does not say here whether it is unlocked. The bench asks before it "
+"writes."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:218
+msgid "Unlocked: another system can be installed."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:220
+msgid ""
+"Locked: unlock it with the way the manufacturer offers before you install a "
+"system. That erases the phone."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:224
+msgid "Android version"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:226
+msgid "Battery"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:226
+msgid "Too low for an install. Charge the phone first."
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:228
+msgid "This phone"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:29
+msgid "Did not run"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:29
+msgid "Waiting"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:31
+msgid "Running now"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:90
+msgid "Steps"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:135
+msgid "Starting"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:137 ../host/src/systems/actions.ts:338
+msgid "Checking {file}"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:139 ../host/src/systems/actions.ts:341
+msgid "Unpacking {file}"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:145
+msgid "{received} downloaded"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:146
+msgid "{received} of {total}"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:161
+msgid "Cancelling"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:162
+msgid "The bench stops as soon as it can. Nothing is written to the phone."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:165
+msgid "Downloading and checking"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:166
+msgid "Nothing is written to the phone yet. You can still cancel."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:175
+msgid "The install goes on by itself when the phone is ready."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:179
+msgid "Installing"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:181
+msgid ""
+"Do not unplug the phone and do not press its keys. The install cannot be "
+"cancelled now: a half-written phone does not start."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:186
+msgid "{system} is on the phone"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:189
+msgid ""
+"The {phone} starts into the new system. The first start can take several "
+"minutes. You can unplug the cable once it is up."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:197 ../app/src/window.ts:210
+msgid "The install failed"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:200
+msgid ""
+"Part of the new system may be on the phone, so it may not start. That can "
+"usually be repaired: leave it on the cable and read on."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:203
+msgid ""
+"The bench had not written anything yet, so the old system should still be "
+"there."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:208
+msgid "The install did not start"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:209
+msgid "Nothing was written to the phone."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:213
+msgid "Cancelled"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:214
+msgid "Nothing was written to the phone. It is as it was before."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:232
+msgid "I have done this"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:244
+msgid "Say how it went"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:250
+msgid "Report the problem"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:279
+msgid "Show the keys"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:289
+msgid "It does not start?"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:291
+msgid ""
+"Wait ten minutes. If nothing changes, hold the keys for the bootloader and "
+"install again."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:295
+msgid "Help the next person"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:296
+msgid ""
+"Say how it went, so that others know whether this system works on this phone."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:304
+msgid "The phone does not start?"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:306
+msgid ""
+"Hold the keys for the bootloader. The bench did not touch it, so it still "
+"works."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:312
+msgid ""
+"Use another cable or USB port if the connection broke. A phone that is still "
+"running needs no keys: the bench restarts it."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:316
+msgid "Check the cable and the message below first."
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:321
+msgid "What to do next"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:323
+msgid "Why"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:325
+msgid "Message of the failure"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:327
+msgid "What went wrong"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:335
+msgid "Still stuck?"
+msgstr ""
+
+#: ../app/src/pages/run-view.ts:336
+msgid "The install guide of the project knows the usual problems."
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:20 ../app/src/window.ts:90
+msgid "Past installs"
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:32
+msgid "No installs yet"
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:33
+msgid ""
+"Every install from this computer shows up here, so that you can report it "
+"later."
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:40
+msgid "Installs from this computer"
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:45
+msgid "{system} on {phone}"
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:50
+msgid "Finished"
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:59
+msgid ""
+"Choose one to say how it went. A phone that has run for some days makes the "
+"best report."
+msgstr ""
+
+#: ../app/src/pages/runs-page.ts:65
+msgid "The list could not be read"
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:27 ../app/src/window.ts:84
+msgid "Find a phone"
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:28
+msgid "Name or codename"
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:29
+msgid "Name or codename of the phone"
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:36
+msgid ""
+"See what a phone could get. To install something, connect the phone by USB."
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:59
+msgid "No phone found"
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:60
+msgid ""
+"Try fewer letters or the codename. A phone that is missing here has no known "
+"system."
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:67
+msgid "{count} phone"
+msgid_plural "{count} phones"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../app/src/pages/search-page.ts:80
+msgid "These are the first {count}. Type more to find the others."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:41
+msgid "Systems for {phone}"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:44
+msgid "Fetch the lists of the projects again"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:53
+msgid "Asking the projects"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:62
+msgid "The systems could not be read"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:78
+msgid "No system found"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:80
+msgid "None of the projects the bench knows supports this phone."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:81
+msgid "Some projects did not answer, so there may be one after all."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:91
+msgid ""
+"Nobody has reported yet whether systems with this mark work on this phone. "
+"The install may fail and leave the phone without a system. If you try one, "
+"tell us how it went."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:101
+msgid "No answer"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:109
+msgid "The bench could not read the lists of these projects."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:126 ../app/src/window.ts:82
+msgid "Systems"
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:139
+msgid "Phone Bench can install it."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:141
+msgid "You install it with the guide of the project."
+msgstr ""
+
+#: ../app/src/pages/systems-page.ts:142
+msgid "You install it with {installer}."
+msgstr ""
+
+#: ../app/src/phone-view.ts:45 ../app/src/phone-view.ts:49
+msgid "A phone"
+msgstr ""
+
+#: ../app/src/phone-view.ts:46
+msgid "Needs your help"
+msgstr ""
+
+#: ../app/src/phone-view.ts:49
+msgid "Fits several models"
+msgstr ""
+
+#: ../app/src/phone-view.ts:51
+msgid "Unknown phone"
+msgstr ""
+
+#: ../app/src/phone-view.ts:51
+msgid "Model not recognised"
+msgstr ""
+
+#: ../app/src/phone-view.ts:59
+msgid "In the bootloader (fastboot)"
+msgstr ""
+
+#: ../app/src/phone-view.ts:61
+msgid "The system is running"
+msgstr ""
+
+#: ../app/src/phone-view.ts:63
+msgid "In the recovery"
+msgstr ""
+
+#: ../app/src/phone-view.ts:65
+msgid "In the recovery, waiting for a file"
+msgstr ""
+
+#: ../app/src/phone-view.ts:67
+msgid "Connected by USB"
+msgstr ""
+
+#: ../app/src/phone-view.ts:93
+msgid "Connect this phone by USB to install a system on it."
+msgstr ""
+
+#: ../app/src/phone-view.ts:96
+msgid ""
+"The bench is not sure which model this phone is, so it does not write to it."
+msgstr ""
+
+#: ../app/src/phone-view.ts:99
+msgid "Another phone is on the cable now. Connect the one you chose."
+msgstr ""
+
+#: ../app/src/phone-view.ts:110
+msgid ""
+"The bootloader of this phone is locked. Unlock it with the way the "
+"manufacturer offers, then come back. The bench does not unlock phones."
+msgstr ""
+
+#: ../app/src/release-choice.ts:27
+msgid "{version}, {channel}"
+msgstr ""
+
+#: ../app/src/release-choice.ts:28
+msgid "Published {date}"
+msgstr ""
+
+#: ../app/src/release-choice.ts:34
+msgid "Standard"
 msgstr ""
 
 #: ../app/src/request.ts:14
@@ -120,31 +1027,147 @@ msgstr ""
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr ""
 
-#: ../app/src/window.ts:23
+#: ../app/src/text.ts:30
+msgid "The project does not say how large it is."
+msgstr ""
+
+#: ../app/src/text.ts:38
+msgid "The small system that installs and repairs the big one."
+msgstr ""
+
+#: ../app/src/text.ts:40
+msgid "The new system itself."
+msgstr ""
+
+#: ../app/src/text.ts:42
+msgid "The largest part of the storage. What was on it is gone."
+msgstr ""
+
+#: ../app/src/text.ts:44
+msgid "The checks that would refuse to start another system."
+msgstr ""
+
+#: ../app/src/text.ts:46
+msgid "A part the phone needs to start the new system."
+msgstr ""
+
+#: ../app/src/text.ts:50
+msgid "Your apps and files are gone after this step."
+msgstr ""
+
+#: ../app/src/text.ts:51
+msgid "Settings of the old system that would disturb the new one."
+msgstr ""
+
+#: ../app/src/text.ts:53
+msgid "It runs from memory and is gone after the next restart."
+msgstr ""
+
+#: ../app/src/text.ts:55
+msgid "The recovery checks the file and installs the system from it."
+msgstr ""
+
+#: ../app/src/text.ts:57
+msgid "The phone does this itself."
+msgstr ""
+
+#: ../app/src/text.ts:59
+msgid "You do this on the phone. The app waits for you."
+msgstr ""
+
+#: ../app/src/window.ts:51
+msgid "An install is running. The list waits until it ends."
+msgstr ""
+
+#: ../app/src/window.ts:53
 msgid "Connected"
 msgstr ""
 
-#: ../app/src/window.ts:39
-msgid "Devices"
+#: ../app/src/window.ts:85
+msgid "What a phone could get, without a cable"
 msgstr ""
 
-#: ../app/src/window.ts:81
-msgid "Choose a device"
+#: ../app/src/window.ts:91
+msgid "Say how one went"
 msgstr ""
 
-#: ../app/src/window.ts:82
-msgid "You see its keys and the combinations for each mode."
+#: ../app/src/window.ts:97
+msgid "Key guides"
 msgstr ""
 
-#: ../app/src/window.ts:103
+#: ../app/src/window.ts:110
+msgid "Demo: the phones and installs are not real."
+msgstr ""
+
+#: ../app/src/window.ts:175
+msgid "Choose a phone or a device"
+msgstr ""
+
+#: ../app/src/window.ts:176
+msgid "Connect a phone to see which systems it can get, or open a key guide."
+msgstr ""
+
+#: ../app/src/window.ts:192
+msgid "A system is being installed on a phone"
+msgstr ""
+
+#: ../app/src/window.ts:210
+msgid "The install is finished"
+msgstr ""
+
+#: ../app/src/window.ts:236
+msgid "The install is still running"
+msgstr ""
+
+#: ../app/src/window.ts:238
+msgid ""
+"The bench is writing to the phone. If the window closes now, the phone is "
+"left half-written and may not start. You can close the window when the "
+"install has ended."
+msgstr ""
+
+#: ../app/src/window.ts:240
+msgid "Keep it open"
+msgstr ""
+
+#: ../app/src/window.ts:245
+msgid "Cancel the install?"
+msgstr ""
+
+#: ../app/src/window.ts:246
+msgid ""
+"The files are still being downloaded. Nothing is written to the phone yet."
+msgstr ""
+
+#: ../app/src/window.ts:247
+msgid "Cancel the install"
+msgstr ""
+
+#: ../app/src/window.ts:248
+msgid "Go on"
+msgstr ""
+
+#: ../app/src/window.ts:259
+msgid "Demo: the browser stays closed."
+msgstr ""
+
+#: ../app/src/window.ts:267
+msgid "The browser could not be opened"
+msgstr ""
+
+#: ../app/src/window.ts:295
+msgid "The phones could not be read"
+msgstr ""
+
+#: ../app/src/window.ts:298
 msgid "No known device"
 msgstr ""
 
-#: ../app/src/window.ts:104
+#: ../app/src/window.ts:298
 msgid "Connect a phone or a console by USB."
 msgstr ""
 
-#: ../app/src/window.ts:116
+#: ../app/src/window.ts:317
 msgid "USB {id} on port {port}"
 msgstr ""
 
@@ -797,19 +1820,19 @@ msgstr ""
 msgid "Atmosphere emuMMC reached the HOME menu with kip1patch=nogc."
 msgstr ""
 
-#: ../core/src/switch/diagnosis.ts:83
+#: ../core/src/switch/diagnosis.ts:82
 msgid ""
 "Do not run a HOS update, UMS, eMMC/NAND write or NAND repair for this error "
 "code."
 msgstr ""
 
-#: ../core/src/switch/diagnosis.ts:87
+#: ../core/src/switch/diagnosis.ts:84
 msgid ""
 "Re-enabling the reader on an RCM console can update its firmware and burn "
 "fuses. Keep NOGC enabled until the hardware is repaired or replaced."
 msgstr ""
 
-#: ../core/src/switch/diagnosis.ts:91
+#: ../core/src/switch/diagnosis.ts:88
 msgid ""
 "NAND-Fix-Pro repairs NAND and System corruption. It cannot fix a game-card "
 "ASIC failure."
@@ -964,6 +1987,446 @@ msgstr ""
 
 #: ../core/src/switch/sd.ts:230
 msgid "subdir must stay inside the card: {subdir}"
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:23
+msgid "Not tested yet"
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:25
+msgid "Tested"
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:27
+msgid "Failed so far"
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:29
+msgid "Worked for some"
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:37
+msgid ""
+"The steps follow the guide of the project, but nobody has reported a run on "
+"this phone. It may fail and leave the phone without a system."
+msgstr ""
+
+#: ../core/src/systems/evidence.ts:41
+msgid "{count} report"
+msgid_plural "{count} reports"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../core/src/systems/evidence.ts:43
+msgid "{reports}, {worked} of them successful."
+msgstr ""
+
+#: ../core/src/systems/match.ts:137
+msgid ""
+"The bootloader does not say which model this is. Start the Android on the "
+"phone and allow USB debugging: the bench recognises the phone there and "
+"restarts it into the bootloader by itself."
+msgstr ""
+
+#: ../core/src/systems/plan.ts:15
+msgid "this install plan is not safe to run: {reason}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:27
+msgid "{file} does not come over https"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:29
+msgid "{file} has no valid checksum"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:38 ../core/src/systems/plan.ts:41
+#: ../host/src/systems/unpack.ts:27
+msgid "{file} is not a plain file name"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:48
+msgid "two files have the same role"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:50
+msgid "it has no steps"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:54
+msgid "it writes the partition {partition}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:57
+msgid "it erases the partition {partition}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:60
+msgid "it has no file {file}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:94 ../host/src/systems/actions.ts:230
+msgid "the bench cannot install {system} on this phone itself; see {url}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:101
+msgid "the release is for another phone or system"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:114
+msgid "Everything on the phone: apps, photos, messages and accounts."
+msgstr ""
+
+#: ../core/src/systems/plan.ts:118
+msgid "Back up what you want to keep. The bench cannot bring it back."
+msgstr ""
+
+#: ../core/src/systems/plan.ts:134
+msgid "an install erases the phone and must be confirmed with '{phrase}'"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:147
+msgid "the phone on the cable is not a {phone}; the bench does not write to it"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:153
+msgid "the battery is too low; charge the phone first"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:161
+msgid ""
+"the bootloader is locked. Unlock it with the way the manufacturer offers, "
+"then try again."
+msgstr ""
+
+#: ../core/src/systems/plan.ts:162
+msgid ""
+"the phone does not say whether its bootloader is unlocked; the bench does "
+"not write to it"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:170
+msgid "Write {file} to the partition {partition}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:175
+msgid "Erase the partition {partition}"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:177
+msgid "Start {file} once, without writing it"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:179
+msgid "Restart into the bootloader"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:180
+msgid "Restart into the recovery"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:181
+msgid "Restart into the new system"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:183
+msgid "Send {file} to the recovery"
+msgstr ""
+
+#: ../core/src/systems/providers/calyxos.ts:14
+msgid "Android for privacy, with a free replacement for the Google services."
+msgstr ""
+
+#: ../core/src/systems/providers/calyxos.ts:51
+msgid ""
+"Its own installer does the work and locks the bootloader again at the end."
+msgstr ""
+
+#: ../core/src/systems/providers/cheip-os.ts:16
+msgid "A small system that gives old Lumia phones a second life."
+msgstr ""
+
+#: ../core/src/systems/providers/cheip-os.ts:48
+msgid "Its installer runs in the browser and leaves Windows on the phone."
+msgstr ""
+
+#: ../core/src/systems/providers/cheip-os.ts:49
+msgid "The project still tests this phone."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:110
+msgid "Arch Linux with the Denial desktop, which also runs Android apps."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:124
+msgid ""
+"The bootloader of this phone does not write these images. The guide of the "
+"project shows the way."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:126
+msgid ""
+"The signed list of the project does not have this phone yet. Follow its "
+"guide."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:164
+msgid ""
+"Denial uses files of the maker's own system, which has to be on the phone. "
+"It was tested with the release {firmware}. Stop here if another system is on "
+"the phone."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:179
+msgid ""
+"Wait until the install screen of Denial appears. If another system starts "
+"instead, restart the phone and hold a volume key from the logo on."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:189
+msgid ""
+"The project signs its kernels, but not the system image: only the connection "
+"to its server vouches for that one."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:191
+msgid "An Android on the other slot can lose its encrypted data too."
+msgstr ""
+
+#: ../core/src/systems/providers/denial.ts:192
+msgid ""
+"On a phone with a partition named \"denial\", follow the guide of the "
+"project instead."
+msgstr ""
+
+#: ../core/src/systems/providers/droidian.ts:14
+msgid "Debian that keeps the Android drivers of the phone."
+msgstr ""
+
+#: ../core/src/systems/providers/droidian.ts:32
+msgid ""
+"It needs a certain Android version on the phone first. The guide of the "
+"project says which."
+msgstr ""
+
+#: ../core/src/systems/providers/e-os.ts:78
+msgid "Android without Google, with its own app store and cloud."
+msgstr ""
+
+#: ../core/src/systems/providers/e-os.ts:106
+msgid ""
+"Going back to an older Android than the one on the phone can damage some "
+"phones for good."
+msgstr ""
+
+#: ../core/src/systems/providers/grapheneos.ts:17
+msgid "Android made hard to break into, for Pixel phones."
+msgstr ""
+
+#: ../core/src/systems/providers/grapheneos.ts:50
+msgid ""
+"Its installer runs in the browser and locks the bootloader again at the end."
+msgstr ""
+
+#: ../core/src/systems/providers/grapheneos.ts:52
+msgid "The project calls its support for this phone experimental."
+msgstr ""
+
+#: ../core/src/systems/providers/grapheneos.ts:55
+msgid ""
+"The maker no longer updates this phone. The project only bridges the time to "
+"a newer one."
+msgstr ""
+
+#: ../core/src/systems/providers/iode-os.ts:14
+msgid "Android without Google that shows and blocks trackers."
+msgstr ""
+
+#: ../core/src/systems/providers/iode-os.ts:72
+msgid ""
+"The installer of the project does the work; not every phone is in it. See "
+"its page."
+msgstr ""
+
+#: ../core/src/systems/providers/lineageos.ts:61
+msgid "Android without Google apps, updated for years after the maker stops."
+msgstr ""
+
+#: ../core/src/systems/providers/mobian.ts:19
+msgid "Debian for phones, with Phosh or Plasma Mobile."
+msgstr ""
+
+#: ../core/src/systems/providers/mobian.ts:43
+msgid ""
+"The images are test builds. The Debian wiki has the steps for each phone."
+msgstr ""
+
+#: ../core/src/systems/providers/nura.ts:126
+msgid "Linux made for a ten-year life of a phone. It was called postmarketOS."
+msgstr ""
+
+#: ../core/src/systems/providers/nura.ts:137
+msgid ""
+"The bench knows no confirmed steps for this phone. Follow the guide of the "
+"project."
+msgstr ""
+
+#: ../core/src/systems/providers/nura.ts:141
+msgid ""
+"This phone was built with different screens, and each needs its own image. "
+"Find out which one yours has first."
+msgstr ""
+
+#: ../core/src/systems/providers/nura.ts:165
+msgid ""
+"the steps for this phone are written for slot a, and the phone does not say "
+"that it runs from there. Follow the guide of the project."
+msgstr ""
+
+#: ../core/src/systems/providers/nura.ts:177
+msgid ""
+"The phone has to run the maker's own Android 11. With another system on it "
+"this install does not work. Stop here if it is another one."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:49
+msgid ""
+"This phone is not installed with fastboot. The guide of the project shows "
+"the way."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:52
+msgid ""
+"The guide of this phone first copies its bootloader and modem firmware to "
+"the other half of the storage. The bench leaves that to the guide."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:55
+msgid "This phone needs steps of its own. Follow the guide of the project."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:64
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears, then "
+"wait for the recovery."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:67
+msgid ""
+"Turn the phone off. Hold Volume Down and Power until the logo appears, then "
+"wait for the recovery."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:71
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears. Release "
+"Power for a second, then hold it again until the recovery appears."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:75
+msgid ""
+"Turn the phone off. Hold Volume Down and Power until the logo appears. "
+"Release Power for a second, then hold it again until the recovery appears."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:79
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears. Release "
+"Power and keep holding Volume Up until the recovery appears."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:82
+msgid ""
+"Select the recovery in the menu of the bootloader with the volume keys and "
+"confirm with Power."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:90
+msgid "Do not start the old system: it would replace the new recovery."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:107
+msgid ""
+"{system} needs the maker's own Android {version} as the last firmware on "
+"this phone. Check it, and stop here if it is another version or you do not "
+"know."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:121
+msgid ""
+"In the recovery select \"Factory reset\", then \"Format data / factory "
+"reset\" and confirm. Go back and select \"Apply update\", then \"Apply from "
+"ADB\"."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:130
+msgid ""
+"When the recovery reports success, go back to its main menu and select "
+"\"Reboot system now\". If it asks to restart into the recovery first, select "
+"No. The first start can take 15 minutes."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:142
+msgid ""
+"The package also writes modem and bootloader firmware, made for exactly this "
+"model. Compare the model number with the guide first."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:145
+msgid ""
+"The package can also write modem and bootloader firmware, made for exactly "
+"this model. Compare the model number with the guide first."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:148
+msgid ""
+"The phone must not lose power or the cable while the package is installed: "
+"it might never start again."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:159
+msgid ""
+"The phone runs Android {found}, but this install needs the firmware of "
+"Android {needed}."
+msgstr ""
+
+#: ../core/src/systems/providers/sailfish-os.ts:17
+msgid ""
+"A phone system from Finland, operated with gestures. It can run Android apps."
+msgstr ""
+
+#: ../core/src/systems/providers/sailfish-os.ts:33
+msgid ""
+"Jolla supports certain model numbers only and sells a licence for the full "
+"system."
+msgstr ""
+
+#: ../core/src/systems/providers/sailfish-os.ts:34
+msgid "The phone has to run Sony's own Android {version} first."
+msgstr ""
+
+#: ../core/src/systems/providers/ubuntu-touch.ts:12
+msgid "A phone system by the UBports community, with its own apps and shell."
+msgstr ""
+
+#: ../core/src/systems/providers/ubuntu-touch.ts:21
+msgid ""
+"The UBports Installer runs on the computer and asks for the firmware the "
+"phone needs first."
+msgstr ""
+
+#: ../core/src/systems/providers/vibeos.ts:26
+msgid "Debian with GNOME, made for a few phones and tablets."
+msgstr ""
+
+#: ../core/src/systems/providers/vibeos.ts:41
+msgid "The project says that nobody has tried this image on a tablet yet."
+msgstr ""
+
+#: ../core/src/systems/providers/vibeos.ts:43
+msgid ""
+"The install changes the partition table of the phone. The way back to "
+"Android needs the table from before, so read the guide to the end first."
 msgstr ""
 
 #: ../core/src/webcam.ts:102
@@ -1518,7 +2981,8 @@ msgstr ""
 msgid "cannot read the sources map {path}: {error}"
 msgstr ""
 
-#: ../host/src/linux/run.ts:142
+#: ../host/src/linux/run.ts:142 ../host/src/systems/download.ts:55
+#: ../host/src/systems/offers.ts:65
 msgid "download of {url} failed: {error}"
 msgstr ""
 
@@ -1526,7 +2990,7 @@ msgstr ""
 msgid "it redirects to {target}, which is not https"
 msgstr ""
 
-#: ../host/src/linux/run.ts:170
+#: ../host/src/linux/run.ts:170 ../host/src/systems/download.ts:75
 msgid "too many redirects"
 msgstr ""
 
@@ -2018,12 +3482,323 @@ msgstr ""
 msgid "{device}: no hekate layout with a Linux partition"
 msgstr ""
 
-#: ../host/src/sysfs-usb.ts:91
+#: ../host/src/sysfs-usb.ts:137
 msgid "the selected USB device disappeared or changed; replug and retry"
 msgstr ""
 
-#: ../host/src/sysfs-usb.ts:94
+#: ../host/src/sysfs-usb.ts:140
 msgid "several identical USB devices are attached; unplug all but one"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:55
+msgid "unknown model"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:85 ../host/src/systems/install.ts:575
+msgid "there is no phone at the USB port {port}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:90
+msgid "there is no phone on the cable"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:93
+msgid "several phones are attached; choose one with its port: {ports}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:107
+msgid "the phone fits several models: {models}. The bench does not guess."
+msgstr ""
+
+#: ../host/src/systems/actions.ts:114
+msgid ""
+"the bench does not know this phone (it says: {names}). system-offers also "
+"takes a codename."
+msgstr ""
+
+#: ../host/src/systems/actions.ts:185
+msgid "the bench knows no phone called {name}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:221
+msgid "{system} is not offered for the {phone}; there are: {systems}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:243
+msgid "there is no such release; there are: {releases}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:314
+msgid ""
+"All steps ran. The bench cannot see whether the system starts: look at the "
+"phone. The first start can take some minutes. Then tell others with system-"
+"report."
+msgstr ""
+
+#: ../host/src/systems/actions.ts:316
+msgid ""
+"The run ended with an error. system-report makes a report of it that helps "
+"others."
+msgstr ""
+
+#: ../host/src/systems/actions.ts:332
+msgid "Downloading {file}: {progress}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:344
+msgid "Everything is downloaded and checked."
+msgstr ""
+
+#: ../host/src/systems/actions.ts:347
+msgid "Step {number} of {count}: {text}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:353
+msgid "Your turn: {text} (the run goes on by itself)"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:354
+msgid "Your turn: {text} (step {number}; say when it is done)"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:360
+msgid "Step {number} of {count} is done"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:388
+msgid "outcome is one of {outcomes}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:399
+msgid "name each of these once: {checks}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:410
+msgid "there is no such record; there are: {records}"
+msgstr ""
+
+#: ../host/src/systems/backend.ts:23
+msgid "the bench does not know the system {system}"
+msgstr ""
+
+#: ../host/src/systems/download.ts:66
+msgid "{target} is not https"
+msgstr ""
+
+#: ../host/src/systems/download.ts:88
+msgid "the document is too large"
+msgstr ""
+
+#: ../host/src/systems/download.ts:155
+msgid "{url} has no checksum for {file}"
+msgstr ""
+
+#: ../host/src/systems/download.ts:165
+msgid "not enough free disk space: {needed} are needed, {free} are free"
+msgstr ""
+
+#: ../host/src/systems/download.ts:277
+msgid "the checksum of {file} is wrong; the file is not used"
+msgstr ""
+
+#: ../host/src/systems/download.ts:398
+msgid "the transfer ended early"
+msgstr ""
+
+#: ../host/src/systems/install.ts:94
+msgid "cancelled; nothing was written to the phone"
+msgstr ""
+
+#: ../host/src/systems/install.ts:252
+msgid "the phone is no longer on the cable"
+msgstr ""
+
+#: ../host/src/systems/install.ts:265
+msgid "another phone is on the cable now; the bench does not write to it"
+msgstr ""
+
+#: ../host/src/systems/install.ts:273
+msgid ""
+"the phone is not in the install screen of the new system; the bench does not "
+"write to it"
+msgstr ""
+
+#: ../host/src/systems/install.ts:281
+msgid ""
+"The bootloader does not say which model this is, and its serial number or "
+"port does not prove that it is the phone from before. The bench cannot "
+"install on such a phone."
+msgstr ""
+
+#: ../host/src/systems/install.ts:348
+msgid "the file {file} is missing"
+msgstr ""
+
+#: ../host/src/systems/install.ts:356
+msgid "the phone is not in its bootloader"
+msgstr ""
+
+#: ../host/src/systems/install.ts:372
+msgid "the phone refused the command"
+msgstr ""
+
+#: ../host/src/systems/install.ts:380
+msgid "the phone did not restart"
+msgstr ""
+
+#: ../host/src/systems/install.ts:388
+msgid "the phone does not take commands"
+msgstr ""
+
+#: ../host/src/systems/install.ts:403
+msgid "the phone did not come back in its bootloader"
+msgstr ""
+
+#: ../host/src/systems/install.ts:409
+msgid "the phone did not come back in its recovery"
+msgstr ""
+
+#: ../host/src/systems/install.ts:423
+msgid "the phone came back into its bootloader instead of the system"
+msgstr ""
+
+#: ../host/src/systems/install.ts:433
+msgid ""
+"the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
+"from ADB\" on the phone."
+msgstr ""
+
+#: ../host/src/systems/install.ts:446
+msgid "the recovery refused the file"
+msgstr ""
+
+#: ../host/src/systems/install.ts:451
+msgid "the recovery reports status {status} for the install"
+msgstr ""
+
+#: ../host/src/systems/install.ts:457
+msgid ""
+"Some recoveries end the transfer like this although the install worked, but "
+"the bench cannot see that. Read the screen of the phone: with \"status 0\" "
+"or without an error message, restart it into the system by hand."
+msgstr ""
+
+#: ../host/src/systems/install.ts:488
+msgid "the install screen of the new system did not appear"
+msgstr ""
+
+#: ../host/src/systems/install.ts:495
+msgid "the phone did not show up in this mode: {mode}"
+msgstr ""
+
+#: ../host/src/systems/install.ts:567
+msgid "this install needs a person who confirms a step; run it at a terminal"
+msgstr ""
+
+#: ../host/src/systems/install.ts:571 ../host/src/systems/phones.ts:301
+msgid "another run uses the phone: {holder}"
+msgstr ""
+
+#: ../host/src/systems/install.ts:582
+msgid ""
+"the plan was made for a phone in its bootloader, and the phone is not there "
+"now; make the plan again"
+msgstr ""
+
+#: ../host/src/systems/job.ts:91
+msgid "name the job"
+msgstr ""
+
+#: ../host/src/systems/job.ts:94
+msgid "the job {job} does not run"
+msgstr ""
+
+#: ../host/src/systems/job.ts:98
+msgid "the job does not wait at step {step}"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:112
+msgid ""
+"this computer does not let the bench open the phone. Install the udev rules "
+"for Android phones (package android-udev-rules or android-sdk-platform-tools-"
+"common), then plug it in again."
+msgstr ""
+
+#: ../host/src/systems/phones.ts:131
+msgid "fastboot does not see the phone; plug it in again"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:171
+msgid "the bootloader does not answer; hold Power until the phone restarts"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:184
+msgid ""
+"the phone asks whether to allow USB debugging. Unlock its screen and confirm."
+msgstr ""
+
+#: ../host/src/systems/phones.ts:188
+msgid "adb does not see the phone; plug it in again"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:190
+msgid "adb reports the phone as \"{state}\"; plug it in again"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:220
+msgid "the phone does not answer adb"
+msgstr ""
+
+#: ../host/src/systems/phones.ts:261
+msgid ""
+"USB debugging is off. Turn it on in the developer options, or start the "
+"phone into its bootloader."
+msgstr ""
+
+#: ../host/src/systems/phones.ts:310
+msgid "adb does not work on this computer"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:27
+msgid "the pinned key is not an armoured PGP key"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:47
+msgid "the bench has no pinned key {key}"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:97
+msgid "gpgv did not run: {error}"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:123
+msgid "the document is not one clear-signed text"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:131
+msgid "the signature does not fit the pinned key {key}"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:171
+msgid "ssh-keygen did not run: {error}"
+msgstr ""
+
+#: ../host/src/systems/signatures.ts:178
+msgid ""
+"the signature of {file} does not fit the pinned key {key}; the file is not "
+"used"
+msgstr ""
+
+#: ../host/src/systems/unpack.ts:74 ../host/src/systems/unpack.ts:81
+msgid "the archive is damaged"
+msgstr ""
+
+#: ../host/src/systems/unpack.ts:128 ../host/src/systems/unpack.ts:134
+msgid "{file} could not be unpacked: {error}"
+msgstr ""
+
+#: ../host/src/systems/unpack.ts:134
+msgid "it is empty"
 msgstr ""
 
 #: ../host/src/tty.ts:64
@@ -2384,11 +4159,11 @@ msgstr ""
 msgid "{width}x{height} from {device} written to {path} ({bytes} bytes)."
 msgstr ""
 
-#: src/commands/job.ts:26
+#: src/commands/job.ts:37
 msgid "unknown background job: {worker}"
 msgstr ""
 
-#: src/commands/linux.ts:24
+#: src/commands/linux.ts:24 src/commands/systems.ts:108
 msgid "Confirmation: {confirm}"
 msgstr ""
 
@@ -2582,7 +4357,7 @@ msgstr ""
 msgid "Effect: {effect}"
 msgstr ""
 
-#: src/commands/switch.ts:152
+#: src/commands/switch.ts:152 src/commands/systems.ts:106
 msgid "Warnings:"
 msgstr ""
 
@@ -2796,91 +4571,263 @@ msgstr ""
 msgid "directory of .deb files for the first boot"
 msgstr ""
 
-#: src/commands/xiaomi.ts:292
+#: src/commands/systems.ts:46
+msgid "the lock state is unknown"
+msgstr ""
+
+#: src/commands/systems.ts:47
+msgid "the bootloader is unlocked"
+msgstr ""
+
+#: src/commands/systems.ts:47
+msgid "the bootloader is locked"
+msgstr ""
+
+#: src/commands/systems.ts:51
+msgid "There is no phone on the cable."
+msgstr ""
+
+#: src/commands/systems.ts:57
+msgid "it calls itself {names}"
+msgstr ""
+
+#: src/commands/systems.ts:59
+msgid "the battery is too low for an install"
+msgstr ""
+
+#: src/commands/systems.ts:77
+msgid "The bench can install it: phone-bench system-plan {system}"
+msgstr ""
+
+#: src/commands/systems.ts:78
+msgid "Install it the way of the project: {url}"
+msgstr ""
+
+#: src/commands/systems.ts:82
+msgid "No system the bench knows is offered for this phone."
+msgstr ""
+
+#: src/commands/systems.ts:84
+msgid "{system} could not be asked: {error}"
+msgstr ""
+
+#: src/commands/systems.ts:92
+msgid "{system} {version} on the {phone} at port {port}"
+msgstr ""
+
+#: src/commands/systems.ts:101
+msgid "Download: {size}"
+msgstr ""
+
+#: src/commands/systems.ts:102
+msgid "Steps:"
+msgstr ""
+
+#: src/commands/systems.ts:104
+msgid "This is gone afterwards:"
+msgstr ""
+
+#: src/commands/systems.ts:120
+msgid "Record: {id}"
+msgstr ""
+
+#: src/commands/systems.ts:125
+msgid ""
+"Nothing was sent. Read the text above, then open this address to send it:"
+msgstr ""
+
+#: src/commands/systems.ts:135
+msgid ""
+"an install must be confirmed: pass --confirm with the text its --dry-run "
+"prints, or run it at a terminal"
+msgstr ""
+
+#: src/commands/systems.ts:141
+msgid "Type exactly '{phrase}' to go on, anything else aborts."
+msgstr ""
+
+#: src/commands/systems.ts:154
+msgid ""
+"Stopping, unless the bench writes to the phone already: then it goes on. Do "
+"not unplug it."
+msgstr ""
+
+#: src/commands/systems.ts:175
+msgid "Press Enter when it is done. "
+msgstr ""
+
+#: src/commands/systems.ts:186
+msgid "USB port of the phone from system-phones, when several are attached"
+msgstr ""
+
+#: src/commands/systems.ts:192
+msgid "the system from system-offers, for example lineageos"
+msgstr ""
+
+#: src/commands/systems.ts:198
+msgid "the version (default: the first one offered)"
+msgstr ""
+
+#: src/commands/systems.ts:199
+msgid "the channel, for example stable"
+msgstr ""
+
+#: src/commands/systems.ts:200
+msgid "the variant, for example phosh"
+msgstr ""
+
+#: src/commands/systems.ts:224
+msgid "list the phones on the cable, their model and lock state; only reads"
+msgstr ""
+
+#: src/commands/systems.ts:230
+msgid "list the mobile systems for the phone on the cable, or for a codename"
+msgstr ""
+
+#: src/commands/systems.ts:231
+msgid "for example fajita"
+msgstr ""
+
+#: src/commands/systems.ts:238
+msgid "fetch the lists again instead of using a copy younger than an hour"
+msgstr ""
+
+#: src/commands/systems.ts:246
+msgid "show the steps, warnings and the confirmation of an install; only reads"
+msgstr ""
+
+#: src/commands/systems.ts:254
+msgid ""
+"ERASE the phone and install a system on it; the bootloader must be unlocked"
+msgstr ""
+
+#: src/commands/systems.ts:261
+msgid "show the plan and the confirmation, and write nothing"
+msgstr ""
+
+#: src/commands/systems.ts:265
+msgid ""
+"the confirmation --dry-run prints; without it the install asks at a terminal"
+msgstr ""
+
+#: src/commands/systems.ts:279
+msgid ""
+"print the report of an install and the address to send it from; sends nothing"
+msgstr ""
+
+#: src/commands/systems.ts:281
+msgid "the record of the install (default: the newest)"
+msgstr ""
+
+#: src/commands/systems.ts:288
+msgid "how it went, by your own look at the phone"
+msgstr ""
+
+#: src/commands/systems.ts:290
+msgid "what others should know"
+msgstr ""
+
+#: src/commands/systems.ts:293
+msgid "what works, with commas: {checks}"
+msgstr ""
+
+#: src/commands/systems.ts:295
+msgid "what does not work, from the same list"
+msgstr ""
+
+#: src/commands/systems.ts:299
+msgid "open the address in the browser; the report is sent only from there"
+msgstr ""
+
+#: src/commands/systems.ts:312
+msgid "the browser could not be opened"
+msgstr ""
+
+#: src/commands/xiaomi.ts:299
 msgid "the fastboot serial, with more than one phone attached"
 msgstr ""
 
-#: src/commands/xiaomi.ts:293
+#: src/commands/xiaomi.ts:300
 msgid "the fastboot product (default: apollo)"
 msgstr ""
 
-#: src/commands/xiaomi.ts:296
+#: src/commands/xiaomi.ts:303
 msgid "the unlock server zone (default: from the account)"
 msgstr ""
 
-#: src/commands/xiaomi.ts:297
+#: src/commands/xiaomi.ts:304
 msgid "keep the login in a private file"
 msgstr ""
 
-#: src/commands/xiaomi.ts:301
+#: src/commands/xiaomi.ts:308
 msgid "have Xiaomi send a code"
 msgstr ""
 
-#: src/commands/xiaomi.ts:302
+#: src/commands/xiaomi.ts:309
 msgid "where the code goes"
 msgstr ""
 
-#: src/commands/xiaomi.ts:303
+#: src/commands/xiaomi.ts:310
 msgid "the code that came; - reads it from stdin"
 msgstr ""
 
-#: src/commands/xiaomi.ts:304
+#: src/commands/xiaomi.ts:311
 msgid "the text a person read from the CAPTCHA picture"
 msgstr ""
 
-#: src/commands/xiaomi.ts:310
+#: src/commands/xiaomi.ts:317
 msgid "read the phone in fastboot; changes nothing"
 msgstr ""
 
-#: src/commands/xiaomi.ts:316
+#: src/commands/xiaomi.ts:323
 msgid "ask the server how long the waiting period still runs"
 msgstr ""
 
-#: src/commands/xiaomi.ts:323
+#: src/commands/xiaomi.ts:330
 msgid "accept that a finished wait spends this month's token"
 msgstr ""
 
-#: src/commands/xiaomi.ts:330
+#: src/commands/xiaomi.ts:337
 msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
 msgstr ""
 
-#: src/commands/xiaomi.ts:337
+#: src/commands/xiaomi.ts:344
 msgid "accept that the phone is erased"
 msgstr ""
 
-#: src/commands/xiaomi.ts:339
+#: src/commands/xiaomi.ts:346
 msgid "print the plan and stop"
 msgstr ""
 
-#: src/commands/xiaomi.ts:345
+#: src/commands/xiaomi.ts:352
 msgid "store the account in the login keyring, or log in with a code"
 msgstr ""
 
-#: src/commands/xiaomi.ts:351
+#: src/commands/xiaomi.ts:358
 msgid "bind a phone number to the Xiaomi account"
 msgstr ""
 
-#: src/commands/xiaomi.ts:356
+#: src/commands/xiaomi.ts:363
 msgid "the code of the identity check, from the recovery e-mail"
 msgstr ""
 
-#: src/commands/xiaomi.ts:358
+#: src/commands/xiaomi.ts:365
 msgid "the number, international, e.g. +49..."
 msgstr ""
 
-#: src/commands/xiaomi.ts:359
+#: src/commands/xiaomi.ts:366
 msgid "the result of Xiaomi's slider check (fallback)"
 msgstr ""
 
-#: src/commands/xiaomi.ts:363
+#: src/commands/xiaomi.ts:370
 msgid "replace the number already on the account"
 msgstr ""
 
-#: src/commands/xiaomi.ts:370
+#: src/commands/xiaomi.ts:377
 msgid "delete the saved session and the keyring entry"
 msgstr ""
 
-#: src/commands/xiaomi.ts:379
+#: src/commands/xiaomi.ts:386
 msgid "the Xiaomi account and the bootloader unlock"
 msgstr ""
 

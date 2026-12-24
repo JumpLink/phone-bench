@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-23 09:46+0100\n"
+"POT-Creation-Date: 2026-12-24 18:01+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -15,7 +15,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../app/src/guide-page.ts:54
+#: ../app/src/feedback.ts:48
+msgid "It worked"
+msgstr "Es hat geklappt"
+
+#: ../app/src/feedback.ts:50
+msgid "Partly"
+msgstr "Teilweise"
+
+#: ../app/src/feedback.ts:52
+msgid "It failed"
+msgstr "Es ist fehlgeschlagen"
+
+#: ../app/src/feedback.ts:59
+msgid "The phone starts"
+msgstr "Das Telefon startet"
+
+#: ../app/src/feedback.ts:61
+msgid "Screen"
+msgstr "Bildschirm"
+
+#: ../app/src/feedback.ts:63
+msgid "Touch"
+msgstr "Touch"
+
+#: ../app/src/feedback.ts:65
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: ../app/src/feedback.ts:67
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../app/src/feedback.ts:69
+msgid "Phone calls"
+msgstr "Telefonieren"
+
+#: ../app/src/feedback.ts:71
+msgid "Mobile data"
+msgstr "Mobile Daten"
+
+#: ../app/src/feedback.ts:73
+msgid "Sound"
+msgstr "Ton"
+
+#: ../app/src/feedback.ts:75
+msgid "Camera"
+msgstr "Kamera"
+
+#: ../app/src/feedback.ts:77
+msgid "Charging"
+msgstr "Laden"
+
+#: ../app/src/guide-page.ts:54 ../app/src/pages/feedback-page.ts:197
+#: ../app/src/pages/run-view.ts:224
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -29,17 +82,21 @@ msgstr "Start"
 
 #: ../app/src/guide-page.ts:115
 msgid "The steps run on a timer. Look at the drawing for the keys."
-msgstr "Die Schritte laufen zeitgesteuert. Schau auf die Zeichnung, um die "
-"Tasten zu sehen."
+msgstr ""
+"Die Schritte laufen zeitgesteuert. Schau auf die Zeichnung, um die Tasten zu "
+"sehen."
 
 #: ../app/src/guide-page.ts:116
 msgid ""
 "The steps run on a timer, and this window tells you when the device has "
 "answered."
-msgstr "Die Schritte laufen zeitgesteuert, und dieses Fenster sagt dir, wann "
-"das Gerät geantwortet hat."
+msgstr ""
+"Die Schritte laufen zeitgesteuert, und dieses Fenster sagt dir, wann das "
+"Gerät geantwortet hat."
 
-#: ../app/src/guide-page.ts:143
+#: ../app/src/guide-page.ts:143 ../app/src/pages/run-view.ts:221
+#: ../app/src/pages/run-view.ts:310 ../app/src/pages/run-view.ts:316
+#: ../app/src/pages/systems-page.ts:65
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -63,10 +120,11 @@ msgstr "Warten auf das Gerät"
 
 #: ../app/src/guide-page.ts:167
 msgid "The steps are over. Keep holding the keys until the device answers."
-msgstr "Die Schritte sind vorbei. Halte die Tasten weiter gedrückt, bis das "
-"Gerät antwortet."
+msgstr ""
+"Die Schritte sind vorbei. Halte die Tasten weiter gedrückt, bis das Gerät "
+"antwortet."
 
-#: ../app/src/guide-page.ts:173
+#: ../app/src/guide-page.ts:173 ../app/src/pages/run-view.ts:33
 msgid "Done"
 msgstr "Fertig"
 
@@ -78,7 +136,8 @@ msgstr "Alles klar, du kannst loslassen"
 msgid "Let go of the keys."
 msgstr "Lass die Tasten los."
 
-#: ../app/src/guide-page.ts:178
+#: ../app/src/guide-page.ts:178 ../app/src/pages/feedback-page.ts:224
+#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:267
 msgid "Close"
 msgstr "Schließen"
 
@@ -94,20 +153,870 @@ msgstr "Das Gerät hat nicht geantwortet"
 msgid "Let go of the keys, check the cable and try again."
 msgstr "Lass die Tasten los, prüfe das Kabel und versuche es erneut."
 
-#: ../app/src/main.ts:41
+#: ../app/src/main.ts:57
 msgid ""
-"Shows which mode a phone or console is in, and which keys lead to another "
-"one."
-msgstr "Zeigt, in welchem Modus ein Telefon oder eine Konsole ist und welche "
-"Tasten zu einem anderen führen."
+"Shows which mode a phone or console is in, which keys lead to another one, "
+"and which systems a phone can get."
+msgstr "Zeigt, in welchem Modus ein Telefon oder eine Konsole ist, welche Tasten in einen anderen führen und welche Systeme es für ein Telefon gibt."
 
-#: ../app/src/main.ts:71
+#: ../app/src/main.ts:96 ../app/src/pages/run-view.ts:172
+#: ../app/src/window.ts:200
 msgid "Your hands are needed"
 msgstr "Deine Hände werden gebraucht"
 
-#: ../app/src/main.ts:72
+#: ../app/src/main.ts:97
 msgid "Open the key guide for {device}."
 msgstr "Öffne die Tastenanleitung für {device}."
+
+#: ../app/src/pages/feedback-page.ts:25
+msgid "Yes"
+msgstr "Ja"
+
+#: ../app/src/pages/feedback-page.ts:26
+msgid "No"
+msgstr "Nein"
+
+#: ../app/src/pages/feedback-page.ts:26
+msgid "Not tried"
+msgstr "Nicht ausprobiert"
+
+#: ../app/src/pages/feedback-page.ts:36
+msgid "The report"
+msgstr "Der Bericht"
+
+#: ../app/src/pages/feedback-page.ts:37
+msgid "Choose how it went to see the report."
+msgstr "Wähle aus, wie es gelaufen ist, dann siehst du den Bericht."
+
+#: ../app/src/pages/feedback-page.ts:39
+msgid ""
+"The report is too long for a link. The bench copies all of it, and you paste "
+"it on GitHub."
+msgstr "Der Bericht ist zu lang für einen Link. Die Werkbank kopiert ihn ganz, und du fügst ihn auf GitHub ein."
+
+#: ../app/src/pages/feedback-page.ts:44
+msgid "Report an install"
+msgstr "Installation melden"
+
+#: ../app/src/pages/feedback-page.ts:51
+msgid "Open as a GitHub issue"
+msgstr "Als GitHub-Issue öffnen"
+
+#: ../app/src/pages/feedback-page.ts:52
+msgid "Copy"
+msgstr "Kopieren"
+
+#: ../app/src/pages/feedback-page.ts:54
+msgid "Report copied"
+msgstr "Bericht kopiert"
+
+#: ../app/src/pages/feedback-page.ts:56
+msgid "Save as a file"
+msgstr "Als Datei speichern"
+
+#: ../app/src/pages/feedback-page.ts:61
+msgid "{system} on {codename}"
+msgstr "{system} auf {codename}"
+
+#: ../app/src/pages/feedback-page.ts:69 ../app/src/pages/feedback-page.ts:121
+msgid "How did it go?"
+msgstr "Wie ist es gelaufen?"
+
+#: ../app/src/pages/feedback-page.ts:71
+msgid "What works?"
+msgstr "Was funktioniert?"
+
+#: ../app/src/pages/feedback-page.ts:73
+msgid "Only what you have tried yourself."
+msgstr "Nur, was du selbst ausprobiert hast."
+
+#: ../app/src/pages/feedback-page.ts:77
+msgid "This is the report"
+msgstr "Das ist der Bericht"
+
+#: ../app/src/pages/feedback-page.ts:80
+msgid ""
+"Exactly this text. The bench has taken out what it knows to be private, such "
+"as the serial number. Please read it once more."
+msgstr "Genau dieser Text. Die Werkbank hat entfernt, was sie als privat erkennt, zum Beispiel die Seriennummer. Bitte lies ihn noch einmal durch."
+
+#: ../app/src/pages/feedback-page.ts:84
+msgid "Share it"
+msgstr "Teilen"
+
+#: ../app/src/pages/feedback-page.ts:87
+msgid ""
+"Nothing is sent from here. The button opens GitHub in your browser with the "
+"report filled in, and only when you submit it there it is sent. The issue is "
+"public: everybody can read it, together with the name of your GitHub account."
+msgstr "Von hier wird nichts gesendet. Der Knopf öffnet GitHub in deinem Browser mit dem ausgefüllten Bericht, und erst wenn du ihn dort abschickst, wird er gesendet. Das Issue ist öffentlich: Alle können es lesen, zusammen mit dem Namen deines GitHub-Kontos."
+
+#: ../app/src/pages/feedback-page.ts:166 ../app/src/pages/feedback-page.ts:173
+msgid "Comment"
+msgstr "Kommentar"
+
+#: ../app/src/pages/feedback-page.ts:176
+msgid ""
+"What went differently than expected? Write in English if you can, and leave "
+"out names and numbers."
+msgstr "Was lief anders als erwartet? Schreib möglichst auf Englisch und lass Namen und Nummern weg."
+
+#: ../app/src/pages/feedback-page.ts:192
+msgid "Paste the report on GitHub"
+msgstr "Bericht auf GitHub einfügen"
+
+#: ../app/src/pages/feedback-page.ts:194
+msgid ""
+"The link holds only the beginning of the report. All of it is copied: on "
+"GitHub, delete the text in the form and paste the whole report."
+msgstr "Der Link enthält nur den Anfang des Berichts. Kopiert ist er ganz: Lösche auf GitHub den Text im Formular und füge den ganzen Bericht ein."
+
+#: ../app/src/pages/feedback-page.ts:196
+msgid "Open GitHub"
+msgstr "GitHub öffnen"
+
+#: ../app/src/pages/feedback-page.ts:210
+msgid "Save the report"
+msgstr "Bericht speichern"
+
+#: ../app/src/pages/feedback-page.ts:222
+msgid "Report saved"
+msgstr "Bericht gespeichert"
+
+#: ../app/src/pages/feedback-page.ts:224
+msgid "The report could not be saved"
+msgstr "Der Bericht konnte nicht gespeichert werden"
+
+#: ../app/src/pages/install-page.ts:36
+msgid "Install {system}"
+msgstr "{system} installieren"
+
+#: ../app/src/pages/install-page.ts:56
+msgid "Type {codename} to confirm"
+msgstr "Zum Bestätigen {codename} eingeben"
+
+#: ../app/src/pages/install-page.ts:59
+msgid "Erase the phone and install"
+msgstr "Telefon löschen und installieren"
+
+#: ../app/src/pages/install-page.ts:65 ../app/src/pages/phone-page.ts:27
+msgid "Phone"
+msgstr "Telefon"
+
+#: ../app/src/pages/install-page.ts:70
+msgid "This will be erased"
+msgstr "Das wird gelöscht"
+
+#: ../app/src/pages/install-page.ts:74
+msgid "Before you start"
+msgstr "Bevor du anfängst"
+
+#: ../app/src/pages/install-page.ts:77
+msgid ""
+"Leave the phone on the cable until the end, and use a cable that sits firmly."
+msgstr "Lass das Telefon bis zum Ende am Kabel und nimm ein Kabel, das fest sitzt."
+
+#: ../app/src/pages/install-page.ts:80
+msgid "Download"
+msgstr "Download"
+
+#: ../app/src/pages/install-page.ts:84
+msgid "What happens"
+msgstr "Was passiert"
+
+#: ../app/src/pages/install-page.ts:87
+msgid ""
+"First the bench downloads and checks all files. You can cancel until it "
+"starts to write to the phone."
+msgstr "Zuerst lädt die Werkbank alle Dateien herunter und prüft sie. Du kannst abbrechen, bis sie anfängt, auf das Telefon zu schreiben."
+
+#: ../app/src/pages/install-page.ts:91
+msgid "Are you sure?"
+msgstr "Bist du sicher?"
+
+#: ../app/src/pages/install-page.ts:95
+msgid ""
+"The install erases your {phone}. To start it, type the codename of the "
+"phone: {codename}"
+msgstr "Die Installation löscht dein {phone}. Gib zum Starten den Codenamen des Telefons ein: {codename}"
+
+#: ../app/src/pages/install-page.ts:120
+msgid "The phone changed, so the steps changed. Read them again."
+msgstr "Das Telefon hat sich geändert und damit auch die Schritte. Lies sie noch einmal."
+
+#: ../app/src/pages/offer-page.ts:42
+msgid "Good to know"
+msgstr "Gut zu wissen"
+
+#: ../app/src/pages/offer-page.ts:47
+msgid "More about it"
+msgstr "Mehr dazu"
+
+#: ../app/src/pages/offer-page.ts:48
+msgid "Install guide of the project"
+msgstr "Installationsanleitung des Projekts"
+
+#: ../app/src/pages/offer-page.ts:49
+msgid "Website"
+msgstr "Website"
+
+#: ../app/src/pages/offer-page.ts:59
+msgid "Reports"
+msgstr "Berichte"
+
+#: ../app/src/pages/offer-page.ts:61
+msgid "Worked"
+msgstr "Hat geklappt"
+
+#: ../app/src/pages/offer-page.ts:61 ../app/src/pages/run-view.ts:35
+#: ../app/src/pages/runs-page.ts:50
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: ../app/src/pages/offer-page.ts:87
+msgid "How to get it"
+msgstr "So bekommst du es"
+
+#: ../app/src/pages/offer-page.ts:91
+msgid ""
+"Phone Bench does not install this system itself. The guide of the project "
+"leads you through it."
+msgstr "Phone Bench installiert dieses System nicht selbst. Die Anleitung des Projekts führt dich durch die Installation."
+
+#: ../app/src/pages/offer-page.ts:95
+msgid ""
+"Phone Bench does not install this system itself. The project has its own "
+"program for it: {installer}."
+msgstr "Phone Bench installiert dieses System nicht selbst. Das Projekt hat dafür ein eigenes Programm: {installer}."
+
+#: ../app/src/pages/offer-page.ts:105
+msgid "Open {installer}"
+msgstr "{installer} öffnen"
+
+#: ../app/src/pages/offer-page.ts:111
+msgid "Open the page for this phone"
+msgstr "Seite für dieses Telefon öffnen"
+
+#: ../app/src/pages/offer-page.ts:122
+msgid "Release"
+msgstr "Version"
+
+#: ../app/src/pages/offer-page.ts:125
+msgid "Variant"
+msgstr "Variante"
+
+#: ../app/src/pages/offer-page.ts:145
+msgid "Continue"
+msgstr "Weiter"
+
+#: ../app/src/pages/offer-page.ts:154
+msgid "Nothing is written yet. You see all the steps first."
+msgstr "Noch wird nichts geschrieben. Du siehst zuerst alle Schritte."
+
+#: ../app/src/pages/offer-page.ts:159
+msgid "What to install"
+msgstr "Was installiert wird"
+
+#: ../app/src/pages/offer-page.ts:171
+msgid "This release cannot be installed"
+msgstr "Diese Version lässt sich nicht installieren"
+
+#: ../app/src/pages/phone-page.ts:43
+msgid "The phone is not connected"
+msgstr "Das Telefon ist nicht verbunden"
+
+#: ../app/src/pages/phone-page.ts:44
+msgid "Connect it again. If it restarts, wait until it shows up."
+msgstr "Verbinde es wieder. Falls es gerade neu startet, warte, bis es auftaucht."
+
+#: ../app/src/pages/phone-page.ts:61
+msgid "Codename {codename}"
+msgstr "Codename {codename}"
+
+#: ../app/src/pages/phone-page.ts:71
+msgid "The phone needs your help"
+msgstr "Das Telefon braucht deine Hilfe"
+
+#: ../app/src/pages/phone-page.ts:72
+msgid "{phone} needs your help"
+msgstr "{phone} braucht deine Hilfe"
+
+#: ../app/src/pages/phone-page.ts:75 ../app/src/pages/phone-page.ts:142
+#: ../app/src/pages/phone-page.ts:152
+msgid "What to try"
+msgstr "Das kannst du versuchen"
+
+#: ../app/src/pages/phone-page.ts:77
+msgid "Look at the screen of the phone"
+msgstr "Schau auf den Bildschirm des Telefons"
+
+#: ../app/src/pages/phone-page.ts:78
+msgid ""
+"Unlock it. When it asks about USB debugging, allow it for this computer."
+msgstr "Entsperre ihn. Wenn das Telefon nach USB-Debugging fragt, erlaube es für diesen Computer."
+
+#: ../app/src/pages/phone-page.ts:81
+msgid "No question on the screen?"
+msgstr "Keine Frage auf dem Bildschirm?"
+
+#: ../app/src/pages/phone-page.ts:83
+msgid ""
+"Switch on USB debugging in the developer options of the phone, then unplug "
+"the cable and connect it again."
+msgstr "Schalte USB-Debugging in den Entwickleroptionen des Telefons ein, zieh dann das Kabel ab und steck es wieder an."
+
+#: ../app/src/pages/phone-page.ts:87
+msgid "No permission for the USB device?"
+msgstr "Keine Berechtigung für das USB-Gerät?"
+
+#: ../app/src/pages/phone-page.ts:89
+msgid ""
+"Install the Android udev rules of your Linux distribution, then connect the "
+"phone again."
+msgstr "Installiere die Android-udev-Regeln deiner Linux-Distribution und verbinde das Telefon dann neu."
+
+#: ../app/src/pages/phone-page.ts:93 ../app/src/pages/phone-page.ts:134
+msgid "Meanwhile"
+msgstr "In der Zwischenzeit"
+
+#: ../app/src/pages/phone-page.ts:101
+msgid "Which phone is it?"
+msgstr "Welches Telefon ist es?"
+
+#: ../app/src/pages/phone-page.ts:103
+msgid ""
+"The names this phone gives fit several models. You can look at the systems "
+"of each one, but the bench does not install: an image for the wrong model "
+"can break the phone."
+msgstr "Die Namen, die dieses Telefon nennt, passen zu mehreren Modellen. Du kannst dir die Systeme von jedem ansehen, aber die Werkbank installiert nichts: Ein Abbild für das falsche Modell kann das Telefon kaputt machen."
+
+#: ../app/src/pages/phone-page.ts:107
+msgid "It could be"
+msgstr "Es könnte eines davon sein"
+
+#: ../app/src/pages/phone-page.ts:119
+msgid "The bench cannot tell which phone this is"
+msgstr "Die Werkbank kann nicht erkennen, welches Telefon das ist"
+
+#: ../app/src/pages/phone-page.ts:120
+msgid "This phone is not in the list"
+msgstr "Dieses Telefon ist nicht in der Liste"
+
+#: ../app/src/pages/phone-page.ts:122
+msgid ""
+"What the phone says here names no model, so the bench does not write to it."
+msgstr "Was das Telefon hier sagt, nennt kein Modell. Deshalb schreibt die Werkbank nicht darauf."
+
+#: ../app/src/pages/phone-page.ts:124
+msgid ""
+"No system the bench knows names this phone, so the bench does not write to "
+"it."
+msgstr "Kein System, das die Werkbank kennt, nennt dieses Telefon. Deshalb schreibt die Werkbank nicht darauf."
+
+#: ../app/src/pages/phone-page.ts:127
+msgid "What the phone says"
+msgstr "Was das Telefon sagt"
+
+#: ../app/src/pages/phone-page.ts:129
+msgid "Its names"
+msgstr "Seine Namen"
+
+#: ../app/src/pages/phone-page.ts:130
+msgid "It gives none."
+msgstr "Es nennt keine."
+
+#: ../app/src/pages/phone-page.ts:144
+msgid "Nothing more on this phone"
+msgstr "Bei diesem Telefon geht nicht mehr"
+
+#: ../app/src/pages/phone-page.ts:146
+msgid ""
+"The bench has already asked the running system, and nothing else knows the "
+"name better."
+msgstr "Die Werkbank hat schon das laufende System gefragt, und nichts anderes kennt den Namen besser."
+
+#: ../app/src/pages/phone-page.ts:154
+msgid "1. Start the Android that is on the phone"
+msgstr "1. Starte das Android, das auf dem Telefon ist"
+
+#: ../app/src/pages/phone-page.ts:156
+msgid "2. Allow USB debugging"
+msgstr "2. Erlaube USB-Debugging"
+
+#: ../app/src/pages/phone-page.ts:157
+msgid ""
+"Switch it on in the developer options, then answer the question on the "
+"screen."
+msgstr "Schalte es in den Entwickleroptionen ein und beantworte dann die Frage auf dem Bildschirm."
+
+#: ../app/src/pages/phone-page.ts:160
+msgid "3. Leave the phone on the cable"
+msgstr "3. Lass das Telefon am Kabel"
+
+#: ../app/src/pages/phone-page.ts:162
+msgid ""
+"The bench reads the name from Android. For an install it restarts the phone "
+"by itself."
+msgstr "Die Werkbank liest den Namen aus Android. Für eine Installation startet sie das Telefon selbst neu."
+
+#: ../app/src/pages/phone-page.ts:166
+msgid ""
+"In this state many phones name only their chip. Android knows the model."
+msgstr "In diesem Zustand nennen viele Telefone nur ihren Chip. Android kennt das Modell."
+
+#: ../app/src/pages/phone-page.ts:176
+msgid "Key guide"
+msgstr "Tastenhilfe"
+
+#: ../app/src/pages/phone-page.ts:177
+msgid "Which keys to hold for the bootloader and the recovery"
+msgstr "Welche Tasten du für den Bootloader und das Recovery gedrückt hältst"
+
+#: ../app/src/pages/phone-page.ts:188
+msgid "Systems for this phone"
+msgstr "Systeme für dieses Telefon"
+
+#: ../app/src/pages/phone-page.ts:189
+msgid "What it can run, and who has tested it"
+msgstr "Was darauf laufen kann und wer es getestet hat"
+
+#: ../app/src/pages/phone-page.ts:197
+msgid "Find your phone in the list"
+msgstr "Finde dein Telefon in der Liste"
+
+#: ../app/src/pages/phone-page.ts:198
+msgid "See what a known phone could get"
+msgstr "Sieh nach, was es für ein bekanntes Telefon gibt"
+
+#: ../app/src/pages/phone-page.ts:210
+msgid "State"
+msgstr "Zustand"
+
+#: ../app/src/pages/phone-page.ts:212
+msgid "Bootloader"
+msgstr "Bootloader"
+
+#: ../app/src/pages/phone-page.ts:215
+msgid ""
+"The phone does not say here whether it is unlocked. The bench asks before it "
+"writes."
+msgstr "Das Telefon sagt hier nicht, ob er entsperrt ist. Die Werkbank fragt nach, bevor sie schreibt."
+
+#: ../app/src/pages/phone-page.ts:218
+msgid "Unlocked: another system can be installed."
+msgstr "Entsperrt: Ein anderes System kann installiert werden."
+
+#: ../app/src/pages/phone-page.ts:220
+msgid ""
+"Locked: unlock it with the way the manufacturer offers before you install a "
+"system. That erases the phone."
+msgstr "Gesperrt: Entsperre ihn auf dem Weg, den der Hersteller anbietet, bevor du ein System installierst. Das löscht das Telefon."
+
+#: ../app/src/pages/phone-page.ts:224
+msgid "Android version"
+msgstr "Android-Version"
+
+#: ../app/src/pages/phone-page.ts:226
+msgid "Battery"
+msgstr "Akku"
+
+#: ../app/src/pages/phone-page.ts:226
+msgid "Too low for an install. Charge the phone first."
+msgstr "Zu leer für eine Installation. Lade das Telefon zuerst auf."
+
+#: ../app/src/pages/phone-page.ts:228
+msgid "This phone"
+msgstr "Dieses Telefon"
+
+#: ../app/src/pages/run-view.ts:29
+msgid "Did not run"
+msgstr "Nicht gelaufen"
+
+#: ../app/src/pages/run-view.ts:29
+msgid "Waiting"
+msgstr "Wartet"
+
+#: ../app/src/pages/run-view.ts:31
+msgid "Running now"
+msgstr "Läuft gerade"
+
+#: ../app/src/pages/run-view.ts:90
+msgid "Steps"
+msgstr "Schritte"
+
+#: ../app/src/pages/run-view.ts:135
+msgid "Starting"
+msgstr "Startet"
+
+#: ../app/src/pages/run-view.ts:137 ../host/src/systems/actions.ts:338
+msgid "Checking {file}"
+msgstr "{file} wird geprüft"
+
+#: ../app/src/pages/run-view.ts:139 ../host/src/systems/actions.ts:341
+msgid "Unpacking {file}"
+msgstr "{file} wird entpackt"
+
+#: ../app/src/pages/run-view.ts:145
+msgid "{received} downloaded"
+msgstr "{received} heruntergeladen"
+
+#: ../app/src/pages/run-view.ts:146
+msgid "{received} of {total}"
+msgstr "{received} von {total}"
+
+#: ../app/src/pages/run-view.ts:161
+msgid "Cancelling"
+msgstr "Wird abgebrochen"
+
+#: ../app/src/pages/run-view.ts:162
+msgid "The bench stops as soon as it can. Nothing is written to the phone."
+msgstr "Die Werkbank hört auf, sobald sie kann. Auf das Telefon wird nichts geschrieben."
+
+#: ../app/src/pages/run-view.ts:165
+msgid "Downloading and checking"
+msgstr "Herunterladen und prüfen"
+
+#: ../app/src/pages/run-view.ts:166
+msgid "Nothing is written to the phone yet. You can still cancel."
+msgstr "Auf das Telefon ist noch nichts geschrieben. Du kannst noch abbrechen."
+
+#: ../app/src/pages/run-view.ts:175
+msgid "The install goes on by itself when the phone is ready."
+msgstr "Die Installation geht von selbst weiter, wenn das Telefon bereit ist."
+
+#: ../app/src/pages/run-view.ts:179
+msgid "Installing"
+msgstr "Wird installiert"
+
+#: ../app/src/pages/run-view.ts:181
+msgid ""
+"Do not unplug the phone and do not press its keys. The install cannot be "
+"cancelled now: a half-written phone does not start."
+msgstr "Zieh das Telefon nicht ab und drück keine seiner Tasten. Die Installation lässt sich jetzt nicht abbrechen: Ein halb beschriebenes Telefon startet nicht."
+
+#: ../app/src/pages/run-view.ts:186
+msgid "{system} is on the phone"
+msgstr "{system} ist auf dem Telefon"
+
+#: ../app/src/pages/run-view.ts:189
+msgid ""
+"The {phone} starts into the new system. The first start can take several "
+"minutes. You can unplug the cable once it is up."
+msgstr "Das {phone} startet in das neue System. Der erste Start kann mehrere Minuten dauern. Sobald es läuft, kannst du das Kabel abziehen."
+
+#: ../app/src/pages/run-view.ts:197 ../app/src/window.ts:210
+msgid "The install failed"
+msgstr "Die Installation ist fehlgeschlagen"
+
+#: ../app/src/pages/run-view.ts:200
+msgid ""
+"Part of the new system may be on the phone, so it may not start. That can "
+"usually be repaired: leave it on the cable and read on."
+msgstr "Ein Teil des neuen Systems ist vielleicht schon auf dem Telefon, deshalb startet es womöglich nicht. Das lässt sich meistens reparieren: Lass es am Kabel und lies weiter."
+
+#: ../app/src/pages/run-view.ts:203
+msgid ""
+"The bench had not written anything yet, so the old system should still be "
+"there."
+msgstr "Die Werkbank hatte noch nichts geschrieben, das alte System sollte also noch da sein."
+
+#: ../app/src/pages/run-view.ts:208
+msgid "The install did not start"
+msgstr "Die Installation hat nicht begonnen"
+
+#: ../app/src/pages/run-view.ts:209
+msgid "Nothing was written to the phone."
+msgstr "Auf das Telefon wurde nichts geschrieben."
+
+#: ../app/src/pages/run-view.ts:213
+msgid "Cancelled"
+msgstr "Abgebrochen"
+
+#: ../app/src/pages/run-view.ts:214
+msgid "Nothing was written to the phone. It is as it was before."
+msgstr "Auf das Telefon wurde nichts geschrieben. Es ist wie vorher."
+
+#: ../app/src/pages/run-view.ts:232
+msgid "I have done this"
+msgstr "Das habe ich gemacht"
+
+#: ../app/src/pages/run-view.ts:244
+msgid "Say how it went"
+msgstr "Sagen, wie es gelaufen ist"
+
+#: ../app/src/pages/run-view.ts:250
+msgid "Report the problem"
+msgstr "Problem melden"
+
+#: ../app/src/pages/run-view.ts:279
+msgid "Show the keys"
+msgstr "Tasten zeigen"
+
+#: ../app/src/pages/run-view.ts:289
+msgid "It does not start?"
+msgstr "Es startet nicht?"
+
+#: ../app/src/pages/run-view.ts:291
+msgid ""
+"Wait ten minutes. If nothing changes, hold the keys for the bootloader and "
+"install again."
+msgstr "Warte zehn Minuten. Wenn sich nichts ändert, halte die Tasten für den Bootloader gedrückt und installiere noch einmal."
+
+#: ../app/src/pages/run-view.ts:295
+msgid "Help the next person"
+msgstr "Hilf der nächsten Person"
+
+#: ../app/src/pages/run-view.ts:296
+msgid ""
+"Say how it went, so that others know whether this system works on this phone."
+msgstr "Sag, wie es gelaufen ist, damit andere wissen, ob dieses System auf diesem Telefon funktioniert."
+
+#: ../app/src/pages/run-view.ts:304
+msgid "The phone does not start?"
+msgstr "Das Telefon startet nicht?"
+
+#: ../app/src/pages/run-view.ts:306
+msgid ""
+"Hold the keys for the bootloader. The bench did not touch it, so it still "
+"works."
+msgstr "Halte die Tasten für den Bootloader gedrückt. Die Werkbank hat ihn nicht verändert, er funktioniert also noch."
+
+#: ../app/src/pages/run-view.ts:312
+msgid ""
+"Use another cable or USB port if the connection broke. A phone that is still "
+"running needs no keys: the bench restarts it."
+msgstr "Nimm ein anderes Kabel oder einen anderen USB-Port, falls die Verbindung abgebrochen ist. Ein Telefon, das noch läuft, braucht keine Tasten: Die Werkbank startet es neu."
+
+#: ../app/src/pages/run-view.ts:316
+msgid "Check the cable and the message below first."
+msgstr "Prüfe zuerst das Kabel und die Meldung unten."
+
+#: ../app/src/pages/run-view.ts:321
+msgid "What to do next"
+msgstr "Wie es weitergeht"
+
+#: ../app/src/pages/run-view.ts:323
+msgid "Why"
+msgstr "Warum"
+
+#: ../app/src/pages/run-view.ts:325
+msgid "Message of the failure"
+msgstr "Fehlermeldung"
+
+#: ../app/src/pages/run-view.ts:327
+msgid "What went wrong"
+msgstr "Was schiefgegangen ist"
+
+#: ../app/src/pages/run-view.ts:335
+msgid "Still stuck?"
+msgstr "Kommst du nicht weiter?"
+
+#: ../app/src/pages/run-view.ts:336
+msgid "The install guide of the project knows the usual problems."
+msgstr "Die Installationsanleitung des Projekts kennt die üblichen Probleme."
+
+#: ../app/src/pages/runs-page.ts:20 ../app/src/window.ts:90
+msgid "Past installs"
+msgstr "Frühere Installationen"
+
+#: ../app/src/pages/runs-page.ts:32
+msgid "No installs yet"
+msgstr "Noch keine Installationen"
+
+#: ../app/src/pages/runs-page.ts:33
+msgid ""
+"Every install from this computer shows up here, so that you can report it "
+"later."
+msgstr "Jede Installation von diesem Computer steht hier, damit du sie später melden kannst."
+
+#: ../app/src/pages/runs-page.ts:40
+msgid "Installs from this computer"
+msgstr "Installationen von diesem Computer"
+
+#: ../app/src/pages/runs-page.ts:45
+msgid "{system} on {phone}"
+msgstr "{system} auf {phone}"
+
+#: ../app/src/pages/runs-page.ts:50
+msgid "Finished"
+msgstr "Fertig"
+
+#: ../app/src/pages/runs-page.ts:59
+msgid ""
+"Choose one to say how it went. A phone that has run for some days makes the "
+"best report."
+msgstr "Wähle eine aus und sag, wie es gelaufen ist. Am meisten hilft ein Bericht, wenn das Telefon schon ein paar Tage läuft."
+
+#: ../app/src/pages/runs-page.ts:65
+msgid "The list could not be read"
+msgstr "Die Liste konnte nicht gelesen werden"
+
+#: ../app/src/pages/search-page.ts:27 ../app/src/window.ts:84
+msgid "Find a phone"
+msgstr "Telefon suchen"
+
+#: ../app/src/pages/search-page.ts:28
+msgid "Name or codename"
+msgstr "Name oder Codename"
+
+#: ../app/src/pages/search-page.ts:29
+msgid "Name or codename of the phone"
+msgstr "Name oder Codename des Telefons"
+
+#: ../app/src/pages/search-page.ts:36
+msgid ""
+"See what a phone could get. To install something, connect the phone by USB."
+msgstr "Sieh nach, was es für ein Telefon gibt. Zum Installieren verbinde das Telefon über USB."
+
+#: ../app/src/pages/search-page.ts:59
+msgid "No phone found"
+msgstr "Kein Telefon gefunden"
+
+#: ../app/src/pages/search-page.ts:60
+msgid ""
+"Try fewer letters or the codename. A phone that is missing here has no known "
+"system."
+msgstr "Versuch es mit weniger Buchstaben oder dem Codenamen. Für ein Telefon, das hier fehlt, ist kein System bekannt."
+
+#: ../app/src/pages/search-page.ts:67
+msgid "{count} phone"
+msgid_plural "{count} phones"
+msgstr[0] "{count} Telefon"
+msgstr[1] "{count} Telefone"
+
+#: ../app/src/pages/search-page.ts:80
+msgid "These are the first {count}. Type more to find the others."
+msgstr "Das sind die ersten {count}. Tippe mehr ein, um die anderen zu finden."
+
+#: ../app/src/pages/systems-page.ts:41
+msgid "Systems for {phone}"
+msgstr "Systeme für {phone}"
+
+#: ../app/src/pages/systems-page.ts:44
+msgid "Fetch the lists of the projects again"
+msgstr "Listen der Projekte neu laden"
+
+#: ../app/src/pages/systems-page.ts:53
+msgid "Asking the projects"
+msgstr "Die Projekte werden gefragt"
+
+#: ../app/src/pages/systems-page.ts:62
+msgid "The systems could not be read"
+msgstr "Die Systeme konnten nicht gelesen werden"
+
+#: ../app/src/pages/systems-page.ts:78
+msgid "No system found"
+msgstr "Kein System gefunden"
+
+#: ../app/src/pages/systems-page.ts:80
+msgid "None of the projects the bench knows supports this phone."
+msgstr "Keines der Projekte, die die Werkbank kennt, unterstützt dieses Telefon."
+
+#: ../app/src/pages/systems-page.ts:81
+msgid "Some projects did not answer, so there may be one after all."
+msgstr "Einige Projekte haben nicht geantwortet, vielleicht gibt es also doch eines."
+
+#: ../app/src/pages/systems-page.ts:91
+msgid ""
+"Nobody has reported yet whether systems with this mark work on this phone. "
+"The install may fail and leave the phone without a system. If you try one, "
+"tell us how it went."
+msgstr "Ob Systeme mit diesem Zeichen auf diesem Telefon funktionieren, hat noch niemand gemeldet. Die Installation kann fehlschlagen und das Telefon ohne System zurücklassen. Wenn du eines ausprobierst, sag uns, wie es gelaufen ist."
+
+#: ../app/src/pages/systems-page.ts:101
+msgid "No answer"
+msgstr "Keine Antwort"
+
+#: ../app/src/pages/systems-page.ts:109
+msgid "The bench could not read the lists of these projects."
+msgstr "Die Listen dieser Projekte konnte die Werkbank nicht lesen."
+
+#: ../app/src/pages/systems-page.ts:126 ../app/src/window.ts:82
+msgid "Systems"
+msgstr "Systeme"
+
+#: ../app/src/pages/systems-page.ts:139
+msgid "Phone Bench can install it."
+msgstr "Phone Bench kann es installieren."
+
+#: ../app/src/pages/systems-page.ts:141
+msgid "You install it with the guide of the project."
+msgstr "Du installierst es mit der Anleitung des Projekts."
+
+#: ../app/src/pages/systems-page.ts:142
+msgid "You install it with {installer}."
+msgstr "Du installierst es mit {installer}."
+
+#: ../app/src/phone-view.ts:45 ../app/src/phone-view.ts:49
+msgid "A phone"
+msgstr "Ein Telefon"
+
+#: ../app/src/phone-view.ts:46
+msgid "Needs your help"
+msgstr "Braucht deine Hilfe"
+
+#: ../app/src/phone-view.ts:49
+msgid "Fits several models"
+msgstr "Passt zu mehreren Modellen"
+
+#: ../app/src/phone-view.ts:51
+msgid "Unknown phone"
+msgstr "Unbekanntes Telefon"
+
+#: ../app/src/phone-view.ts:51
+msgid "Model not recognised"
+msgstr "Modell nicht erkannt"
+
+#: ../app/src/phone-view.ts:59
+msgid "In the bootloader (fastboot)"
+msgstr "Im Bootloader (Fastboot)"
+
+#: ../app/src/phone-view.ts:61
+msgid "The system is running"
+msgstr "Das System läuft"
+
+#: ../app/src/phone-view.ts:63
+msgid "In the recovery"
+msgstr "Im Recovery"
+
+#: ../app/src/phone-view.ts:65
+msgid "In the recovery, waiting for a file"
+msgstr "Im Recovery, wartet auf eine Datei"
+
+#: ../app/src/phone-view.ts:67
+msgid "Connected by USB"
+msgstr "Über USB verbunden"
+
+#: ../app/src/phone-view.ts:93
+msgid "Connect this phone by USB to install a system on it."
+msgstr "Verbinde dieses Telefon über USB, um ein System darauf zu installieren."
+
+#: ../app/src/phone-view.ts:96
+msgid ""
+"The bench is not sure which model this phone is, so it does not write to it."
+msgstr "Die Werkbank ist nicht sicher, welches Modell dieses Telefon ist, und schreibt deshalb nicht darauf."
+
+#: ../app/src/phone-view.ts:99
+msgid "Another phone is on the cable now. Connect the one you chose."
+msgstr "Jetzt hängt ein anderes Telefon am Kabel. Verbinde das, das du ausgewählt hast."
+
+#: ../app/src/phone-view.ts:110
+msgid ""
+"The bootloader of this phone is locked. Unlock it with the way the "
+"manufacturer offers, then come back. The bench does not unlock phones."
+msgstr "Der Bootloader dieses Telefons ist gesperrt. Entsperre ihn auf dem Weg, den der Hersteller anbietet, und komm dann zurück. Die Werkbank entsperrt keine Telefone."
+
+#: ../app/src/release-choice.ts:27
+msgid "{version}, {channel}"
+msgstr "{version}, {channel}"
+
+#: ../app/src/release-choice.ts:28
+msgid "Published {date}"
+msgstr "Veröffentlicht am {date}"
+
+#: ../app/src/release-choice.ts:34
+msgid "Standard"
+msgstr "Standard"
 
 #: ../app/src/request.ts:14
 msgid "unknown device {device}"
@@ -121,31 +1030,147 @@ msgstr "{device} hat keine Tastenkombination {combo}; es kennt: {known}"
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr "Aufruf: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 
-#: ../app/src/window.ts:23
+#: ../app/src/text.ts:30
+msgid "The project does not say how large it is."
+msgstr "Wie groß es ist, sagt das Projekt nicht."
+
+#: ../app/src/text.ts:38
+msgid "The small system that installs and repairs the big one."
+msgstr "Das kleine System, mit dem man das große installiert und repariert."
+
+#: ../app/src/text.ts:40
+msgid "The new system itself."
+msgstr "Das neue System selbst."
+
+#: ../app/src/text.ts:42
+msgid "The largest part of the storage. What was on it is gone."
+msgstr "Der größte Teil des Speichers. Was darauf war, ist weg."
+
+#: ../app/src/text.ts:44
+msgid "The checks that would refuse to start another system."
+msgstr "Die Prüfungen, die den Start eines anderen Systems verweigern würden."
+
+#: ../app/src/text.ts:46
+msgid "A part the phone needs to start the new system."
+msgstr "Ein Teil, den das Telefon zum Starten des neuen Systems braucht."
+
+#: ../app/src/text.ts:50
+msgid "Your apps and files are gone after this step."
+msgstr "Nach diesem Schritt sind deine Apps und Dateien weg."
+
+#: ../app/src/text.ts:51
+msgid "Settings of the old system that would disturb the new one."
+msgstr "Einstellungen des alten Systems, die das neue stören würden."
+
+#: ../app/src/text.ts:53
+msgid "It runs from memory and is gone after the next restart."
+msgstr "Es läuft aus dem Arbeitsspeicher und ist nach dem nächsten Neustart weg."
+
+#: ../app/src/text.ts:55
+msgid "The recovery checks the file and installs the system from it."
+msgstr "Das Recovery prüft die Datei und installiert daraus das System."
+
+#: ../app/src/text.ts:57
+msgid "The phone does this itself."
+msgstr "Das macht das Telefon selbst."
+
+#: ../app/src/text.ts:59
+msgid "You do this on the phone. The app waits for you."
+msgstr "Das machst du am Telefon. Die App wartet auf dich."
+
+#: ../app/src/window.ts:51
+msgid "An install is running. The list waits until it ends."
+msgstr "Eine Installation läuft. Die Liste wartet, bis sie zu Ende ist."
+
+#: ../app/src/window.ts:53
 msgid "Connected"
 msgstr "Verbunden"
 
-#: ../app/src/window.ts:39
-msgid "Devices"
-msgstr "Geräte"
+#: ../app/src/window.ts:85
+msgid "What a phone could get, without a cable"
+msgstr "Was es für ein Telefon gibt, ganz ohne Kabel"
 
-#: ../app/src/window.ts:81
-msgid "Choose a device"
-msgstr "Wähle ein Gerät"
+#: ../app/src/window.ts:91
+msgid "Say how one went"
+msgstr "Sag, wie eine gelaufen ist"
 
-#: ../app/src/window.ts:82
-msgid "You see its keys and the combinations for each mode."
-msgstr "Du siehst seine Tasten und die Kombinationen für jeden Modus."
+#: ../app/src/window.ts:97
+msgid "Key guides"
+msgstr "Tastenhilfen"
 
-#: ../app/src/window.ts:103
+#: ../app/src/window.ts:110
+msgid "Demo: the phones and installs are not real."
+msgstr "Demo: Die Telefone und Installationen sind nicht echt."
+
+#: ../app/src/window.ts:175
+msgid "Choose a phone or a device"
+msgstr "Wähle ein Telefon oder ein Gerät"
+
+#: ../app/src/window.ts:176
+msgid "Connect a phone to see which systems it can get, or open a key guide."
+msgstr "Verbinde ein Telefon, um zu sehen, welche Systeme es dafür gibt, oder öffne eine Tastenhilfe."
+
+#: ../app/src/window.ts:192
+msgid "A system is being installed on a phone"
+msgstr "Auf einem Telefon wird gerade ein System installiert"
+
+#: ../app/src/window.ts:210
+msgid "The install is finished"
+msgstr "Die Installation ist fertig"
+
+#: ../app/src/window.ts:236
+msgid "The install is still running"
+msgstr "Die Installation läuft noch"
+
+#: ../app/src/window.ts:238
+msgid ""
+"The bench is writing to the phone. If the window closes now, the phone is "
+"left half-written and may not start. You can close the window when the "
+"install has ended."
+msgstr "Die Werkbank schreibt gerade auf das Telefon. Wenn sich das Fenster jetzt schließt, bleibt das Telefon halb beschrieben und startet vielleicht nicht mehr. Du kannst das Fenster schließen, wenn die Installation zu Ende ist."
+
+#: ../app/src/window.ts:240
+msgid "Keep it open"
+msgstr "Offen lassen"
+
+#: ../app/src/window.ts:245
+msgid "Cancel the install?"
+msgstr "Installation abbrechen?"
+
+#: ../app/src/window.ts:246
+msgid ""
+"The files are still being downloaded. Nothing is written to the phone yet."
+msgstr "Die Dateien werden noch heruntergeladen. Auf das Telefon ist noch nichts geschrieben."
+
+#: ../app/src/window.ts:247
+msgid "Cancel the install"
+msgstr "Installation abbrechen"
+
+#: ../app/src/window.ts:248
+msgid "Go on"
+msgstr "Weitermachen"
+
+#: ../app/src/window.ts:259
+msgid "Demo: the browser stays closed."
+msgstr "Demo: Der Browser bleibt zu."
+
+#: ../app/src/window.ts:267
+msgid "The browser could not be opened"
+msgstr "Der Browser konnte nicht geöffnet werden"
+
+#: ../app/src/window.ts:295
+msgid "The phones could not be read"
+msgstr "Die Telefone konnten nicht gelesen werden"
+
+#: ../app/src/window.ts:298
 msgid "No known device"
 msgstr "Kein bekanntes Gerät"
 
-#: ../app/src/window.ts:104
+#: ../app/src/window.ts:298
 msgid "Connect a phone or a console by USB."
 msgstr "Verbinde ein Telefon oder eine Konsole über USB."
 
-#: ../app/src/window.ts:116
+#: ../app/src/window.ts:317
 msgid "USB {id} on port {port}"
 msgstr "USB {id} an Port {port}"
 
@@ -286,8 +1311,9 @@ msgstr "Linux läuft"
 msgid ""
 "The screen stays black. That is normal: the console waits for a payload over "
 "USB."
-msgstr "Der Bildschirm bleibt schwarz. Das ist normal: die Konsole wartet auf "
-"eine Payload über USB."
+msgstr ""
+"Der Bildschirm bleibt schwarz. Das ist normal: die Konsole wartet auf eine "
+"Payload über USB."
 
 #: ../core/src/guide/modes.ts:111
 msgid "hekate is running and shares the SD card with this computer."
@@ -296,13 +1322,15 @@ msgstr "hekate läuft und teilt die SD-Karte mit diesem Computer."
 #: ../core/src/guide/modes.ts:113
 msgid ""
 "The screen stays black. The phone waits for its first boot stage over USB."
-msgstr "Der Bildschirm bleibt schwarz. Das Telefon wartet auf seine erste "
-"Boot-Stufe über USB."
+msgstr ""
+"Der Bildschirm bleibt schwarz. Das Telefon wartet auf seine erste Boot-Stufe "
+"über USB."
 
 #: ../core/src/guide/modes.ts:115
 msgid "The screen shows a cable and a computer. This is not DFU mode."
-msgstr "Der Bildschirm zeigt ein Kabel und einen Computer. Das ist nicht der "
-"DFU-Modus."
+msgstr ""
+"Der Bildschirm zeigt ein Kabel und einen Computer. Das ist nicht der DFU-"
+"Modus."
 
 #: ../core/src/guide/modes.ts:117
 msgid "The phone takes boot commands over USB."
@@ -312,18 +1340,21 @@ msgstr "Das Telefon nimmt Boot-Befehle über USB an."
 msgid ""
 "The bootloader takes commands over USB. Do not press Power: it runs the "
 "selected entry."
-msgstr "Der Bootloader nimmt Befehle über USB an. Drücke nicht Power: damit "
-"wird der ausgewählte Eintrag ausgeführt."
+msgstr ""
+"Der Bootloader nimmt Befehle über USB an. Drücke nicht Power: damit wird der "
+"ausgewählte Eintrag ausgeführt."
 
 #: ../core/src/guide/modes.ts:123
 msgid "The screen stays black. The processor waits for a loader over USB."
-msgstr "Der Bildschirm bleibt schwarz. Der Prozessor wartet auf einen Loader "
-"über USB."
+msgstr ""
+"Der Bildschirm bleibt schwarz. Der Prozessor wartet auf einen Loader über "
+"USB."
 
 #: ../core/src/guide/modes.ts:125
 msgid "The phone crashed and keeps its memory. A reset loses the last log."
-msgstr "Das Telefon ist abgestürzt und behält seinen Speicher. Ein Reset "
-"verwirft das letzte Log."
+msgstr ""
+"Das Telefon ist abgestürzt und behält seinen Speicher. Ein Reset verwirft "
+"das letzte Log."
 
 #: ../core/src/guide/modes.ts:127
 msgid "The phone takes images over USB."
@@ -365,8 +1396,9 @@ msgstr "Rechte Schiene"
 msgid ""
 "Use a proper RCM jig. Paper clips, foil and other metal can damage the "
 "console."
-msgstr "Verwende einen richtigen RCM-Jig. Büroklammern, Folie und anderes "
-"Metall können die Konsole beschädigen."
+msgstr ""
+"Verwende einen richtigen RCM-Jig. Büroklammern, Folie und anderes Metall "
+"können die Konsole beschädigen."
 
 #: ../core/src/guide/profiles.ts:106
 msgid "Plug the USB cable straight into this computer, not into a dock."
@@ -380,8 +1412,9 @@ msgstr "Halte Power 12 Sekunden lang gedrückt. Die Konsole schaltet sich aus."
 msgid ""
 "Take off the right Joy-Con, push the jig down into the rail and connect the "
 "cable."
-msgstr "Nimm den rechten Joy-Con ab, drücke den Jig in die Schiene und "
-"verbinde das Kabel."
+msgstr ""
+"Nimm den rechten Joy-Con ab, drücke den Jig in die Schiene und verbinde das "
+"Kabel."
 
 #: ../core/src/guide/profiles.ts:122
 msgid "Hold Volume up."
@@ -401,13 +1434,13 @@ msgstr "Trenne USB und halte Power 20 Sekunden lang gedrückt."
 
 #: ../core/src/guide/profiles.ts:168
 msgid "Connect the phone to USB. The screen may show anything."
-msgstr "Verbinde das Telefon mit USB. Der Bildschirm darf alles Mögliche "
-"zeigen."
+msgstr ""
+"Verbinde das Telefon mit USB. Der Bildschirm darf alles Mögliche zeigen."
 
 #: ../core/src/guide/profiles.ts:171
 msgid "Hold Power and Home together until the screen is black."
-msgstr "Halte Power und Home zusammen gedrückt, bis der Bildschirm schwarz "
-"ist."
+msgstr ""
+"Halte Power und Home zusammen gedrückt, bis der Bildschirm schwarz ist."
 
 #: ../core/src/guide/profiles.ts:176
 msgid "Let go of Power and keep holding Home."
@@ -417,7 +1450,8 @@ msgstr "Lass Power los und halte Home weiter gedrückt."
 msgid ""
 "This is recovery mode. Hold Power and Home until the screen is black and try "
 "again."
-msgstr "Das ist der Recovery-Modus. Halte Power und Home gedrückt, bis der "
+msgstr ""
+"Das ist der Recovery-Modus. Halte Power und Home gedrückt, bis der "
 "Bildschirm schwarz ist, und versuche es erneut."
 
 #: ../core/src/guide/profiles.ts:191
@@ -430,14 +1464,16 @@ msgstr "Neu starten"
 
 #: ../core/src/guide/profiles.ts:201
 msgid "Hold Power and Home until the Apple logo appears, then let go."
-msgstr "Halte Power und Home gedrückt, bis das Apple-Logo erscheint, und lass "
-"dann los."
+msgstr ""
+"Halte Power und Home gedrückt, bis das Apple-Logo erscheint, und lass dann "
+"los."
 
 #: ../core/src/guide/profiles.ts:230
 msgid ""
 "Unplug the USB cable first. With the cable in, both volume keys can lead to "
 "EDL."
-msgstr "Ziehe zuerst das USB-Kabel ab. Mit gestecktem Kabel können beide "
+msgstr ""
+"Ziehe zuerst das USB-Kabel ab. Mit gestecktem Kabel können beide "
 "Lautstärketasten in den EDL-Modus führen."
 
 #: ../core/src/guide/profiles.ts:234
@@ -446,8 +1482,9 @@ msgstr "Halte Power gedrückt, bis der Bildschirm schwarz ist."
 
 #: ../core/src/guide/profiles.ts:239
 msgid "Now hold all three keys. Let go of Power when the phone vibrates."
-msgstr "Halte jetzt alle drei Tasten gedrückt. Lass Power los, wenn das "
-"Telefon vibriert."
+msgstr ""
+"Halte jetzt alle drei Tasten gedrückt. Lass Power los, wenn das Telefon "
+"vibriert."
 
 #: ../core/src/guide/profiles.ts:244
 msgid "The bootloader menu is on the screen. Connect the USB cable."
@@ -455,14 +1492,16 @@ msgstr "Das Bootloader-Menü ist auf dem Bildschirm. Verbinde das USB-Kabel."
 
 #: ../core/src/guide/profiles.ts:251
 msgid "This is EDL. Hold Power alone for 15 seconds, then try again."
-msgstr "Das ist EDL. Halte Power allein 15 Sekunden lang gedrückt und "
-"versuche es dann erneut."
+msgstr ""
+"Das ist EDL. Halte Power allein 15 Sekunden lang gedrückt und versuche es "
+"dann erneut."
 
 #: ../core/src/guide/profiles.ts:256
 msgid ""
 "The phone crashed. Hold Power until the screen is black, then all three keys."
-msgstr "Das Telefon ist abgestürzt. Halte Power gedrückt, bis der Bildschirm "
-"schwarz ist, dann alle drei Tasten."
+msgstr ""
+"Das Telefon ist abgestürzt. Halte Power gedrückt, bis der Bildschirm schwarz "
+"ist, dann alle drei Tasten."
 
 #: ../core/src/guide/profiles.ts:264
 msgid "Switch the phone off and unplug it."
@@ -471,7 +1510,8 @@ msgstr "Schalte das Telefon aus und ziehe es ab."
 #: ../core/src/guide/profiles.ts:267
 msgid ""
 "Hold both volume keys and connect the USB cable. The screen stays black."
-msgstr "Halte beide Lautstärketasten gedrückt und verbinde das USB-Kabel. Der "
+msgstr ""
+"Halte beide Lautstärketasten gedrückt und verbinde das USB-Kabel. Der "
 "Bildschirm bleibt schwarz."
 
 #: ../core/src/guide/profiles.ts:276
@@ -505,14 +1545,14 @@ msgstr "Verbinde das USB-Kabel."
 
 #: ../core/src/guide/profiles.ts:354
 msgid "Hold Power and Volume down until the white bootloader menu appears."
-msgstr "Halte Power und Leiser gedrückt, bis das weiße Bootloader-Menü "
-"erscheint."
+msgstr ""
+"Halte Power und Leiser gedrückt, bis das weiße Bootloader-Menü erscheint."
 
 #: ../core/src/guide/profiles.ts:359
 msgid ""
 "Choose FASTBOOT with the volume keys, press Power and connect the cable."
-msgstr "Wähle FASTBOOT mit den Lautstärketasten, drücke Power und verbinde "
-"das Kabel."
+msgstr ""
+"Wähle FASTBOOT mit den Lautstärketasten, drücke Power und verbinde das Kabel."
 
 #: ../core/src/guide/profiles.ts:389
 msgid "Hold Volume down, Bixby and Power until a warning appears."
@@ -520,8 +1560,8 @@ msgstr "Halte Leiser, Bixby und Power gedrückt, bis eine Warnung erscheint."
 
 #: ../core/src/guide/profiles.ts:394
 msgid "Press Volume up briefly to accept the warning and connect the cable."
-msgstr "Drücke kurz Lauter, um die Warnung zu bestätigen, und verbinde das "
-"Kabel."
+msgstr ""
+"Drücke kurz Lauter, um die Warnung zu bestätigen, und verbinde das Kabel."
 
 #: ../core/src/guide/profiles.ts:406
 msgid "Hold Volume up, Bixby and Power until the logo appears."
@@ -850,7 +1890,7 @@ msgstr ""
 msgid "Atmosphere emuMMC reached the HOME menu with kip1patch=nogc."
 msgstr "Atmosphere-EmuMMC hat mit kip1patch=nogc das HOME-Menü erreicht."
 
-#: ../core/src/switch/diagnosis.ts:83
+#: ../core/src/switch/diagnosis.ts:82
 msgid ""
 "Do not run a HOS update, UMS, eMMC/NAND write or NAND repair for this error "
 "code."
@@ -858,7 +1898,7 @@ msgstr ""
 "Führe für diesen Fehlercode weder ein HOS-Update noch UMS, eMMC/NAND-"
 "Schreibvorgänge oder eine NAND-Reparatur aus."
 
-#: ../core/src/switch/diagnosis.ts:87
+#: ../core/src/switch/diagnosis.ts:84
 msgid ""
 "Re-enabling the reader on an RCM console can update its firmware and burn "
 "fuses. Keep NOGC enabled until the hardware is repaired or replaced."
@@ -867,7 +1907,7 @@ msgstr ""
 "Firmware aktualisiert und Fuses gebrannt werden. NOGC bleibt aktiv, bis die "
 "Hardware repariert oder ersetzt ist."
 
-#: ../core/src/switch/diagnosis.ts:91
+#: ../core/src/switch/diagnosis.ts:88
 msgid ""
 "NAND-Fix-Pro repairs NAND and System corruption. It cannot fix a game-card "
 "ASIC failure."
@@ -1038,6 +2078,446 @@ msgstr "{path} ist {fstype}, nicht FAT"
 #: ../core/src/switch/sd.ts:230
 msgid "subdir must stay inside the card: {subdir}"
 msgstr "subdir muss auf der Karte bleiben: {subdir}"
+
+#: ../core/src/systems/evidence.ts:23
+msgid "Not tested yet"
+msgstr "Noch nicht getestet"
+
+#: ../core/src/systems/evidence.ts:25
+msgid "Tested"
+msgstr "Getestet"
+
+#: ../core/src/systems/evidence.ts:27
+msgid "Failed so far"
+msgstr "Bisher fehlgeschlagen"
+
+#: ../core/src/systems/evidence.ts:29
+msgid "Worked for some"
+msgstr "Hat bei einigen geklappt"
+
+#: ../core/src/systems/evidence.ts:37
+msgid ""
+"The steps follow the guide of the project, but nobody has reported a run on "
+"this phone. It may fail and leave the phone without a system."
+msgstr "Die Schritte folgen der Anleitung des Projekts, aber für dieses Telefon hat noch niemand einen Durchlauf gemeldet. Er kann fehlschlagen und das Telefon ohne System zurücklassen."
+
+#: ../core/src/systems/evidence.ts:41
+msgid "{count} report"
+msgid_plural "{count} reports"
+msgstr[0] "{count} Bericht"
+msgstr[1] "{count} Berichte"
+
+#: ../core/src/systems/evidence.ts:43
+msgid "{reports}, {worked} of them successful."
+msgstr "{reports}, davon {worked} erfolgreich."
+
+#: ../core/src/systems/match.ts:137
+msgid ""
+"The bootloader does not say which model this is. Start the Android on the "
+"phone and allow USB debugging: the bench recognises the phone there and "
+"restarts it into the bootloader by itself."
+msgstr "Der Bootloader sagt nicht, welches Modell das ist. Starte das Android auf dem Telefon und erlaube USB-Debugging: Dort erkennt die Werkbank das Telefon und startet es selbst in den Bootloader neu."
+
+#: ../core/src/systems/plan.ts:15
+msgid "this install plan is not safe to run: {reason}"
+msgstr "dieser Installationsplan ist nicht sicher: {reason}"
+
+#: ../core/src/systems/plan.ts:27
+msgid "{file} does not come over https"
+msgstr "{file} kommt nicht über https"
+
+#: ../core/src/systems/plan.ts:29
+msgid "{file} has no valid checksum"
+msgstr "{file} hat keine gültige Prüfsumme"
+
+#: ../core/src/systems/plan.ts:38 ../core/src/systems/plan.ts:41
+#: ../host/src/systems/unpack.ts:27
+msgid "{file} is not a plain file name"
+msgstr "{file} ist kein einfacher Dateiname"
+
+#: ../core/src/systems/plan.ts:48
+msgid "two files have the same role"
+msgstr "zwei Dateien haben dieselbe Rolle"
+
+#: ../core/src/systems/plan.ts:50
+msgid "it has no steps"
+msgstr "er hat keine Schritte"
+
+#: ../core/src/systems/plan.ts:54
+msgid "it writes the partition {partition}"
+msgstr "er beschreibt die Partition {partition}"
+
+#: ../core/src/systems/plan.ts:57
+msgid "it erases the partition {partition}"
+msgstr "er löscht die Partition {partition}"
+
+#: ../core/src/systems/plan.ts:60
+msgid "it has no file {file}"
+msgstr "er hat keine Datei {file}"
+
+#: ../core/src/systems/plan.ts:94 ../host/src/systems/actions.ts:230
+msgid "the bench cannot install {system} on this phone itself; see {url}"
+msgstr "die Werkbank kann {system} auf diesem Telefon nicht selbst installieren; siehe {url}"
+
+#: ../core/src/systems/plan.ts:101
+msgid "the release is for another phone or system"
+msgstr "die Version ist für ein anderes Telefon oder System"
+
+#: ../core/src/systems/plan.ts:114
+msgid "Everything on the phone: apps, photos, messages and accounts."
+msgstr "Alles auf dem Telefon: Apps, Fotos, Nachrichten und Konten."
+
+#: ../core/src/systems/plan.ts:118
+msgid "Back up what you want to keep. The bench cannot bring it back."
+msgstr "Sichere, was du behalten willst. Die Werkbank kann es nicht zurückholen."
+
+#: ../core/src/systems/plan.ts:134
+msgid "an install erases the phone and must be confirmed with '{phrase}'"
+msgstr "eine Installation löscht das Telefon und muss mit '{phrase}' bestätigt werden"
+
+#: ../core/src/systems/plan.ts:147
+msgid "the phone on the cable is not a {phone}; the bench does not write to it"
+msgstr "das Telefon am Kabel ist kein {phone}; die Werkbank schreibt nicht darauf"
+
+#: ../core/src/systems/plan.ts:153
+msgid "the battery is too low; charge the phone first"
+msgstr "der Akku ist zu leer; lade das Telefon zuerst auf"
+
+#: ../core/src/systems/plan.ts:161
+msgid ""
+"the bootloader is locked. Unlock it with the way the manufacturer offers, "
+"then try again."
+msgstr "der Bootloader ist gesperrt. Entsperre ihn auf dem Weg, den der Hersteller anbietet, und versuche es dann noch einmal."
+
+#: ../core/src/systems/plan.ts:162
+msgid ""
+"the phone does not say whether its bootloader is unlocked; the bench does "
+"not write to it"
+msgstr "das Telefon sagt nicht, ob sein Bootloader entsperrt ist; die Werkbank schreibt nicht darauf"
+
+#: ../core/src/systems/plan.ts:170
+msgid "Write {file} to the partition {partition}"
+msgstr "{file} auf die Partition {partition} schreiben"
+
+#: ../core/src/systems/plan.ts:175
+msgid "Erase the partition {partition}"
+msgstr "Partition {partition} löschen"
+
+#: ../core/src/systems/plan.ts:177
+msgid "Start {file} once, without writing it"
+msgstr "{file} einmal starten, ohne es zu schreiben"
+
+#: ../core/src/systems/plan.ts:179
+msgid "Restart into the bootloader"
+msgstr "In den Bootloader neu starten"
+
+#: ../core/src/systems/plan.ts:180
+msgid "Restart into the recovery"
+msgstr "In das Recovery neu starten"
+
+#: ../core/src/systems/plan.ts:181
+msgid "Restart into the new system"
+msgstr "In das neue System neu starten"
+
+#: ../core/src/systems/plan.ts:183
+msgid "Send {file} to the recovery"
+msgstr "{file} an das Recovery senden"
+
+#: ../core/src/systems/providers/calyxos.ts:14
+msgid "Android for privacy, with a free replacement for the Google services."
+msgstr "Android für mehr Privatsphäre, mit einem freien Ersatz für die Google-Dienste."
+
+#: ../core/src/systems/providers/calyxos.ts:51
+msgid ""
+"Its own installer does the work and locks the bootloader again at the end."
+msgstr "Sein eigenes Installationsprogramm macht die Arbeit und sperrt den Bootloader am Ende wieder."
+
+#: ../core/src/systems/providers/cheip-os.ts:16
+msgid "A small system that gives old Lumia phones a second life."
+msgstr "Ein kleines System, das alten Lumia-Telefonen ein zweites Leben gibt."
+
+#: ../core/src/systems/providers/cheip-os.ts:48
+msgid "Its installer runs in the browser and leaves Windows on the phone."
+msgstr "Sein Installationsprogramm läuft im Browser und lässt Windows auf dem Telefon."
+
+#: ../core/src/systems/providers/cheip-os.ts:49
+msgid "The project still tests this phone."
+msgstr "Das Projekt testet dieses Telefon noch."
+
+#: ../core/src/systems/providers/denial.ts:110
+msgid "Arch Linux with the Denial desktop, which also runs Android apps."
+msgstr "Arch Linux mit dem Denial-Desktop, auf dem auch Android-Apps laufen."
+
+#: ../core/src/systems/providers/denial.ts:124
+msgid ""
+"The bootloader of this phone does not write these images. The guide of the "
+"project shows the way."
+msgstr "Der Bootloader dieses Telefons schreibt diese Abbilder nicht. Die Anleitung des Projekts zeigt den Weg."
+
+#: ../core/src/systems/providers/denial.ts:126
+msgid ""
+"The signed list of the project does not have this phone yet. Follow its "
+"guide."
+msgstr "In der signierten Liste des Projekts fehlt dieses Telefon noch. Folge der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/denial.ts:164
+msgid ""
+"Denial uses files of the maker's own system, which has to be on the phone. "
+"It was tested with the release {firmware}. Stop here if another system is on "
+"the phone."
+msgstr "Denial benutzt Dateien aus dem System des Herstellers, das deshalb auf dem Telefon sein muss. Getestet wurde es mit der Version {firmware}. Hör hier auf, wenn ein anderes System auf dem Telefon ist."
+
+#: ../core/src/systems/providers/denial.ts:179
+msgid ""
+"Wait until the install screen of Denial appears. If another system starts "
+"instead, restart the phone and hold a volume key from the logo on."
+msgstr "Warte, bis der Installationsbildschirm von Denial erscheint. Wenn stattdessen ein anderes System startet, starte das Telefon neu und halte ab dem Logo eine Lautstärketaste gedrückt."
+
+#: ../core/src/systems/providers/denial.ts:189
+msgid ""
+"The project signs its kernels, but not the system image: only the connection "
+"to its server vouches for that one."
+msgstr "Das Projekt signiert seine Kernel, aber nicht das Systemabbild: Dafür bürgt nur die Verbindung zu seinem Server."
+
+#: ../core/src/systems/providers/denial.ts:191
+msgid "An Android on the other slot can lose its encrypted data too."
+msgstr "Auch ein Android im anderen Slot kann seine verschlüsselten Daten verlieren."
+
+#: ../core/src/systems/providers/denial.ts:192
+msgid ""
+"On a phone with a partition named \"denial\", follow the guide of the "
+"project instead."
+msgstr "Hat das Telefon eine Partition namens „denial“, folge stattdessen der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/droidian.ts:14
+msgid "Debian that keeps the Android drivers of the phone."
+msgstr "Debian, das die Android-Treiber des Telefons behält."
+
+#: ../core/src/systems/providers/droidian.ts:32
+msgid ""
+"It needs a certain Android version on the phone first. The guide of the "
+"project says which."
+msgstr "Vorher muss eine bestimmte Android-Version auf dem Telefon sein. Welche, steht in der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/e-os.ts:78
+msgid "Android without Google, with its own app store and cloud."
+msgstr "Android ohne Google, mit eigenem App-Store und eigener Cloud."
+
+#: ../core/src/systems/providers/e-os.ts:106
+msgid ""
+"Going back to an older Android than the one on the phone can damage some "
+"phones for good."
+msgstr "Zurück zu einem älteren Android als dem auf dem Telefon: Das kann manche Telefone für immer beschädigen."
+
+#: ../core/src/systems/providers/grapheneos.ts:17
+msgid "Android made hard to break into, for Pixel phones."
+msgstr "Besonders gut gegen Angriffe geschütztes Android für Pixel-Telefone."
+
+#: ../core/src/systems/providers/grapheneos.ts:50
+msgid ""
+"Its installer runs in the browser and locks the bootloader again at the end."
+msgstr "Sein Installationsprogramm läuft im Browser und sperrt den Bootloader am Ende wieder."
+
+#: ../core/src/systems/providers/grapheneos.ts:52
+msgid "The project calls its support for this phone experimental."
+msgstr "Das Projekt nennt seine Unterstützung für dieses Telefon experimentell."
+
+#: ../core/src/systems/providers/grapheneos.ts:55
+msgid ""
+"The maker no longer updates this phone. The project only bridges the time to "
+"a newer one."
+msgstr "Der Hersteller aktualisiert dieses Telefon nicht mehr. Das Projekt überbrückt nur die Zeit bis zu einem neueren."
+
+#: ../core/src/systems/providers/iode-os.ts:14
+msgid "Android without Google that shows and blocks trackers."
+msgstr "Android ohne Google, das Tracker anzeigt und blockiert."
+
+#: ../core/src/systems/providers/iode-os.ts:72
+msgid ""
+"The installer of the project does the work; not every phone is in it. See "
+"its page."
+msgstr "Das Installationsprogramm des Projekts macht die Arbeit; nicht jedes Telefon ist dabei. Sieh auf seiner Seite nach."
+
+#: ../core/src/systems/providers/lineageos.ts:61
+msgid "Android without Google apps, updated for years after the maker stops."
+msgstr "Android ohne Google-Apps, das noch Jahre nach dem Ende beim Hersteller Updates bekommt."
+
+#: ../core/src/systems/providers/mobian.ts:19
+msgid "Debian for phones, with Phosh or Plasma Mobile."
+msgstr "Debian für Telefone, mit Phosh oder Plasma Mobile."
+
+#: ../core/src/systems/providers/mobian.ts:43
+msgid ""
+"The images are test builds. The Debian wiki has the steps for each phone."
+msgstr "Die Abbilder sind Testversionen. Die Schritte für jedes Telefon stehen im Debian-Wiki."
+
+#: ../core/src/systems/providers/nura.ts:126
+msgid "Linux made for a ten-year life of a phone. It was called postmarketOS."
+msgstr "Linux, mit dem ein Telefon zehn Jahre halten soll. Es hieß früher postmarketOS."
+
+#: ../core/src/systems/providers/nura.ts:137
+msgid ""
+"The bench knows no confirmed steps for this phone. Follow the guide of the "
+"project."
+msgstr "Die Werkbank kennt keine bestätigten Schritte für dieses Telefon. Folge der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/nura.ts:141
+msgid ""
+"This phone was built with different screens, and each needs its own image. "
+"Find out which one yours has first."
+msgstr "Dieses Telefon wurde mit verschiedenen Bildschirmen gebaut, und jeder braucht sein eigenes Abbild. Finde zuerst heraus, welchen deines hat."
+
+#: ../core/src/systems/providers/nura.ts:165
+msgid ""
+"the steps for this phone are written for slot a, and the phone does not say "
+"that it runs from there. Follow the guide of the project."
+msgstr "die Schritte für dieses Telefon sind für Slot a geschrieben, und das Telefon sagt nicht, dass es von dort läuft. Folge der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/nura.ts:177
+msgid ""
+"The phone has to run the maker's own Android 11. With another system on it "
+"this install does not work. Stop here if it is another one."
+msgstr "Auf dem Telefon muss das Android 11 des Herstellers laufen. Mit einem anderen System funktioniert diese Installation nicht. Hör hier auf, wenn es ein anderes ist."
+
+#: ../core/src/systems/providers/recovery.ts:49
+msgid ""
+"This phone is not installed with fastboot. The guide of the project shows "
+"the way."
+msgstr "Dieses Telefon wird nicht mit Fastboot installiert. Die Anleitung des Projekts zeigt den Weg."
+
+#: ../core/src/systems/providers/recovery.ts:52
+msgid ""
+"The guide of this phone first copies its bootloader and modem firmware to "
+"the other half of the storage. The bench leaves that to the guide."
+msgstr "Die Anleitung für dieses Telefon kopiert zuerst seine Bootloader- und Modem-Firmware in die andere Hälfte des Speichers. Das überlässt die Werkbank der Anleitung."
+
+#: ../core/src/systems/providers/recovery.ts:55
+msgid "This phone needs steps of its own. Follow the guide of the project."
+msgstr "Dieses Telefon braucht eigene Schritte. Folge der Anleitung des Projekts."
+
+#: ../core/src/systems/providers/recovery.ts:64
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears, then "
+"wait for the recovery."
+msgstr "Schalte das Telefon aus. Halte Lauter und Power gedrückt, bis das Logo erscheint, und warte dann auf das Recovery."
+
+#: ../core/src/systems/providers/recovery.ts:67
+msgid ""
+"Turn the phone off. Hold Volume Down and Power until the logo appears, then "
+"wait for the recovery."
+msgstr "Schalte das Telefon aus. Halte Leiser und Power gedrückt, bis das Logo erscheint, und warte dann auf das Recovery."
+
+#: ../core/src/systems/providers/recovery.ts:71
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears. Release "
+"Power for a second, then hold it again until the recovery appears."
+msgstr "Schalte das Telefon aus. Halte Lauter und Power gedrückt, bis das Logo erscheint. Lass Power eine Sekunde los und halte es dann wieder gedrückt, bis das Recovery erscheint."
+
+#: ../core/src/systems/providers/recovery.ts:75
+msgid ""
+"Turn the phone off. Hold Volume Down and Power until the logo appears. "
+"Release Power for a second, then hold it again until the recovery appears."
+msgstr "Schalte das Telefon aus. Halte Leiser und Power gedrückt, bis das Logo erscheint. Lass Power eine Sekunde los und halte es dann wieder gedrückt, bis das Recovery erscheint."
+
+#: ../core/src/systems/providers/recovery.ts:79
+msgid ""
+"Turn the phone off. Hold Volume Up and Power until the logo appears. Release "
+"Power and keep holding Volume Up until the recovery appears."
+msgstr "Schalte das Telefon aus. Halte Lauter und Power gedrückt, bis das Logo erscheint. Lass Power los und halte Lauter weiter gedrückt, bis das Recovery erscheint."
+
+#: ../core/src/systems/providers/recovery.ts:82
+msgid ""
+"Select the recovery in the menu of the bootloader with the volume keys and "
+"confirm with Power."
+msgstr "Wähle im Menü des Bootloaders mit den Lautstärketasten das Recovery und bestätige mit Power."
+
+#: ../core/src/systems/providers/recovery.ts:90
+msgid "Do not start the old system: it would replace the new recovery."
+msgstr "Starte nicht das alte System: Es würde das neue Recovery ersetzen."
+
+#: ../core/src/systems/providers/recovery.ts:107
+msgid ""
+"{system} needs the maker's own Android {version} as the last firmware on "
+"this phone. Check it, and stop here if it is another version or you do not "
+"know."
+msgstr "{system} braucht das Android {version} des Herstellers als letzte Firmware auf diesem Telefon. Prüfe das und hör hier auf, wenn es eine andere Version ist oder du es nicht weißt."
+
+#: ../core/src/systems/providers/recovery.ts:121
+msgid ""
+"In the recovery select \"Factory reset\", then \"Format data / factory "
+"reset\" and confirm. Go back and select \"Apply update\", then \"Apply from "
+"ADB\"."
+msgstr "Wähle im Recovery „Factory reset“, dann „Format data / factory reset“ und bestätige. Geh zurück und wähle „Apply update“, dann „Apply from ADB“."
+
+#: ../core/src/systems/providers/recovery.ts:130
+msgid ""
+"When the recovery reports success, go back to its main menu and select "
+"\"Reboot system now\". If it asks to restart into the recovery first, select "
+"No. The first start can take 15 minutes."
+msgstr "Wenn das Recovery Erfolg meldet, geh zurück in sein Hauptmenü und wähle „Reboot system now“. Fragt es vorher, ob es in das Recovery neu starten soll, wähle „No“. Der erste Start kann 15 Minuten dauern."
+
+#: ../core/src/systems/providers/recovery.ts:142
+msgid ""
+"The package also writes modem and bootloader firmware, made for exactly this "
+"model. Compare the model number with the guide first."
+msgstr "Das Paket schreibt auch Modem- und Bootloader-Firmware, die genau für dieses Modell gemacht ist. Vergleiche vorher die Modellnummer mit der Anleitung."
+
+#: ../core/src/systems/providers/recovery.ts:145
+msgid ""
+"The package can also write modem and bootloader firmware, made for exactly "
+"this model. Compare the model number with the guide first."
+msgstr "Das Paket kann auch Modem- und Bootloader-Firmware schreiben, die genau für dieses Modell gemacht ist. Vergleiche vorher die Modellnummer mit der Anleitung."
+
+#: ../core/src/systems/providers/recovery.ts:148
+msgid ""
+"The phone must not lose power or the cable while the package is installed: "
+"it might never start again."
+msgstr "Während das Paket installiert wird, darf das Telefon weder Strom noch Kabel verlieren: Es startet sonst vielleicht nie wieder."
+
+#: ../core/src/systems/providers/recovery.ts:159
+msgid ""
+"The phone runs Android {found}, but this install needs the firmware of "
+"Android {needed}."
+msgstr "Auf dem Telefon läuft Android {found}, aber diese Installation braucht die Firmware von Android {needed}."
+
+#: ../core/src/systems/providers/sailfish-os.ts:17
+msgid ""
+"A phone system from Finland, operated with gestures. It can run Android apps."
+msgstr "Ein Telefonsystem aus Finnland, das mit Gesten bedient wird. Es kann Android-Apps ausführen."
+
+#: ../core/src/systems/providers/sailfish-os.ts:33
+msgid ""
+"Jolla supports certain model numbers only and sells a licence for the full "
+"system."
+msgstr "Jolla unterstützt nur bestimmte Modellnummern und verkauft für das volle System eine Lizenz."
+
+#: ../core/src/systems/providers/sailfish-os.ts:34
+msgid "The phone has to run Sony's own Android {version} first."
+msgstr "Auf dem Telefon muss zuerst Sonys eigenes Android {version} laufen."
+
+#: ../core/src/systems/providers/ubuntu-touch.ts:12
+msgid "A phone system by the UBports community, with its own apps and shell."
+msgstr "Ein Telefonsystem der UBports-Community mit eigenen Apps und eigener Oberfläche."
+
+#: ../core/src/systems/providers/ubuntu-touch.ts:21
+msgid ""
+"The UBports Installer runs on the computer and asks for the firmware the "
+"phone needs first."
+msgstr "Der UBports Installer läuft auf dem Computer und fragt zuerst nach der Firmware, die das Telefon braucht."
+
+#: ../core/src/systems/providers/vibeos.ts:26
+msgid "Debian with GNOME, made for a few phones and tablets."
+msgstr "Debian mit GNOME, für einige Telefone und Tablets gemacht."
+
+#: ../core/src/systems/providers/vibeos.ts:41
+msgid "The project says that nobody has tried this image on a tablet yet."
+msgstr "Das Projekt sagt, dass dieses Abbild noch niemand auf einem Tablet ausprobiert hat."
+
+#: ../core/src/systems/providers/vibeos.ts:43
+msgid ""
+"The install changes the partition table of the phone. The way back to "
+"Android needs the table from before, so read the guide to the end first."
+msgstr "Die Installation ändert die Partitionstabelle des Telefons. Für den Weg zurück zu Android brauchst du die alte Tabelle, lies die Anleitung also zuerst bis zum Ende."
 
 #: ../core/src/webcam.ts:102
 msgid "the size must look like 640x480: {size}"
@@ -1663,7 +3143,8 @@ msgstr ""
 msgid "cannot read the sources map {path}: {error}"
 msgstr "die Quellen-Zuordnung {path} kann nicht gelesen werden: {error}"
 
-#: ../host/src/linux/run.ts:142
+#: ../host/src/linux/run.ts:142 ../host/src/systems/download.ts:55
+#: ../host/src/systems/offers.ts:65
 msgid "download of {url} failed: {error}"
 msgstr "der Download von {url} ist fehlgeschlagen: {error}"
 
@@ -1671,7 +3152,7 @@ msgstr "der Download von {url} ist fehlgeschlagen: {error}"
 msgid "it redirects to {target}, which is not https"
 msgstr "sie leitet zu {target} um, das nicht https ist"
 
-#: ../host/src/linux/run.ts:170
+#: ../host/src/linux/run.ts:170 ../host/src/systems/download.ts:75
 msgid "too many redirects"
 msgstr "zu viele Weiterleitungen"
 
@@ -2202,16 +3683,327 @@ msgstr ""
 msgid "{device}: no hekate layout with a Linux partition"
 msgstr "{device}: keine hekate-Aufteilung mit Linux-Partition"
 
-#: ../host/src/sysfs-usb.ts:91
+#: ../host/src/sysfs-usb.ts:137
 msgid "the selected USB device disappeared or changed; replug and retry"
 msgstr ""
 "Das ausgewählte USB-Gerät ist verschwunden oder wurde geändert; neu "
 "anstecken und erneut versuchen"
 
-#: ../host/src/sysfs-usb.ts:94
+#: ../host/src/sysfs-usb.ts:140
 msgid "several identical USB devices are attached; unplug all but one"
 msgstr ""
 "mehrere gleiche USB-Geräte sind angeschlossen; alle bis auf eines abziehen"
+
+#: ../host/src/systems/actions.ts:55
+msgid "unknown model"
+msgstr "unbekanntes Modell"
+
+#: ../host/src/systems/actions.ts:85 ../host/src/systems/install.ts:575
+msgid "there is no phone at the USB port {port}"
+msgstr "am USB-Port {port} ist kein Telefon"
+
+#: ../host/src/systems/actions.ts:90
+msgid "there is no phone on the cable"
+msgstr "am Kabel ist kein Telefon"
+
+#: ../host/src/systems/actions.ts:93
+msgid "several phones are attached; choose one with its port: {ports}"
+msgstr "mehrere Telefone sind angeschlossen; wähle eines über seinen Port: {ports}"
+
+#: ../host/src/systems/actions.ts:107
+msgid "the phone fits several models: {models}. The bench does not guess."
+msgstr "das Telefon passt zu mehreren Modellen: {models}. Die Werkbank rät nicht."
+
+#: ../host/src/systems/actions.ts:114
+msgid ""
+"the bench does not know this phone (it says: {names}). system-offers also "
+"takes a codename."
+msgstr "die Werkbank kennt dieses Telefon nicht (es sagt: {names}). system-offers nimmt auch einen Codenamen."
+
+#: ../host/src/systems/actions.ts:185
+msgid "the bench knows no phone called {name}"
+msgstr "die Werkbank kennt kein Telefon namens {name}"
+
+#: ../host/src/systems/actions.ts:221
+msgid "{system} is not offered for the {phone}; there are: {systems}"
+msgstr "{system} gibt es für das {phone} nicht; es gibt: {systems}"
+
+#: ../host/src/systems/actions.ts:243
+msgid "there is no such release; there are: {releases}"
+msgstr "diese Version gibt es nicht; es gibt: {releases}"
+
+#: ../host/src/systems/actions.ts:314
+msgid ""
+"All steps ran. The bench cannot see whether the system starts: look at the "
+"phone. The first start can take some minutes. Then tell others with system-"
+"report."
+msgstr "Alle Schritte sind durchgelaufen. Ob das System startet, kann die Werkbank nicht sehen: Schau auf das Telefon. Der erste Start kann einige Minuten dauern. Sag es danach mit system-report den anderen."
+
+#: ../host/src/systems/actions.ts:316
+msgid ""
+"The run ended with an error. system-report makes a report of it that helps "
+"others."
+msgstr "Der Durchlauf endete mit einem Fehler. system-report macht daraus einen Bericht, der anderen hilft."
+
+#: ../host/src/systems/actions.ts:332
+msgid "Downloading {file}: {progress}"
+msgstr "{file} wird heruntergeladen: {progress}"
+
+#: ../host/src/systems/actions.ts:344
+msgid "Everything is downloaded and checked."
+msgstr "Alles ist heruntergeladen und geprüft."
+
+#: ../host/src/systems/actions.ts:347
+msgid "Step {number} of {count}: {text}"
+msgstr "Schritt {number} von {count}: {text}"
+
+#: ../host/src/systems/actions.ts:353
+msgid "Your turn: {text} (the run goes on by itself)"
+msgstr "Du bist dran: {text} (danach geht es von selbst weiter)"
+
+#: ../host/src/systems/actions.ts:354
+msgid "Your turn: {text} (step {number}; say when it is done)"
+msgstr "Du bist dran: {text} (Schritt {number}; sag Bescheid, wenn es erledigt ist)"
+
+#: ../host/src/systems/actions.ts:360
+msgid "Step {number} of {count} is done"
+msgstr "Schritt {number} von {count} ist fertig"
+
+#: ../host/src/systems/actions.ts:388
+msgid "outcome is one of {outcomes}"
+msgstr "outcome ist eines von {outcomes}"
+
+#: ../host/src/systems/actions.ts:399
+msgid "name each of these once: {checks}"
+msgstr "nenne jedes davon einmal: {checks}"
+
+#: ../host/src/systems/actions.ts:410
+msgid "there is no such record; there are: {records}"
+msgstr "diese Aufzeichnung gibt es nicht; es gibt: {records}"
+
+#: ../host/src/systems/backend.ts:23
+msgid "the bench does not know the system {system}"
+msgstr "die Werkbank kennt das System {system} nicht"
+
+#: ../host/src/systems/download.ts:66
+msgid "{target} is not https"
+msgstr "{target} ist nicht https"
+
+#: ../host/src/systems/download.ts:88
+msgid "the document is too large"
+msgstr "das Dokument ist zu groß"
+
+#: ../host/src/systems/download.ts:155
+msgid "{url} has no checksum for {file}"
+msgstr "{url} hat keine Prüfsumme für {file}"
+
+#: ../host/src/systems/download.ts:165
+msgid "not enough free disk space: {needed} are needed, {free} are free"
+msgstr "zu wenig freier Speicherplatz: {needed} werden gebraucht, {free} sind frei"
+
+#: ../host/src/systems/download.ts:277
+msgid "the checksum of {file} is wrong; the file is not used"
+msgstr "die Prüfsumme von {file} ist falsch; die Datei wird nicht benutzt"
+
+#: ../host/src/systems/download.ts:398
+msgid "the transfer ended early"
+msgstr "die Übertragung endete zu früh"
+
+#: ../host/src/systems/install.ts:94
+msgid "cancelled; nothing was written to the phone"
+msgstr "abgebrochen; auf das Telefon wurde nichts geschrieben"
+
+#: ../host/src/systems/install.ts:252
+msgid "the phone is no longer on the cable"
+msgstr "das Telefon ist nicht mehr am Kabel"
+
+#: ../host/src/systems/install.ts:265
+msgid "another phone is on the cable now; the bench does not write to it"
+msgstr "jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
+
+#: ../host/src/systems/install.ts:273
+msgid ""
+"the phone is not in the install screen of the new system; the bench does not "
+"write to it"
+msgstr "das Telefon ist nicht im Installationsbildschirm des neuen Systems; die Werkbank schreibt nicht darauf"
+
+#: ../host/src/systems/install.ts:281
+msgid ""
+"The bootloader does not say which model this is, and its serial number or "
+"port does not prove that it is the phone from before. The bench cannot "
+"install on such a phone."
+msgstr "Der Bootloader sagt nicht, welches Modell das ist, und weder Seriennummer noch Port beweisen, dass es das Telefon von vorher ist. Auf so einem Telefon kann die Werkbank nicht installieren."
+
+#: ../host/src/systems/install.ts:348
+msgid "the file {file} is missing"
+msgstr "die Datei {file} fehlt"
+
+#: ../host/src/systems/install.ts:356
+msgid "the phone is not in its bootloader"
+msgstr "das Telefon ist nicht in seinem Bootloader"
+
+#: ../host/src/systems/install.ts:372
+msgid "the phone refused the command"
+msgstr "das Telefon hat den Befehl abgelehnt"
+
+#: ../host/src/systems/install.ts:380
+msgid "the phone did not restart"
+msgstr "das Telefon hat nicht neu gestartet"
+
+#: ../host/src/systems/install.ts:388
+msgid "the phone does not take commands"
+msgstr "das Telefon nimmt keine Befehle an"
+
+#: ../host/src/systems/install.ts:403
+msgid "the phone did not come back in its bootloader"
+msgstr "das Telefon kam nicht in seinem Bootloader zurück"
+
+#: ../host/src/systems/install.ts:409
+msgid "the phone did not come back in its recovery"
+msgstr "das Telefon kam nicht in seinem Recovery zurück"
+
+#: ../host/src/systems/install.ts:423
+msgid "the phone came back into its bootloader instead of the system"
+msgstr "das Telefon kam in seinen Bootloader zurück statt in das System"
+
+#: ../host/src/systems/install.ts:433
+msgid ""
+"the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
+"from ADB\" on the phone."
+msgstr "das Recovery wartet nicht auf eine Datei. Wähle am Telefon „Apply update“ und „Apply from ADB“."
+
+#: ../host/src/systems/install.ts:446
+msgid "the recovery refused the file"
+msgstr "das Recovery hat die Datei abgelehnt"
+
+#: ../host/src/systems/install.ts:451
+msgid "the recovery reports status {status} for the install"
+msgstr "das Recovery meldet für die Installation den Status {status}"
+
+#: ../host/src/systems/install.ts:457
+msgid ""
+"Some recoveries end the transfer like this although the install worked, but "
+"the bench cannot see that. Read the screen of the phone: with \"status 0\" "
+"or without an error message, restart it into the system by hand."
+msgstr "Manche Recoverys beenden die Übertragung so, obwohl die Installation geklappt hat, aber das kann die Werkbank nicht sehen. Lies den Bildschirm des Telefons: Steht dort „status 0“ oder keine Fehlermeldung, starte es von Hand in das System neu."
+
+#: ../host/src/systems/install.ts:488
+msgid "the install screen of the new system did not appear"
+msgstr "der Installationsbildschirm des neuen Systems ist nicht erschienen"
+
+#: ../host/src/systems/install.ts:495
+msgid "the phone did not show up in this mode: {mode}"
+msgstr "das Telefon ist nicht in diesem Modus aufgetaucht: {mode}"
+
+#: ../host/src/systems/install.ts:567
+msgid "this install needs a person who confirms a step; run it at a terminal"
+msgstr "diese Installation braucht eine Person, die einen Schritt bestätigt; führe sie an einem Terminal aus"
+
+#: ../host/src/systems/install.ts:571 ../host/src/systems/phones.ts:301
+msgid "another run uses the phone: {holder}"
+msgstr "ein anderer Durchlauf benutzt das Telefon: {holder}"
+
+#: ../host/src/systems/install.ts:582
+msgid ""
+"the plan was made for a phone in its bootloader, and the phone is not there "
+"now; make the plan again"
+msgstr "der Plan wurde für ein Telefon im Bootloader gemacht, und dort ist das Telefon jetzt nicht; mach den Plan neu"
+
+#: ../host/src/systems/job.ts:91
+msgid "name the job"
+msgstr "nenne den Job"
+
+#: ../host/src/systems/job.ts:94
+msgid "the job {job} does not run"
+msgstr "der Job {job} läuft nicht"
+
+#: ../host/src/systems/job.ts:98
+msgid "the job does not wait at step {step}"
+msgstr "der Job wartet nicht bei Schritt {step}"
+
+#: ../host/src/systems/phones.ts:112
+msgid ""
+"this computer does not let the bench open the phone. Install the udev rules "
+"for Android phones (package android-udev-rules or android-sdk-platform-tools-"
+"common), then plug it in again."
+msgstr "dieser Computer lässt die Werkbank das Telefon nicht öffnen. Installiere die udev-Regeln für Android-Telefone (Paket android-udev-rules oder android-sdk-platform-tools-common) und steck es dann neu an."
+
+#: ../host/src/systems/phones.ts:131
+msgid "fastboot does not see the phone; plug it in again"
+msgstr "Fastboot sieht das Telefon nicht; steck es neu an"
+
+#: ../host/src/systems/phones.ts:171
+msgid "the bootloader does not answer; hold Power until the phone restarts"
+msgstr "der Bootloader antwortet nicht; halte Power gedrückt, bis das Telefon neu startet"
+
+#: ../host/src/systems/phones.ts:184
+msgid ""
+"the phone asks whether to allow USB debugging. Unlock its screen and confirm."
+msgstr "das Telefon fragt, ob es USB-Debugging erlauben soll. Entsperre seinen Bildschirm und bestätige."
+
+#: ../host/src/systems/phones.ts:188
+msgid "adb does not see the phone; plug it in again"
+msgstr "adb sieht das Telefon nicht; steck es neu an"
+
+#: ../host/src/systems/phones.ts:190
+msgid "adb reports the phone as \"{state}\"; plug it in again"
+msgstr "adb meldet das Telefon als „{state}“; steck es neu an"
+
+#: ../host/src/systems/phones.ts:220
+msgid "the phone does not answer adb"
+msgstr "das Telefon antwortet adb nicht"
+
+#: ../host/src/systems/phones.ts:261
+msgid ""
+"USB debugging is off. Turn it on in the developer options, or start the "
+"phone into its bootloader."
+msgstr "USB-Debugging ist aus. Schalte es in den Entwickleroptionen ein oder starte das Telefon in seinen Bootloader."
+
+#: ../host/src/systems/phones.ts:310
+msgid "adb does not work on this computer"
+msgstr "adb funktioniert auf diesem Computer nicht"
+
+#: ../host/src/systems/signatures.ts:27
+msgid "the pinned key is not an armoured PGP key"
+msgstr "der hinterlegte Schlüssel ist kein PGP-Schlüssel in Textform"
+
+#: ../host/src/systems/signatures.ts:47
+msgid "the bench has no pinned key {key}"
+msgstr "die Werkbank hat keinen hinterlegten Schlüssel {key}"
+
+#: ../host/src/systems/signatures.ts:97
+msgid "gpgv did not run: {error}"
+msgstr "gpgv lief nicht: {error}"
+
+#: ../host/src/systems/signatures.ts:123
+msgid "the document is not one clear-signed text"
+msgstr "das Dokument ist kein einzelner Text mit Klartextsignatur"
+
+#: ../host/src/systems/signatures.ts:131
+msgid "the signature does not fit the pinned key {key}"
+msgstr "die Signatur passt nicht zum hinterlegten Schlüssel {key}"
+
+#: ../host/src/systems/signatures.ts:171
+msgid "ssh-keygen did not run: {error}"
+msgstr "ssh-keygen lief nicht: {error}"
+
+#: ../host/src/systems/signatures.ts:178
+msgid ""
+"the signature of {file} does not fit the pinned key {key}; the file is not "
+"used"
+msgstr "die Signatur von {file} passt nicht zum hinterlegten Schlüssel {key}; die Datei wird nicht benutzt"
+
+#: ../host/src/systems/unpack.ts:74 ../host/src/systems/unpack.ts:81
+msgid "the archive is damaged"
+msgstr "das Archiv ist beschädigt"
+
+#: ../host/src/systems/unpack.ts:128 ../host/src/systems/unpack.ts:134
+msgid "{file} could not be unpacked: {error}"
+msgstr "{file} konnte nicht entpackt werden: {error}"
+
+#: ../host/src/systems/unpack.ts:134
+msgid "it is empty"
+msgstr "es ist leer"
 
 #: ../host/src/tty.ts:64
 msgid "cannot set up {path}: {error}"
@@ -2593,11 +4385,11 @@ msgstr "PNG-Datei, die geschrieben wird (Standard: camera.png)"
 msgid "{width}x{height} from {device} written to {path} ({bytes} bytes)."
 msgstr "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
 
-#: src/commands/job.ts:26
+#: src/commands/job.ts:37
 msgid "unknown background job: {worker}"
 msgstr "unbekannter Hintergrundauftrag: {worker}"
 
-#: src/commands/linux.ts:24
+#: src/commands/linux.ts:24 src/commands/systems.ts:108
 msgid "Confirmation: {confirm}"
 msgstr "Bestätigung: {confirm}"
 
@@ -2815,7 +4607,7 @@ msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
 msgid "Effect: {effect}"
 msgstr "Wirkung: {effect}"
 
-#: src/commands/switch.ts:152
+#: src/commands/switch.ts:152 src/commands/systems.ts:106
 msgid "Warnings:"
 msgstr "Warnungen:"
 
@@ -3038,95 +4830,267 @@ msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
 msgid "directory of .deb files for the first boot"
 msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
 
-#: src/commands/xiaomi.ts:292
+#: src/commands/systems.ts:46
+msgid "the lock state is unknown"
+msgstr "ob der Bootloader gesperrt ist, ist unbekannt"
+
+#: src/commands/systems.ts:47
+msgid "the bootloader is unlocked"
+msgstr "der Bootloader ist entsperrt"
+
+#: src/commands/systems.ts:47
+msgid "the bootloader is locked"
+msgstr "der Bootloader ist gesperrt"
+
+#: src/commands/systems.ts:51
+msgid "There is no phone on the cable."
+msgstr "Am Kabel ist kein Telefon."
+
+#: src/commands/systems.ts:57
+msgid "it calls itself {names}"
+msgstr "es nennt sich {names}"
+
+#: src/commands/systems.ts:59
+msgid "the battery is too low for an install"
+msgstr "der Akku ist zu leer für eine Installation"
+
+#: src/commands/systems.ts:77
+msgid "The bench can install it: phone-bench system-plan {system}"
+msgstr "Die Werkbank kann es installieren: phone-bench system-plan {system}"
+
+#: src/commands/systems.ts:78
+msgid "Install it the way of the project: {url}"
+msgstr "Installiere es auf dem Weg des Projekts: {url}"
+
+#: src/commands/systems.ts:82
+msgid "No system the bench knows is offered for this phone."
+msgstr "Kein System, das die Werkbank kennt, gibt es für dieses Telefon."
+
+#: src/commands/systems.ts:84
+msgid "{system} could not be asked: {error}"
+msgstr "{system} konnte nicht gefragt werden: {error}"
+
+#: src/commands/systems.ts:92
+msgid "{system} {version} on the {phone} at port {port}"
+msgstr "{system} {version} auf dem {phone} am Port {port}"
+
+#: src/commands/systems.ts:101
+msgid "Download: {size}"
+msgstr "Download: {size}"
+
+#: src/commands/systems.ts:102
+msgid "Steps:"
+msgstr "Schritte:"
+
+#: src/commands/systems.ts:104
+msgid "This is gone afterwards:"
+msgstr "Das ist danach weg:"
+
+#: src/commands/systems.ts:120
+msgid "Record: {id}"
+msgstr "Aufzeichnung: {id}"
+
+#: src/commands/systems.ts:125
+msgid ""
+"Nothing was sent. Read the text above, then open this address to send it:"
+msgstr "Es wurde nichts gesendet. Lies den Text oben und öffne dann diese Adresse, um ihn zu senden:"
+
+#: src/commands/systems.ts:135
+msgid ""
+"an install must be confirmed: pass --confirm with the text its --dry-run "
+"prints, or run it at a terminal"
+msgstr "eine Installation muss bestätigt werden: --confirm mit dem Text übergeben, den ihr --dry-run ausgibt, oder sie an einem Terminal ausführen"
+
+#: src/commands/systems.ts:141
+msgid "Type exactly '{phrase}' to go on, anything else aborts."
+msgstr "Gib genau '{phrase}' ein, um weiterzumachen, alles andere bricht ab."
+
+#: src/commands/systems.ts:154
+msgid ""
+"Stopping, unless the bench writes to the phone already: then it goes on. Do "
+"not unplug it."
+msgstr "Wird angehalten, außer die Werkbank schreibt schon auf das Telefon: Dann läuft es weiter. Zieh es nicht ab."
+
+#: src/commands/systems.ts:175
+msgid "Press Enter when it is done. "
+msgstr "Drück Enter, wenn es erledigt ist. "
+
+#: src/commands/systems.ts:186
+msgid "USB port of the phone from system-phones, when several are attached"
+msgstr "USB-Port des Telefons aus system-phones, wenn mehrere angeschlossen sind"
+
+#: src/commands/systems.ts:192
+msgid "the system from system-offers, for example lineageos"
+msgstr "das System aus system-offers, zum Beispiel lineageos"
+
+#: src/commands/systems.ts:198
+msgid "the version (default: the first one offered)"
+msgstr "die Version (Standard: die erste angebotene)"
+
+#: src/commands/systems.ts:199
+msgid "the channel, for example stable"
+msgstr "der Kanal, zum Beispiel stable"
+
+#: src/commands/systems.ts:200
+msgid "the variant, for example phosh"
+msgstr "die Variante, zum Beispiel phosh"
+
+#: src/commands/systems.ts:224
+msgid "list the phones on the cable, their model and lock state; only reads"
+msgstr "die Telefone am Kabel mit Modell und Sperrzustand auflisten; liest nur"
+
+#: src/commands/systems.ts:230
+msgid "list the mobile systems for the phone on the cable, or for a codename"
+msgstr "die mobilen Systeme für das Telefon am Kabel oder für einen Codenamen auflisten"
+
+#: src/commands/systems.ts:231
+msgid "for example fajita"
+msgstr "zum Beispiel fajita"
+
+#: src/commands/systems.ts:238
+msgid "fetch the lists again instead of using a copy younger than an hour"
+msgstr "die Listen neu laden, statt eine Kopie zu nehmen, die jünger als eine Stunde ist"
+
+#: src/commands/systems.ts:246
+msgid "show the steps, warnings and the confirmation of an install; only reads"
+msgstr "Schritte, Warnungen und die Bestätigung einer Installation zeigen; liest nur"
+
+#: src/commands/systems.ts:254
+msgid ""
+"ERASE the phone and install a system on it; the bootloader must be unlocked"
+msgstr "das Telefon LÖSCHEN und ein System darauf installieren; der Bootloader muss entsperrt sein"
+
+#: src/commands/systems.ts:261
+msgid "show the plan and the confirmation, and write nothing"
+msgstr "den Plan und die Bestätigung zeigen und nichts schreiben"
+
+#: src/commands/systems.ts:265
+msgid ""
+"the confirmation --dry-run prints; without it the install asks at a terminal"
+msgstr "die Bestätigung, die --dry-run ausgibt; ohne sie fragt die Installation an einem Terminal nach"
+
+#: src/commands/systems.ts:279
+msgid ""
+"print the report of an install and the address to send it from; sends nothing"
+msgstr "den Bericht einer Installation und die Adresse zum Senden ausgeben; sendet nichts"
+
+#: src/commands/systems.ts:281
+msgid "the record of the install (default: the newest)"
+msgstr "die Aufzeichnung der Installation (Standard: die neueste)"
+
+#: src/commands/systems.ts:288
+msgid "how it went, by your own look at the phone"
+msgstr "wie es gelaufen ist, nach deinem eigenen Blick auf das Telefon"
+
+#: src/commands/systems.ts:290
+msgid "what others should know"
+msgstr "was andere wissen sollten"
+
+#: src/commands/systems.ts:293
+msgid "what works, with commas: {checks}"
+msgstr "was funktioniert, mit Kommas: {checks}"
+
+#: src/commands/systems.ts:295
+msgid "what does not work, from the same list"
+msgstr "was nicht funktioniert, aus derselben Liste"
+
+#: src/commands/systems.ts:299
+msgid "open the address in the browser; the report is sent only from there"
+msgstr "die Adresse im Browser öffnen; der Bericht wird erst dort gesendet"
+
+#: src/commands/systems.ts:312
+msgid "the browser could not be opened"
+msgstr "der Browser konnte nicht geöffnet werden"
+
+#: src/commands/xiaomi.ts:299
 msgid "the fastboot serial, with more than one phone attached"
 msgstr "die Fastboot-Seriennummer, wenn mehr als ein Telefon angeschlossen ist"
 
-#: src/commands/xiaomi.ts:293
+#: src/commands/xiaomi.ts:300
 msgid "the fastboot product (default: apollo)"
 msgstr "das Fastboot-Produkt (Standard: apollo)"
 
-#: src/commands/xiaomi.ts:296
+#: src/commands/xiaomi.ts:303
 msgid "the unlock server zone (default: from the account)"
 msgstr "die Zone des Unlock-Servers (Standard: aus dem Konto)"
 
-#: src/commands/xiaomi.ts:297
+#: src/commands/xiaomi.ts:304
 msgid "keep the login in a private file"
 msgstr "die Anmeldung in einer privaten Datei speichern"
 
-#: src/commands/xiaomi.ts:301
+#: src/commands/xiaomi.ts:308
 msgid "have Xiaomi send a code"
 msgstr "Xiaomi einen Code senden lassen"
 
-#: src/commands/xiaomi.ts:302
+#: src/commands/xiaomi.ts:309
 msgid "where the code goes"
 msgstr "wohin der Code geht"
 
-#: src/commands/xiaomi.ts:303
+#: src/commands/xiaomi.ts:310
 msgid "the code that came; - reads it from stdin"
 msgstr "der erhaltene Code; - liest ihn von stdin"
 
-#: src/commands/xiaomi.ts:304
+#: src/commands/xiaomi.ts:311
 msgid "the text a person read from the CAPTCHA picture"
 msgstr "der Text, den eine Person aus dem CAPTCHA-Bild gelesen hat"
 
-#: src/commands/xiaomi.ts:310
+#: src/commands/xiaomi.ts:317
 msgid "read the phone in fastboot; changes nothing"
 msgstr "das Telefon im Fastboot lesen; ändert nichts"
 
-#: src/commands/xiaomi.ts:316
+#: src/commands/xiaomi.ts:323
 msgid "ask the server how long the waiting period still runs"
 msgstr "den Server fragen, wie lange die Wartezeit noch läuft"
 
-#: src/commands/xiaomi.ts:323
+#: src/commands/xiaomi.ts:330
 msgid "accept that a finished wait spends this month's token"
 msgstr ""
 "akzeptieren, dass eine beendete Wartezeit das Token dieses Monats verbraucht"
 
-#: src/commands/xiaomi.ts:330
+#: src/commands/xiaomi.ts:337
 msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
 msgstr ""
 "den Bootloader entsperren; LÖSCHT ALLE DATEN, eine Person bestätigt an einem "
 "Terminal"
 
-#: src/commands/xiaomi.ts:337
+#: src/commands/xiaomi.ts:344
 msgid "accept that the phone is erased"
 msgstr "akzeptieren, dass das Telefon gelöscht wird"
 
-#: src/commands/xiaomi.ts:339
+#: src/commands/xiaomi.ts:346
 msgid "print the plan and stop"
 msgstr "den Plan ausgeben und anhalten"
 
-#: src/commands/xiaomi.ts:345
+#: src/commands/xiaomi.ts:352
 msgid "store the account in the login keyring, or log in with a code"
 msgstr ""
 "das Konto im Anmeldeschlüsselbund speichern oder sich mit einem Code anmelden"
 
-#: src/commands/xiaomi.ts:351
+#: src/commands/xiaomi.ts:358
 msgid "bind a phone number to the Xiaomi account"
 msgstr "eine Telefonnummer an das Xiaomi-Konto binden"
 
-#: src/commands/xiaomi.ts:356
+#: src/commands/xiaomi.ts:363
 msgid "the code of the identity check, from the recovery e-mail"
 msgstr "der Code der Identitätsprüfung aus der Wiederherstellungs-E-Mail"
 
-#: src/commands/xiaomi.ts:358
+#: src/commands/xiaomi.ts:365
 msgid "the number, international, e.g. +49..."
 msgstr "die Nummer, international, z. B. +49..."
 
-#: src/commands/xiaomi.ts:359
+#: src/commands/xiaomi.ts:366
 msgid "the result of Xiaomi's slider check (fallback)"
 msgstr "das Ergebnis von Xiaomis Schieberegler-Prüfung (Fallback)"
 
-#: src/commands/xiaomi.ts:363
+#: src/commands/xiaomi.ts:370
 msgid "replace the number already on the account"
 msgstr "die bereits am Konto hinterlegte Nummer ersetzen"
 
-#: src/commands/xiaomi.ts:370
+#: src/commands/xiaomi.ts:377
 msgid "delete the saved session and the keyring entry"
 msgstr "die gespeicherte Sitzung und den Schlüsselbund-Eintrag löschen"
 
-#: src/commands/xiaomi.ts:379
+#: src/commands/xiaomi.ts:386
 msgid "the Xiaomi account and the bootloader unlock"
 msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 
@@ -3136,11 +5100,14 @@ msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 msgid "en"
 msgstr "de"
 
+#~ msgid "Devices"
+#~ msgstr "Geräte"
+
+#~ msgid "You see its keys and the combinations for each mode."
+#~ msgstr "Du siehst seine Tasten und die Kombinationen für jeden Modus."
+
 #~ msgid "cannot open the lease directory {path}: {error}"
 #~ msgstr "Sperrverzeichnis {path} kann nicht geöffnet werden: {error}"
-
-#~ msgid "the lease directory belongs to another user: %s"
-#~ msgstr "Das Sperrverzeichnis gehört einem anderen Benutzer: %s"
 
 #~ msgid "the opened USB device does not match %s; replug and retry"
 #~ msgstr ""
@@ -3213,9 +5180,6 @@ msgstr "de"
 #~ msgstr ""
 #~ "passToken des Logins in ~/.config/phone-bench/xiaomi-session.json "
 #~ "behalten (Modus 0600)"
-
-#~ msgid "read the bootloader state over fastboot (read-only)"
-#~ msgstr "Bootloader-Zustand über Fastboot lesen (nur lesend)"
 
 #~ msgid ""
 #~ "ask Xiaomi how many hours of the waiting period are left; unlocks only on "
@@ -3379,9 +5343,6 @@ msgstr "de"
 #~ "Nach dem USB-Reset kam das Gerät nicht innerhalb von %s Sekunden als DFU "
 #~ "oder im Recovery-Modus zurück"
 
-#~ msgid "the archive is too small to be a ZIP"
-#~ msgstr "Das Archiv ist zu klein für ein ZIP"
-
 #~ msgid "the archive has no plain ZIP directory at its end"
 #~ msgstr "Das Archiv hat am Ende kein gewöhnliches ZIP-Verzeichnis"
 
@@ -3520,9 +5481,6 @@ msgstr "de"
 #~ msgid "e-mail"
 #~ msgstr "E-Mail"
 
-#~ msgid "target not shown"
-#~ msgstr "Ziel nicht angezeigt"
-
 #~ msgid "Xiaomi wants a second step. Where should the code go?"
 #~ msgstr "Xiaomi verlangt einen zweiten Schritt. Wohin soll der Code gehen?"
 
@@ -3546,9 +5504,6 @@ msgstr "de"
 
 #~ msgid "Xiaomi asks for a CAPTCHA. Image: {path} (URL {url})"
 #~ msgstr "Xiaomi verlangt ein CAPTCHA. Bild: {path} (URL {url})"
-
-#~ msgid "not downloaded"
-#~ msgstr "nicht heruntergeladen"
 
 #~ msgid ""
 #~ "no Xiaomi credentials: run `phone-bench xiaomi login` once at a terminal, "
@@ -3617,9 +5572,6 @@ msgstr "de"
 #~ "Antwort des Servers das Entsperr-Token dieses Monats, und die Prüfung "
 #~ "verwirft es"
 
-#~ msgid "the bootloader is already unlocked"
-#~ msgstr "der Bootloader ist schon entsperrt"
-
 #~ msgid ""
 #~ "the waiting period is over; the token this call received was discarded "
 #~ "unused. Run `xiaomi unlock` now, in this boot of the phone."
@@ -3633,9 +5585,6 @@ msgstr "de"
 #~ msgstr ""
 #~ "nicht bestätigt: das Entsperren löscht ALLE Daten auf dem Telefon; die "
 #~ "Bestätigung ist exakt der Text '%s'"
-
-#~ msgid "yes"
-#~ msgstr "ja"
 
 #~ msgid "no"
 #~ msgstr "nein"
@@ -3877,9 +5826,6 @@ msgstr "de"
 #~ msgid "the server's answer is not block aligned"
 #~ msgstr "die Antwort des Servers ist nicht blockweise ausgerichtet"
 
-#~ msgid "the unlock server's answer could not be read"
-#~ msgstr "die Antwort des Unlock-Servers ließ sich nicht lesen"
-
 #~ msgid "HTTP {status} from {host}"
 #~ msgstr "HTTP {status} von {host}"
 
@@ -3990,9 +5936,6 @@ msgstr "de"
 
 #~ msgid "the phone number must be international, like +491701234567"
 #~ msgstr "die Telefonnummer muss international sein, etwa +491701234567"
-
-#~ msgid "the account server's answer could not be read"
-#~ msgstr "die Antwort des Kontoservers ließ sich nicht lesen"
 
 #~ msgid "the account gave no service token for %s"
 #~ msgstr "das Konto gab kein Service-Token für %s aus"
