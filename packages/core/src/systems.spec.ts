@@ -2,13 +2,17 @@ import { describe, expect, it } from '@gjsify/unit';
 
 import {
     MAX_URL_LENGTH,
+    PHONE_MODELS,
     checkSteps,
+    firstBootloaderStep,
     cleanText,
     evidenceFor,
     installConfirmation,
+    matchAgain,
     matchPhone,
     offerOf,
     planInstall,
+    rememberPhone,
     reportText,
     reportTitle,
     reportUrl,
@@ -105,7 +109,135 @@ export default async () => {
         });
     });
 
+    await describe('a phone that comes back in its bootloader', async () => {
+        const sony: PhoneModel = { codename: 'apollo', vendor: 'Sony', name: 'XZ2 Compact', aliases: [] };
+        const mi: PhoneModel = { codename: 'apollon', vendor: 'Xiaomi', name: '10T', aliases: ['apollo'] };
+        const models = [model, other, sony, mi];
+        const adb: PhoneFacts = { link: 'adb', names: ['fajita'], serial: 'a1b2c3d4' };
+        const chip: PhoneFacts = { link: 'fastboot', names: ['sdm845', 'Android'], serial: 'a1b2c3d4' };
+        const known = (before: PhoneFacts = adb) =>
+            rememberPhone(matchPhone(before, models), before, ['1-2', '2-2']);
+        const kind = (
+            now: Partial<PhoneFacts> = {},
+            before: PhoneFacts | undefined = adb,
+            place: { port?: string; serials?: string[] } = {},
+        ) =>
+            matchAgain(
+                known(before),
+                {
+                    facts: { ...chip, ...now },
+                    port: '1-2',
+                    serials: [now.serial ?? 'a1b2c3d4', 'x'],
+                    ...place,
+                },
+                models,
+            ).kind;
+
+        await it('keeps the model it named over adb', async () => {
+            const same = matchAgain(known(), { facts: chip, port: '2-2', serials: ['a1b2c3d4'] }, models);
+            expect(same).toStrictEqual({ kind: 'exact', model });
+            expect(kind({}, { ...adb, link: 'recovery' })).toBe('exact');
+            expect(kind({ link: 'fastbootd' })).toBe('exact');
+        });
+        await it('needs that history, from its own system', async () => {
+            const facts = { facts: chip, port: '1-2', serials: ['a1b2c3d4'] };
+            expect(matchAgain(undefined, facts, models).kind).toBe('unknown');
+            expect(known({ ...adb, names: ['sdm845'] })).toBe(undefined);
+            expect(kind({}, { ...adb, link: 'fastboot' })).toBe('unknown');
+            expect(kind({ link: 'usb' })).toBe('unknown');
+        });
+        await it('needs the same serial, a real one that nothing else has', async () => {
+            expect(kind({ serial: 'other123' })).toBe('unknown');
+            expect(kind({ serial: undefined })).toBe('unknown');
+            for (const serial of ['', '0123456789ABCDEF', '00000000', 'ffff', 'unknown', 'UNKNOWN']) {
+                expect(kind({ serial }, { ...adb, serial })).toBe('unknown');
+            }
+            expect(kind({}, { link: 'adb', names: ['fajita'] })).toBe('unknown');
+            expect(kind({}, adb, { serials: ['a1b2c3d4', 'A1B2C3D4'] })).toBe('unknown');
+        });
+        await it('needs the same port', async () => {
+            expect(kind({}, adb, { port: '1-3' })).toBe('unknown');
+        });
+        await it('must not contradict itself', async () => {
+            const wrong = matchAgain(
+                known(),
+                { facts: { ...chip, names: ['enchilada'] }, port: '1-2', serials: ['a1b2c3d4'] },
+                models,
+            );
+            expect(wrong).toStrictEqual({ kind: 'exact', model: other });
+            // One name of the right model does not excuse one of another.
+            expect(kind({ names: ['fajita', 'enchilada'] })).toBe('ambiguous');
+            expect(kind({ names: ['beryllium'] })).toBe('unknown');
+            expect(kind({ names: ['sdm845', 'beryllium'] })).toBe('unknown');
+            expect(kind({ names: ['apollo'] })).toBe('ambiguous');
+            expect(kind({ names: [] })).toBe('unknown');
+        });
+        await it('may give a name that two makers use, if one is the known model', async () => {
+            const before: PhoneFacts = { ...adb, names: ['apollon'], manufacturer: 'Xiaomi' };
+            expect(kind({ names: ['apollo'] })).toBe('ambiguous');
+            expect(kind({ names: ['apollo'] }, before)).toBe('exact');
+        });
+        await it('works for the 6T and the Mi 10T in the real table', async () => {
+            const cases = [
+                ['fajita', 'OnePlus6T', 'OnePlus', 'sdm845'],
+                ['enchilada', 'OnePlus6', 'OnePlus', 'sdm845'],
+                ['apollon', 'apollon', 'Xiaomi', 'apollo'],
+            ] as const;
+            for (const [codename, device, manufacturer, product] of cases) {
+                const before: PhoneFacts = { ...adb, names: [device], manufacturer };
+                const now = { facts: { ...chip, names: [product] }, port: '1-2', serials: ['a1b2c3d4'] };
+                const first = rememberPhone(matchPhone(before, PHONE_MODELS), before, ['1-2']);
+                const match = matchAgain(first, now, PHONE_MODELS);
+                expect(match.kind === 'exact' ? match.model.codename : match.kind).toBe(codename);
+                expect(matchPhone(now.facts, PHONE_MODELS).kind === 'exact').toBe(false);
+            }
+        });
+        await it('may be the install screen this run has started, on the same port', async () => {
+            const names = ['OnePlus Technology 6T'];
+            const screen: PhoneFacts = { link: 'fastboot', names, serial: '6.18', installScreen: 'denial' };
+            const at = (now: Partial<PhoneFacts>, more: object = {}, before = known()) =>
+                matchAgain(
+                    before,
+                    {
+                        facts: { ...screen, ...now },
+                        port: '1-2',
+                        serials: ['6.18'],
+                        startedScreen: 'denial',
+                        ...more,
+                    },
+                    models,
+                ).kind;
+            expect(at({})).toBe('exact');
+            expect(at({ names: [] })).toBe('exact');
+            expect(at({}, {}, known({ ...adb, link: 'fastboot' }))).toBe('exact');
+            expect(at({}, { startedScreen: undefined })).toBe('unknown');
+            expect(at({}, { startedScreen: 'nura' })).toBe('unknown');
+            expect(at({ installScreen: undefined })).toBe('unknown');
+            expect(at({}, { port: '1-3' })).toBe('unknown');
+            expect(at({ names: ['apollo'] })).toBe('ambiguous');
+            const nobody = { facts: screen, port: '1-2', serials: [], startedScreen: 'denial' as const };
+            expect(matchAgain(undefined, nobody, models).kind).toBe('unknown');
+        });
+    });
+
     await describe('an install plan', async () => {
+        await it('restarts a phone that runs its system into the bootloader first', async () => {
+            const check: InstallStep = { kind: 'person', text: () => 'Check the version' };
+            const wait: InstallStep = { kind: 'person', text: () => 'Hold the key', until: 'fastboot' };
+            const kinds = (steps: InstallStep[], link: PhoneFacts['link']) =>
+                planInstall(provider(steps), model, release, { ...facts, link }).steps.map(
+                    ({ kind }) => kind,
+                );
+            expect(kinds([check, flashBoot], 'adb')).toStrictEqual(['person', 'reboot', 'flash']);
+            expect(kinds([flashBoot], 'recovery')).toStrictEqual(['reboot', 'flash']);
+            expect(kinds([check, flashBoot], 'fastboot')).toStrictEqual(['person', 'flash']);
+            expect(kinds([wait, flashBoot], 'adb')).toStrictEqual(['person', 'flash']);
+            expect(kinds([{ kind: 'reboot', to: 'bootloader' }, flashBoot], 'adb')).toStrictEqual([
+                'reboot',
+                'flash',
+            ]);
+            expect(firstBootloaderStep([check])).toBe(-1);
+        });
         await it('refuses what could break a phone for good', async () => {
             const bad = [
                 { kind: 'flash', partition: 'modemst1', file: 'boot' },

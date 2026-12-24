@@ -62,6 +62,23 @@ export function checkSteps(release: Release, steps: readonly InstallStep[]): voi
     }
 }
 
+/**
+ * The step that needs the bootloader before anything has started it, or -1. The
+ * steps of a provider begin there; a person who only checks something is no restart.
+ */
+export function firstBootloaderStep(steps: readonly InstallStep[]): number {
+    const index = steps.findIndex((step) => step.kind !== 'person' || step.until !== undefined);
+    const kind = steps[index]?.kind;
+    return kind === 'flash' || kind === 'erase' || kind === 'boot' ? index : -1;
+}
+
+/** The steps with the restart into the bootloader, for a phone that runs its system or recovery. */
+function fromWhereItIs(steps: readonly InstallStep[], { link }: PhoneFacts): readonly InstallStep[] {
+    const index = firstBootloaderStep(steps);
+    if (index === -1 || (link !== 'adb' && link !== 'recovery')) return steps;
+    return [...steps.slice(0, index), { kind: 'reboot', to: 'bootloader' }, ...steps.slice(index)];
+}
+
 const stepKey = (step: InstallStep): string =>
     JSON.stringify(step.kind === 'person' ? { kind: step.kind, until: step.until } : step);
 
@@ -83,7 +100,7 @@ export function planInstall(
     if (release.system !== provider.info.id || release.codename !== model.codename) {
         throw broken(_('the release is for another phone or system'));
     }
-    const steps = provider.steps(model, release, facts);
+    const steps = fromWhereItIs(provider.steps(model, release, facts), facts);
     checkSteps(release, steps);
     const evidence = evidenceFor(provider.info.id, model.codename);
     // Two files can be members of one archive, which is downloaded once.
