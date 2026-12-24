@@ -1,0 +1,107 @@
+name: Install report
+description: Say whether a system works on a phone, so that others know before they try
+title: "Install report: SYSTEM on CODENAME: OUTCOME"
+labels: ["install-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The Phone Bench app fills in such a report for you: open **Past installs**, choose the run and press **Open as a GitHub issue**. Use this form when you write by hand.
+
+        **This issue is public.** Leave out serial numbers, IMEI, phone numbers, names, mail addresses and passwords.
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: mobian
+    validations:
+      required: true
+  - type: input
+    id: codename
+    attributes:
+      label: Codename of the phone
+      description: The app shows it on the page of the phone.
+      placeholder: fajita
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "13.0"
+    validations:
+      required: true
+  - type: input
+    id: channel
+    attributes:
+      label: Channel
+      placeholder: stable
+  - type: input
+    id: variant
+    attributes:
+      label: Variant
+      description: Leave it empty when the system has only one.
+      placeholder: phosh
+  - type: input
+    id: date
+    attributes:
+      label: Date of the install
+      placeholder: "2026-12-24"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How did it go?
+      options:
+        - worked
+        - partly
+        - failed
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: What works?
+      description: Write yes, no or not tried after each one. Only what you have tried yourself.
+      value: |
+        | | |
+        |---|---|
+        | starts | not tried |
+        | display | not tried |
+        | touch | not tried |
+        | wifi | not tried |
+        | bluetooth | not tried |
+        | calls | not tried |
+        | mobile-data | not tried |
+        | sound | not tried |
+        | camera | not tried |
+        | charging | not tried |
+  - type: textarea
+    id: comment
+    attributes:
+      label: Comment
+      description: What went differently than expected?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: Which steps ran, and which one failed?
+  - type: textarea
+    id: error
+    attributes:
+      label: Error
+      description: The last lines of the message. Look for private data in them first.
+      render: text
+  - type: input
+    id: tools
+    attributes:
+      label: Tools
+      placeholder: fastboot 35.0.2
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: I have read the report once more, and it holds nothing private.
+          required: true
