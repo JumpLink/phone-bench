@@ -113,8 +113,10 @@ class InstallRun {
         private readonly plan: InstallPlan,
         private readonly options: InstallOptions,
         private readonly paths: ReadonlyMap<string, string>,
-        private readonly serial: string | undefined,
+        /** The phone as it was before the download: only this one gets the install. */
+        chosen: SeenPhone,
     ) {
+        this.requireSame(chosen);
         const peer = peerPort(options.port, context.sysfsRoot);
         this.ports = new Set([options.port, ...(peer === undefined ? [] : [peer])]);
         this.texts = plan.steps.map(stepText);
@@ -123,7 +125,7 @@ class InstallRun {
     /** What must stay out of a report. */
     private get secrets(): string[] {
         const { fastboot, adb } = this.serials;
-        return [...new Set([this.serial, fastboot, adb].filter((one): one is string => !!one))];
+        return [...new Set([fastboot, adb].filter((one): one is string => !!one))];
     }
 
     async run(): Promise<StoredRecord> {
@@ -528,7 +530,7 @@ export async function installSystem(
             context.lease(modelLease(plan.model.codename), purpose, () =>
                 context.lease(portLease(options.port), purpose, () => {
                     options.onEvent?.({ kind: 'ready' });
-                    return new InstallRun(context, plan, options, paths, phone.facts.serial).run();
+                    return new InstallRun(context, plan, options, paths, phone).run();
                 }),
             ),
         );

@@ -71,6 +71,9 @@ function signedBy(result: ProgramResult, key: PinnedKeyData): boolean {
         .filter((line) => line.startsWith('[GNUPG:] '))
         .map((line) => line.split(' ').slice(1));
     const has = (word: string): boolean => status.some(([first]) => first === word);
+    if (has('NODATA') || has('UNEXPECTED') || status.filter(([first]) => first === 'PLAINTEXT').length > 1) {
+        return false;
+    }
     if (has('BADSIG') || has('EXPKEYSIG') || has('REVKEYSIG') || has('EXPSIG') || !has('GOODSIG'))
         return false;
     const wanted = fingerprint(key.identity);
@@ -96,6 +99,18 @@ async function gpgv(
     return signedBy(result, key);
 }
 
+/**
+ * The one signed block of a document. gpgv would write the text of every block
+ * into its output, but a good signature vouches only for its own.
+ */
+function signedBlock(document: string): string | undefined {
+    const starts = document.match(/^-----BEGIN PGP SIGNED MESSAGE-----/gm)?.length;
+    const blocks = document.match(
+        /^-----BEGIN PGP SIGNED MESSAGE-----\r?\n[\s\S]*?^-----END PGP SIGNATURE-----\r?$/gm,
+    );
+    return starts === 1 && blocks?.length === 1 ? blocks[0] : undefined;
+}
+
 /** The text inside a clear-signed document. What stands around the signed part is dropped. */
 export async function clearsignedText(
     context: SystemsContext,
@@ -103,10 +118,14 @@ export async function clearsignedText(
     keyName: string,
 ): Promise<string> {
     const key = pinned(context, keyName, 'pgp');
+    const block = signedBlock(document);
+    if (block === undefined) {
+        throw new InstallError(_('the document is not one clear-signed text'));
+    }
     return inPrivateDirectory(async (directory) => {
         const signed = join(directory, 'signed');
         const text = join(directory, 'text');
-        writeFileSync(signed, document, { mode: 0o600 });
+        writeFileSync(signed, `${block}\n`, { mode: 0o600 });
         if (!(await gpgv(context, directory, key, ['--output', text, signed]))) {
             throw new InstallError(
                 fmt(_('the signature does not fit the pinned key {key}'), { key: keyName }),

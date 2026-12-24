@@ -494,6 +494,12 @@ const detection = async () => {
                 await system({ run }).phones();
                 expect([...targets].includes(SERIAL)).toBe(false);
                 expect(targets.has('usb:1-2')).toBe(true);
+                // A serial that is itself an address of another port.
+                phone.serial = 'usb:1-3';
+                phone.plug();
+                targets.clear();
+                await system({ run }).phones();
+                expect([...targets].sort()).toStrictEqual([SERIAL, 'usb:1-2']);
             });
         });
 
@@ -666,6 +672,11 @@ const offers = async () => {
                 expect(seen).toBe('signed text\n');
                 expect(await ask(text('doc.asc').replace('signed text', 'other text'), key)).toBe(1);
                 expect(await ask('no signature', key)).toBe(1);
+                // A second block, unsigned by the pinned key, must not ride along.
+                const block = text('doc.asc');
+                const forged = block.replace('signed text', 'forged text');
+                expect(await ask(`${block}\n${forged}`, key)).toBe(1);
+                expect(await ask(`${block}\n${block}`, key)).toBe(1);
                 expect(await ask(text('doc.asc'), { ...key, identity: 'A'.repeat(40) })).toBe(1);
                 expect(seen).toBe('');
             });
@@ -723,6 +734,21 @@ const downloads = async () => {
                 writeFileSync(join(parts, sha256Text(`${boot?.url}\n${hash}`)), 'junk');
                 expect((await install(plan([flashBoot], [boot!]))).record.result).toBe('done');
                 expect(site.requests).toStrictEqual(['/boot.img bytes=4-', '/boot.img']);
+            });
+        });
+
+        await it('never share a half-written file with another run', async () => {
+            await onBench(async ({ root, plan, install }) => {
+                const parts = join(root, 'cache', 'parts');
+                mkdirSync(parts, { recursive: true });
+                const [boot] = FILES;
+                const key = sha256Text(`${boot?.url}\n${sha256Text(BOOT)}`);
+                // Process 1 always runs: its part is in use.
+                const foreign = join(parts, `${key}.1.other-run`);
+                writeFileSync(foreign, 'half');
+                expect((await install(plan([flashBoot], [boot!]))).record.result).toBe('done');
+                expect(readFileSync(foreign, 'utf8')).toBe('half');
+                expect(readdirSync(parts).length).toBe(1);
             });
         });
 
@@ -930,6 +956,21 @@ const installs = async () => {
                     expect(record.error?.includes('nothing was written')).toBe(false);
                 });
             }
+        });
+
+        await it('refuses a phone of the same model that was swapped in during the download', async () => {
+            await onBench(async ({ phone, plan, install }) => {
+                const onEvent = (event: InstallEvent): void => {
+                    if (event.kind === 'ready') {
+                        phone.unplug();
+                        phone.serial = 'OTHER0002';
+                        phone.plug();
+                    }
+                };
+                const text = await failure(install(plan([flashBoot]), { onEvent }));
+                expect(text).toContain('another phone');
+                expect(phone.log).toStrictEqual([]);
+            });
         });
 
         await it('fails when the phone does not come back', async () => {

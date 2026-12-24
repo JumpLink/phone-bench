@@ -2,7 +2,9 @@
 //
 // THE CACHE. A checked file lies in `files/` under its SHA-256, and is hashed
 // again each time it is used. A download in progress lies in `parts/` and goes
-// on where it stopped. The hash decides in the end: a server file that changed
+// on where it stopped. A run takes a part over by renaming it: two runs never
+// write into one file, so the hash made while writing is the one of the file.
+// The hash decides in the end: a server file that changed
 // in between gives a wrong one, and the download starts over once.
 
 import GLib from 'gi://GLib';
@@ -17,12 +19,14 @@ import {
     utimesSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 
 import { InstallError, _, fmt } from '@phone-bench/core';
 import type { ImageFile } from '@phone-bench/core';
 
 import { HttpError, MAX_BODY_BYTES } from '../http.js';
 import type { HttpStream } from '../http.js';
+import { pidAlive } from '../jobs.js';
 import { removeFile, writePrivate } from '../private-files.js';
 import type { InstallEvent } from './api.js';
 import { Sha256, hashInto, openForWriting, sha256Text } from './files.js';
@@ -172,6 +176,8 @@ export function requireSpace(context: SystemsContext, bytes: number): void {
 export class DownloadCache {
     private readonly files: string;
     private readonly parts: string;
+    /** The parts this run took over: their key and their own name. */
+    private readonly claimed = new Map<string, string>();
 
     constructor(
         private readonly context: SystemsContext,
@@ -193,8 +199,41 @@ export class DownloadCache {
             this.hooks.checkCancelled();
             vouchers.push(await voucherOf(this.context, file, directory));
         }
-        const partOf = (file: ImageFile, voucher: Voucher): string =>
-            join(this.parts, sha256Text(`${file.url}\n${voucher.sha256 ?? ''}`));
+        try {
+            return await this.fetchVouched(files, vouchers, directory);
+        } finally {
+            // What is not finished waits for the next run.
+            for (const [key, path] of this.claimed) {
+                if (existsSync(path)) renameSync(path, join(this.parts, key));
+            }
+            this.claimed.clear();
+        }
+    }
+
+    /** The part file of a download, taken from an earlier run when there is one. */
+    private claim(file: ImageFile, voucher: Voucher): string {
+        const key = sha256Text(`${file.url}\n${voucher.sha256 ?? ''}`);
+        const mine = this.claimed.get(key);
+        if (mine !== undefined) return mine;
+        const own = join(this.parts, `${key}.${process.pid}.${GLib.uuid_string_random()}`);
+        const left = readdirSync(this.parts).find((name) => {
+            const [of, pid] = name.split('.');
+            return of === key && (pid === undefined || !pidAlive(Number(pid)));
+        });
+        try {
+            if (left !== undefined) renameSync(join(this.parts, left), own);
+        } catch {
+            // Another run was faster; this one starts from the beginning.
+        }
+        this.claimed.set(key, own);
+        return own;
+    }
+
+    private async fetchVouched(
+        files: readonly ImageFile[],
+        vouchers: readonly Voucher[],
+        directory: string,
+    ): Promise<Map<string, string>> {
         const missing = new Map<string, number>();
         let unpacked = 0;
         files.forEach((file, index) => {
@@ -202,7 +241,7 @@ export class DownloadCache {
             // An image is at least as large as its xz or zstd file; `unpack.ts` checks the real size.
             if (file.unpack?.kind === 'xz' || file.unpack?.kind === 'zstd') unpacked += file.size ?? 0;
             if (voucher.sha256 !== undefined && existsSync(join(this.files, voucher.sha256))) return;
-            missing.set(file.url, Math.max(0, (file.size ?? 0) - sizeOf(partOf(file, voucher))));
+            missing.set(file.url, Math.max(0, (file.size ?? 0) - sizeOf(this.claim(file, voucher))));
         });
         const download = [...missing.values()].reduce((sum, size) => sum + size, 0);
         this.prune(new Set(vouchers.flatMap(({ sha256 }) => sha256 ?? [])), download);
@@ -217,7 +256,7 @@ export class DownloadCache {
             let path = done.get(key);
             if (path === undefined) {
                 path = join(directory, `${index}-${file.name}`);
-                linkSync(await this.fetchOne(file, voucher, partOf(file, voucher)), path);
+                linkSync(await this.fetchOne(file, voucher, this.claim(file, voucher)), path);
                 done.set(key, path);
             }
             paths.set(file.role, path);
@@ -372,8 +411,9 @@ export class DownloadCache {
                 const { size, mtimeMs } = statSync(path);
                 return { name, path, size, mtimeMs };
             });
+        const claimed = new Set(this.claimed.values());
         for (const { path, mtimeMs } of entries(this.parts)) {
-            if (Date.now() - mtimeMs > PART_AGE_MS) removeFile(path);
+            if (!claimed.has(path) && Date.now() - mtimeMs > PART_AGE_MS) removeFile(path);
         }
         const files = entries(this.files).sort((a, b) => a.mtimeMs - b.mtimeMs);
         let total = incoming + files.reduce((sum, { size }) => sum + size, 0);

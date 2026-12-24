@@ -25,6 +25,8 @@ const ADB = 'ff/42/01';
 const FASTBOOT = 'ff/42/03';
 const PTP = '06/01/01';
 
+const PLAIN_SERIAL = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
+
 /** Makers of phones: a camera speaks PTP too. */
 const PHONE_VENDORS = new Set([
     0x04e8, 0x05c6, 0x0489, 0x0b05, 0x0bb4, 0x0e8d, 0x0fce, 0x1004, 0x12d1, 0x17ef, 0x18d1, 0x19d2, 0x1bbb,
@@ -73,8 +75,10 @@ function candidates(context: SystemsContext): Candidate[] {
             way = 'usb';
         } else continue;
         // Some phones have no serial or all the same one. Both tools take the port as well.
+        // A serial like `usb:1-3` or `product:x` would even choose another phone.
         const unique =
-            device.serial !== '' && bus.filter(({ serial }) => serial === device.serial).length === 1;
+            PLAIN_SERIAL.test(device.serial) &&
+            bus.filter(({ serial }) => serial === device.serial).length === 1;
         found.push({ device, way, target: unique ? device.serial : `usb:${device.name}` });
     }
     return found;
