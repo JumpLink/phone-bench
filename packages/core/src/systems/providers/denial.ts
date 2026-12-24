@@ -4,7 +4,9 @@
 // `init_boot` on the active slot. The phone then starts into Denial's own fastboot, the install screen,
 // and that one writes `userdata`; github.com/denialwm/phonewave, image/README.md.
 //
-// Kernel index: clear-signed with the key in keys.ts. System: a zip with a checksum file beside it.
+// Kernel index: clear-signed with the key in keys.ts. System: a zip with a checksum file beside it and
+// no signature (2026-12-24), so only https vouches for it; `warnings` says so. The index has no end
+// date: an old copy of it would still verify, so the release shows the day of its kernel.
 
 import { _, fmt } from '../../i18n.js';
 import type { IndexBodies } from '../provider.js';
@@ -131,6 +133,7 @@ export const denial: PhoneProvider = {
         const device = fields(fields(index['devices'])[model.codename]);
         const root = system(bodies.get(IMAGES) ?? '');
         const partitions = device['partitions'];
+        if (isoDate(index['signed']) === '') return [];
         if (recipe === undefined || root === undefined || device['bootloader'] !== true) return [];
         // The list has moved on from the table above: do not guess what changed.
         if (!Array.isArray(partitions) || partitions.join() !== recipe.partitions.join()) return [];
@@ -143,6 +146,7 @@ export const denial: PhoneProvider = {
                 codename: model.codename,
                 version: `${root.version}+${boot.id}`,
                 channel: 'stable',
+                variant: `kernel ${boot.date}`,
                 date: root.version.replaceAll('.', '-'),
                 files: [boot.file, ...(init === undefined ? [] : [init.file]), root.file],
             },
@@ -181,6 +185,9 @@ export const denial: PhoneProvider = {
         ];
     },
     warnings: () => [
+        _(
+            'The project signs its kernels, but not the system image: only the connection to its server vouches for that one.',
+        ),
         _('An Android on the other slot can lose its encrypted data too.'),
         _('On a phone with a partition named "denial", follow the guide of the project instead.'),
     ],

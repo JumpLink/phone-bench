@@ -269,6 +269,7 @@ export default async () => {
         await it('writes the start first and the system from the install screen', async () => {
             const [release] = denial.releases(model('aston'), bodies);
             const [boot, init, root] = release!.files;
+            expect(release!.variant).toBe('kernel 2026-12-22');
             expect(boot!.url).toBe('https://packages.denialwm.org/images/boot/aston/boot-599.img.zst');
             expect(init!.name).toBe('init_boot-2026-12-21-210388f.img.zst');
             expect(root!.unpack).toStrictEqual({
@@ -294,6 +295,8 @@ export default async () => {
             const changed = DENIAL_BOOT.replaceAll('"bootloader": true', '"bootloader": false');
             const other = new Map([...bodies, [DENIAL_URL, changed]]);
             expect(denial.releases(model('aston'), other).length).toBe(0);
+            const undated = new Map([...bodies, [DENIAL_URL, DENIAL_BOOT.replace('"signed"', '"other"')]]);
+            expect(denial.releases(model('aston'), undated).length).toBe(0);
             expect(offerOf(denial, model('nx809j'), bodies).support).toBe('guided');
         });
         await it('goes on in its install screen, which answers no lock state', async () => {
