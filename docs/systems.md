@@ -33,6 +33,27 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
    recipe comes with the source of each step in a comment.
 8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
 
+## A run on this computer
+
+- **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only
+  when there is one. The bench ends an adb server it started itself, unless some device is leased.
+  Two phones with the same serial are addressed by their port.
+- **One socket, two names.** A USB 3 port is on two buses. The run follows the phone to the `peer`
+  port, where its bootloader may show up.
+- **Leases.** A run holds the lease of the codename and one of the port (`usb-1-2_3`). While the
+  second is held, `system-phones` lists the phone but asks it nothing.
+- **Before each write** the phone is read again: port, serial, model, lock state, battery. Another
+  serial ends the run. A bootloader that names only its chip (`product: sdm845`) matches no model, so
+  the run stops there by rule 1, even if Android named the model before.
+- **Restarts** count when the phone left the bus and came back with a new address: 90 s for the
+  bootloader, 5 min for the recovery, 20 min for a person. After the restart into the system the
+  bench watches 20 s for a fall back into the bootloader. It cannot see whether the system starts.
+- **Sideload.** adb often loses the recovery at 47% although the install worked. That counts as done
+  only when the log of the recovery says status 0. Else the step fails and tells the person to read
+  the screen.
+- **Before the first write** a refusal or a cancel throws and leaves no record. Later every failure
+  is in the record.
+
 ## Tested list
 
 `core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The
