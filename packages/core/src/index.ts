@@ -189,5 +189,8 @@ export * from './guide/index.js';
 
 // The systems a phone can get: the providers, the install plan, the report.
 export * from './systems/index.js';
+
+// What a port to a new phone needs: drivers, firmware and the hardware of the phone.
+export * from './porting/index.js';
 export { installQuestion, questionText, unlockQuestion } from './questions.js';
 export type { Question } from './questions.js';

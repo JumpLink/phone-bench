@@ -26,12 +26,14 @@ import {
     runPlan,
     runProgram,
     systemBackup,
+    systemCapture,
     systemOffers,
     systemPhones,
     systemReport,
 } from '@phone-bench/host';
 import type {
     BackupRecord,
+    PhoneCaptureRecord,
     ChosenPlan,
     EvidenceRecord,
     OffersRecord,
@@ -73,6 +75,22 @@ export function phonesText({
         ])
         .concat(last)
         .join('\n');
+}
+
+export function captureText(record: PhoneCaptureRecord): string {
+    const { codename, path, hardware, system, images, files, facts, missing, notes } = record;
+    const size = (bytes: number): string => GLib.format_size(bytes);
+    return [
+        fmt(_('The drivers and hardware facts of {codename} are saved:'), { codename }),
+        ...images.map(({ partition, bytes }) => `  - ${partition}  ${size(bytes)}`),
+        ...(files === undefined ? [] : [`  - ${files.name}  ${size(files.bytes)}`]),
+        `  - ${facts.join(', ')}`,
+        ...missing.map(({ name, error }) => `  ! ${name}: ${error}`),
+        fmt(_('System: {system}'), { system: system || '-' }),
+        fmt(_('Folder: {path}'), { path }),
+        fmt(_('The hardware on one page: {path}'), { path: hardware }),
+        ...notes,
+    ].join('\n');
 }
 
 export function backupText({ codename, path, saved, empty, failed, notes }: BackupRecord): string {
@@ -277,6 +295,19 @@ export const systemCommands: readonly CommandModule[] = [
                 await systemBackup(realSystems(), { port: at }, (line) => console.error(line)),
                 json,
                 backupText,
+            ),
+    }),
+    command({
+        name: 'system-capture',
+        describe: _(
+            'save the drivers, firmware and hardware facts of this phone, for bringing another system to it; only reads',
+        ),
+        options: { json: jsonOption(), port },
+        run: async ({ json, port: at }) =>
+            emit(
+                await systemCapture(realSystems(), { port: at }, (line) => console.error(line)),
+                json,
+                captureText,
             ),
     }),
     command({

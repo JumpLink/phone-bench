@@ -40,13 +40,15 @@ import {
     choosePlan,
     runPlan,
     systemBackup,
+    systemCapture,
     systemOffers,
     systemPhones,
     systemReport,
 } from './systems/actions.js';
 import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
-import { listBackups, parsePartitions } from './systems/backup.js';
+import { listBackups } from './systems/backup.js';
+import { parsePartitions } from './systems/partitions.js';
 import type { InstallEvent, InstallOptions } from './systems/api.js';
 import { keepAwake, readComputer } from './systems/computer.js';
 import { realSystems } from './systems/backend.js';
@@ -72,6 +74,12 @@ type Link = PhoneFacts['link'];
 
 /** One phone in one socket, as sysfs, fastboot and adb show it. */
 class FakePhone {
+    /** What the shell answers, by the start of a command; `root` for root only. */
+    readonly answers: {
+        readonly start: string;
+        readonly root?: boolean;
+        readonly says: string | Uint8Array;
+    }[] = [];
     link: Link = 'fastboot';
     serial = SERIAL;
     codename = 'fajita';
@@ -223,6 +231,13 @@ class FakePhone {
                     ),
                 ].join('\n'),
             );
+        }
+        const known = this.answers.find(({ start }) => command.startsWith(start));
+        if (known !== undefined) {
+            const says = known.root === true && !allowed ? new Uint8Array() : known.says;
+            if (output === undefined) return answer(String(says));
+            writeFileSync(output, says, { mode: 0o600 });
+            return answer();
         }
         const [, tool, at] = /^(cat|sha256sum) \/dev\/block\/sda(\d+)$/.exec(command) ?? [];
         if (tool === undefined) return undefined;
@@ -408,6 +423,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         cacheRoot: join(root, 'cache'),
         recordsRoot: join(root, 'records'),
         backupsRoot: join(root, 'backups'),
+        capturesRoot: join(root, 'captures'),
         freeBytes: () => 1e12,
         lease: async (id, _purpose, job) => {
             leases.push(id);
@@ -1821,6 +1837,62 @@ const backups = async () => {
             });
         });
 
+        const captured = (phone: FakePhone, root: FakePhone['root']): void => {
+            rooted(phone, root);
+            phone.partitions.set('modem_a', filled(4, 5));
+            phone.partitions.set('modem_b', filled(4, 6));
+            phone.partitions.set('userdata', filled(4, 7));
+            phone.answers.push(
+                { start: 'cat /proc/version', says: `Linux version 4.19.1 x\na.serialno=${SERIAL} b=1` },
+                { start: 'dmesg', root: true, says: 'log' },
+                { start: 'cat /sys/firmware/fdt', root: true, says: 'no tree' },
+                { start: 'cat /proc/config.gz', says: 'config' },
+            );
+        };
+
+        await it('of drivers takes the images of the slot in use, the facts and the calibration', async () => {
+            await onBench(async ({ phone, system, leases }) => {
+                captured(phone, 'adb');
+                phone.partitions.set('vendor', filled(8, 8));
+                const record = await systemCapture(system(), {});
+                expect(record.images.map(({ partition }) => partition)).toStrictEqual([
+                    'boot',
+                    'modem_b',
+                    'vendor',
+                ]);
+                expect([record.root, record.files]).toStrictEqual([true, undefined]);
+                expect(record.facts).toContain('kernel-log.txt');
+                expect(record.missing.find(({ name }) => name === 'device-tree.dtb')?.error).toContain(
+                    'no device tree',
+                );
+                expect(readdirSync(record.path).includes('device-tree.dtb')).toBe(false);
+                expect((await systemPhones(system())).phones[0]?.backed_up).toBe(true);
+                expect(phone.log).toStrictEqual(['root', 'unroot']);
+                expect(leases).toStrictEqual(['usb-1-2']);
+                expect(readFileSync(record.hardware, 'utf8')).toContain('- Kernel: 4.19.1');
+                for (const file of readdirSync(record.path)) {
+                    expect(readFileSync(join(record.path, file)).includes(SERIAL)).toBe(false);
+                }
+            });
+        });
+
+        await it('of drivers takes the files everybody may read when there is no root', async () => {
+            await onBench(async ({ root, phone, system }) => {
+                captured(phone, 'none');
+                classFiles(join(root, 'tar'))('vendor', { 'touch.fw': 'x' });
+                const tar = join(root, 'vendor.tar');
+                runProgram(['tar', '-cf', tar, '-C', join(root, 'tar'), 'vendor']);
+                const whole = new Uint8Array(readFileSync(tar));
+                phone.answers.push({ start: 'tar -cf', says: whole });
+                const record = await systemCapture(system(), {});
+                expect([record.root, record.images.length]).toStrictEqual([false, 0]);
+                expect(record.files).toStrictEqual({ name: 'driver-files.tar', bytes: whole.length });
+                expect(record.missing.some(({ name }) => name === 'kernel-log.txt')).toBe(true);
+                expect(record.notes[0]).toContain('no root');
+                expect(existsSync(join(root, 'backups'))).toBe(false);
+            });
+        });
+
         await it('passes only plain names to a command for root', async () => {
             const list = [
                 '   8  1  64 sda1',
@@ -1831,7 +1903,7 @@ const backups = async () => {
                 'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 nvdata -> /dev/block/sda2',
                 'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 fsg -> /dev/block/sda9',
             ].join('\r\n');
-            expect(parsePartitions(list)).toStrictEqual([
+            expect(parsePartitions(list, () => true, 1e6)).toStrictEqual([
                 { partition: 'persist', path: '/dev/block/sda1', bytes: 65536 },
             ]);
         });

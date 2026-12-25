@@ -10,6 +10,7 @@ export type {
     SystemInstallOptions as InstallOptions,
     OfferList,
     StoredBackup,
+    StoredCapture,
     StoredRecord,
     SystemsBackend,
 } from '@phone-bench/host';

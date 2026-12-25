@@ -10,6 +10,7 @@ import type {
     Match,
     Offer,
     PhoneBackup,
+    PhoneCapture,
     PhoneFacts,
     PhoneModel,
     Release,
@@ -73,6 +74,13 @@ export interface StoredBackup {
     readonly backup: PhoneBackup;
 }
 
+/** The drivers and hardware facts of a phone on this computer. `path` is its directory. */
+export interface StoredCapture {
+    readonly id: string;
+    readonly path: string;
+    readonly capture: PhoneCapture;
+}
+
 export interface SystemsBackend {
     /** The computer the bench runs on, read anew. */
     computer(): ComputerState;
@@ -90,6 +98,14 @@ export interface SystemsBackend {
         port: string,
         onPart?: (partition: string, index: number, count: number) => void,
     ): Promise<StoredBackup>;
+    /**
+     * Saves what a port to this phone needs: drivers, firmware and the hardware facts. Reads the
+     * phone. Without root it takes the files and facts a shell may read.
+     */
+    capture(
+        port: string,
+        onPart?: (name: string, index: number, count: number) => void,
+    ): Promise<StoredCapture>;
     /** The newest first. */
     records(): readonly StoredRecord[];
 }

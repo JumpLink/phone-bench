@@ -3,6 +3,7 @@ export type {
     InstallEvent,
     OfferList,
     StoredBackup,
+    StoredCapture,
     StoredRecord,
     SystemsBackend,
 } from './api.js';
@@ -15,12 +16,14 @@ export {
     planRecord,
     runPlan,
     systemBackup,
+    systemCapture,
     systemOffers,
     systemPhones,
     systemReport,
 } from './actions.js';
 export type {
     BackupRecord,
+    PhoneCaptureRecord,
     ChosenPlan,
     EvidenceRecord,
     OfferRecord,
@@ -32,6 +35,7 @@ export type {
     ReportRequest,
     RunRecord,
 } from './actions.js';
+export { HARDWARE_PAGE } from './capture.js';
 export { realSystems } from './backend.js';
 export type { ComputerState } from './computer.js';
 export { portLease } from './phones.js';

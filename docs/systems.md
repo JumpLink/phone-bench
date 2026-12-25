@@ -87,6 +87,35 @@ has the list for Qualcomm, MediaTek, Samsung, Tensor, Unisoc and Huawei, tried s
 - **It stays private**: `~/.local/share/phone-bench/systems/backups`, readable by its owner only, never part of a
   report.
 
+## The capture for a port
+
+Whoever brings another Android or Linux to a phone needs what the running system knows about it. `system-capture`
+saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in `core/src/porting/capture.ts`.
+
+| Part | What is in it |
+| --- | --- |
+| images | the kernel with `dtbo` and `vbmeta`, the drivers (`vendor`, `odm`, `*_dlkm`), the firmware of the slot in use |
+| facts | the running device tree, the kernel's config and log, chips on I2C, SPI and SoundWire with their driver, regulators, sensors, cameras, input, sound |
+| `hardware.md` | all of that on one page, made to be shown to others |
+
+- **Capture before you install.** An install replaces the drivers of the maker. `system-install` does not capture
+  by itself: it takes minutes and up to a few GB.
+- **Without root** there are no images. The bench takes the readable files of `vendor` and `odm` as one tar and the
+  facts a shell may read; `missing` names the rest. The system of a maker gives no root, so this is what one gets
+  there. Images of its drivers are in the maker's archive.
+- **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a
+  driver that no other phone has.
+- **A chip without a driver** is often a part of another variant. The device tree lists all variants, so
+  `chips.txt` and the kernel log say what is really in the phone.
+- **No data of the person.** The lists name what is read. User data, keys and memory dumps are not on them. The
+  serial and the numbers of the chips are taken out of the facts and the device tree, not out of the images.
+- **Do not publish the images.** They belong to their makers.
+
+Tried on the Mi 10T Pro with LineageOS, with root and without it. The system of a maker may let a shell read less.
+
+Still to do: compare two captures, look up which chips the mainline kernel knows, capture a phone that runs Linux
+over SSH, and take the maker's drivers out of a downloaded archive.
+
 ## A run on this computer
 
 - **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only

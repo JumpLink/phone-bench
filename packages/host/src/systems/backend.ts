@@ -4,6 +4,7 @@ import { InstallError, _, findProvider, fmt, planInstall } from '@phone-bench/co
 
 import type { SystemsBackend } from './api.js';
 import { backupPhone, isBackedUp } from './backup.js';
+import { capturePhone } from './capture.js';
 import { readComputer } from './computer.js';
 import { installSystem } from './install.js';
 import { listOffers } from './offers.js';
@@ -35,6 +36,7 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
         },
         install: (plan, options) => installSystem(context, plan, options),
         backup: (port, onPart) => backupPhone(context, port, onPart === undefined ? {} : { onPart }),
+        capture: (port, onPart) => capturePhone(context, port, onPart === undefined ? {} : { onPart }),
         records: () => listRecords(context),
     };
 }
