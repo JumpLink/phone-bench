@@ -391,6 +391,9 @@ export function demoSystems(pace = 700): SystemsBackend {
                 },
             };
         },
+        captureRelease: async () => {
+            throw new InstallError('the demo has no downloads');
+        },
         offers: async (wanted) => {
             await beat();
             const offers = PROVIDERS.filter((entry) => entry.supports(wanted)).map((entry) => ({

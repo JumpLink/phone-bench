@@ -113,15 +113,41 @@ export const TEXT_FACTS: readonly Fact[] = [
 /** Where the drivers lie as files, for a phone that lets nobody read its partitions. */
 export const DRIVER_DIRECTORIES: readonly string[] = ['vendor', 'odm', 'vendor_dlkm', 'odm_dlkm'];
 
-/** Values that name one phone and have a name of their own in the kernel's command line. */
-const NAMED_WORDS = '\\b(?:\\w+\\.)?(?:serialno|cpuid|cert|imei\\d?|meid|wifimac|btmac|uid)';
+/** Values that name one phone and have a name of their own: in the kernel's command line and in `getprop`. */
+const NAMED_WORDS =
+    '\\b(?:[\\w.]+[._])?(?:serial(?:no|number)?|cpuid|chipid|cert|imei\\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)';
 const NAMED = new RegExp(`(${NAMED_WORDS})=\\S+`, 'gi');
-
 const NAMED_BYTES = new RegExp(`(${NAMED_WORDS}=)([^\\s\\0]+)`, 'gi');
+const NAMED_PROPERTY = new RegExp(`^(\\[${NAMED_WORDS}\\]: )\\[.+\\]`, 'gim');
 
-/** A fact without what names this one phone. */
-export const cleanFact = (text: string, secrets: readonly string[]): string =>
-    cleanText(text.replace(NAMED, '$1=<removed>'), secrets);
+/** A headset or a keyboard of the person can carry their name. The kernel logs it when it connects. */
+const PAIRED: readonly (readonly [RegExp, string])[] = [
+    [/\binput: .* as (\/devices\/virtual\/misc\/uhid)/g, 'input: <removed> as $1'],
+    [/\binput: .*\(AVRCP\) as /g, 'input: <removed> as '],
+    [/\b(HID v\S+ [\w ]+)\[.*\]/g, '$1[<removed>]'],
+];
+
+/** The blocks of an answer whose devices belong to the phone: no Bluetooth, no USB, no battery of a mouse. */
+const OWN_BLOCKS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
+    'input.txt': [/\r?\n\r?\n/, /^I: Bus=000[35]|\/misc\/uhid\/|\(AVRCP\)/m],
+    'power.txt': [/\r?\n(?=== )/, /^POWER_SUPPLY_SCOPE=Device/m],
+};
+
+/** A fact without what names this one phone, and without the devices of the person around it. */
+export function cleanFact(file: string, text: string, secrets: readonly string[]): string {
+    const blocks = OWN_BLOCKS[file];
+    let clean = text;
+    if (blocks !== undefined) {
+        const [end, foreign] = blocks;
+        clean = clean
+            .split(end)
+            .filter((block) => !foreign.test(block))
+            .join(file === 'input.txt' ? '\n\n' : '\n');
+    }
+    clean = clean.replace(NAMED_PROPERTY, '$1[<removed>]').replace(NAMED, '$1=<removed>');
+    for (const [pattern, name] of PAIRED) clean = clean.replace(pattern, name);
+    return cleanText(clean, secrets);
+}
 
 /** The same for a file of bytes, such as a device tree: every byte keeps its place. */
 export function maskBytes(bytes: Uint8Array, secrets: readonly string[]): Uint8Array {

@@ -165,12 +165,16 @@ export async function copyPartition(
 export const canAsk = ({ facts }: Pick<SeenPhone, 'facts'>): boolean =>
     facts.link === 'adb' || facts.link === 'recovery';
 
-/** The names of something that is saved now from this phone. */
+/** The name of something that is saved now. */
+export function stampId(name: string): { createdAt: string; id: string } {
+    const createdAt = new Date().toISOString();
+    return { createdAt, id: `${createdAt.replace(/\D/g, '').slice(0, 17)}-${name.replace(/[^\w-]+/g, '_')}` };
+}
+
+/** The same for something from this phone. */
 export function captureId({ match, facts }: SeenPhone): { codename: string; createdAt: string; id: string } {
     const codename = match.kind === 'exact' ? match.model.codename : (facts.names[0] ?? 'phone');
-    const createdAt = new Date().toISOString();
-    const id = `${createdAt.replace(/\D/g, '').slice(0, 17)}-${codename.replace(/[^\w-]+/g, '_')}`;
-    return { codename, createdAt, id };
+    return { codename, ...stampId(codename) };
 }
 
 /** Leases the phone at a port and hands it to `work`, when it is in a mode with a shell. */

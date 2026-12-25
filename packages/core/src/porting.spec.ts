@@ -135,6 +135,7 @@ export default async () => {
 
         await it('takes out what names one phone', async () => {
             const text = cleanFact(
+                'kernel.txt',
                 'androidboot.serialno=ABCD1234 androidboot.cpuid=0x77 dtb_idx=0 ABCD1234',
                 ['ABCD1234'],
             );
@@ -147,6 +148,53 @@ export default async () => {
             expect(chosen && texts(chosen, 'bootargs')).toStrictEqual([
                 'a.serialno=xxxxxxxx quiet a.cpuid=xxxx',
             ]);
+        });
+    });
+
+    await describe('a fact', async () => {
+        await it('names no chip number and no radio in the way of getprop', async () => {
+            const text = [
+                '[ro.boot.cpuid]: [0xc0ffee]',
+                '[ro.boot.cert]: [M1234]',
+                '[persist.vendor.sys.fp.uid]: [0039ab]',
+                '[persist.vendor.wifimac]: [aabbccddeeff]',
+                '[ro.boot.hwc]: [GLOBAL]',
+                '[ro.build.uuid]: [IMI]',
+            ].join('\n');
+            expect(cleanFact('properties.txt', text, []).split('\n')).toStrictEqual([
+                '[ro.boot.cpuid]: [<removed>]',
+                '[ro.boot.cert]: [<removed>]',
+                '[persist.vendor.sys.fp.uid]: [<removed>]',
+                '[persist.vendor.wifimac]: [<removed>]',
+                '[ro.boot.hwc]: [GLOBAL]',
+                '[ro.build.uuid]: [IMI]',
+            ]);
+        });
+
+        await it('leaves out the headset, the keyboard and the mouse of the person', async () => {
+            const input = [
+                'I: Bus=0019 Vendor=0001\nN: Name="gpio-keys"\nS: Sysfs=/devices/platform/x',
+                'I: Bus=0005 Vendor=004c\nN: Name="Kim\'s Keyboard"\nS: Sysfs=/devices/virtual/misc/uhid/0005',
+                'I: Bus=0000 Vendor=0000\nN: Name="Kim\'s Buds (AVRCP)"\nS: Sysfs=/devices/virtual/input/input9',
+                'I: Bus=0003 Vendor=046d\nN: Name="Kim\'s Mouse"\nS: Sysfs=/devices/platform/usb1',
+                'I: Bus=0006 Vendor=0000\nN: Name="uinput-fpc"\nS: Sysfs=/devices/virtual/input/input9',
+            ].join('\n\n');
+            const clean = cleanFact('input.txt', input, []);
+            expect(clean.includes('Kim')).toBe(false);
+            expect(clean.match(/Name="[^"]+"/g)).toStrictEqual(['Name="gpio-keys"', 'Name="uinput-fpc"']);
+            const power = cleanFact(
+                'power.txt',
+                '== /a/battery\nPOWER_SUPPLY_NAME=battery\n== /a/hid-kim\nPOWER_SUPPLY_NAME=hid-kim\nPOWER_SUPPLY_SCOPE=Device\n== /a/usb\nPOWER_SUPPLY_NAME=usb',
+                [],
+            );
+            expect([power.includes('kim'), power.match(/NAME=/g)?.length]).toStrictEqual([false, 2]);
+            const log = cleanFact(
+                'kernel-log.txt',
+                "[1] input: Kim's Keyboard as /devices/virtual/misc/uhid/0005:1/input/input10\n[2] hid-generic 0005: input,hidraw0: BLUETOOTH HID v1.00 Keyboard [Kim's Keyboard] on x\n[3] input: Kim's Buds (AVRCP) as /devices/virtual/input/input11\n[4] input: gpio-keys as /devices/platform/y",
+                [],
+            );
+            expect(log.includes('Kim')).toBe(false);
+            expect(log).toContain('input: gpio-keys as /devices/platform/y');
         });
     });
 
@@ -175,6 +223,9 @@ export default async () => {
             for (const length of [0, 3, 8, 39, 41, 60, 100, 200]) {
                 expect(refused(TREE.slice(0, length))).toBe(true);
             }
+            // A name without an end is no way to make the read grow.
+            const endless = flatten({ name: '', children: [{ name: 'x'.repeat(300) }] });
+            expect(refused(endless)).toBe(true);
             const long = TREE.slice();
             // The length of the first property.
             new DataView(long.buffer).setUint32(52, 0xfffffff0);

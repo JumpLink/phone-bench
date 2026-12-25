@@ -11,6 +11,9 @@ const END = 2;
 const PROPERTY = 3;
 const NOP = 4;
 const DEEPEST = 64;
+/** The specification allows 31 letters; vendors take more. Limits keep a made-up file from growing. */
+const LONGEST_NAME = 256;
+const MOST_PARTS = 500_000;
 
 export interface TreeNode {
     readonly name: string;
@@ -35,16 +38,16 @@ export function parseDeviceTree(bytes: Uint8Array): TreeNode {
     };
     /** The text up to the next zero, and where that zero is. */
     const text = (at: number): [string, number] => {
-        const end = bytes.indexOf(0, at);
-        if (at >= bytes.length || end === -1) throw broken();
-        return [decoder.decode(bytes.subarray(at, end)), end];
+        const length = bytes.subarray(at, at + LONGEST_NAME).indexOf(0);
+        if (length === -1) throw broken();
+        return [decoder.decode(bytes.subarray(at, at + length)), at + length];
     };
     const aligned = (at: number): number => (at + 3) & ~3;
     if (word(0) !== MAGIC) throw new InstallError('this is no device tree');
     const strings = word(12);
     const open: OpenNode[] = [];
     let at = word(8);
-    for (;;) {
+    for (let parts = 0; parts < MOST_PARTS; parts += 1) {
         const token = word(at);
         at += 4;
         if (token === NOP) continue;
@@ -62,7 +65,7 @@ export function parseDeviceTree(bytes: Uint8Array): TreeNode {
             const [name] = text(strings + word(at + 4));
             const start = at + 8;
             if (start + length > bytes.length) throw broken();
-            parent.properties.set(name, bytes.slice(start, start + length));
+            parent.properties.set(name, bytes.subarray(start, start + length));
             at = aligned(start + length);
         } else if (token === END && parent !== undefined) {
             open.pop();
@@ -71,6 +74,7 @@ export function parseDeviceTree(bytes: Uint8Array): TreeNode {
             throw broken();
         }
     }
+    throw broken();
 }
 
 /** The texts of a property, such as `compatible`: several, each with a zero at its end. */

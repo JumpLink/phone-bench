@@ -403,7 +403,12 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         run: async (argv, options) => {
             const [program, ...args] = argv;
             if (program === 'fastboot') return phone.fastboot(args);
-            if (program === 'adb') return phone.adb(args, options?.stdoutPath);
+            if (program === 'adb') {
+                const path = options?.stdoutPath;
+                const result = phone.adb(args, path);
+                if (path !== undefined && !existsSync(path)) writeFileSync(path, result.stdout);
+                return result;
+            }
             return runProgramAsync(argv, options);
         },
         http: site.http,
@@ -1869,10 +1874,71 @@ const backups = async () => {
                 expect((await systemPhones(system())).phones[0]?.backed_up).toBe(true);
                 expect(phone.log).toStrictEqual(['root', 'unroot']);
                 expect(leases).toStrictEqual(['usb-1-2']);
-                expect(readFileSync(record.hardware, 'utf8')).toContain('- Kernel: 4.19.1');
+                expect(readFileSync(record.hardware ?? '', 'utf8')).toContain('- Kernel: 4.19.1');
                 for (const file of readdirSync(record.path)) {
                     expect(readFileSync(join(record.path, file)).includes(SERIAL)).toBe(false);
                 }
+            });
+        });
+
+        await it('of drivers takes no more text than a fact can be', async () => {
+            await onBench(async ({ phone, system }) => {
+                captured(phone, 'adb');
+                phone.answers.push({ start: 'cat /proc/mounts', says: 'x'.repeat(9 * 1024 * 1024) });
+                const record = await systemCapture(system(), {});
+                expect(record.missing.some(({ name }) => name === 'mounts.txt')).toBe(true);
+                expect(record.facts.includes('mounts.txt')).toBe(false);
+            });
+        });
+
+        await it('of drivers comes out of a download, also from a sparse super image', async () => {
+            await onBench(async ({ root, phone, seams, site, system }) => {
+                const sparse = new Uint8Array(28);
+                const head = new DataView(sparse.buffer);
+                head.setUint32(0, 0xed26ff3a, true);
+                head.setUint32(12, 4096, true);
+                head.setUint32(16, 2, true);
+                site.files.set('/super.img', sparse);
+                const image = (role: string, path: string, bytes: Uint8Array): ImageFile => ({
+                    role,
+                    name: path,
+                    url: `${ORIGIN}/${path}`,
+                    check: { kind: 'sha256', sha256: sha256Of(bytes) },
+                });
+                const files = [
+                    image('boot', 'boot.img', new TextEncoder().encode(BOOT)),
+                    image('userdata', 'userdata.img', new Uint8Array()),
+                    image('super', 'super.img', sparse),
+                ];
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    const [program, ...args] = argv;
+                    const last = args.at(-1) as string;
+                    if (program === 'simg2img') writeFileSync(last, filled(8, 0));
+                    else if (program === 'lpunpack') {
+                        if (args[0] !== '--partition=vendor_a') return answer('', 'not found', 1);
+                        writeFileSync(join(last, 'vendor_a.img'), filled(4, 9));
+                    } else return seams.run!(argv, options);
+                    return answer();
+                };
+                const { path, capture } = await system({ run }).captureRelease(releaseOf(files));
+                expect(capture.images.map(({ partition, kind }) => [partition, kind])).toStrictEqual([
+                    ['boot', 'start'],
+                    ['vendor_a', 'drivers'],
+                ]);
+                expect(capture.missing).toStrictEqual([]);
+                expect(readdirSync(path).sort()).toStrictEqual(['boot.img', 'capture.json', 'vendor_a.img']);
+                expect(site.requests.includes('/userdata.img')).toBe(false);
+                expect(phone.log).toStrictEqual([]);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+
+                const without = await system({
+                    run: async (argv, options) => {
+                        if (argv[0] === 'simg2img') throw new Error(`no such program ${root}`);
+                        return seams.run!(argv, options);
+                    },
+                }).captureRelease(releaseOf(files));
+                expect(without.capture.images.length).toBe(1);
+                expect(without.capture.missing[0]?.error).toContain('simg2img is missing');
             });
         });
 
