@@ -73,6 +73,7 @@
 ../core/src/porting/hardware.ts
 ../core/src/porting/index.ts
 ../core/src/porting/mainline.ts
+../core/src/porting/payload.ts
 ../core/src/questions.ts
 ../core/src/shatter.ts
 ../core/src/shell.ts
@@ -204,6 +205,7 @@
 ../host/src/systems/computer.ts
 ../host/src/systems/download.ts
 ../host/src/systems/files.ts
+../host/src/systems/image-file.ts
 ../host/src/systems/index.ts
 ../host/src/systems/install.ts
 ../host/src/systems/job.ts
@@ -215,6 +217,7 @@
 ../host/src/systems/seams.ts
 ../host/src/systems/signatures.ts
 ../host/src/systems/unpack.ts
+../host/src/systems/update-package.ts
 ../host/src/tar.ts
 ../host/src/terminal.ts
 ../host/src/tty.ts

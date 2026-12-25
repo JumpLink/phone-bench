@@ -44,33 +44,51 @@ async function zstdSize(context: SystemsContext, path: string): Promise<number> 
     return Number(/^Decompressed Size:.*\((\d+) B\)/m.exec(stdout)?.[1]) || 0;
 }
 
+/** Reads parts of an archive on this computer. */
+export const archiveReader =
+    (archive: string): RangeReader =>
+    async (start, end) => {
+        const input = Gio.File.new_for_path(archive).read(null);
+        try {
+            input.seek(start, GLib.SeekType.SET, null);
+            const bytes = new Uint8Array(end - start + 1);
+            let filled = 0;
+            while (filled < bytes.length) {
+                const part = input.read_bytes(bytes.length - filled, null).toArray();
+                if (part.length === 0) break;
+                bytes.set(part, filled);
+                filled += part.length;
+            }
+            return bytes.subarray(0, filled);
+        } finally {
+            input.close(null);
+        }
+    };
+
+/** Where a member is that the archive holds as it is, not packed. */
+export async function findStored(
+    archive: string,
+    member: string,
+): Promise<{ readonly start: number; readonly size: number }> {
+    const { start, size, deflated } = await locateZipMember(
+        archiveReader(archive),
+        statSync(archive).size,
+        member,
+    );
+    if (deflated) throw new InstallError(_('the archive is damaged'));
+    return { start, size };
+}
+
 async function unzip(
     context: SystemsContext,
     archive: string,
     member: string,
     output: string,
 ): Promise<void> {
-    const file = Gio.File.new_for_path(archive);
-    const read: RangeReader = async (start, end) => {
-        const input = file.read(null);
-        try {
-            input.seek(start, GLib.SeekType.SET, null);
-            const parts: Uint8Array[] = [];
-            let left = end - start + 1;
-            while (left > 0) {
-                const part = input.read_bytes(left, null).toArray();
-                if (part.length === 0) break;
-                parts.push(part);
-                left -= part.length;
-            }
-            return Uint8Array.from(parts.flatMap((part) => [...part]));
-        } finally {
-            input.close(null);
-        }
-    };
+    const read = archiveReader(archive);
     const { start, size, deflated } = await locateZipMember(read, statSync(archive).size, member);
     requireSpace(context, size);
-    const input = file.read(null);
+    const input = Gio.File.new_for_path(archive).read(null);
     input.seek(start, GLib.SeekType.SET, null);
     const stream = deflated
         ? Gio.ConverterInputStream.new(input, Gio.ZlibDecompressor.new(Gio.ZlibCompressorFormat.RAW))
@@ -93,7 +111,7 @@ async function unzip(
 /** Unpacks `archive` into the new file `output`. For a tar.gz there is `unpackTogether`. */
 export async function unpackFile(
     context: SystemsContext,
-    { name, unpack }: ImageFile,
+    { name, unpack }: Pick<ImageFile, 'name' | 'unpack'>,
     archive: string,
     output: string,
 ): Promise<void> {

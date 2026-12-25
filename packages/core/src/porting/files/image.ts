@@ -5,7 +5,10 @@
 
 import { InstallError } from '../../systems/errors.js';
 
-/** Reads from an image. `read` gives exactly `length` bytes, or it throws. */
+/**
+ * Reads from an image. `read` gives exactly `length` bytes, or it throws. They can be a view of a larger
+ * piece, so whoever keeps some of them copies them.
+ */
 export interface ImageSource {
     readonly bytes: number;
     read(at: number, length: number): Uint8Array;
@@ -30,6 +33,8 @@ export const LONGEST_LINK = 4096;
 const MOST_NAMES = 256 * 1024 * 1024;
 /** A larger file is no driver, and an empty one of a made-up size would take for ever. */
 export const LARGEST_FILE = 4 * 1024 ** 3;
+/** All files together; a partition of drivers has some GB. Made-up sizes would keep the bench busy. */
+const LARGEST_TOTAL = 32 * 1024 ** 3;
 /** How much a reader asks for at once. */
 export const PIECE = 1024 * 1024;
 
@@ -86,6 +91,7 @@ export function walk(
     const files: DriverFile[] = [];
     let seen = 0;
     let read = 0;
+    let total = 0;
     const small = ({ bytes, content }: Inode, most: number): Uint8Array => {
         if (content === undefined || bytes > most) throw damaged();
         return joined(content(), bytes);
@@ -106,6 +112,8 @@ export function walk(
             }
             if (inode.kind === 'file') {
                 const { bytes, content } = inode;
+                total += bytes;
+                if (total > LARGEST_TOTAL) throw damaged();
                 files.push({ path: at, bytes, ...(bytes <= LARGEST_FILE && { content }) });
             }
         }

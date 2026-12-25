@@ -269,7 +269,7 @@ export interface CompareRecord {
 const compareSide = ({ id, capture }: StoredCapture): CompareSide => ({
     capture_id: id,
     codename: capture.codename,
-    system: capture.system,
+    system: capture.system.replace(/\p{Cc}/gu, '?'),
 });
 
 /** The two captures to compare, the older one first when nobody chose. */

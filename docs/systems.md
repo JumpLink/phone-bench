@@ -105,7 +105,8 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   there. Images of its drivers are in the maker's archive.
 - **From a download.** `system-capture --from miui` takes the kernel and the drivers out of the archive of that
   system and touches no phone. So the drivers of the maker come back after another system replaced them. It opens
-  plain images and `super` (with `simg2img` and `lpunpack`), not yet the `payload.bin` of LineageOS and others.
+  plain images, `super` (with `simg2img` and `lpunpack`) and the update packages of LineageOS and /e/OS: a
+  `payload.bin` (with `xz` and `bzip2`) or the older `.new.dat.br` files (with `brotli`).
 - **What mainline knows.** `hardware.md` names the boards of the mainline kernel with the same processor, and for
   each chip the driver there. `same` is the very name, `similar` the same part number under the name of another
   maker: a hint, no promise. `system-hardware` makes the page anew from a stored capture, so an old capture gains
@@ -126,8 +127,7 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
 
 Tried on the Mi 10T Pro with LineageOS, with root and without it. The system of a maker may let a shell read less.
 
-Still to do: open a `payload.bin`, and capture
-a phone that runs Linux over SSH.
+Still to do: capture a phone that runs Linux over SSH.
 
 ## A run on this computer
 

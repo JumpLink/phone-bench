@@ -58,7 +58,9 @@ const unique = (names: readonly string[]): string[] => [...new Set(names)];
 const property = (facts: Facts, name: string): string =>
     lines(facts, 'properties.txt')
         .find((line) => line.startsWith(`[${name}]: [`))
-        ?.slice(name.length + 5, -1) ?? '';
+        ?.slice(name.length + 5, -1)
+        // People see it in a terminal, which it must not steer.
+        .replace(/\p{Cc}/gu, '?') ?? '';
 
 /**
  * The system the facts come from and where its drivers come from. LineageOS shows the build
@@ -225,5 +227,7 @@ export function hardwareText(capture: PhoneCapture, hardware: Hardware): string 
         ...listed('Kernel modules', hardware.modules),
         ...listed(`Device tree: ${hardware.nodes} parts are switched on, of these kinds`, hardware.kinds),
         '',
-    ].join('\n');
+    ]
+        .join('\n')
+        .replace(/[^\P{Cc}\n]/gu, '?');
 }
