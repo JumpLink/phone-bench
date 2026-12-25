@@ -36,7 +36,9 @@ A command and a tool for the same action call the same host function and return 
 - **Seams are parameters** (a runner, a transport, a clock, a fake device) with the real one as the
   default. Tests never reach the network, a real device or the real config directory.
 - **A tool that changes something** has `readOnly: false`; one that can lose data also has
-  `destructive: true` and asks for a confirmation the caller had to read first. Only `xiaomi_unlock` unlocks a
+  `destructive: true` and asks for a confirmation the caller had to read first. Where a person is, that is one yes/no question
+  that names the consequences (`core/src/questions.ts`: terminal, MCP client, app dialog), never a phrase
+  to type. Only `xiaomi_unlock` unlocks a
   bootloader; no install does.
 - Comments say why, in active voice and short sentences. No comment repeats the code.
 

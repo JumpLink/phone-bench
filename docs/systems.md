@@ -40,7 +40,8 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
    files are downloaded and checked before the first write.
 5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> AT <port> <plan id>`, which only
-   the plan prints.
+   the plan prints. A person never types it: the terminal, the MCP client and the app ask one yes/no
+   question that names what is lost.
 6. **A run that writes is never cut off.** Cancelling works until the first write.
 7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
    recipe comes with the source of each step in a comment.

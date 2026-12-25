@@ -1,8 +1,8 @@
-// The Xiaomi tools. The one that unlocks erases the phone, so it wants a text
-// that only its own plan shows. No tool takes or returns a password, a token
+// The Xiaomi tools. The one that unlocks erases the phone, so it asks the
+// person first, or wants a text that only its own plan shows. No tool takes or returns a password, a token
 // or a code it was given.
 
-import { ZONES } from '@phone-bench/core';
+import { ZONES, unlockQuestion } from '@phone-bench/core';
 import {
     bindPhoneSend,
     bindPhoneVerify,
@@ -14,6 +14,7 @@ import {
     unlockCheck,
 } from '@phone-bench/host';
 
+import { notConfirmed } from '../../ask.js';
 import { optionalText as text, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
 
@@ -55,13 +56,16 @@ export const xiaomiTools: readonly Tool[] = [
     {
         name: 'xiaomi_unlock',
         description:
-            'Unlock the bootloader of the Xiaomi phone. ERASES ALL DATA on it; use it only after the person has said that this very phone may be erased. Without confirm it changes nothing and returns the plan with the confirm text. With it: restarts the phone from Android into fastboot if needed, logs in like xiaomi_unlock_check, gets the token, unlocks, waits until the phone says so (confirmed) and starts it. Takes up to two minutes. After an error leave the phone in fastboot and call again: the token is kept, but only works until the phone restarts. If the login needs a second step, use xiaomi_login_send_code and xiaomi_login_verify, then call again.',
+            'Unlock the bootloader of the Xiaomi phone. ERASES ALL DATA on it. The bench asks the person itself: without confirm a yes/no question with the consequences appears in front of them. When the client cannot show it, nothing changes and the plan with a confirm text comes back: then ask the person one plain yes/no question that names the consequences, and call again with that text after their yes. The person never has to type it. After a yes it restarts the phone from Android into fastboot if needed, logs in like xiaomi_unlock_check, gets the token, unlocks, waits until the phone says so (confirmed) and starts it. Takes up to two minutes. After an error leave the phone in fastboot and call again: the token is kept, but only works until the phone restarts. If the login needs a second step, use xiaomi_login_send_code and xiaomi_login_verify, then call again.',
         inputSchema: schema(
             {
                 serial: { type: 'string' },
                 product: { type: 'string', description: 'default apollo' },
                 zone: { type: 'string', enum: Object.keys(ZONES) },
-                confirm: { type: 'string', description: 'the confirm text of the plan' },
+                confirm: {
+                    type: 'string',
+                    description: 'the confirm text of the plan, only after the person said yes',
+                },
                 again: {
                     type: 'boolean',
                     description:
@@ -72,14 +76,20 @@ export const xiaomiTools: readonly Tool[] = [
         ),
         readOnly: false,
         destructive: true,
-        handler: (args) =>
-            unlockByCall({
+        handler: async (args, ask) => {
+            const call = {
                 serial: text(args.serial),
                 product: text(args.product),
                 zone: text(args.zone),
-                confirm: text(args.confirm),
                 newToken: args.again === true,
-            }),
+            };
+            const confirm = text(args.confirm);
+            if (confirm !== undefined) return unlockByCall({ ...call, confirm });
+            const plan = await unlockByCall(call);
+            if (ask === undefined) return plan;
+            if (!(await ask(unlockQuestion(String(plan.product))))) throw notConfirmed();
+            return unlockByCall({ ...call, confirm: String(plan.confirm) });
+        },
     },
     {
         name: 'xiaomi_login_send_code',

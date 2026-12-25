@@ -70,6 +70,7 @@ const PHONES: readonly DetectedPhone[] = [
         slotCount: 2,
         batteryOk: true,
     }),
+    phone('1-8', { link: 'adb', names: ['apollo'], unlocked: false, batteryOk: true, androidVersion: 12 }),
     phone('1-2', { link: 'fastboot', names: ['sargo'], unlocked: false, batteryOk: true }),
     phone(
         '1-3',
@@ -420,5 +421,9 @@ export const demoBench = (): Bench => ({
     systems: PLAYED.map(({ info }) => info),
     backend: demoSystems(),
     models: DEMO_MODELS,
+    unlock: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        return { unlocked: true, text: 'This is a demo: no phone was unlocked.' };
+    },
     demo: true,
 });

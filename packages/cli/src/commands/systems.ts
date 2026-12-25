@@ -13,6 +13,7 @@ import {
     _,
     fmt,
     installConfirmation,
+    installQuestion,
 } from '@phone-bench/core';
 import {
     OUTCOMES,
@@ -21,7 +22,6 @@ import {
     isInteractive,
     planRecord,
     readAnswer,
-    readLine,
     realSystems,
     runPlan,
     runProgram,
@@ -39,6 +39,7 @@ import type {
     RunRecord,
 } from '@phone-bench/host';
 
+import { requireYes } from '../ask.js';
 import { command, emit, jsonOption } from '../command.js';
 import { EXIT } from '../exit.js';
 
@@ -131,7 +132,7 @@ export const reportRecordText = ({ text, url }: ReportRecord): string =>
         '\n',
     );
 
-/** `--confirm`, else typed at a terminal after the plan. */
+/** `--confirm`, else the yes of a person who has read the plan. */
 function confirmation(chosen: ChosenPlan, given: string | undefined): string {
     if (given !== undefined) return given;
     if (!isInteractive()) {
@@ -141,14 +142,11 @@ function confirmation(chosen: ChosenPlan, given: string | undefined): string {
             ),
         );
     }
-    console.error(planText(planRecord(chosen)));
+    const { steps } = planRecord(chosen);
+    console.error([_('Steps:'), ...steps.map((step, index) => `  ${index + 1}. ${step}`), ''].join('\n'));
     if (chosen.blocked !== undefined) throw new InstallError(chosen.blocked);
-    console.error(
-        fmt(_("Type exactly '{phrase}' to go on, anything else aborts."), {
-            phrase: installConfirmation(chosen.plan, chosen.port),
-        }),
-    );
-    return readLine('> ').trim();
+    requireYes(installQuestion(chosen.plan));
+    return installConfirmation(chosen.plan, chosen.port);
 }
 
 /** Ctrl+C, a closed terminal and a shutdown only ask to stop: a run that writes goes on to its end. */

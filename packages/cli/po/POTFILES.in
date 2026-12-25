@@ -15,6 +15,7 @@
 ../app/src/pages/runs-page.ts
 ../app/src/pages/search-page.ts
 ../app/src/pages/systems-page.ts
+../app/src/pages/unlock-page.ts
 ../app/src/phone-view.ts
 ../app/src/phone-watcher.ts
 ../app/src/release-choice.ts
@@ -22,6 +23,7 @@
 ../app/src/shell.ts
 ../app/src/systems-api.ts
 ../app/src/text.ts
+../app/src/widgets/ask.ts
 ../app/src/widgets/device-drawing.ts
 ../app/src/widgets/parts.ts
 ../app/src/window.ts
@@ -52,6 +54,7 @@
 ../core/src/m7/pstore.ts
 ../core/src/m7/usb.ts
 ../core/src/oib-console.ts
+../core/src/questions.ts
 ../core/src/shatter.ts
 ../core/src/shell.ts
 ../core/src/switch-link/bench-channel.ts
@@ -196,6 +199,7 @@
 ../host/src/xiaomi/session.ts
 ../host/src/xiaomi/unlock-token.ts
 ../host/src/zip.ts
+src/ask.ts
 src/command.ts
 src/commands/apple.ts
 src/commands/camera.ts

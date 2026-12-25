@@ -189,3 +189,5 @@ export * from './guide/index.js';
 
 // The systems a phone can get: the providers, the install plan, the report.
 export * from './systems/index.js';
+export { installQuestion, questionText, unlockQuestion } from './questions.js';
+export type { Question } from './questions.js';

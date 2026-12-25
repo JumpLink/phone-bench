@@ -1,6 +1,6 @@
 // The systems a phone can get. An install is a job; system_job follows it.
 
-import { FEEDBACK_CHECKS, PHONE_MODELS } from '@phone-bench/core';
+import { FEEDBACK_CHECKS, PHONE_MODELS, installConfirmation, installQuestion } from '@phone-bench/core';
 import {
     OUTCOMES,
     choosePlan,
@@ -16,6 +16,7 @@ import {
 } from '@phone-bench/host';
 import type { PlanRequest } from '@phone-bench/host';
 
+import { notConfirmed } from '../../ask.js';
 import { optionalText, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
 
@@ -81,27 +82,34 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_install',
         description:
-            'ERASES EVERYTHING ON THE PHONE and installs a system, as a background job (follow it with system_job). Run it with dry_run first and show the person the plan and warnings: the real run needs the confirm text from it, and the consent of the person. Downloads and checks all files before the first write. Only an exactly known phone with an unlocked bootloader is written to; there is no way to unlock one here. The job may wait for the person to press buttons; its progress says so.',
+            'ERASES EVERYTHING ON THE PHONE and installs a system, as a background job (follow it with system_job). The bench asks the person itself: call it with neither dry_run nor confirm, and a yes/no question with the consequences appears in front of them. When the client cannot show it, that call returns the plan instead: then ask the person one plain yes/no question that names what is erased and the warnings, and after their yes call again with its confirm text. The person never has to type that text. Downloads and checks all files before the first write. Only an exactly known phone with an unlocked bootloader is written to; for the Mi 10T Pro xiaomi_unlock unlocks it. The job may wait for the person to press buttons; its progress says so.',
         inputSchema: schema(
             {
                 ...RELEASE,
                 dry_run: { type: 'boolean', description: 'return the plan and the confirm text only' },
                 confirm: {
                     type: 'string',
-                    description:
-                        'required unless dry_run: the confirm text a dry run or system_plan returned',
+                    description: 'the confirm text of the plan, only after the person has said yes',
                 },
             },
             ['system'],
         ),
         readOnly: false,
         destructive: true,
-        handler: (args) =>
-            startSystemInstall(realSystems(), {
-                ...planRequest(args),
-                confirm: optionalText(args.confirm),
-                dry_run: args.dry_run === true,
-            }),
+        handler: async (args, ask) => {
+            const backend = realSystems();
+            const request = planRequest(args);
+            let confirm = optionalText(args.confirm);
+            const dry = args.dry_run === true;
+            if (!dry && confirm === undefined) {
+                const chosen = await choosePlan(backend, request);
+                // No question that ends in a refusal.
+                if (chosen.blocked !== undefined || ask === undefined) return planRecord(chosen);
+                if (!(await ask(installQuestion(chosen.plan)))) throw notConfirmed();
+                confirm = installConfirmation(chosen.plan, chosen.port);
+            }
+            return startSystemInstall(backend, { ...request, confirm, dry_run: dry });
+        },
     },
     {
         name: 'system_job',

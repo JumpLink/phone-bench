@@ -1,7 +1,12 @@
 // What an MCP tool is, and the helpers to declare its input.
 
+import type { Question } from '@phone-bench/core';
+
 /** A JSON schema, as far as the tools use one. */
 export type Schema = Readonly<Record<string, unknown>>;
+
+/** Asks the person in front of the client. True for yes, false for no; it throws when nobody answers. */
+export type AskPerson = (question: Question) => Promise<boolean>;
 
 export interface Tool {
     readonly name: string;
@@ -11,7 +16,8 @@ export interface Tool {
     /** A tool that is not read-only is listed only with `--allow-write`. */
     readonly readOnly: boolean;
     readonly destructive?: boolean;
-    readonly handler: (args: Record<string, unknown>) => Promise<unknown> | unknown;
+    /** `ask` is missing when the client cannot show a question. */
+    readonly handler: (args: Record<string, unknown>, ask?: AskPerson) => Promise<unknown> | unknown;
 }
 
 /** An object schema. */

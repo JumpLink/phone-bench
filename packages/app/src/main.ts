@@ -8,22 +8,38 @@ import GLib from 'gi://GLib?version=2.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 
 import { PHONE_MODELS, PROVIDERS, _, fmt } from '@phone-bench/core';
-import { SYSFS_USB, listUsb, realSystems } from '@phone-bench/host';
+import { SYSFS_USB, listUsb, portLease, realSystems, unlockByCall, withLease } from '@phone-bench/host';
 
 import { BusWatcher } from './bus-watcher.js';
 import { APP_ID, APP_NAME, APP_VERSION } from './constants.js';
 import { demoBench } from './demo-systems.js';
 import { PhoneWatcher } from './phone-watcher.js';
+import { UNLOCKABLE } from './phone-view.js';
 import { guideRequest, requestFromArgs } from './request.js';
 import type { GuideRequest } from './request.js';
-import type { Bench } from './systems-api.js';
+import type { Bench, DetectedPhone, UnlockResult } from './systems-api.js';
 import { CSS } from './widgets/parts.js';
 import { MainWindow } from './window.js';
+
+/** Holds the port, so that the page of the phone does not talk to it meanwhile. */
+function unlockPhone({ port, facts, match }: DetectedPhone): Promise<UnlockResult> {
+    const call = {
+        serial: facts.serial,
+        ...(match.kind === 'exact' && { product: UNLOCKABLE[match.model.codename] }),
+    };
+    return withLease(portLease(port), 'phone-bench app: unlock', async () => {
+        const { confirm } = await unlockByCall(call);
+        const record = await unlockByCall({ ...call, confirm: String(confirm) });
+        const text = [record.next, record.description, record.hint, record.note].filter(Boolean).join(' ');
+        return { unlocked: record.unlocked === true, text };
+    });
+}
 
 const REAL_BENCH: Bench = {
     backend: realSystems(),
     models: PHONE_MODELS,
     systems: PROVIDERS.map(({ info }) => info),
+    unlock: unlockPhone,
     demo: false,
 };
 
