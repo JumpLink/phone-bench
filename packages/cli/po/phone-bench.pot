@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 10:52+0100\n"
+"POT-Creation-Date: 2026-12-25 11:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -174,7 +174,7 @@ msgstr ""
 msgid "the phone does not say its serial number"
 msgstr ""
 
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:285
+#: ../app/src/main.ts:36 ../host/src/systems/install.ts:286
 msgid "another phone is on the cable now; the bench does not write to it"
 msgstr ""
 
@@ -2275,7 +2275,7 @@ msgid "{file} has no valid checksum"
 msgstr ""
 
 #: ../core/src/systems/plan.ts:40 ../core/src/systems/plan.ts:43
-#: ../host/src/systems/unpack.ts:27
+#: ../host/src/systems/unpack.ts:30
 msgid "{file} is not a plain file name"
 msgstr ""
 
@@ -2513,6 +2513,30 @@ msgstr ""
 
 #: ../core/src/systems/providers/lineageos.ts:57
 msgid "Android without Google apps, updated for years after the maker stops."
+msgstr ""
+
+#: ../core/src/systems/providers/miui.ts:52
+msgid ""
+"The Android of Xiaomi that came with the phone: the way back from another "
+"system."
+msgstr ""
+
+#: ../core/src/systems/providers/miui.ts:60
+msgid ""
+"Xiaomi no longer updates it. It is good for a sale, a repair or a comparison."
+msgstr ""
+
+#: ../core/src/systems/providers/miui.ts:81
+msgid ""
+"The bench writes MIUI, but not the firmware of the modem and the bootloader. "
+"That is still on the phone and has to be the one of {version}, as after a "
+"LineageOS from the bench."
+msgstr ""
+
+#: ../core/src/systems/providers/miui.ts:86
+msgid ""
+"Leave the bootloader unlocked afterwards. A phone that is locked with a "
+"system for another region does not start any more."
 msgstr ""
 
 #: ../core/src/systems/providers/mobian.ts:19
@@ -3770,7 +3794,7 @@ msgid ""
 msgstr ""
 
 #: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:236
-#: ../host/src/systems/install.ts:680
+#: ../host/src/systems/install.ts:695
 msgid "there is no phone at the USB port {port}"
 msgstr ""
 
@@ -3896,7 +3920,7 @@ msgstr ""
 msgid "all partitions with data of its own are empty"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:676
+#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:691
 #: ../host/src/systems/phones.ts:316
 msgid "another run uses the phone: {holder}"
 msgstr ""
@@ -3923,122 +3947,122 @@ msgstr ""
 msgid "not enough free disk space: {needed} are needed, {free} are free"
 msgstr ""
 
-#: ../host/src/systems/download.ts:277
+#: ../host/src/systems/download.ts:278
 msgid "the checksum of {file} is wrong; the file is not used"
 msgstr ""
 
-#: ../host/src/systems/download.ts:398
+#: ../host/src/systems/download.ts:399
 msgid "the transfer ended early"
 msgstr ""
 
-#: ../host/src/systems/install.ts:109
+#: ../host/src/systems/install.ts:110
 msgid "cancelled; nothing was written to the phone"
 msgstr ""
 
-#: ../host/src/systems/install.ts:272
+#: ../host/src/systems/install.ts:273
 msgid "the phone is no longer on the cable"
 msgstr ""
 
-#: ../host/src/systems/install.ts:293
+#: ../host/src/systems/install.ts:294
 msgid ""
 "the phone is not in the install screen of the new system; the bench does not "
 "write to it"
 msgstr ""
 
-#: ../host/src/systems/install.ts:300
+#: ../host/src/systems/install.ts:301
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
 msgstr ""
 
-#: ../host/src/systems/install.ts:310
+#: ../host/src/systems/install.ts:311
 msgid ""
 "The bootloader does not say which model this is, and its serial number or "
 "port does not prove that it is the phone from before. The bench cannot "
 "install on such a phone."
 msgstr ""
 
-#: ../host/src/systems/install.ts:323
+#: ../host/src/systems/install.ts:324
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, start the install again from here."
 msgstr ""
 
-#: ../host/src/systems/install.ts:389
+#: ../host/src/systems/install.ts:390
 msgid "the file {file} is missing"
 msgstr ""
 
-#: ../host/src/systems/install.ts:397
+#: ../host/src/systems/install.ts:398
 msgid "the phone is not in its bootloader"
 msgstr ""
 
-#: ../host/src/systems/install.ts:413
+#: ../host/src/systems/install.ts:414
 msgid "the phone refused the command"
 msgstr ""
 
-#: ../host/src/systems/install.ts:421
+#: ../host/src/systems/install.ts:422
 msgid "the phone did not restart"
 msgstr ""
 
-#: ../host/src/systems/install.ts:431
+#: ../host/src/systems/install.ts:432
 msgid "the phone does not take commands"
 msgstr ""
 
-#: ../host/src/systems/install.ts:446
+#: ../host/src/systems/install.ts:447
 msgid "the phone did not come back in its bootloader"
 msgstr ""
 
-#: ../host/src/systems/install.ts:452
+#: ../host/src/systems/install.ts:453
 msgid "the phone did not come back in its recovery"
 msgstr ""
 
-#: ../host/src/systems/install.ts:466 ../host/src/systems/install.ts:492
+#: ../host/src/systems/install.ts:467 ../host/src/systems/install.ts:493
 msgid "the phone came back into its bootloader instead of the system"
 msgstr ""
 
-#: ../host/src/systems/install.ts:480
+#: ../host/src/systems/install.ts:481
 msgid "the recovery did not finish; read its screen"
 msgstr ""
 
-#: ../host/src/systems/install.ts:493
+#: ../host/src/systems/install.ts:494
 msgid ""
 "the phone is still in its recovery instead of the system; read its screen"
 msgstr ""
 
-#: ../host/src/systems/install.ts:502
+#: ../host/src/systems/install.ts:503
 msgid ""
 "the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
 "from ADB\" on the phone."
 msgstr ""
 
-#: ../host/src/systems/install.ts:515
+#: ../host/src/systems/install.ts:516
 msgid "the recovery refused the file"
 msgstr ""
 
-#: ../host/src/systems/install.ts:521
+#: ../host/src/systems/install.ts:522
 msgid "the recovery reports status {status} for the install"
 msgstr ""
 
-#: ../host/src/systems/install.ts:527
+#: ../host/src/systems/install.ts:528
 msgid ""
 "Some recoveries end the transfer like this although the install worked, but "
 "the bench cannot see that. Read the screen of the phone: with \"status 0\" "
 "or without an error message, restart it into the system by hand."
 msgstr ""
 
-#: ../host/src/systems/install.ts:558
+#: ../host/src/systems/install.ts:559
 msgid "the install screen of the new system did not appear"
 msgstr ""
 
-#: ../host/src/systems/install.ts:565
+#: ../host/src/systems/install.ts:566
 msgid "the phone did not show up in this mode: {mode}"
 msgstr ""
 
-#: ../host/src/systems/install.ts:672
+#: ../host/src/systems/install.ts:687
 msgid "this install needs a person who confirms a step; run it at a terminal"
 msgstr ""
 
-#: ../host/src/systems/install.ts:687
+#: ../host/src/systems/install.ts:702
 msgid ""
 "the plan was made for a phone in its bootloader, and the phone is not there "
 "now; make the plan again"
@@ -4132,15 +4156,17 @@ msgid ""
 "used"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:80 ../host/src/systems/unpack.ts:87
+#: ../host/src/systems/unpack.ts:83 ../host/src/systems/unpack.ts:90
+#: ../host/src/systems/unpack.ts:203
 msgid "the archive is damaged"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:137 ../host/src/systems/unpack.ts:147
+#: ../host/src/systems/unpack.ts:140 ../host/src/systems/unpack.ts:150
+#: ../host/src/systems/unpack.ts:194
 msgid "{file} could not be unpacked: {error}"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:147
+#: ../host/src/systems/unpack.ts:150
 msgid "it is empty"
 msgstr ""
 

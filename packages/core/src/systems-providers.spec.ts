@@ -131,6 +131,21 @@ export default async () => {
                 (phone) => system.supports(phone) && system.support(phone) === 'automatic',
             ).map((phone) => ({ system, phone })),
         );
+        /** Systems without an index: the bench itself pins their files. */
+        const PINNED = ['miui'];
+        const indexed = recipes.filter(({ system }) => !PINNED.includes(system.info.id));
+        await it('without an index has a pinned checksum for each file', async () => {
+            const pinned = recipes.filter(({ system }) => PINNED.includes(system.info.id));
+            expect(pinned.length > 0).toBe(true);
+            for (const { system, phone } of pinned) {
+                const releases = system.releases(phone, new Map());
+                expect([system.sources(phone).length, releases.length > 0]).toStrictEqual([0, true]);
+                for (const release of releases) {
+                    expect(release.files.every(({ check }) => check.kind === 'sha256')).toBe(true);
+                    expect(() => checkSteps(release, system.steps(phone, release, facts))).not.toThrow();
+                }
+            }
+        });
         await it('is safe to run', async () => {
             for (const { system, phone } of recipes) {
                 const release = madeUp(system, phone);
@@ -139,7 +154,7 @@ export default async () => {
             expect(recipes.length > 0).toBe(true);
         });
         await it('names an index over https, and only pinned keys', async () => {
-            for (const { system, phone } of recipes) {
+            for (const { system, phone } of indexed) {
                 const sources = system.sources(phone);
                 expect(sources.length > 0).toBe(true);
                 for (const { url, clearsigned } of sources) {
@@ -149,7 +164,7 @@ export default async () => {
             }
         });
         await it('offers nothing from an index that is missing, broken or of another kind', async () => {
-            for (const { system, phone } of recipes) {
+            for (const { system, phone } of indexed) {
                 for (const body of [
                     undefined,
                     '',
@@ -411,6 +426,44 @@ export default async () => {
             expect(() =>
                 requireReady(plan, match, { ...silent, installScreen: 'denial', unlocked: false }),
             ).toThrow();
+        });
+    });
+
+    await describe('MIUI', async () => {
+        const miui = provider('miui');
+        const phone = model('apollon');
+        const [release] = miui.releases(phone, new Map());
+
+        await it('writes what another system replaced, and never the firmware', async () => {
+            expect(outline(planInstall(miui, phone, release!, facts).steps)).toStrictEqual([
+                'erase boot',
+                'erase metadata',
+                'flash vbmeta vbmeta',
+                'flash vbmeta_system vbmeta_system',
+                'flash dtbo dtbo',
+                'flash recovery recovery',
+                'flash super super',
+                'flash cust cust',
+                'flash userdata userdata',
+                'flash boot boot',
+                'reboot system',
+            ]);
+        });
+        await it('is one download from Xiaomi with a member for each step', async () => {
+            const files = release!.files;
+            expect(new Set(files.map(({ url }) => url)).size).toBe(1);
+            expect(files[0]!.url.startsWith('https://cdnorg.d.miui.com/')).toBe(true);
+            const plan = planInstall(miui, phone, release!, facts);
+            expect(plan.downloadBytes).toBe(4_960_397_316);
+            expect(plan.warnings.some((text) => text.includes('V14.0.4.0.SJDMIXM'))).toBe(true);
+            for (const { role, unpack } of files) {
+                expect(unpack?.kind === 'tar.gz' && unpack.member.endsWith(`/images/${role}.img`)).toBe(true);
+            }
+        });
+        await it('keeps the name the other lists give the phone', async () => {
+            expect(phone.aliases).toContain('apollo');
+            expect(offerOf(miui, phone, new Map()).support).toBe('automatic');
+            expect(miui.supports(model('umi'))).toBe(false);
         });
     });
 };

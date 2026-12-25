@@ -32,6 +32,7 @@ import {
     stepText,
 } from '@phone-bench/core';
 import type {
+    ImageFile,
     InstallPlan,
     InstallRecord,
     InstallStep,
@@ -52,7 +53,7 @@ import type { SeenPhone } from './phones.js';
 import { storeRecord } from './records.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
-import { unpackFile } from './unpack.js';
+import { unpackFile, unpackTogether } from './unpack.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -608,12 +609,26 @@ async function prepareFiles(
     };
     const paths = await new DownloadCache(context, { onEvent, checkCancelled }).fetchAll(files, directory);
     for (const [index, file] of files.entries()) {
-        if (file.unpack === undefined) continue;
+        if (file.unpack === undefined || file.unpack.kind === 'tar.gz') continue;
         checkCancelled();
         onEvent({ kind: 'unpack', file: file.name });
         const output = join(directory, `${index}.img`);
         await unpackFile(context, file, paths.get(file.role) as string, output);
         paths.set(file.role, output);
+    }
+    // Members of one archive come together: each run of tar would read all of it again.
+    const archives = new Map<string, ImageFile[]>();
+    for (const file of files) {
+        if (file.unpack?.kind !== 'tar.gz') continue;
+        const archive = paths.get(file.role) as string;
+        archives.set(archive, [...(archives.get(archive) ?? []), file]);
+    }
+    for (const [archive, members] of archives) {
+        checkCancelled();
+        onEvent({ kind: 'unpack', file: (members[0] as ImageFile).name });
+        for (const [role, path] of await unpackTogether(context, members, archive, directory)) {
+            paths.set(role, path);
+        }
     }
     if (plan.steps.some((step) => step.kind === 'reboot' && step.to === 'sideload')) {
         const order = join(directory, 'order.img');

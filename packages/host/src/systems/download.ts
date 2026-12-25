@@ -240,6 +240,7 @@ export class DownloadCache {
             const voucher = vouchers[index] as Voucher;
             // An image is at least as large as its xz or zstd file; `unpack.ts` checks the real size.
             if (file.unpack?.kind === 'xz' || file.unpack?.kind === 'zstd') unpacked += file.size ?? 0;
+            if (file.unpack?.kind === 'tar.gz') unpacked += file.unpack.bytes;
             if (voucher.sha256 !== undefined && existsSync(join(this.files, voucher.sha256))) return;
             missing.set(file.url, Math.max(0, (file.size ?? 0) - sizeOf(this.claim(file, voucher))));
         });

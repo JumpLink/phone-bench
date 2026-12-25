@@ -2,11 +2,14 @@
 //
 // NO ARCHIVE CHOOSES A PATH. Every tool writes to its stdout or in here, and
 // the bench names the one output file itself. A member called `../x` could not
-// land outside even if the checks of the plan had let it through.
+// land outside even if the checks of the plan had let it through. Only a tar.gz
+// with several images is unpacked under its own names, into an empty directory:
+// the members are plain names the bench asks for, and what is no file is refused.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { InstallError, _, fmt } from '@phone-bench/core';
 import type { ImageFile } from '@phone-bench/core';
@@ -87,7 +90,7 @@ async function unzip(
     if (left !== 0) throw new Error(_('the archive is damaged'));
 }
 
-/** Unpacks `archive` into the new file `output`. */
+/** Unpacks `archive` into the new file `output`. For a tar.gz there is `unpackTogether`. */
 export async function unpackFile(
     context: SystemsContext,
     { name, unpack }: ImageFile,
@@ -147,4 +150,58 @@ export async function unpackFile(
             fmt(_('{file} could not be unpacked: {error}'), { file: name, error: _('it is empty') }),
         );
     }
+}
+
+/** Unpacks members of one tar.gz in a single pass. The answer has the path of each role. */
+export async function unpackTogether(
+    context: SystemsContext,
+    files: readonly ImageFile[],
+    archive: string,
+    directory: string,
+): Promise<Map<string, string>> {
+    const name = files[0]?.name ?? '';
+    const members = new Map<string, { readonly member: string; readonly bytes: number }>();
+    for (const { role, unpack } of files) {
+        if (unpack?.kind !== 'tar.gz') continue;
+        requirePlainMember(unpack.member);
+        members.set(role, unpack);
+    }
+    requireSpace(
+        context,
+        [...members.values()].reduce((sum, { bytes }) => sum + bytes, 0),
+    );
+    const target = mkdtempSync(join(directory, 'tar-'));
+    const result = await context.run(
+        [
+            'tar',
+            '--extract',
+            '--gzip',
+            '--occurrence=1',
+            '--no-recursion',
+            '--keep-old-files',
+            '--no-same-owner',
+            '--no-same-permissions',
+            '--directory',
+            target,
+            '--file',
+            archive,
+            '--',
+            ...[...members.values()].map(({ member }) => member),
+        ],
+        { timeoutMs: UNPACK_MS },
+    );
+    const broken = (error: string): InstallError =>
+        new InstallError(fmt(_('{file} could not be unpacked: {error}'), { file: name, error }));
+    if (!result.ok) {
+        const words = result.stderr.trim().slice(-300);
+        throw broken(words.replaceAll(archive, name).replaceAll(target, name));
+    }
+    const paths = new Map<string, string>();
+    for (const [role, { member, bytes }] of members) {
+        const path = join(target, member);
+        const state = existsSync(path) ? lstatSync(path) : undefined;
+        if (state?.isFile() !== true || state.size !== bytes) throw broken(_('the archive is damaged'));
+        paths.set(role, path);
+    }
+    return paths;
 }

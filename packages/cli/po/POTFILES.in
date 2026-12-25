@@ -90,6 +90,7 @@
 ../core/src/systems/providers/cheip-os.ts
 ../core/src/systems/providers/data/e-os.ts
 ../core/src/systems/providers/data/lineageos.ts
+../core/src/systems/providers/data/miui.ts
 ../core/src/systems/providers/data/ubuntu-touch.ts
 ../core/src/systems/providers/denial.ts
 ../core/src/systems/providers/droidian.ts
@@ -99,6 +100,7 @@
 ../core/src/systems/providers/iode-os.ts
 ../core/src/systems/providers/json.ts
 ../core/src/systems/providers/lineageos.ts
+../core/src/systems/providers/miui.ts
 ../core/src/systems/providers/mobian.ts
 ../core/src/systems/providers/nura.ts
 ../core/src/systems/providers/recovery.ts

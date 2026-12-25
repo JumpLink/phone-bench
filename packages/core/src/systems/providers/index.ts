@@ -10,6 +10,7 @@ import { eOs } from './e-os.js';
 import { grapheneos } from './grapheneos.js';
 import { iodeOs } from './iode-os.js';
 import { lineageos } from './lineageos.js';
+import { miui } from './miui.js';
 import { mobian } from './mobian.js';
 import { nura } from './nura.js';
 import { sailfishOs } from './sailfish-os.js';
@@ -33,6 +34,7 @@ const ALL: readonly PhoneProvider[] = [
     mobian,
     vibeos,
     cheipOs,
+    miui,
 ];
 
 function mergeModels(providers: readonly PhoneProvider[]): readonly PhoneModel[] {
