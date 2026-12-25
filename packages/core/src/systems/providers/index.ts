@@ -13,6 +13,7 @@ import { lineageos } from './lineageos.js';
 import { miui } from './miui.js';
 import { mobian } from './mobian.js';
 import { nura } from './nura.js';
+import { omamobile } from './omamobile.js';
 import { sailfishOs } from './sailfish-os.js';
 import { codenameKey } from './table.js';
 import type { PhoneProvider } from './table.js';
@@ -34,6 +35,7 @@ const ALL: readonly PhoneProvider[] = [
     mobian,
     vibeos,
     cheipOs,
+    omamobile,
     miui,
 ];
 

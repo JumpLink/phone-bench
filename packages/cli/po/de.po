@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 16:32+0100\n"
+"POT-Creation-Date: 2026-12-25 16:36+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -3083,6 +3083,35 @@ msgstr ""
 "Auf dem Telefon muss das Android 11 des Herstellers laufen. Mit einem "
 "anderen System funktioniert diese Installation nicht. Hör hier auf, wenn es "
 "ein anderes ist."
+
+#: ../core/src/systems/providers/omamobile.ts:21
+msgid "Arch Linux with Omarchy and Hyprland, made for the touch screen."
+msgstr "Arch Linux mit Omarchy und Hyprland, für den Touchscreen gemacht."
+
+#: ../core/src/systems/providers/omamobile.ts:47
+msgid "A preview for developers. Emergency calls do not work on it yet."
+msgstr "Eine Vorschau für Entwickler. Notrufe gehen damit noch nicht."
+
+#: ../core/src/systems/providers/omamobile.ts:52
+msgid ""
+"Do not use version 0.7.0 or older: it charges the battery beyond its limit, "
+"which can damage it and is dangerous. Read the page of the project first."
+msgstr ""
+"Verwende nicht Version 0.7.0 oder älter: Sie lädt den Akku über seine "
+"Grenze. Das kann ihn beschädigen und ist gefährlich. Lies zuerst die Seite "
+"des Projekts."
+
+#: ../core/src/systems/providers/omamobile.ts:54
+msgid ""
+"Made by somebody else than the project itself. It replaces Android on this "
+"phone."
+msgstr ""
+"Nicht vom Projekt selbst gemacht. Es ersetzt Android auf diesem Telefon."
+
+#: ../core/src/systems/providers/omamobile.ts:57
+msgid "Still being worked on: the project has no download for this phone yet."
+msgstr ""
+"Noch in Arbeit: Das Projekt hat für dieses Telefon noch keinen Download."
 
 #: ../core/src/systems/providers/recovery.ts:47
 msgid ""

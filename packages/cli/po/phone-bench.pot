@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 16:32+0100\n"
+"POT-Creation-Date: 2026-12-25 16:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2754,6 +2754,30 @@ msgstr ""
 msgid ""
 "The phone has to run the maker's own Android 11. With another system on it "
 "this install does not work. Stop here if it is another one."
+msgstr ""
+
+#: ../core/src/systems/providers/omamobile.ts:21
+msgid "Arch Linux with Omarchy and Hyprland, made for the touch screen."
+msgstr ""
+
+#: ../core/src/systems/providers/omamobile.ts:47
+msgid "A preview for developers. Emergency calls do not work on it yet."
+msgstr ""
+
+#: ../core/src/systems/providers/omamobile.ts:52
+msgid ""
+"Do not use version 0.7.0 or older: it charges the battery beyond its limit, "
+"which can damage it and is dangerous. Read the page of the project first."
+msgstr ""
+
+#: ../core/src/systems/providers/omamobile.ts:54
+msgid ""
+"Made by somebody else than the project itself. It replaces Android on this "
+"phone."
+msgstr ""
+
+#: ../core/src/systems/providers/omamobile.ts:57
+msgid "Still being worked on: the project has no download for this phone yet."
 msgstr ""
 
 #: ../core/src/systems/providers/recovery.ts:47

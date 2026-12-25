@@ -22,6 +22,7 @@ export type SystemId =
     | 'iode-os'
     | 'sailfish-os'
     | 'droidian'
+    | 'omamobile'
     | 'miui';
 
 export interface SystemInfo {
