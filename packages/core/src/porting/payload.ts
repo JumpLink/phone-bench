@@ -132,10 +132,16 @@ export function readPayload(payload: ImageSource): Payload {
         const blocks = Math.ceil(bytes / blockBytes);
         if (bytes === 0 || bytes > LARGEST_PARTITION || hash?.length !== 32) throw damaged();
         const all = operations.filter((operation) => operation !== undefined);
+        // Each block is written once and each piece of data is used once. More would fill the disk.
+        let written = 0;
+        let packed = 0;
         for (const { at, length, to } of all) {
-            if (at + length > payload.bytes || to.some(({ start, count }) => start + count > blocks)) {
-                throw damaged();
+            packed += length;
+            for (const { start, count } of to) {
+                written += count;
+                if (start + count > blocks) throw damaged();
             }
+            if (at + length > payload.bytes || packed > payload.bytes || written > blocks) throw damaged();
         }
         return {
             name: nameOf(messagesIn(update, 1)[0] ?? new Uint8Array()),
@@ -154,6 +160,7 @@ export function readTransferList(text: string): BlockRange[] {
     // The first version has no lines about the memory it needs.
     const lines = version === '1' ? text.trim().split('\n').slice(2) : commands;
     const ranges: BlockRange[] = [];
+    let written = 0;
     for (const line of lines) {
         const [command = '', list = ''] = line.split(' ');
         if (command === 'erase' || command === 'zero') continue;
@@ -165,6 +172,8 @@ export function readTransferList(text: string): BlockRange[] {
             const start = borders[one] ?? 0;
             const end = borders[one + 1] ?? 0;
             if (start < 0 || end <= start || end * 4096 > LARGEST_PARTITION) throw damaged();
+            written += end - start;
+            if (written * 4096 > LARGEST_PARTITION) throw damaged();
             ranges.push({ start, count: end - start });
         }
     }

@@ -182,7 +182,7 @@ function field(number: number, value: number | readonly number[]): number[] {
 }
 
 /** A payload with the partition `vendor` of two blocks: one of plain data, one of the type `second`. */
-function payload(second: number, blocks = 1): Image {
+function payload(second: number, blocks = 1, start = 1): Image {
     const operation = (type: number, start: number, count: number): number[] =>
         field(8, [
             ...field(1, type),
@@ -193,7 +193,7 @@ function payload(second: number, blocks = 1): Image {
     const partition = [
         ...field(1, [...text('vendor')]),
         ...operation(0, 0, 1),
-        ...operation(second, 1, blocks),
+        ...operation(second, start, blocks),
         ...field(7, [
             ...field(1, 2 * BLOCK),
             ...field(
@@ -239,6 +239,8 @@ export default async () => {
 
         await it('cannot write outside of its partition, and a damaged one ends in time', async () => {
             expect(() => readPayload(payload(8, 2))).toThrow();
+            // Inside of it, but the first block twice.
+            expect(() => readPayload(payload(8, 2, 0))).toThrow();
             expect(() => readPayload(new Image(1))).toThrow();
             for (let at = 0; at < 200; at += 1) {
                 const image = payload(8);

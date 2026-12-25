@@ -81,7 +81,8 @@ async function openPartition(
     directory: string,
 ): Promise<string> {
     if (operations === undefined) throw new InstallError(_('this update needs the system it changes'));
-    requireSpace(context, bytes * 2);
+    // The image, and for a while its packed data and the same unpacked.
+    requireSpace(context, bytes * 2 + operations.reduce((sum, { length }) => sum + length, 0));
     const path = join(directory, `${name}.img`);
     const packedPath = join(directory, 'packed');
     const plainPath = join(directory, 'plain');
@@ -180,6 +181,7 @@ async function openLists(
         if (partition === undefined || imageKind(partition) === undefined) continue;
         if (size > LARGEST_LIST) throw damaged();
         const list = await member(entry, 'list');
+        if (statSync(list).size > LARGEST_LIST) throw damaged();
         const ranges = readTransferList(readFileSync(list, 'utf8'));
         rmSync(list);
         const bytes = bytesOf(ranges, BLOCK);
@@ -215,12 +217,10 @@ export async function openUpdatePackage(
     archive: string,
     directory: string,
 ): Promise<Map<string, string>> {
-    const entries = new Map(
-        (await zipEntries(archiveReader(archive), statSync(archive).size)).map(({ name, size }) => [
-            name,
-            size,
-        ]),
-    );
+    const listed = await zipEntries(archiveReader(archive), statSync(archive).size);
+    const entries = new Map(listed.map(({ name, size }) => [name, size]));
+    // Two members of one name: a check could look at one and the unpacking take the other.
+    if (entries.size !== listed.length) throw damaged();
     const found = entries.has(PAYLOAD)
         ? await openPayload(context, archive, directory)
         : await openLists(context, archive, entries, directory);
