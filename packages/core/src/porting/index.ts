@@ -10,5 +10,7 @@ export { DRIVER_AREAS, compareFiles, driverArea, sameContent } from './compare.j
 export type { DriverArea, FileComparison, FileDifference } from './compare.js';
 export { readDriverFiles } from './files/index.js';
 export type { DriverFile, ImageSource } from './files/index.js';
+export { checkBootImage, missingLabels, openBootImage, readOverlays } from './boot-image.js';
+export type { BootFinding, BootImage, BootingPhone, KernelForm, Overlay } from './boot-image.js';
 export { readPayload, readTransferList } from './payload.js';
 export type { BlockRange, Payload, PayloadOperation, PayloadPartition } from './payload.js';

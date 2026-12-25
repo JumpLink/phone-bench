@@ -41,6 +41,7 @@ import {
     choosePlan,
     runPlan,
     systemBackup,
+    systemBootCheck,
     systemCapture,
     systemCompare,
     systemHardware,
@@ -1961,6 +1962,47 @@ const backups = async () => {
                 expect(
                     await failure(systemCompare(system(), { first: '2026-1', second: '2026-1' })),
                 ).toContain('not the same');
+            });
+        });
+
+        await it('says whether the phone would start a boot image', async () => {
+            await onBench(async ({ root, system }) => {
+                const bootImage = (pageSize: number): Uint8Array => {
+                    const data = new Uint8Array(4 * 4096);
+                    const view = new DataView(data.buffer);
+                    data.set(new TextEncoder().encode('ANDROID!'));
+                    view.setUint32(8, 100, true);
+                    view.setUint32(36, pageSize, true);
+                    view.setUint32(40, 2, true);
+                    data.set(new TextEncoder().encode('a\x1bb'), 64);
+                    return data;
+                };
+                const file = join(root, 'my.img');
+                writeFileSync(file, bootImage(2048));
+                const alone = systemBootCheck(system(), { image: file });
+                expect([alone.capture_id, alone.may_start, alone.command_line]).toStrictEqual([
+                    undefined,
+                    false,
+                    'a?b',
+                ]);
+                const path = join(root, 'captures', '2026-1');
+                mkdirSync(path, { recursive: true, mode: 0o700 });
+                writeFileSync(join(path, 'boot_a.img'), bootImage(4096));
+                writeFileSync(join(path, 'kernel.txt'), 'androidboot.dtbo_idx=1');
+                const capture = {
+                    codename: 'fajita',
+                    createdAt: '1',
+                    system: '',
+                    images: [{ partition: 'boot_a', kind: 'start', bytes: 1, sha256: '' }],
+                    facts: ['kernel.txt'],
+                };
+                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                const known = systemBootCheck(system(), { image: file });
+                expect(known.capture_id).toBe('2026-1');
+                expect(known.findings.map(({ kind }) => kind)).toStrictEqual(['look', 'stop']);
+                expect(await failure((async () => systemBootCheck(system(), { image: '/no' }))())).toContain(
+                    'no file',
+                );
             });
         });
 

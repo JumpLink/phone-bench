@@ -16,6 +16,7 @@ export {
     planRecord,
     runPlan,
     systemBackup,
+    systemBootCheck,
     systemCapture,
     systemCaptureRelease,
     systemCompare,
@@ -26,6 +27,7 @@ export {
 } from './actions.js';
 export type {
     BackupRecord,
+    BootCheckRecord,
     PhoneCaptureRecord,
     CompareRecord,
     CompareRequest,

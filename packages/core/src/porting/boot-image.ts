@@ -1,0 +1,233 @@
+// Reads a boot image and says what would keep a phone from starting it.
+//
+// WHY. A bootloader that dislikes an image goes back to fastboot or stays black without a word. Most of
+// the reasons can be seen before: the layout is another than that of the image the phone starts today, or the
+// bootloader cannot lay its overlay (`dtbo`) over the device tree.
+//
+// The format is in AOSP, `system/tools/mkbootimg/include/bootimg/bootimg.h`, and `dtbo` in "Implement DTOs".
+
+import { InstallError } from '../systems/errors.js';
+import { _, fmt } from '../i18n.js';
+import { parseDeviceTree, texts } from './device-tree.js';
+import type { TreeNode } from './device-tree.js';
+import { damaged, textOf, viewOf } from './files/image.js';
+import type { ImageSource } from './files/image.js';
+
+const HEADER = 4096;
+/** A kernel with everything built in has 60 MB. */
+const LARGEST_KERNEL = 256 * 1024 * 1024;
+const LARGEST_TREE = 16 * 1024 * 1024;
+const MOST_TREES = 64;
+const TREE_MAGIC = 0xd00dfeed;
+const OVERLAYS_MAGIC = 0xd7b7ab1e;
+/** `MZ`: a kernel for EFI starts like a Windows program. */
+const EFI = 0x4d5a;
+
+/** What the kernel is packed with; `Image` is the bare one of arm64. */
+export type KernelForm = 'Image' | 'gzip' | 'lz4' | 'zstd' | 'unknown';
+
+export interface BootImage {
+    readonly version: number;
+    readonly pageSize: number;
+    /** Where the parts go in memory, for the older versions that say so. */
+    readonly addresses?: { readonly kernel: number; readonly ramdisk: number; readonly tags: number };
+    readonly kernel: { readonly bytes: number; readonly form: KernelForm; readonly efi: boolean };
+    readonly ramdiskBytes: number;
+    readonly commandLine: string;
+    /** In a part of their own or at the end of the kernel. From version 3 on they are in `vendor_boot`. */
+    readonly trees: readonly TreeNode[];
+}
+
+/** One overlay of `dtbo`; `labels` are the names it needs in the tree below it. */
+export interface Overlay {
+    readonly index: number;
+    readonly model: string;
+    readonly labels: readonly string[];
+}
+
+function kernelForm(start: Uint8Array): KernelForm {
+    const view = viewOf(start);
+    if (start.length >= 64 && view.getUint32(56) === 0x41524d64) return 'Image';
+    if (view.getUint16(0) === 0x1f8b) return 'gzip';
+    if (view.getUint32(0) === 0x02214c18 || view.getUint32(0) === 0x04224d18) return 'lz4';
+    return view.getUint32(0) === 0x28b52ffd ? 'zstd' : 'unknown';
+}
+
+/** The trees that lie one behind the other, or at any place when `anywhere`. */
+function treesIn(bytes: Uint8Array, anywhere: boolean): TreeNode[] {
+    const view = viewOf(bytes);
+    const found: TreeNode[] = [];
+    for (let at = 0; at + 40 <= bytes.length && found.length < MOST_TREES;) {
+        const next = anywhere ? bytes.indexOf(TREE_MAGIC >>> 24, at) : at;
+        if (next === -1 || next + 40 > bytes.length) break;
+        const size = view.getUint32(next + 4);
+        const fits = size >= 40 && size <= LARGEST_TREE && next + size <= bytes.length;
+        // Version 17 is the one every tool writes; four bytes alone also occur in code.
+        if (view.getUint32(next) === TREE_MAGIC && fits && view.getUint32(next + 20) === 17) {
+            found.push(parseDeviceTree(bytes.subarray(next, next + size)));
+            at = next + size;
+        } else if (anywhere) at = next + 1;
+        else break;
+    }
+    return found;
+}
+
+export function openBootImage(source: ImageSource): BootImage {
+    if (source.bytes < HEADER) throw new InstallError(_('this is no boot image'));
+    const header = source.read(0, HEADER).slice();
+    if (textOf(header.subarray(0, 8)) !== 'ANDROID!') throw new InstallError(_('this is no boot image'));
+    const view = viewOf(header);
+    const word = (at: number): number => view.getUint32(at, true);
+    const version = word(40);
+    if (version > 4) throw new InstallError(_('the bench does not know this version of a boot image'));
+    const old = version < 3;
+    const pageSize = old ? word(36) : HEADER;
+    if (pageSize < 2048 || pageSize > 65536 || (pageSize & (pageSize - 1)) !== 0) throw damaged();
+    const kernelBytes = word(8);
+    const ramdiskBytes = word(old ? 16 : 12);
+    const pages = (bytes: number): number => Math.ceil(bytes / pageSize) * pageSize;
+    if (kernelBytes < 64 || kernelBytes > LARGEST_KERNEL) throw damaged();
+    const start = source.read(pageSize, 64).slice();
+    const form = kernelForm(start);
+    const trees = (): TreeNode[] => {
+        if (!old) return [];
+        const treeBytes = version === 2 ? word(1648) : 0;
+        if (treeBytes === 0) return treesIn(source.read(pageSize, kernelBytes), true);
+        if (treeBytes > LARGEST_TREE * 4) throw damaged();
+        const at =
+            pageSize + [kernelBytes, ramdiskBytes, word(24), word(1632)].map(pages).reduce((a, b) => a + b);
+        return treesIn(source.read(at, treeBytes), false);
+    };
+    return {
+        version,
+        pageSize,
+        ...(old && { addresses: { kernel: word(12), ramdisk: word(20), tags: word(32) } }),
+        kernel: { bytes: kernelBytes, form, efi: viewOf(start).getUint16(0) === EFI },
+        ramdiskBytes,
+        commandLine: old
+            ? `${textOf(header.subarray(64, 576))}${textOf(header.subarray(608, 1632))}`
+            : textOf(header.subarray(44, 1580)),
+        trees: trees(),
+    };
+}
+
+const childOf = (tree: TreeNode, name: string): TreeNode | undefined =>
+    tree.children.find((child) => child.name === name);
+
+/** The overlays of a `dtbo` image. A packed one is left out. */
+export function readOverlays(source: ImageSource): Overlay[] {
+    const view = viewOf(source.read(0, 32).slice());
+    if (view.getUint32(0) !== OVERLAYS_MAGIC) throw new InstallError(_('this is no dtbo image'));
+    const [entryBytes, count, first] = [view.getUint32(12), view.getUint32(16), view.getUint32(20)];
+    if (entryBytes < 8 || entryBytes > 4096 || count > 1024) throw damaged();
+    return Array.from({ length: count }, (_none, index) => index).flatMap((index): Overlay[] => {
+        const entry = viewOf(source.read(first + index * entryBytes, 8).slice());
+        const [bytes, at] = [entry.getUint32(0), entry.getUint32(4)];
+        if (bytes > LARGEST_TREE) throw damaged();
+        const [tree] = treesIn(source.read(at, bytes), false);
+        if (tree === undefined) return [];
+        const labels = [...(childOf(tree, '__fixups__')?.properties.keys() ?? [])];
+        return [{ index, model: texts(tree, 'model')[0] ?? '', labels }];
+    });
+}
+
+/** The names of `overlay` that `tree` does not have. The bootloader refuses the tree for each of them. */
+export function missingLabels(tree: TreeNode, overlay: Overlay): string[] {
+    const known = childOf(tree, '__symbols__')?.properties;
+    return overlay.labels.filter((label) => known?.has(label) !== true);
+}
+
+export interface BootFinding {
+    /** `stop`: it will not start. `look`: it differs from what the phone starts today. */
+    readonly kind: 'good' | 'look' | 'stop';
+    readonly text: string;
+}
+
+/** What the bench knows of the phone the image is for. */
+export interface BootingPhone {
+    /** The image it starts today. */
+    readonly own?: BootImage;
+    readonly overlays?: readonly Overlay[];
+    /** The one its bootloader takes, `androidboot.dtbo_idx`. */
+    readonly overlay?: number;
+}
+
+const hex = (value: number): string => `0x${value.toString(16)}`;
+
+function layoutFindings(image: BootImage, own: BootImage): BootFinding[] {
+    const differs = (name: string, now: string, before: string): BootFinding[] =>
+        now === before
+            ? []
+            : [
+                  {
+                      kind: 'look',
+                      text: fmt(_('{name}: {now}, but the image this phone starts today has {before}'), {
+                          name,
+                          now,
+                          before,
+                      }),
+                  },
+              ];
+    const place = (one: BootImage, part: 'kernel' | 'ramdisk' | 'tags'): string =>
+        one.addresses === undefined ? '-' : hex(one.addresses[part]);
+    const found = [
+        ...differs(_('version of the image'), String(image.version), String(own.version)),
+        ...differs(_('page size'), String(image.pageSize), String(own.pageSize)),
+        ...differs(_('address of the kernel'), place(image, 'kernel'), place(own, 'kernel')),
+        ...differs(_('address of the ramdisk'), place(image, 'ramdisk'), place(own, 'ramdisk')),
+        ...differs(_('address of the tags'), place(image, 'tags'), place(own, 'tags')),
+    ];
+    return found.length > 0
+        ? found
+        : [{ kind: 'good', text: _('The layout is that of the image this phone starts today.') }];
+}
+
+function overlayFindings(image: BootImage, { overlays = [], overlay }: BootingPhone): BootFinding[] {
+    const wanted = overlays.find(({ index }) => index === overlay);
+    if (wanted === undefined || image.trees.length === 0) return [];
+    const [missing = []] = image.trees
+        .map((tree) => missingLabels(tree, wanted))
+        .sort((a, b) => a.length - b.length);
+    if (missing.length === 0) {
+        return [
+            {
+                kind: 'good',
+                text: fmt(_('Overlay {index} of dtbo fits: all {count} labels it needs are there.'), {
+                    index: wanted.index,
+                    count: wanted.labels.length,
+                }),
+            },
+        ];
+    }
+    const names = `${missing.slice(0, 8).join(', ')}${missing.length > 8 ? ' …' : ''}`;
+    return [
+        {
+            kind: 'stop',
+            text: fmt(
+                _(
+                    'The bootloader lays overlay {index} of dtbo over the device tree, and {count} labels it needs are missing: {names}. Such an image falls back to fastboot or stays black.',
+                ),
+                { index: wanted.index, count: missing.length, names },
+            ),
+        },
+    ];
+}
+
+/** Everything that can be said without the phone. */
+export function checkBootImage(image: BootImage, target: BootingPhone = {}): BootFinding[] {
+    const { own } = target;
+    const findings: BootFinding[] = [];
+    if (own !== undefined) findings.push(...layoutFindings(image, own));
+    if (image.kernel.efi && own?.kernel.efi !== true) {
+        findings.push({
+            kind: 'look',
+            text: _(
+                'The kernel starts with "MZ", the mark of EFI. Some bootloaders of Xiaomi refuse that; a kernel without EFI, or a "nop" in its first four bytes, helps.',
+            ),
+        });
+    }
+    if (image.version < 3 && image.trees.length === 0) {
+        findings.push({ kind: 'stop', text: _('There is no device tree in the image.') });
+    }
+    return [...findings, ...overlayFindings(image, target)];
+}

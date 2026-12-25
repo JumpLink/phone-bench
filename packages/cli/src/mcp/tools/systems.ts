@@ -16,6 +16,7 @@ import {
     realSystems,
     startSystemInstall,
     systemBackup,
+    systemBootCheck,
     systemCapture,
     systemCaptureRelease,
     systemCompare,
@@ -123,6 +124,24 @@ export const systemTools: readonly Tool[] = [
                 second: optionalText(args.second),
                 area: optionalText(args.area),
                 path: optionalText(args.path),
+            }),
+    },
+    {
+        name: 'system_boot_check',
+        description:
+            'Check an Android boot image somebody built for a phone before it is started: layout against the image the phone starts today, device trees in it, and whether the bootloader can lay the dtbo overlay it uses over them (a missing label makes a phone fall back to fastboot or stay black without a word). Compares with a stored system_capture of the phone. may_start false: do not start it. true is no promise. Only reads files of this computer; needs no phone.',
+        inputSchema: schema(
+            {
+                image: { type: 'string', description: 'path of the boot image' },
+                capture: { type: 'string', description: 'capture_id; default the newest one with facts' },
+            },
+            ['image'],
+        ),
+        readOnly: true,
+        handler: async (args) =>
+            systemBootCheck(realSystems(), {
+                image: String(args.image),
+                capture: optionalText(args.capture),
             }),
     },
     {

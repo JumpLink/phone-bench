@@ -116,6 +116,10 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   so on are the same, changed or only in one, by purpose. `--area firmware` or `--path camera` names the files. The
   bench reads ext4, EROFS and tar itself (`core/src/porting/files`), without a mount and without root. An EROFS with
   larger clusters, LZMA or Zstandard gives only names and sizes; such files count as `unread`.
+- **Check a boot image before it starts.** `system-boot-check my-boot.img` compares an image you built with the
+  capture: is its layout that of the image the phone starts today, is there a device tree, and does it have every label
+  the overlay in `dtbo` needs. A bootloader that cannot lay its overlay over the tree goes back to fastboot or stays
+  black without a word. Which overlay it takes is `androidboot.dtbo_idx` in the captured kernel command line.
 - **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a
   driver that no other phone has.
 - **A chip without a driver** is often a part of another variant. The device tree lists all variants, so

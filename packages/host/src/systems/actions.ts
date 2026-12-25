@@ -18,8 +18,10 @@ import {
     reportUrl,
     requireReady,
     stepText,
+    texts,
 } from '@phone-bench/core';
 import type {
+    BootFinding,
     DriverArea,
     Evidence,
     Feedback,
@@ -32,6 +34,7 @@ import type {
     Release,
 } from '@phone-bench/core';
 
+import { checkBoot } from './boot-check.js';
 import { HARDWARE_PAGE, hardwarePage } from './capture.js';
 import { compareCaptures } from './compare.js';
 import type { ImageComparison } from './compare.js';
@@ -229,6 +232,48 @@ export function systemHardware(
         throw new UsageError(_('this capture comes from a download and says nothing about the hardware'));
     }
     return { capture_id: stored.id, text: hardwarePage(stored) };
+}
+
+export interface BootCheckRecord {
+    /** The capture the image was compared with. */
+    readonly capture_id?: string;
+    readonly version: number;
+    readonly page_size: number;
+    readonly kernel: { readonly bytes: number; readonly form: string };
+    readonly ramdisk_bytes: number;
+    readonly command_line: string;
+    /** The names in the device trees of the image. */
+    readonly device_trees: readonly { readonly model: string; readonly compatible: readonly string[] }[];
+    readonly findings: readonly BootFinding[];
+    /** Nothing was found that keeps this phone from starting it. It is no promise that it starts. */
+    readonly may_start: boolean;
+}
+
+const printable = (text: string): string => text.replace(/\p{Cc}/gu, '?');
+
+/** What would keep a phone from starting this boot image. Needs no phone, but a capture of it helps. */
+export function systemBootCheck(
+    backend: SystemsBackend,
+    request: { readonly image: string; readonly capture?: string },
+): BootCheckRecord {
+    const known = backend.captures().some(({ capture }) => capture.facts.length > 0);
+    const capture =
+        known || request.capture !== undefined ? storedCapture(backend, request.capture) : undefined;
+    const { image, findings } = checkBoot(request.image, capture);
+    return {
+        ...(capture !== undefined && { capture_id: capture.id }),
+        version: image.version,
+        page_size: image.pageSize,
+        kernel: { bytes: image.kernel.bytes, form: image.kernel.form },
+        ramdisk_bytes: image.ramdiskBytes,
+        command_line: printable(image.commandLine),
+        device_trees: image.trees.map((tree) => ({
+            model: printable(texts(tree, 'model')[0] ?? ''),
+            compatible: texts(tree, 'compatible').map(printable),
+        })),
+        findings: findings.map(({ kind, text }) => ({ kind, text: printable(text) })),
+        may_start: findings.every(({ kind }) => kind !== 'stop'),
+    };
 }
 
 export interface CompareRequest {
