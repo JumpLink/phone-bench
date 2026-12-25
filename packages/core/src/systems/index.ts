@@ -15,8 +15,10 @@ export {
     installConfirmation,
     planInstall,
     requireConfirmation,
+    requireModel,
     requireReady,
     requireSlot,
+    requireUnlocked,
     stepText,
 } from './plan.js';
 export { findProvider, offerOf, sortOffers } from './registry.js';

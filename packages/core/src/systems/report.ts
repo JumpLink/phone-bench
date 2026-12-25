@@ -38,7 +38,8 @@ const CLEAN: readonly (readonly [RegExp, string])[] = [
     [/(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, '<mail>'],
     [/\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi, '<mac>'],
     [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '<ip>'],
-    [/\b\d{14,17}\b/g, '<imei>'],
+    // No IMEI starts with zeros, but the registers in the log of a crash do.
+    [/\b(?!0{4})\d{14,17}\b/g, '<imei>'],
     [/\/(?:home|var\/home|root|run\/user|Users)(?:\/[^\s'":,)]*)?/g, '<path>'],
 ];
 

@@ -15,6 +15,8 @@ import {
     fmt,
     installConfirmation,
     installQuestion,
+    tryConfirmation,
+    tryQuestion,
 } from '@phone-bench/core';
 import type { FileDifference } from '@phone-bench/core';
 import {
@@ -37,6 +39,11 @@ import {
     systemOffers,
     systemPhones,
     systemReport,
+    systemTry,
+    systemTryLog,
+    systemTryPlan,
+    TRY_SECONDS,
+    usbEventText,
 } from '@phone-bench/host';
 import type {
     BackupRecord,
@@ -51,6 +58,8 @@ import type {
     PlanRecord,
     ReportRecord,
     RunRecord,
+    TryLogRecord,
+    TryRecord,
 } from '@phone-bench/host';
 
 import { requireYes } from '../ask.js';
@@ -136,6 +145,31 @@ export function bootCheckText(record: BootCheckRecord): string {
         may
             ? _('Nothing here keeps the phone from starting it. Whether it starts, only the phone can say.')
             : _('This image will not start on this phone.'),
+    ].join('\n');
+}
+
+const RESULTS: Readonly<Record<TryRecord['result'], () => string>> = {
+    refused: () => _('refused'),
+    runs: () => _('runs'),
+    'came back': () => _('came back'),
+    silent: () => _('silent'),
+};
+
+export const tryLogText = ({ logs, notes }: TryLogRecord): string =>
+    [...logs.map((path) => fmt(_('Kept log: {path}'), { path })), ...notes].join('\n');
+
+export function tryText(record: TryRecord): string {
+    const { result, said, usb, seconds, path } = record;
+    return [
+        fmt(_('Result: {result}'), { result: RESULTS[result]() }),
+        ...(said === undefined ? [] : [said]),
+        ...(usb.length > 0
+            ? usb.map(usbEventText)
+            : result === 'refused' && said !== undefined
+              ? []
+              : [fmt(_('Nothing changed on the USB port in {seconds} s.'), { seconds })]),
+        tryLogText(record),
+        fmt(_('Folder: {path}'), { path: path ?? '-' }),
     ].join('\n');
 }
 
@@ -476,6 +510,47 @@ export const systemCommands: readonly CommandModule[] = [
             const record = systemBootCheck(realSystems(), request);
             emit(record, json, bootCheckText);
             if (!record.may_start) process.exitCode = EXIT.refused;
+        },
+    }),
+    command({
+        name: 'system-try [image]',
+        describe: _(
+            'start a boot image you built once from memory and say what happened; asks first, needs a capture of the phone',
+        ),
+        positionals: { image: { type: 'string', describe: _('the file') } },
+        options: {
+            port,
+            seconds: {
+                type: 'number',
+                default: TRY_SECONDS,
+                describe: _('how long to watch the USB port after the start'),
+            },
+            log: {
+                type: 'boolean',
+                default: false,
+                describe: _(
+                    'start nothing; only fetch the log the last kernel kept, from a phone that runs Android now',
+                ),
+            },
+            json: jsonOption(),
+        },
+        run: async ({ json, image, port: at, seconds, log }) => {
+            if (log === (image !== undefined)) throw new UsageError(_('give either an image or --log'));
+            const backend = realSystems();
+            if (image === undefined) {
+                emit(await systemTryLog(backend, { port: at }), json, tryLogText);
+                return EXIT.ok;
+            }
+            const plan = await systemTryPlan(backend, { image, port: at, seconds });
+            requireYes(tryQuestion(plan));
+            const record = await systemTry(
+                backend,
+                plan,
+                { confirm: tryConfirmation(plan), seconds },
+                (line) => console.error(line),
+            );
+            emit(record, json, tryText);
+            return record.result === 'refused' ? EXIT.refused : EXIT.ok;
         },
     }),
     command({

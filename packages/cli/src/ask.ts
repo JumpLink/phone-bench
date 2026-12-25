@@ -1,4 +1,4 @@
-// Asks the person at the terminal the one question before something is erased.
+// Asks the person at the terminal the one question before something is erased or a foreign image runs.
 
 import { UsageError, _, questionText } from '@phone-bench/core';
 import type { Question } from '@phone-bench/core';

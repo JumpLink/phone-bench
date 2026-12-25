@@ -11,6 +11,7 @@ import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
 import testSuitePorting from './porting.spec.js';
 import testSuiteBootImage from './boot-image.spec.js';
+import testSuiteBootTry from './boot-try.spec.js';
 import testSuitePortingFiles from './porting-files.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
@@ -33,6 +34,7 @@ run({
     testSuiteOibConsole,
     testSuitePorting,
     testSuiteBootImage,
+    testSuiteBootTry,
     testSuitePortingFiles,
     testSuiteSphaira,
     testSuiteSwitch,

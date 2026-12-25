@@ -7,6 +7,8 @@ import {
     UsageError,
     installConfirmation,
     installQuestion,
+    tryConfirmation,
+    tryQuestion,
 } from '@phone-bench/core';
 import {
     OUTCOMES,
@@ -27,6 +29,10 @@ import {
     systemOffers,
     systemPhones,
     systemReport,
+    systemTry,
+    systemTryLog,
+    systemTryPlan,
+    tryPlanRecord,
 } from '@phone-bench/host';
 import type { PlanRequest } from '@phone-bench/host';
 
@@ -171,6 +177,42 @@ export const systemTools: readonly Tool[] = [
                 image: String(args.image),
                 capture: optionalText(args.capture),
             }),
+    },
+    {
+        name: 'system_try',
+        description:
+            'Start a boot image somebody built once from memory (fastboot boot) on the phone on the cable, watch its USB port and say what happened. The bench writes nothing to the phone, but THE IMAGE RUNS WITH FULL RIGHTS and can change or erase anything on it, and the phone restarts. First checks the image like system_boot_check against the newest system_capture of this phone; needs one, and an unlocked bootloader. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, and after their yes call again with its confirm text. The person never has to type that text. result: "refused" (the bootloader did not start it), "runs" (something is on USB; usb has its ids), "came back" (crashed or restarted by itself), "silent" (nothing on USB: ask the person what the screen shows). When Android comes back in time and gives root, logs has the kernel log it kept in memory; no log is normal. With log true it starts nothing and only fetches that log, from a phone that runs Android now. Takes up to seconds plus a minute.',
+        inputSchema: schema({
+            image: { type: 'string', description: 'path of the boot image; leave it out with log' },
+            port: PORT,
+            seconds: {
+                type: 'integer',
+                description: 'how long to watch the USB port, 5 to 600; default 60',
+            },
+            log: { type: 'boolean', description: 'only fetch the kept log' },
+            confirm: {
+                type: 'string',
+                description: 'the confirm text of the question, only after the person has said yes',
+            },
+        }),
+        readOnly: false,
+        destructive: true,
+        handler: async (args, ask) => {
+            const backend = realSystems();
+            const [image, port] = [optionalText(args.image), optionalText(args.port)];
+            if ((args.log === true) === (image !== undefined)) {
+                throw new UsageError('give either image or log');
+            }
+            if (image === undefined) return systemTryLog(backend, { port });
+            const seconds = args.seconds === undefined ? undefined : Number(args.seconds);
+            const plan = await systemTryPlan(backend, { image, port, seconds });
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: tryQuestion(plan),
+                confirm: tryConfirmation(plan),
+            });
+            if (confirm === undefined) return tryPlanRecord(plan);
+            return systemTry(backend, plan, { confirm, seconds });
+        },
     },
     {
         name: 'system_offers',

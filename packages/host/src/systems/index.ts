@@ -25,6 +25,11 @@ export {
     systemOffers,
     systemPhones,
     systemReport,
+    systemTry,
+    systemTryLog,
+    systemTryPlan,
+    tryPlanRecord,
+    usbEventText,
 } from './actions.js';
 export type {
     BackupRecord,
@@ -45,7 +50,11 @@ export type {
     ReportRecord,
     ReportRequest,
     RunRecord,
+    TryLogRecord,
+    TryPlanRecord,
+    TryRecord,
 } from './actions.js';
+export { TRY_SECONDS } from './boot-try.js';
 export { HARDWARE_PAGE } from './capture.js';
 export { realSystems } from './backend.js';
 export type { ComputerState } from './computer.js';

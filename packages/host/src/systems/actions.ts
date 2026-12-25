@@ -20,12 +20,16 @@ import {
     requireReady,
     stepText,
     texts,
+    tryConfirmation,
+    tryQuestion,
 } from '@phone-bench/core';
 import type {
     BootFinding,
+    BootTry,
     DriverArea,
     Evidence,
     Feedback,
+    FetchedLog,
     FileDifference,
     FeedbackCheck,
     InstallPlan,
@@ -33,15 +37,26 @@ import type {
     Offer,
     PhoneModel,
     Release,
+    TryPlan,
+    UsbEvent,
 } from '@phone-bench/core';
 
 import { checkBoot } from './boot-check.js';
+import { requireTrySeconds } from './boot-try.js';
 import { captureFiles } from './capture-files.js';
 import type { CaptureFiles } from './capture-files.js';
 import { HARDWARE_PAGE, hardwarePage } from './capture.js';
 import { compareCaptures } from './compare.js';
 import type { ImageComparison } from './compare.js';
-import type { DetectedPhone, InstallEvent, InstallOptions, StoredCapture, SystemsBackend } from './api.js';
+import type {
+    DetectedPhone,
+    InstallEvent,
+    InstallOptions,
+    StoredCapture,
+    StoredTry,
+    SystemsBackend,
+    TryEvent,
+} from './api.js';
 import { messageOf } from './seams.js';
 
 const phoneName = ({ vendor, name }: PhoneModel): string => `${vendor} ${name}`;
@@ -324,6 +339,132 @@ export function systemBootCheck(
         findings: findings.map(({ kind, text }) => ({ kind, text: printable(text) })),
         may_start: findings.every(({ kind }) => kind !== 'stop'),
     };
+}
+
+/** Checks the image for the phone on the cable. Ends here when it cannot start. */
+export async function systemTryPlan(
+    backend: SystemsBackend,
+    request: {
+        readonly image: string;
+        readonly port?: string | undefined;
+        readonly seconds?: number | undefined;
+    },
+): Promise<TryPlan> {
+    // Before the question, not after the yes.
+    if (request.seconds !== undefined) requireTrySeconds(request.seconds);
+    const phone = await choosePhone(backend, request.port);
+    return backend.planTry(modelOf(phone), phone, request.image);
+}
+
+/** The answer for a client that cannot show the question. */
+export interface TryPlanRecord {
+    readonly dry_run: true;
+    readonly port: string;
+    readonly codename: string;
+    readonly capture_id: string;
+    readonly findings: readonly BootFinding[];
+    readonly question: string;
+    readonly consequences: readonly string[];
+    /** What the real run needs after the yes. */
+    readonly confirm: string;
+}
+
+export function tryPlanRecord(plan: TryPlan): TryPlanRecord {
+    const { title, consequences } = tryQuestion(plan);
+    return {
+        dry_run: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        capture_id: plan.capture,
+        findings: plan.findings,
+        question: title,
+        consequences,
+        confirm: tryConfirmation(plan),
+    };
+}
+
+export interface TryLogRecord {
+    readonly codename: string;
+    /** The paths of the kept log. */
+    readonly logs: readonly string[];
+    readonly notes: readonly string[];
+    /** The directory on this computer; missing when there was nothing to keep. */
+    readonly path?: string;
+}
+
+export interface TryRecord extends TryLogRecord {
+    readonly dry_run: false;
+    readonly try_id: string;
+    readonly capture_id: string;
+    readonly image: string;
+    readonly sha256: string;
+    readonly result: BootTry['result'];
+    /** The words of a bootloader that refused. */
+    readonly said?: string;
+    readonly seconds: number;
+    readonly usb: readonly UsbEvent[];
+    readonly findings: readonly BootFinding[];
+}
+
+const logRecord = ({ path, record }: StoredTry<BootTry | FetchedLog>): TryLogRecord => ({
+    codename: record.codename,
+    logs: record.logs.map((name) => `${path ?? ''}/${name}`),
+    notes: record.notes,
+    ...(path !== undefined && { path }),
+});
+
+/** One change in the socket as a line for a person. */
+export const usbEventText = ({ seconds, id, product }: UsbEvent): string =>
+    `${seconds.toFixed(1).padStart(6)} s  ${id === undefined ? _('left the USB port') : [id, product].filter(Boolean).join('  ')}`;
+
+function tryEventText(event: TryEvent): string {
+    switch (event.kind) {
+        case 'bootloader':
+            return _('Restarting the phone into its bootloader');
+        case 'start':
+            return _('Starting the image from memory');
+        case 'usb':
+            return usbEventText(event.event);
+        case 'log':
+            return _('Android is back; fetching the kept log of the kernel');
+    }
+}
+
+/** Starts the image of a plan the person has agreed to, and says what happened. */
+export async function systemTry(
+    backend: SystemsBackend,
+    plan: TryPlan,
+    { confirm, seconds }: { readonly confirm?: string | undefined; readonly seconds?: number | undefined },
+    say?: (line: string) => void,
+): Promise<TryRecord> {
+    const stored = await backend.tryBoot(plan, {
+        confirm,
+        seconds,
+        onEvent: (event) => say?.(tryEventText(event)),
+    });
+    const { image, sha256, capture, result, said, seconds: watched, usb, findings } = stored.record;
+    return {
+        dry_run: false,
+        try_id: stored.id,
+        result,
+        ...(said !== undefined && { said }),
+        ...logRecord(stored),
+        image,
+        sha256,
+        capture_id: capture,
+        seconds: watched,
+        usb,
+        findings,
+    };
+}
+
+/** Only fetches the kept log, from a phone that runs Android now. */
+export async function systemTryLog(
+    backend: SystemsBackend,
+    request: { readonly port?: string | undefined },
+): Promise<TryLogRecord> {
+    const { port } = await choosePhone(backend, request.port);
+    return logRecord(await backend.keptLog(port));
 }
 
 export interface CompareRequest {

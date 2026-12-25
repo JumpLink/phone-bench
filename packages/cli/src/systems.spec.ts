@@ -3,7 +3,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 import yargs from 'yargs';
 
-import type { OffersRecord, PlanRecord, ReportRecord, RunRecord } from '@phone-bench/host';
+import type { OffersRecord, PlanRecord, ReportRecord, RunRecord, TryRecord } from '@phone-bench/host';
 
 import {
     offersText,
@@ -12,6 +12,7 @@ import {
     reportRecordText,
     runText,
     systemCommands,
+    tryText,
 } from './commands/systems.js';
 import { WORKERS } from './commands/job.js';
 import { TOOLS } from './mcp/tools/index.js';
@@ -62,6 +63,9 @@ export default async () => {
             expect(await parses(['system-install', 'mobian', '--yes'])).toBe(false);
             expect(await parses(['system-install'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'worked', '--comment', 'fine'])).toBe(true);
+            expect(await parses(['system-try', 'my.img', '--seconds', '30'])).toBe(true);
+            expect(await parses(['system-try', '--log'])).toBe(true);
+            expect(await parses(['system-try', 'my.img', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
         });
@@ -131,6 +135,31 @@ export default async () => {
                 next: 'Report it.',
             } as unknown as RunRecord;
             expect(runText(run)).toContain('1. Write boot: failed (1 s)\nno space\nReport it.\nRecord: r1');
+            const tried: TryRecord = {
+                dry_run: false,
+                try_id: 't1',
+                codename: 'fajita',
+                capture_id: 'c1',
+                image: 'my.img',
+                sha256: '',
+                result: 'came back',
+                seconds: 60,
+                usb: [{ seconds: 2 }, { seconds: 30.5, id: '18d1:4ee7', product: 'Phone' }],
+                findings: [],
+                logs: ['/tries/t1/console-ramoops-0.txt'],
+                notes: ['A note.'],
+                path: '/tries/t1',
+            };
+            expect(tryText(tried)).toBe(
+                [
+                    'Result: came back',
+                    '   2.0 s  left the USB port',
+                    '  30.5 s  18d1:4ee7  Phone',
+                    'Kept log: /tries/t1/console-ramoops-0.txt',
+                    'A note.',
+                    'Folder: /tries/t1',
+                ].join('\n'),
+            );
             const report: ReportRecord = {
                 record_id: 'r1',
                 title: 't',
@@ -150,10 +179,14 @@ export default async () => {
                 'system_backup',
                 'system_capture',
                 'system_files',
+                'system_try',
                 'system_install',
                 'system_continue',
             ]);
-            expect(names((tool) => tool.destructive === true)).toStrictEqual(['system_install']);
+            expect(names((tool) => tool.destructive === true)).toStrictEqual([
+                'system_try',
+                'system_install',
+            ]);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
                 'system_phones',
                 'system_hardware',
@@ -165,6 +198,19 @@ export default async () => {
                 'system_report',
             ]);
             expect(typeof WORKERS.system).toBe('function');
+        });
+
+        await it('start an image or fetch a log, not both and not neither', async () => {
+            const tool = own.find(({ name }) => name === 'system_try');
+            for (const args of [{}, { image: 'my.img', log: true }]) {
+                let said = '';
+                try {
+                    await tool?.handler(args);
+                } catch (error) {
+                    said = (error as Error).message;
+                }
+                expect(said).toBe('give either image or log');
+            }
         });
     });
 };

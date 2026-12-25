@@ -124,6 +124,7 @@ request. An install **erases the phone**. The rules are in [docs/systems.md](doc
 | `system-hardware` | `system_hardware` | shows the chips of a captured phone, and which of them the mainline Linux kernel knows |
 | `system-files` | `system_files` | lists the files in the drivers and firmware of a capture and copies them out, for example the firmware a chip loads |
 | `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it |
+| `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the log the last kernel kept |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
 | `system-offers [codename]` | `system_offers` | the systems for the phone or a codename, each with its releases and whether anybody saw it work |
 | `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |
@@ -145,6 +146,8 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
 - Without `--confirm` the install shows its steps at a terminal, says what will be lost and asks y/N. Over
   MCP the same question goes to the person when the client can show one. The bootloader must be unlocked already: no
   install unlocks one. For the Mi 10T Pro `xiaomi unlock` does, and erases the phone.
+- `system-try` needs a capture of the phone, an unlocked bootloader and one yes. The bench writes nothing to the
+  phone, but the image runs with full rights and can erase it. `--seconds` says how long to watch (60).
 - Ctrl+C stops a run until the first write. After that it goes on to its end. At a step for a person
   Enter means "done", and `stop` ends the install there.
 - It needs `fastboot` and `adb`, and for some systems `gpgv`, `ssh-keygen`, `xz`, `zstd` or `tar`.
