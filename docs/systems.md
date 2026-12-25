@@ -123,6 +123,21 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   capture: is its layout that of the image the phone starts today, is there a device tree, and does it have every label
   the overlay in `dtbo` needs. A bootloader that cannot lay its overlay over the tree goes back to fastboot or stays
   black without a word. Which overlay it takes is `androidboot.dtbo_idx` in the captured kernel command line.
+- **Start it once.** `system-try my-boot.img` does the steps by hand for you: the check above, one question, the
+  restart into the bootloader, `fastboot boot`, and a watch over the USB port of the phone (60 s, `--seconds`). It
+  needs a capture of this model, compares the product again in the bootloader and refuses a locked one. The bench
+  writes nothing to the phone; the image can.
+  - `refused`: the bootloader said no or was back within 15 s. `runs`: something of the image is on the bus, and `usb`
+    has its ids. `came back`: the phone left the image by itself, into Android or later into the bootloader.
+    `silent`: nothing is on the bus, so only the screen can tell.
+  - An Android that runs another kernel than before counts as `runs`. With the same kernel the bench cannot
+    tell it from the installed system and says `came back`.
+  - **The kept log.** When Android is back in time and gives root, the bench fetches `console-ramoops` and
+    `dmesg-ramoops` from `/sys/fs/pstore`; `system-try --log` does only that, later. It is there only when both
+    kernels use the same memory for it, so none is normal. A log of the installed system's own kernel is marked
+    as such. `pmsg-ramoops` is left out: it is the log of the apps.
+  - The record and the logs are in `~/.local/share/phone-bench/systems/tries/<id>`, for their owner only. Serial
+    numbers are taken out before a log is stored.
 - **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a
   driver that no other phone has.
 - **A chip without a driver** is often a part of another variant. The device tree lists all variants, so

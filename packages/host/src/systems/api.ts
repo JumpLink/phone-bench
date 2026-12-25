@@ -5,6 +5,8 @@
 
 import type { ComputerState } from './computer.js';
 import type {
+    BootTry,
+    FetchedLog,
     InstallPlan,
     InstallRecord,
     Match,
@@ -15,6 +17,8 @@ import type {
     PhoneModel,
     Release,
     SystemId,
+    TryPlan,
+    UsbEvent,
 } from '@phone-bench/core';
 
 /** A phone on the cable. */
@@ -81,6 +85,30 @@ export interface StoredCapture {
     readonly capture: PhoneCapture;
 }
 
+export type TryEvent =
+    /** The phone restarts into its bootloader. */
+    | { readonly kind: 'bootloader' }
+    /** The image goes to the phone now. */
+    | { readonly kind: 'start' }
+    | { readonly kind: 'usb'; readonly event: UsbEvent }
+    /** Android is back, and the bench asks for the kept log. */
+    | { readonly kind: 'log' };
+
+export interface TryOptions {
+    /** `tryConfirmation(plan)`, after the person said yes. */
+    readonly confirm?: string | undefined;
+    /** How long to watch the USB port. */
+    readonly seconds?: number | undefined;
+    readonly onEvent?: (event: TryEvent) => void;
+}
+
+/** A try or a fetched log on this computer. Without `path` there was nothing to keep. */
+export interface StoredTry<T extends BootTry | FetchedLog> {
+    readonly id: string;
+    readonly path?: string;
+    readonly record: T;
+}
+
 export interface SystemsBackend {
     /** The computer the bench runs on, read anew. */
     computer(): ComputerState;
@@ -108,6 +136,15 @@ export interface SystemsBackend {
     ): Promise<StoredCapture>;
     /** Takes the kernel and the drivers out of the download of a system. Needs no phone. */
     captureRelease(release: Release, onEvent?: (event: InstallEvent) => void): Promise<StoredCapture>;
+    /**
+     * Checks a boot image against the newest capture of this model. Throws when the image cannot start
+     * or the phone cannot take it. Does not touch the phone.
+     */
+    planTry(model: PhoneModel, phone: DetectedPhone, image: string): Promise<TryPlan>;
+    /** Starts the image once from memory and watches the USB port. The bench writes nothing to the phone. */
+    tryBoot(plan: TryPlan, options: TryOptions): Promise<StoredTry<BootTry>>;
+    /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
+    keptLog(port: string): Promise<StoredTry<FetchedLog>>;
     /** The newest first. */
     captures(): readonly StoredCapture[];
     /** The newest first. */

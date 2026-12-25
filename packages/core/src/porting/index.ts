@@ -14,3 +14,15 @@ export { checkBootImage, missingLabels, openBootImage, readOverlays } from './bo
 export type { BootFinding, BootImage, BootingPhone, KernelForm, Overlay } from './boot-image.js';
 export { readPayload, readTransferList } from './payload.js';
 export type { BlockRange, Payload, PayloadOperation, PayloadPartition } from './payload.js';
+export {
+    cleanKeptLog,
+    isKeptLog,
+    kernelLine,
+    requireStartable,
+    requireTryConfirmation,
+    tryConfirmation,
+    tryHint,
+    tryResult,
+    usbChange,
+} from './boot-try.js';
+export type { BootTry, FetchedLog, SocketDevice, TryEnd, TryPlan, TryResult, UsbEvent } from './boot-try.js';

@@ -392,6 +392,15 @@ export function demoSystems(pace = 700): SystemsBackend {
             };
         },
         captures: () => [],
+        planTry: async () => {
+            throw new InstallError('the demo starts no images');
+        },
+        tryBoot: async () => {
+            throw new InstallError('the demo starts no images');
+        },
+        keptLog: async () => {
+            throw new InstallError('the demo has no logs');
+        },
         captureRelease: async () => {
             throw new InstallError('the demo has no downloads');
         },

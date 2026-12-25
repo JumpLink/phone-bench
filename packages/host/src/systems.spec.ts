@@ -12,13 +12,14 @@ import {
     readFileSync,
     readdirSync,
     rmSync,
+    statSync,
     symlinkSync,
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { installConfirmation, planInstall } from '@phone-bench/core';
+import { installConfirmation, planInstall, tryConfirmation } from '@phone-bench/core';
 import type {
     Check,
     ImageFile,
@@ -49,6 +50,9 @@ import {
     systemOffers,
     systemPhones,
     systemReport,
+    systemTry,
+    systemTryLog,
+    systemTryPlan,
 } from './systems/actions.js';
 import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
@@ -98,6 +102,9 @@ class FakePhone {
     /** What a restart does; it returns the new link, or undefined for a phone that stays away. */
     onReboot: (to: string) => Link | undefined = (to) =>
         to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
+    /** What a started image does. */
+    onBoot: () => ProgramResult = () => this.reboot('recovery');
+    private later: { readonly at: number; readonly act: () => void }[] = [];
     /** The bootloader never answers. */
     silent = false;
     readonly log: string[] = [];
@@ -151,8 +158,24 @@ class FakePhone {
         }
     }
 
+    /** A gadget of a system that speaks neither adb nor fastboot. */
+    plugGadget(idProduct: string, product: string): void {
+        this.plug('usb');
+        rmSync(join(this.sysfs, `${this.port}:1.0`), { recursive: true });
+        writeFileSync(join(this.sysfs, this.port, 'idProduct'), idProduct);
+        writeFileSync(join(this.sysfs, this.port, 'product'), product);
+    }
+
+    /** Lets something happen some seconds from now. */
+    after(seconds: number, act: () => void): void {
+        this.later.push({ at: this.now() + seconds * 1000, act });
+    }
+
     /** Brings a restarting phone back when its time has come. */
     tick(): void {
+        const due = this.later.filter(({ at }) => at <= this.now());
+        this.later = this.later.filter(({ at }) => at > this.now());
+        for (const { act } of due) act();
         if (this.back !== undefined && this.now() >= this.back.at) {
             const { link } = this.back;
             this.back = undefined;
@@ -198,7 +221,7 @@ class FakePhone {
                 .join(' '),
         );
         if (verb === 'reboot') return this.reboot(name || 'system');
-        if (verb === 'boot') return this.reboot('recovery');
+        if (verb === 'boot') return this.onBoot();
         return answer('', 'OKAY');
     }
 
@@ -434,6 +457,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         recordsRoot: join(root, 'records'),
         backupsRoot: join(root, 'backups'),
         capturesRoot: join(root, 'captures'),
+        triesRoot: join(root, 'tries'),
         freeBytes: () => 1e12,
         lease: async (id, _purpose, job) => {
             leases.push(id);
@@ -2227,7 +2251,228 @@ open(sys.argv[1] + '/image', 'wb').write(image)
     });
 };
 
+const tries = async () => {
+    const USUAL = 'Linux version 4.19.1 (a@b) #1';
+    const KEPT = `[    0.0] Linux version 7.1.0 (me@pc) #2\n[    0.0] Kernel command line: androidboot.serialno=${SERIAL} androidboot.cpuid=0xfeed1234\n[    1.0] soc: feed1234\n[    2.0] x1 : 0000000000000040\n[    3.0] Kernel panic`;
+
+    /** A boot image of version 3, or one of version 2 without a device tree, which cannot start. */
+    const bootImage = (version = 3): Uint8Array => {
+        const data = new Uint8Array(4 * 4096);
+        const view = new DataView(data.buffer);
+        data.set(new TextEncoder().encode('ANDROID!'));
+        view.setUint32(8, 100, true);
+        if (version < 3) view.setUint32(36, 4096, true);
+        view.setUint32(40, version, true);
+        return data;
+    };
+
+    /** The bench with an image and a capture of the phone. */
+    const onTry = (work: (bench: Bench, image: string) => Promise<void>, codename = 'fajita') =>
+        onBench(async (bench) => {
+            const { root, phone } = bench;
+            const path = join(root, 'captures', '2026-1');
+            mkdirSync(path, { recursive: true, mode: 0o700 });
+            writeFileSync(join(path, 'kernel.txt'), `${USUAL}\n`);
+            const capture = { codename, createdAt: '1', system: '', images: [], facts: ['kernel.txt'] };
+            writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+            const image = join(root, 'my.img');
+            writeFileSync(image, bootImage());
+            phone.answers.push({ start: 'cat /proc/version', says: USUAL });
+            await work(bench, image);
+        });
+
+    const start = async ({ system }: Bench, image: string, seconds?: number) => {
+        const plan = await systemTryPlan(system(), { image });
+        return systemTry(system(), plan, { confirm: tryConfirmation(plan), seconds });
+    };
+
+    /** The image is taken, and the phone leaves the bus 2 s later. */
+    const boots = (phone: FakePhone, then: () => void): void => {
+        phone.onBoot = () => {
+            phone.after(2, () => phone.unplug());
+            then();
+            return answer('', 'OKAY');
+        };
+    };
+
+    const keeps = (phone: FakePhone, log: string): void => {
+        phone.root = 'adb';
+        phone.answers.push(
+            {
+                start: 'ls /sys/fs/pstore/',
+                root: true,
+                says: 'console-ramoops-0\npmsg-ramoops-0\n',
+            },
+            { start: 'cat /sys/fs/pstore/console-ramoops-0', root: true, says: log },
+        );
+    };
+
+    await describe('a try of a boot image', async () => {
+        await it('starts it from Android, and keeps the masked log of the crash', async () => {
+            await onTry(async (bench, image) => {
+                const { phone, root, leases } = bench;
+                phone.plug('adb');
+                keeps(phone, KEPT);
+                boots(phone, () => {
+                    phone.after(7, () => phone.plugGadget('d001', `My phone ${SERIAL}`));
+                    phone.after(12, () => phone.unplug());
+                    phone.after(40, () => phone.plug('adb'));
+                });
+                const record = await start(bench, image);
+                expect(record.result).toBe('came back');
+                expect(record.usb).toStrictEqual([
+                    { seconds: 2 },
+                    { seconds: 7, id: '18d1:d001', product: 'My phone <removed>' },
+                    { seconds: 12 },
+                    { seconds: 40, id: '18d1:d00d', product: 'Android' },
+                ]);
+                expect(phone.log).toStrictEqual(['reboot bootloader', 'boot my.img', 'root', 'unroot']);
+                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
+                const directory = join(root, 'tries', record.try_id);
+                expect(record.logs).toStrictEqual([join(directory, 'console-ramoops-0.txt')]);
+                expect(readdirSync(directory).sort()).toStrictEqual(['console-ramoops-0.txt', 'try.json']);
+                expect(readdirSync(join(root, 'tries'))).toStrictEqual([record.try_id]);
+                expect(statSync(directory).mode & 0o777).toBe(0o700);
+                for (const name of readdirSync(directory)) {
+                    expect(statSync(join(directory, name)).mode & 0o777).toBe(0o600);
+                    const text = readFileSync(join(directory, name), 'utf8');
+                    for (const secret of [SERIAL, 'feed1234']) expect(text.includes(secret)).toBe(false);
+                }
+                const log = readFileSync(record.logs[0] ?? '', 'utf8');
+                expect(log).toContain('x1 : 0000000000000040');
+                expect(JSON.stringify(record).includes(SERIAL)).toBe(false);
+            });
+        });
+
+        await it('says that a log comes from the installed system, or that there is none', async () => {
+            for (const [log, note] of [
+                [`[    0.0] ${USUAL}\n`, 'not from the image'],
+                ['', 'was not saved'],
+            ] as const) {
+                await onTry(async (bench, image) => {
+                    keeps(bench.phone, log);
+                    boots(bench.phone, () => bench.phone.after(30, () => bench.phone.plug('adb')));
+                    const record = await start(bench, image);
+                    expect(record.result).toBe('came back');
+                    expect(record.notes.join('\n')).toContain(note);
+                });
+            }
+            await onTry(async (bench, image) => {
+                boots(bench.phone, () => bench.phone.after(30, () => bench.phone.plug('adb')));
+                const record = await start(bench, image);
+                expect(record.logs).toStrictEqual([]);
+                expect(record.notes.join('\n')).toContain('system-try --log');
+            });
+        });
+
+        await it('sees a refusal, by the word of the bootloader or by its quick return', async () => {
+            await onTry(async (bench, image) => {
+                bench.phone.onBoot = () => answer('', "FAILED (remote: 'bad image')", 1);
+                const record = await start(bench, image);
+                expect([record.result, record.said]).toStrictEqual([
+                    'refused',
+                    "FAILED (remote: 'bad image')",
+                ]);
+            });
+            await onTry(async (bench, image) => {
+                boots(bench.phone, () => bench.phone.after(8, () => bench.phone.plug('fastboot')));
+                expect((await start(bench, image)).result).toBe('refused');
+            });
+            // Later it is a system that ended.
+            await onTry(async (bench, image) => {
+                boots(bench.phone, () => bench.phone.after(40, () => bench.phone.plug('fastboot')));
+                expect((await start(bench, image)).result).toBe('came back');
+            });
+        });
+
+        await it('watches a system that runs, and one that shows nothing', async () => {
+            await onTry(async (bench, image) => {
+                boots(bench.phone, () => bench.phone.after(5, () => bench.phone.plugGadget('d001', 'Linux')));
+                expect((await start(bench, image, 10)).result).toBe('runs');
+            });
+            await onTry(async (bench, image) => {
+                boots(bench.phone, () => undefined);
+                const record = await start(bench, image, 10);
+                expect([record.result, record.usb]).toStrictEqual(['silent', [{ seconds: 2 }]]);
+            });
+            // An Android with another kernel is the image itself.
+            await onTry(async (bench, image) => {
+                const { phone } = bench;
+                boots(phone, () => {
+                    phone.answers.unshift({ start: 'cat /proc/version', says: 'Linux version 7.1.0 x' });
+                    phone.after(20, () => phone.plug('adb'));
+                });
+                expect((await start(bench, image, 30)).result).toBe('runs');
+            });
+        });
+
+        await it('does not touch the phone without a good image, a capture and a yes', async () => {
+            await onTry(async (bench, image) => {
+                const { system, phone } = bench;
+                const plan = await systemTryPlan(system(), { image });
+                expect(await failure(systemTry(system(), plan, {}))).toContain('TRY ');
+                writeFileSync(image, bootImage(2));
+                expect(
+                    await failure(systemTry(system(), plan, { confirm: tryConfirmation(plan) })),
+                ).toContain('changed');
+                expect(await failure(systemTryPlan(system(), { image }))).toContain('no device tree');
+                expect(await failure(systemTryPlan(system(), { image, seconds: 1 }))).toContain('5 to 600');
+                expect(phone.log).toStrictEqual([]);
+            });
+            await onTry(async ({ system }, image) => {
+                expect(await failure(systemTryPlan(system(), { image }))).toContain('system-capture');
+            }, 'enchilada');
+        });
+
+        await it('refuses a locked phone, an unknown one and another one', async () => {
+            await onTry(async (bench, image) => {
+                bench.phone.vars = { unlocked: 'no' };
+                expect(await failure(start(bench, image))).toContain('is locked');
+                bench.phone.vars = {};
+                expect(await failure(start(bench, image))).toContain('does not say whether');
+                bench.phone.vars = { unlocked: 'yes' };
+                bench.phone.codename = 'sdm845';
+                expect(await failure(start(bench, image))).toContain('does not say which model');
+                expect(bench.phone.log).toStrictEqual([]);
+            });
+            for (const change of [{ serial: 'OTHER0002' }, { codename: 'enchilada' }]) {
+                await onTry(async (bench, image) => {
+                    const { phone } = bench;
+                    phone.plug('adb');
+                    phone.onReboot = () => {
+                        phone.unplug();
+                        Object.assign(phone, change);
+                        return 'fastboot';
+                    };
+                    expect(await failure(start(bench, image))).toContain(
+                        'serial' in change ? 'another phone' : 'is not a',
+                    );
+                    expect(phone.log).toStrictEqual(['reboot bootloader']);
+                });
+            }
+        });
+
+        await it('fetches the log later, and keeps no empty directory', async () => {
+            await onTry(async ({ phone, root, system }) => {
+                phone.plug('adb');
+                phone.root = 'adb';
+                const none = await systemTryLog(system(), {});
+                expect([none.logs, none.path]).toStrictEqual([[], undefined]);
+                expect(none.notes.join('')).toContain('kept no log');
+                expect(readdirSync(join(root, 'tries'))).toStrictEqual([]);
+                keeps(phone, KEPT);
+                const { logs, path } = await systemTryLog(system(), {});
+                expect(logs).toStrictEqual([`${path}/console-ramoops-0.txt`]);
+                expect(readFileSync(logs[0] ?? '', 'utf8').includes(SERIAL)).toBe(false);
+                phone.plug('fastboot');
+                expect(await failure(systemTryLog(system(), {}))).toContain('another mode');
+            });
+        });
+    });
+};
+
 export default async () => {
+    await tries();
     await backups();
     await detection();
     await offers();

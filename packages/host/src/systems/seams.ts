@@ -40,6 +40,8 @@ export interface SystemsSeams {
     readonly backupsRoot: string;
     /** The captures: drivers, firmware and hardware facts of phones. */
     readonly capturesRoot: string;
+    /** The tries of boot images, with the kept logs. */
+    readonly triesRoot: string;
     /** How much the checked downloads may take together. */
     readonly cacheLimitBytes: number;
     readonly freeBytes: (path: string) => number;
@@ -87,6 +89,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         recordsRoot: join(dataDir(), 'systems', 'records'),
         backupsRoot: join(dataDir(), 'systems', 'backups'),
         capturesRoot: join(dataDir(), 'systems', 'captures'),
+        triesRoot: join(dataDir(), 'systems', 'tries'),
         cacheLimitBytes: 12 * 1024 ** 3,
         freeBytes,
         hold: holdProgram,

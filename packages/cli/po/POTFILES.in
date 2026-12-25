@@ -61,6 +61,7 @@
 ../core/src/m7/usb.ts
 ../core/src/oib-console.ts
 ../core/src/porting/boot-image.ts
+../core/src/porting/boot-try.ts
 ../core/src/porting/capture.ts
 ../core/src/porting/compare.ts
 ../core/src/porting/data/mainline.ts
@@ -203,6 +204,7 @@
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
 ../host/src/systems/boot-check.ts
+../host/src/systems/boot-try.ts
 ../host/src/systems/capture-files.ts
 ../host/src/systems/capture.ts
 ../host/src/systems/compare.ts
@@ -213,11 +215,13 @@
 ../host/src/systems/index.ts
 ../host/src/systems/install.ts
 ../host/src/systems/job.ts
+../host/src/systems/kept-log.ts
 ../host/src/systems/offers.ts
 ../host/src/systems/partitions.ts
 ../host/src/systems/phones.ts
 ../host/src/systems/prepare.ts
 ../host/src/systems/records.ts
+../host/src/systems/restart.ts
 ../host/src/systems/seams.ts
 ../host/src/systems/signatures.ts
 ../host/src/systems/unpack.ts
