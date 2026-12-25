@@ -174,6 +174,13 @@ export default async () => {
                 expect([result.ok, result.stdout]).toStrictEqual([true, '']);
                 expect(readFileSync(output, 'utf8')).toBe('from a file');
                 expect(statSync(output).mode & 0o777).toBe(0o600);
+
+                const limited = (text: string) =>
+                    runProgram(['printf', '%s', text], { stdoutPath: output, maxFileBytes: 1024 });
+                expect(limited('x'.repeat(1024)).ok).toBe(true);
+                expect(statSync(output).size).toBe(1024);
+                expect(limited('x'.repeat(100_000)).ok).toBe(false);
+                expect(statSync(output).size < 4096).toBe(true);
             });
         });
 
