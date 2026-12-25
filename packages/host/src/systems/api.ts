@@ -8,6 +8,7 @@ import type {
     InstallRecord,
     Match,
     Offer,
+    PhoneBackup,
     PhoneFacts,
     PhoneModel,
     Release,
@@ -35,6 +36,10 @@ export type InstallEvent =
     | { readonly kind: 'verify' | 'unpack'; readonly file: string }
     /** Everything is downloaded and checked; the first write comes next. */
     | { readonly kind: 'ready' }
+    /** Before the first write the bench saves what exists only in this phone. */
+    | { readonly kind: 'backup'; readonly partition: string }
+    /** Saved at `path`, or why not. The install goes on: it does not write to these partitions. */
+    | { readonly kind: 'backup-done'; readonly path?: string; readonly problem?: string }
     | { readonly kind: 'step'; readonly index: number; readonly text: string }
     /** The person has to act. The run goes on when the phone shows up, or with `continue`. */
     | { readonly kind: 'person'; readonly index: number; readonly text: string; readonly waits: boolean }
@@ -60,6 +65,13 @@ export interface StoredRecord {
     readonly secrets: readonly string[];
 }
 
+/** A backup on this computer. `path` is its directory. */
+export interface StoredBackup {
+    readonly id: string;
+    readonly path: string;
+    readonly backup: PhoneBackup;
+}
+
 export interface SystemsBackend {
     phones(): Promise<readonly DetectedPhone[]>;
     /** With `refresh` the indexes are fetched again; else a copy younger than an hour is good. */
@@ -70,6 +82,11 @@ export interface SystemsBackend {
      * ends the run and is in the record; only a refusal before the first write throws.
      */
     install(plan: InstallPlan, options: InstallOptions): Promise<StoredRecord>;
+    /** Saves the partitions that exist only in this phone. Reads the phone; the files stay on this computer. */
+    backup(
+        port: string,
+        onPart?: (partition: string, index: number, count: number) => void,
+    ): Promise<StoredBackup>;
     /** The newest first. */
     records(): readonly StoredRecord[];
 }

@@ -45,7 +45,7 @@ export class UnlockPage extends BenchPage {
         this.set_can_pop(true);
         this.view.set_content(
             emptyState(
-                done ? 'emblem-ok-symbolic' : 'dialog-warning-symbolic',
+                done ? 'object-select-symbolic' : 'dialog-warning-symbolic',
                 done ? _('The phone accepted the unlock') : _('The unlock did not work'),
                 sentence(text),
             ),

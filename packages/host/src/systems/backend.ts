@@ -3,6 +3,7 @@
 import { InstallError, _, findProvider, fmt, planInstall } from '@phone-bench/core';
 
 import type { SystemsBackend } from './api.js';
+import { backupPhone, isBackedUp } from './backup.js';
 import { installSystem } from './install.js';
 import { listOffers } from './offers.js';
 import { listPhones } from './phones.js';
@@ -14,7 +15,12 @@ import type { SystemsSeams } from './seams.js';
 export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
     const context = systemsContext(seams);
     return {
-        phones: () => listPhones(context),
+        phones: async () =>
+            (await listPhones(context)).map((phone) =>
+                isBackedUp(context, phone.facts.serial)
+                    ? { ...phone, facts: { ...phone.facts, backedUp: true } }
+                    : phone,
+            ),
         offers: (model, refresh) => listOffers(context, model, refresh),
         plan: (model, release, facts) => {
             const provider = findProvider(context.providers, release.system);
@@ -26,6 +32,7 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
             return planInstall(provider, model, release, facts);
         },
         install: (plan, options) => installSystem(context, plan, options),
+        backup: (port, onPart) => backupPhone(context, port, onPart === undefined ? {} : { onPart }),
         records: () => listRecords(context),
     };
 }

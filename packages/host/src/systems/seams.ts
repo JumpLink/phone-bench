@@ -34,6 +34,8 @@ export interface SystemsSeams {
     readonly cacheRoot: string;
     /** The records of the installs. */
     readonly recordsRoot: string;
+    /** The backups of phones: private, and never deleted by the bench. */
+    readonly backupsRoot: string;
     /** How much the checked downloads may take together. */
     readonly cacheLimitBytes: number;
     readonly freeBytes: (path: string) => number;
@@ -77,6 +79,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         keys: PINNED_KEYS,
         cacheRoot: join(cacheDir(), 'systems'),
         recordsRoot: join(dataDir(), 'systems', 'records'),
+        backupsRoot: join(dataDir(), 'systems', 'backups'),
         cacheLimitBytes: 12 * 1024 ** 3,
         freeBytes,
         lease: withLease,

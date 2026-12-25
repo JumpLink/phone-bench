@@ -1,4 +1,11 @@
-export type { DetectedPhone, InstallEvent, OfferList, StoredRecord, SystemsBackend } from './api.js';
+export type {
+    DetectedPhone,
+    InstallEvent,
+    OfferList,
+    StoredBackup,
+    StoredRecord,
+    SystemsBackend,
+} from './api.js';
 // The Switch jobs have `InstallOptions` of their own.
 export type { InstallOptions as SystemInstallOptions } from './api.js';
 export {
@@ -7,11 +14,13 @@ export {
     eventLines,
     planRecord,
     runPlan,
+    systemBackup,
     systemOffers,
     systemPhones,
     systemReport,
 } from './actions.js';
 export type {
+    BackupRecord,
     ChosenPlan,
     EvidenceRecord,
     OfferRecord,

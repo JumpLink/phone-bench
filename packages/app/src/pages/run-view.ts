@@ -163,6 +163,10 @@ export class RunView {
             this.bar.set_text(fmt(_('Checking {file}'), { file: activity.file }));
         } else if (activity.kind === 'unpack') {
             this.bar.set_text(fmt(_('Unpacking {file}'), { file: activity.file }));
+        } else if (activity.kind === 'backup') {
+            this.bar.set_text(
+                fmt(_('Saving {partition}, which exists only in this phone'), { partition: activity.file }),
+            );
         } else {
             const bytes = Object.values(state.received).reduce((sum, value) => sum + value, 0);
             const total = this.run.plan.downloadBytes;

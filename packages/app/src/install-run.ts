@@ -27,7 +27,11 @@ export type StepPhase = 'waiting' | 'running' | 'done' | 'failed';
 export interface RunState {
     readonly phase: RunPhase;
     readonly cancelAsked: boolean;
-    readonly activity?: { readonly kind: 'download' | 'verify' | 'unpack'; readonly file: string };
+    readonly activity?: {
+        readonly kind: 'download' | 'verify' | 'unpack' | 'backup';
+        /** The file, or the partition that is saved. */
+        readonly file: string;
+    };
     /** Bytes by file. */
     readonly received: Readonly<Record<string, number>>;
     readonly totals: Readonly<Record<string, number>>;
@@ -84,9 +88,12 @@ export function advance(plan: InstallPlan, state: RunState, event: InstallEvent)
                 ...(size !== undefined && { received: { ...state.received, [file]: size } }),
             };
         }
+        case 'backup':
+            return { ...state, activity: { kind: 'backup', file: event.partition } };
+        case 'backup-done':
         case 'ready': {
             const { activity: _activity, ...rest } = state;
-            return { ...rest, phase: 'installing' };
+            return event.kind === 'ready' ? { ...rest, phase: 'installing' } : rest;
         }
         case 'step':
         case 'person': {

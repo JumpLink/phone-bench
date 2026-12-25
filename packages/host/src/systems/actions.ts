@@ -6,6 +6,7 @@ import {
     InstallError,
     UsageError,
     _,
+    backupGaps,
     evidenceHint,
     evidenceName,
     fmt,
@@ -48,6 +49,8 @@ export interface PhoneRecord {
     readonly battery_ok?: boolean;
     readonly current_slot?: string;
     readonly android_version?: number;
+    /** The data that exists only in this phone is saved on this computer. */
+    readonly backed_up: boolean;
     readonly problem?: string;
 }
 
@@ -68,6 +71,7 @@ function phoneRecord({ port, facts, match, problem }: DetectedPhone): PhoneRecor
         ...(facts.batteryOk !== undefined && { battery_ok: facts.batteryOk }),
         ...(facts.currentSlot !== undefined && { current_slot: facts.currentSlot }),
         ...(facts.androidVersion !== undefined && { android_version: facts.androidVersion }),
+        backed_up: facts.backedUp === true,
         ...(hint !== undefined && { problem: hint }),
     };
 }
@@ -76,6 +80,58 @@ export async function systemPhones(
     backend: SystemsBackend,
 ): Promise<{ readonly phones: readonly PhoneRecord[] }> {
     return { phones: (await backend.phones()).map(phoneRecord) };
+}
+
+/** A backup without the serial. The files themselves name the phone. */
+export interface BackupRecord {
+    readonly backup_id: string;
+    readonly codename: string;
+    /** The directory on this computer. */
+    readonly path: string;
+    readonly saved: readonly { readonly partition: string; readonly kind: string; readonly bytes: number }[];
+    /** Partitions the phone has but does not use. */
+    readonly empty: readonly string[];
+    readonly failed: readonly { readonly partition: string; readonly error: string }[];
+    readonly notes: readonly string[];
+}
+
+/** Saves the partitions that exist only in the phone. */
+export async function systemBackup(
+    backend: SystemsBackend,
+    request: { readonly port?: string },
+    say?: (line: string) => void,
+): Promise<BackupRecord> {
+    const { port } = await choosePhone(backend, request.port);
+    const { id, path, backup } = await backend.backup(port, (partition, index, count) =>
+        say?.(fmt(_('Saving {partition} ({number} of {count})'), { partition, number: index + 1, count })),
+    );
+    const changing = backup.parts.filter((part) => part.changing && !part.empty);
+    return {
+        backup_id: id,
+        codename: backup.codename,
+        path,
+        saved: backup.parts
+            .filter(({ empty }) => !empty)
+            .map(({ partition, kind, bytes }) => ({ partition, kind, bytes })),
+        empty: backup.parts.filter(({ empty }) => empty).map(({ partition }) => partition),
+        failed: backup.failed,
+        notes: [
+            ...backupGaps(backup),
+            ...(changing.length === 0
+                ? []
+                : [
+                      fmt(
+                          _(
+                              'The phone wrote to {partitions} meanwhile. A backup from the recovery is cleaner.',
+                          ),
+                          { partitions: changing.map(({ partition }) => partition).join(', ') },
+                      ),
+                  ]),
+            _(
+                'The files hold the IMEI and fit only this one phone. Keep them private, and keep a copy somewhere else.',
+            ),
+        ],
+    };
 }
 
 /** The phone at a port, or the only one there is. */
@@ -357,6 +413,20 @@ export function eventLines(stepCount: number, say: (line: string) => void): (eve
                 return;
             case 'unpack':
                 say(fmt(_('Unpacking {file}'), { file: event.file }));
+                return;
+            case 'backup': {
+                const { partition } = event;
+                say(fmt(_('Saving {partition}, which exists only in this phone'), { partition }));
+                return;
+            }
+            case 'backup-done':
+                say(
+                    event.path === undefined
+                        ? fmt(_('No backup of the data of this phone: {reason}'), {
+                              reason: event.problem ?? '',
+                          })
+                        : fmt(_('The data of this phone is saved in {path}'), { path: event.path }),
+                );
                 return;
             case 'ready':
                 say(_('Everything is downloaded and checked.'));
