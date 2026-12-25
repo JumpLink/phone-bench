@@ -157,8 +157,12 @@ async function readFastboot(
     // Denial's install screen speaks fastboot itself and has no word for the lock
     // (github.com/denialwm/phonewave, image/fastboot/fastboot.c, value()).
     const denial = locks.at(-1) === undefined && meaning(await ask('denial-install')) === true;
+    // Only the bootloaders of Xiaomi have this number, against going back to older firmware. Others
+    // answer that they do not know the variable, or with nothing.
+    const xiaomi = numberOf(await ask('anti')) !== undefined;
     const facts = known<PhoneFacts>({
         ...base,
+        manufacturer: xiaomi ? 'Xiaomi' : undefined,
         link: meaning(await ask('is-userspace')) === true ? 'fastbootd' : 'fastboot',
         names: [product, device.product].filter((name): name is string => !!name),
         unlocked: locks.at(-1),

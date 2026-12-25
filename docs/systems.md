@@ -48,6 +48,10 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
    recipe comes with the source of each step in a comment.
 8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
 
+**What the maker's own system is needed for.** A build for a phone like the Mi 10T brings Android, but not the
+firmware of the modem, the bootloader and the other chips. It expects those of one version of the maker, and
+that version came onto the phone with the maker's own Android. Nothing of the old system itself is used.
+
 ## A run on this computer
 
 - **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only
@@ -72,7 +76,7 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
   Mi 10T Pro) the bench erases `userdata` and `metadata` itself and writes an order into `misc`: wait for
   one package, install it, restart (`bootloader-message.ts`). The phone then starts its recovery until the
   order is done, so a lost cable does not lead back to the old system. The recovery restarts after a failure
-  too, and its log cannot be read. The bench therefore watches 90 s whether the phone falls back into its
+  too, and its log cannot be read. It waits 5 minutes for the package and then starts the old system. The bench therefore watches 90 s whether the phone falls back into its
   bootloader or recovery. A phone may join the list when it has no slots, its fstab marks both partitions as
   `formattable`, and its bootloader writes `misc`.
 - **The firmware question** goes away when the phone runs its maker's own Android in the needed version. So

@@ -496,6 +496,13 @@ const detection = async () => {
                 expect(await kind('Xiaomi')).toBe('apollon');
                 expect(await kind('Sony')).toBe('apollo');
                 expect(await kind('Android')).toBe('ambiguous');
+                // A bootloader has the name of Google on the bus, but Xiaomi's knows a variable of its own.
+                phone.plug('fastboot');
+                const inFastboot = async () =>
+                    (await system({ models: [xiaomi, sony] }).phones())[0]!.match.kind;
+                expect(await inFastboot()).toBe('ambiguous');
+                phone.vars = { ...phone.vars, anti: '1' };
+                expect(await inFastboot()).toBe('exact');
             });
         });
         await it('do not wait for one that is silent, nor ask it twice', async () => {
