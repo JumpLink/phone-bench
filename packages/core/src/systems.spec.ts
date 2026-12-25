@@ -384,7 +384,7 @@ export default async () => {
         await it('is known by the partition names of many chips', async () => {
             const names = {
                 radio: 'modemst1 fsg mdm1m9kefs1 mdm1m9kefsc efs sec_efs modem_userdata nvram nvdata protect1 l_fixnv1 modemnvm_factory oem_stanvbk oppodycnvbk',
-                calibration: 'persist persistbak',
+                calibration: 'persist persistbak ddr mdmddr',
                 identity: 'devinfo proinfo oeminfo utagsBackup secdata',
             };
             for (const [kind, list] of Object.entries(names)) {
