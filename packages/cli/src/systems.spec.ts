@@ -149,6 +149,7 @@ export default async () => {
             expect(names((tool) => !tool.readOnly)).toStrictEqual([
                 'system_backup',
                 'system_capture',
+                'system_files',
                 'system_install',
                 'system_continue',
             ]);

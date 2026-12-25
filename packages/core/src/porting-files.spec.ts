@@ -107,6 +107,59 @@ function ext4(): Image {
     return image;
 }
 
+/** A FAT12 or FAT16 image with `image/adsp.mdt` over two clusters, a long name and a removed file. */
+function fat(clusters: number, loop = false): Image {
+    const image = new Image(Math.ceil(((clusters + 64) * 512) / BLOCK));
+    const wide = clusters >= 4085;
+    const tableSectors = wide ? 24 : 12;
+    image.u16(11, 512);
+    image.data[13] = 1;
+    image.u16(14, 1);
+    image.data[16] = 1;
+    image.u16(17, 16);
+    image.u16(19, 1 + tableSectors + 1 + clusters);
+    image.u16(22, tableSectors);
+    image.data.set([0x55, 0xaa], 510);
+    const next = (cluster: number, value: number): void => {
+        if (wide) image.u16(512 + cluster * 2, value);
+        else {
+            const at = 512 + Math.floor(cluster * 1.5);
+            const old = image.view.getUint16(at, true);
+            image.u16(at, cluster % 2 === 0 ? (old & 0xf000) | value : (old & 0xf) | (value << 4));
+        }
+    };
+    const end = wide ? 0xffff : 0xfff;
+    const root = 512 * (1 + tableSectors);
+    const place = (cluster: number): number => root + 512 + (cluster - 2) * 512;
+    const entry = (at: number, name: string, attributes: number, cluster: number, bytes: number): void => {
+        image.put(at, text(name));
+        image.data[at + 11] = attributes;
+        image.u16(at + 26, cluster);
+        image.u32(at + 28, bytes);
+    };
+    entry(root, 'VOLUME     ', 0x08, 0, 0);
+    entry(root + 32, 'IMAGE      ', 0x10, 2, 0);
+    image.data[root + 32 + 12] = 8;
+    next(2, loop ? 2 : end);
+    entry(place(2), '.          ', 0x10, 2, 0);
+    entry(place(2) + 32, '?LD     BIN', 0x20, 9, 5);
+    image.data[place(2) + 32] = 0xe5;
+    // The long name `long-name.mdt` lies before the entry it belongs to.
+    const long = place(2) + 64;
+    image.data[long] = 0x41;
+    image.data[long + 11] = 0x0f;
+    for (const [one, at] of [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30].entries()) {
+        image.u16(long + at, 'long-name.mdt'.charCodeAt(one));
+    }
+    entry(long + 32, 'LONG-N~1MDT', 0x20, 4, 515);
+    next(4, 6);
+    next(6, end);
+    image.put(place(4), text('x'.repeat(512)));
+    image.put(place(6), text('end and more'));
+    entry(long + 64, 'EMPTY      ', 0x20, 0, 0);
+    return image;
+}
+
 /** `length` letters x: one, then a repeat of it. */
 function packed(length: number): Uint8Array {
     const rest = length - 1 - 4 - 15;
@@ -215,6 +268,22 @@ function payload(second: number, blocks = 1, start = 1): Image {
 
 export default async () => {
     await describe('an update package', async () => {
+        await it('are read from FAT, with short and long names', async () => {
+            for (const clusters of [1000, 5000]) {
+                expect(listed(readDriverFiles(fat(clusters)))).toStrictEqual([
+                    ['image/long-name.mdt', `${'x'.repeat(512)}end`],
+                    ['image/EMPTY', ''],
+                ]);
+            }
+            let said = '';
+            try {
+                readDriverFiles(fat(1000, true));
+            } catch (error) {
+                said = (error as Error).message;
+            }
+            expect(said).toContain('damaged');
+        });
+
         await it('says where the data of a partition is and where it goes', async () => {
             const image = payload(8);
             const { blockBytes, partitions } = readPayload(image);

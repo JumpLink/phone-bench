@@ -67,6 +67,7 @@
 ../core/src/porting/device-tree.ts
 ../core/src/porting/files/erofs.ts
 ../core/src/porting/files/ext4.ts
+../core/src/porting/files/fat.ts
 ../core/src/porting/files/image.ts
 ../core/src/porting/files/index.ts
 ../core/src/porting/files/lz4.ts
@@ -202,6 +203,7 @@
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
 ../host/src/systems/boot-check.ts
+../host/src/systems/capture-files.ts
 ../host/src/systems/capture.ts
 ../host/src/systems/compare.ts
 ../host/src/systems/computer.ts
