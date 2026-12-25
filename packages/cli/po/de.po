@@ -2110,8 +2110,12 @@ msgstr ""
 "gedrückt, bis das Telefon in sein System neu startet."
 
 #: ../core/src/porting/linux-facts.ts:246
-msgid "the device tree calls this phone \"{board}\", and the bench knows no model by that name. Name it with --codename."
-msgstr "der Gerätebaum nennt dieses Telefon „{board}“, und die Werkbank kennt kein Modell mit diesem Namen. Nenne es mit --codename."
+msgid ""
+"the device tree calls this phone \"{board}\", and the bench knows no model "
+"by that name. Name it with --codename."
+msgstr ""
+"der Gerätebaum nennt dieses Telefon „{board}“, und die Werkbank kennt kein "
+"Modell mit diesem Namen. Nenne es mit --codename."
 
 #: ../core/src/porting/linux-facts.ts:253
 msgid "{name} is no codename"
@@ -3109,36 +3113,42 @@ msgid ""
 "Do not use version 0.7.0 or older: it charges the battery beyond its limit, "
 "which can damage it and is dangerous. Read the page of the project first."
 msgstr ""
-"Verwende nicht Version 0.7.0 oder älter: Sie lädt den Akku über seine "
-"Grenze. Das kann ihn beschädigen und ist gefährlich. Lies zuerst die Seite "
-"des Projekts."
+"Arch Linux mit Omarchy und Hyprland, für den Touchscreen gemacht.Verwende "
+"nicht Version 0.7.0 oder älter: Sie lädt den Akku über seine Grenze. Das "
+"kann ihn beschädigen und ist gefährlich. Lies zuerst die Seite des Projekts."
 
 #: ../core/src/systems/providers/omamobile.ts:54
 msgid ""
 "Made by somebody else than the project itself. It replaces Android on this "
 "phone."
 msgstr ""
-"Nicht vom Projekt selbst gemacht. Es ersetzt Android auf diesem Telefon."
+"Eine Vorschau für Entwickler. Notrufe gehen damit noch nicht.Nicht vom "
+"Projekt selbst gemacht. Es ersetzt Android auf diesem Telefon."
 
 #: ../core/src/systems/providers/omamobile.ts:57
 msgid "Still being worked on: the project has no download for this phone yet."
 msgstr ""
-"Noch in Arbeit: Das Projekt hat für dieses Telefon noch keinen Download."
+"Verwende nicht Version 0.7.0 oder älter: Sie lädt den Akku über seine "
+"Grenze. Das kann ihn beschädigen und ist gefährlich. Lies zuerst die Seite "
+"des Projekts.Noch in Arbeit: Das Projekt hat für dieses Telefon noch keinen "
+"Download."
 
 #: ../core/src/systems/providers/recovery.ts:47
 msgid ""
 "This phone is not installed with fastboot. The guide of the project shows "
 "the way."
 msgstr ""
-"Dieses Telefon wird nicht mit Fastboot installiert. Die Anleitung des "
-"Projekts zeigt den Weg."
+"Nicht vom Projekt selbst gemacht. Es ersetzt Android auf diesem "
+"Telefon.Dieses Telefon wird nicht mit Fastboot installiert. Die Anleitung "
+"des Projekts zeigt den Weg."
 
 #: ../core/src/systems/providers/recovery.ts:50
 msgid ""
 "The guide of this phone first copies its bootloader and modem firmware to "
 "the other half of the storage. The bench leaves that to the guide."
 msgstr ""
-"Die Anleitung für dieses Telefon kopiert zuerst seine Bootloader- und Modem-"
+"Noch in Arbeit: Das Projekt hat für dieses Telefon noch keinen Download.Die "
+"Anleitung für dieses Telefon kopiert zuerst seine Bootloader- und Modem-"
 "Firmware in die andere Hälfte des Speichers. Das überlässt die Werkbank der "
 "Anleitung."
 
@@ -4519,12 +4529,20 @@ msgstr ""
 "nicht."
 
 #: ../host/src/systems/actions.ts:249
-msgid "Not read as root: what only root may read is missing, above all which drivers wait for others."
-msgstr "Nicht als root gelesen: Was nur root lesen darf, fehlt, vor allem welche Treiber auf andere warten."
+msgid ""
+"Not read as root: what only root may read is missing, above all which "
+"drivers wait for others."
+msgstr ""
+"Nicht als root gelesen: Was nur root lesen darf, fehlt, vor allem welche "
+"Treiber auf andere warten."
 
 #: ../host/src/systems/actions.ts:252
-msgid "With a capture of its Android, system-port-state says how far Linux is on this phone."
-msgstr "Mit einer Sicherung seines Android sagt system-port-state, wie weit Linux auf diesem Telefon ist."
+msgid ""
+"With a capture of its Android, system-port-state says how far Linux is on "
+"this phone."
+msgstr ""
+"Mit einer Sicherung seines Android sagt system-port-state, wie weit Linux "
+"auf diesem Telefon ist."
 
 #: ../host/src/systems/actions.ts:270
 msgid "there is no such capture; there are: {captures}"
@@ -4536,12 +4554,20 @@ msgstr ""
 "diese Sicherung stammt aus einem Download und sagt nichts über die Hardware"
 
 #: ../host/src/systems/actions.ts:323
-msgid "there is no such capture of a phone that runs Linux; make one with system-capture --ssh"
-msgstr "es gibt keine solche Sicherung eines Telefons mit Linux; mach eine mit system-capture --ssh"
+msgid ""
+"there is no such capture of a phone that runs Linux; make one with system-"
+"capture --ssh"
+msgstr ""
+"es gibt keine solche Sicherung eines Telefons mit Linux; mach eine mit "
+"system-capture --ssh"
 
 #: ../host/src/systems/actions.ts:331
-msgid "there is no such capture of a {codename} that runs Android, with its chips; make one with system-capture"
-msgstr "es gibt keine solche Sicherung eines {codename} mit Android samt seinen Chips; mach eine mit system-capture"
+msgid ""
+"there is no such capture of a {codename} that runs Android, with its chips; "
+"make one with system-capture"
+msgstr ""
+"es gibt keine solche Sicherung eines {codename} mit Android samt seinen "
+"Chips; mach eine mit system-capture"
 
 #: ../host/src/systems/actions.ts:368
 msgid "choose one of: {choices}"
@@ -4990,12 +5016,22 @@ msgid "the answer took too long or was too large"
 msgstr "die Antwort dauerte zu lange oder war zu groß"
 
 #: ../host/src/systems/linux-capture.ts:149
-msgid "the bench does not know the host key of this phone, or it changed. A person has to run system-capture --ssh with this host at a terminal."
-msgstr "die Werkbank kennt den Host-Schlüssel dieses Telefons nicht, oder er hat sich geändert. Ein Mensch muss system-capture --ssh mit diesem Host an einem Terminal ausführen."
+msgid ""
+"the bench does not know the host key of this phone, or it changed. A person "
+"has to run system-capture --ssh with this host at a terminal."
+msgstr ""
+"die Werkbank kennt den Host-Schlüssel dieses Telefons nicht, oder er hat "
+"sich geändert. Ein Mensch muss system-capture --ssh mit diesem Host an einem "
+"Terminal ausführen."
 
 #: ../host/src/systems/linux-capture.ts:152
-msgid "the host key of this phone is not the one the bench stored. If you installed a new system on it, run the command again with --accept-new-host-key."
-msgstr "der Host-Schlüssel dieses Telefons ist nicht der, den die Werkbank gespeichert hat. Hast du ein neues System installiert, dann führe den Befehl noch einmal mit --accept-new-host-key aus."
+msgid ""
+"the host key of this phone is not the one the bench stored. If you installed "
+"a new system on it, run the command again with --accept-new-host-key."
+msgstr ""
+"der Host-Schlüssel dieses Telefons ist nicht der, den die Werkbank "
+"gespeichert hat. Hast du ein neues System installiert, dann führe den Befehl "
+"noch einmal mit --accept-new-host-key aus."
 
 #: ../host/src/systems/linux-capture.ts:157
 msgid "ssh does not reach the phone: {reason}"
@@ -6107,12 +6143,17 @@ msgid "the capture of Linux has no device tree to look in"
 msgstr "die Sicherung von Linux enthält keinen Gerätebaum zum Nachsehen"
 
 #: src/commands/systems.ts:177
-msgid "Android reads it through a processor of its own, and Linux lists no sensor by that name"
-msgstr "Android liest ihn über einen eigenen Prozessor, und Linux führt keinen Sensor mit diesem Namen auf"
+msgid ""
+"Android reads it through a processor of its own, and Linux lists no sensor "
+"by that name"
+msgstr ""
+"Android liest ihn über einen eigenen Prozessor, und Linux führt keinen "
+"Sensor mit diesem Namen auf"
 
 #: src/commands/systems.ts:178
 msgid "the two systems name a panel differently; compare it by hand"
-msgstr "die beiden Systeme benennen ein Panel verschieden; vergleiche es von Hand"
+msgstr ""
+"die beiden Systeme benennen ein Panel verschieden; vergleiche es von Hand"
 
 #: src/commands/systems.ts:179
 msgid "Android only says how many there are"
@@ -6144,7 +6185,8 @@ msgstr "nicht bekannt: die Sicherung konnte es nicht lesen"
 
 #: src/commands/systems.ts:225
 msgid "Linux on the {codename}: what it does with the chips Android uses"
-msgstr "Linux auf dem {codename}: was es mit den Chips macht, die Android nutzt"
+msgstr ""
+"Linux auf dem {codename}: was es mit den Chips macht, die Android nutzt"
 
 #: src/commands/systems.ts:239
 msgid "Devices whose driver waits for another one"
@@ -6163,8 +6205,13 @@ msgid "Remote processors that do not run"
 msgstr "Nebenprozessoren, die nicht laufen"
 
 #: src/commands/systems.ts:255
-msgid "A driver that took a chip does not mean that it works: nobody tried it here. The parts inside the processor are not compared."
-msgstr "Dass ein Treiber einen Chip übernommen hat, heißt nicht, dass er funktioniert: Das hat hier niemand ausprobiert. Die Teile im Prozessor selbst werden nicht verglichen."
+msgid ""
+"A driver that took a chip does not mean that it works: nobody tried it here. "
+"The parts inside the processor are not compared."
+msgstr ""
+"Dass ein Treiber einen Chip übernommen hat, heißt nicht, dass er "
+"funktioniert: Das hat hier niemand ausprobiert. Die Teile im Prozessor "
+"selbst werden nicht verglichen."
 
 #: src/commands/systems.ts:261
 msgid "refused"
@@ -6374,7 +6421,8 @@ msgstr "mit --from: die Version; Standard ist die erste"
 
 #: src/commands/systems.ts:554
 msgid "capture a phone that runs Linux: what ssh takes, an alias or user@host"
-msgstr "ein Telefon mit Linux sichern: was ssh annimmt, ein Alias oder benutzer@host"
+msgstr ""
+"ein Telefon mit Linux sichern: was ssh annimmt, ein Alias oder benutzer@host"
 
 #: src/commands/systems.ts:558
 msgid "with --ssh: the codename, when its device tree does not tell"
@@ -6382,7 +6430,9 @@ msgstr "mit --ssh: der Codename, wenn der Gerätebaum ihn nicht verrät"
 
 #: src/commands/systems.ts:563
 msgid "with --ssh: trust the host key the phone shows now, after a reinstall"
-msgstr "mit --ssh: dem Host-Schlüssel vertrauen, den das Telefon jetzt zeigt, nach einer Neuinstallation"
+msgstr ""
+"mit --ssh: dem Host-Schlüssel vertrauen, den das Telefon jetzt zeigt, nach "
+"einer Neuinstallation"
 
 #: src/commands/systems.ts:570
 msgid "--ssh does not go together with --port or --from"
@@ -6406,16 +6456,23 @@ msgid "its id; default the newest one"
 msgstr "ihre Kennung; Standard ist die neueste"
 
 #: src/commands/systems.ts:602
-msgid "say how far Linux is on a phone: what it does with every chip Android uses, and what failed"
-msgstr "sagen, wie weit Linux auf einem Telefon ist: was es mit jedem Chip macht, den Android nutzt, und was fehlgeschlagen ist"
+msgid ""
+"say how far Linux is on a phone: what it does with every chip Android uses, "
+"and what failed"
+msgstr ""
+"sagen, wie weit Linux auf einem Telefon ist: was es mit jedem Chip macht, "
+"den Android nutzt, und was fehlgeschlagen ist"
 
 #: src/commands/systems.ts:607
 msgid "the id of a capture made with --ssh; default the newest one"
 msgstr "die Kennung einer Sicherung mit --ssh; sonst die neueste"
 
 #: src/commands/systems.ts:611
-msgid "the id of a capture of its Android; default the newest one of the same phone"
-msgstr "die Kennung einer Sicherung seines Android; sonst die neueste desselben Telefons"
+msgid ""
+"the id of a capture of its Android; default the newest one of the same phone"
+msgstr ""
+"die Kennung einer Sicherung seines Android; sonst die neueste desselben "
+"Telefons"
 
 #: src/commands/systems.ts:621
 msgid ""
