@@ -32,6 +32,7 @@ import {
     systemCapture,
     systemCaptureRelease,
     systemCompare,
+    systemFiles,
     systemHardware,
     systemOffers,
     systemPhones,
@@ -44,6 +45,7 @@ import type {
     ChosenPlan,
     CompareRecord,
     EvidenceRecord,
+    FilesRecord,
     OffersRecord,
     PhoneRecord,
     PlanRecord,
@@ -86,6 +88,29 @@ export function comparisonLines({ first, second, images, drivers, missing }: Com
             ...files.map(({ path, change }) => `        ${say(change)}  ${path}`),
         ]),
         ...missing.map(({ name, error }) => `${name}: ${error}`),
+    ].join('\n');
+}
+
+/** More than a screen holds helps nobody; `--json` and the copy have them all. */
+const MOST_LINES = 200;
+
+export function filesText({ files, missing, bytes, copied_to: to, notes }: FilesRecord): string {
+    const size = (one: number): string => `${(one / 1e6).toFixed(1).padStart(7)} MB`;
+    return [
+        ...files
+            .slice(0, MOST_LINES)
+            .map(
+                ({ partition, path, bytes: one, link }) =>
+                    `${size(one)}  ${partition}/${path}${link === undefined ? '' : ` -> ${link}`}`,
+            ),
+        ...(files.length > MOST_LINES
+            ? [fmt(_('… and {count} more'), { count: files.length - MOST_LINES })]
+            : []),
+        ...missing.map(({ name, error }) => `${name}: ${error}`),
+        '',
+        fmt(_('{count} files, {size}'), { count: files.length, size: size(bytes).trim() }),
+        ...(to === undefined ? [] : [fmt(_('The files are in {path}'), { path: to })]),
+        ...notes,
     ].join('\n');
 }
 
@@ -421,6 +446,21 @@ export const systemCommands: readonly CommandModule[] = [
         },
         run: async ({ json, ...request }) =>
             emit(await systemCompare(realSystems(), request), json, comparisonLines),
+    }),
+    command({
+        name: 'system-files [capture]',
+        describe: _(
+            'list the files in the drivers and the firmware of a captured phone, and copy them out with --to',
+        ),
+        positionals: { capture: { type: 'string', describe: _('its id; default the newest one') } },
+        options: {
+            partition: { type: 'string', describe: _('only this one, for example vendor or modem') },
+            path: { type: 'string', describe: _('name the files with this in their path') },
+            area: { type: 'string', choices: DRIVER_AREAS, describe: _('name the files for this purpose') },
+            to: { type: 'string', describe: _('copy them into this new or empty directory') },
+            json: jsonOption(),
+        },
+        run: ({ json, ...request }) => emit(systemFiles(realSystems(), request), json, filesText),
     }),
     command({
         name: 'system-boot-check <image>',

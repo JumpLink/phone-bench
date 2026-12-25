@@ -44,6 +44,7 @@ import {
     systemBootCheck,
     systemCapture,
     systemCompare,
+    systemFiles,
     systemHardware,
     systemOffers,
     systemPhones,
@@ -1957,6 +1958,18 @@ const backups = async () => {
                         files: [],
                     },
                 ]);
+                const listed = systemFiles(system(), { capture: '2026-2', partition: 'vendor' });
+                expect(listed.files.map((one) => one.path).sort()).toStrictEqual([
+                    'd.ko',
+                    'firmware/a.mbn',
+                    'lib/b.so',
+                ]);
+                const to = join(root, 'out');
+                const copied = systemFiles(system(), { capture: '2026-2', path: 'b.so', to });
+                expect([copied.files.length, copied.bytes, copied.missing.length]).toStrictEqual([1, 3, 0]);
+                expect(readFileSync(join(to, 'vendor/lib/b.so'), 'utf8')).toBe('new');
+                const again = (async () => systemFiles(system(), { capture: '2026-2', to }))();
+                expect(await failure(again)).toContain('not empty');
                 const some = await systemCompare(system(), { area: 'libraries' });
                 expect(some.drivers[0]?.files.map(({ path }) => path)).toStrictEqual(['lib/b.so']);
                 expect(

@@ -2,6 +2,7 @@
 // records. Both frontends call these, so both show the same.
 
 import {
+    DRIVER_AREAS,
     FEEDBACK_CHECKS,
     InstallError,
     UsageError,
@@ -35,6 +36,8 @@ import type {
 } from '@phone-bench/core';
 
 import { checkBoot } from './boot-check.js';
+import { captureFiles } from './capture-files.js';
+import type { CaptureFiles } from './capture-files.js';
 import { HARDWARE_PAGE, hardwarePage } from './capture.js';
 import { compareCaptures } from './compare.js';
 import type { ImageComparison } from './compare.js';
@@ -232,6 +235,53 @@ export function systemHardware(
         throw new UsageError(_('this capture comes from a download and says nothing about the hardware'));
     }
     return { capture_id: stored.id, text: hardwarePage(stored) };
+}
+
+export interface FilesRequest {
+    readonly capture?: string;
+    readonly partition?: string;
+    readonly path?: string;
+    readonly area?: string;
+    /** A new or empty directory for copies. */
+    readonly to?: string;
+}
+
+export interface FilesRecord extends CaptureFiles {
+    readonly capture_id: string;
+    readonly bytes: number;
+    readonly copied_to?: string;
+    readonly notes: readonly string[];
+}
+
+/** The files inside the images of a capture, and copies of them. */
+export function systemFiles(backend: SystemsBackend, request: FilesRequest): FilesRecord {
+    const stored = storedCapture(backend, request.capture);
+    const { partition, path, to } = request;
+    const area = DRIVER_AREAS.find((one) => one === request.area);
+    if (request.area !== undefined && area === undefined) {
+        throw new UsageError(fmt(_('choose one of: {choices}'), { choices: DRIVER_AREAS.join(', ') }));
+    }
+    const found = captureFiles(
+        stored,
+        {
+            ...(partition !== undefined && { partition }),
+            ...(path !== undefined && { path }),
+            ...(area !== undefined && { area }),
+        },
+        to,
+    );
+    return {
+        capture_id: stored.id,
+        ...found,
+        bytes: found.files.reduce((sum, { bytes }) => sum + bytes, 0),
+        ...(to !== undefined && {
+            copied_to: to,
+        }),
+        notes:
+            to === undefined
+                ? []
+                : [_('The drivers and the firmware belong to their makers: do not publish them.')],
+    };
 }
 
 export interface BootCheckRecord {

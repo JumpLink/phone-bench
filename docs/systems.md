@@ -116,6 +116,9 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   so on are the same, changed or only in one, by purpose. `--area firmware` or `--path camera` names the files. The
   bench reads ext4, EROFS and tar itself (`core/src/porting/files`), without a mount and without root. An EROFS with
   larger clusters, LZMA or Zstandard gives only names and sizes; such files count as `unread`.
+- **Take files out.** `system-files --partition modem --path adsp --to firmware` copies single files out of the images,
+  above all the firmware the chips load. It reads ext4, EROFS, FAT and tar. The files belong to their makers, so a port
+  should take them from the phone of its user and not ship them.
 - **Check a boot image before it starts.** `system-boot-check my-boot.img` compares an image you built with the
   capture: is its layout that of the image the phone starts today, is there a device tree, and does it have every label
   the overlay in `dtbo` needs. A bootloader that cannot lay its overlay over the tree goes back to fastboot or stays

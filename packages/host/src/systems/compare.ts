@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import {
     type DriverFile,
     type FileComparison,
+    type ImageKind,
     InstallError,
     compareFiles,
     readDriverFiles,
@@ -38,7 +39,7 @@ export interface CaptureComparison {
 const plainName = (partition: string): string => partition.replace(/_[ab]$/, '');
 
 /** One capture with its images open. */
-class OpenCapture {
+export class OpenCapture {
     private readonly open: ImageFileSource[] = [];
 
     constructor(private readonly stored: StoredCapture) {}
@@ -62,6 +63,11 @@ class OpenCapture {
 
     /** For each partition with drivers, how to read its files. */
     drivers(): Map<string, () => DriverFile[]> {
+        return this.files(['drivers']);
+    }
+
+    /** For each partition of these kinds, how to read its files. Not every image of firmware holds some. */
+    files(kinds: readonly ImageKind[] = ['drivers', 'firmware']): Map<string, () => DriverFile[]> {
         const { images, files } = this.stored.capture;
         const found = new Map<string, () => DriverFile[]>();
         if (files !== undefined && /^[\w-]+\.tar$/.test(files.name)) {
@@ -75,7 +81,7 @@ class OpenCapture {
             }
         }
         for (const { kind, partition } of images) {
-            if (kind !== 'drivers' || !/^\w+$/.test(partition)) continue;
+            if (!kinds.includes(kind) || !/^\w+$/.test(partition)) continue;
             found.set(plainName(partition), () => readDriverFiles(this.image(`${partition}.img`)));
         }
         return found;

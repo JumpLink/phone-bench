@@ -4,6 +4,7 @@ import {
     DRIVER_AREAS,
     FEEDBACK_CHECKS,
     PHONE_MODELS,
+    UsageError,
     installConfirmation,
     installQuestion,
 } from '@phone-bench/core';
@@ -20,6 +21,7 @@ import {
     systemCapture,
     systemCaptureRelease,
     systemCompare,
+    systemFiles,
     systemHardware,
     systemJobsRoot,
     systemOffers,
@@ -125,6 +127,32 @@ export const systemTools: readonly Tool[] = [
                 area: optionalText(args.area),
                 path: optionalText(args.path),
             }),
+    },
+    {
+        name: 'system_files',
+        description:
+            'List the files inside the images of a stored capture (vendor, odm, and the firmware partitions such as modem, bluetooth and dsp), and with to copy them into a directory of this computer. For the firmware a port to Linux needs, e.g. partition modem and path adsp, or partition vendor and path firmware/a650. Give partition, path or area: a phone has thousands of files. Reads ext4, EROFS, FAT and tar without a mount and without root. Touches no phone. The files belong to their makers: never publish them.',
+        inputSchema: schema({
+            capture: { type: 'string', description: 'capture_id; default the newest one with facts' },
+            partition: { type: 'string', description: 'vendor, odm, modem, bluetooth, dsp and so on' },
+            path: { type: 'string', description: 'a part of the path' },
+            area: { type: 'string', enum: DRIVER_AREAS },
+            to: { type: 'string', description: 'a new or empty directory for the copies' },
+        }),
+        readOnly: false,
+        handler: async (args) => {
+            const [partition, path, area] = [args.partition, args.path, args.area].map(optionalText);
+            if (partition === undefined && path === undefined && area === undefined) {
+                throw new UsageError('give partition, path or area');
+            }
+            return systemFiles(realSystems(), {
+                capture: optionalText(args.capture),
+                partition,
+                path,
+                area,
+                to: optionalText(args.to),
+            });
+        },
     },
     {
         name: 'system_boot_check',
