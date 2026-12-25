@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@gjsify/unit';
 
-import { installConfirmation } from '@phone-bench/core';
+import { InstallError, installConfirmation } from '@phone-bench/core';
 import type { InstallPlan, PhoneModel, Release, SystemId } from '@phone-bench/core';
 
 import { DEMO_MODELS, demoSystems } from './demo-systems.js';
-import { InstallRun, advance, broken, downloaded, firstState } from './install-run.js';
+import { InstallRun, advance, broken, canCancel, downloaded, firstState } from './install-run.js';
 import type { RunState } from './install-run.js';
 import type { InstallEvent, InstallOptions, StoredRecord, SystemsBackend } from './systems-api.js';
 
@@ -62,6 +62,16 @@ export default async () => {
             expect(broken({ ...after(), cancelAsked: true }, error).phase).toBe('cancelled');
             const wrote = after({ kind: 'ready' }, { kind: 'step', index: 0, text: 'x' });
             expect(broken({ ...wrote, cancelAsked: true }, error).phase).toBe('lost');
+            // The step had begun, but the bench refused the phone before it wrote.
+            const refused = broken(wrote, new InstallError('locked'));
+            expect([refused.phase, refused.touched]).toStrictEqual(['refused', false]);
+        });
+
+        await it('can be left while a person checks something before the first write', async () => {
+            const check = after({ kind: 'ready' }, { kind: 'person', index: 2, text: 'x', waits: false });
+            expect(canCancel(check)).toBe(true);
+            expect(canCancel({ ...check, cancelAsked: true })).toBe(false);
+            expect(canCancel(advance(plan, check, { kind: 'step', index: 0, text: 'x' }))).toBe(false);
         });
     });
 
@@ -140,6 +150,22 @@ export default async () => {
             );
             await run.start();
             expect(order.join()).toBe('before,after');
+        });
+
+        await it('tells the backend when a step did not work', async () => {
+            const heard: string[] = [];
+            const run: InstallRun = new InstallRun(
+                playing(async ({ personDone }) => {
+                    const waiting = personDone?.(3);
+                    run.personDone(3, false);
+                    await waiting?.catch((error: Error) => heard.push(error.message));
+                    throw new Error('x');
+                }),
+                plan,
+                '1-1',
+            );
+            await run.start();
+            expect(heard[0]).toContain('did not work');
         });
     });
 };

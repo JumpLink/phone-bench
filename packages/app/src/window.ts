@@ -230,7 +230,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     private async askToClose(run: InstallRun): Promise<void> {
-        if (run.state.phase !== 'preparing') {
+        if (run.state.touched) {
             await errorDialog(
                 this,
                 _('The install is still running'),
@@ -243,7 +243,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         }
         const stop = await confirmDialog(this, {
             heading: _('Cancel the install?'),
-            body: _('The files are still being downloaded. Nothing is written to the phone yet.'),
+            body: _('Nothing is written to the phone yet.'),
             confirmLabel: _('Cancel the install'),
             cancelLabel: _('Go on'),
             destructive: true,

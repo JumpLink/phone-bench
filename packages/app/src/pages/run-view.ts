@@ -8,7 +8,7 @@ import Pango from 'gi://Pango?version=1.0';
 import { _, findCombo, fmt, stepText } from '@phone-bench/core';
 import type { SystemInfo } from '@phone-bench/core';
 
-import { downloaded, isActive } from '../install-run.js';
+import { canCancel, downloaded, isActive } from '../install-run.js';
 import type { InstallRun, RunState, StepPhase } from '../install-run.js';
 import { guideFor } from '../phone-view.js';
 import type { Shell } from '../shell.js';
@@ -35,6 +35,11 @@ function stepPhaseName(phase: StepPhase, ended: boolean): string {
             return _('Failed');
     }
 }
+
+const CANCELLING = (): { title: string; text: string } => ({
+    title: _('Cancelling'),
+    text: _('The bench stops as soon as it can. Nothing is written to the phone.'),
+});
 
 export class RunView {
     readonly widget: Gtk.Widget;
@@ -112,7 +117,7 @@ export class RunView {
         if (this.text.get_label() !== text) this.text.set_label(text);
         this.spinner.set_visible(state.phase === 'installing' && state.person?.asks !== true);
         this.showBar(state);
-        const asked = `${state.phase}/${state.cancelAsked}/${state.person?.index ?? ''}`;
+        const asked = `${state.phase}/${state.cancelAsked}/${state.touched}/${state.person?.index ?? ''}`;
         if (asked === this.asked) return;
         this.asked = asked;
         this.replace(this.buttons, this.buttonsFor(state));
@@ -157,15 +162,13 @@ export class RunView {
         switch (state.phase) {
             case 'preparing':
                 return state.cancelAsked
-                    ? {
-                          title: _('Cancelling'),
-                          text: _('The bench stops as soon as it can. Nothing is written to the phone.'),
-                      }
+                    ? CANCELLING()
                     : {
                           title: _('Downloading and checking'),
                           text: _('Nothing is written to the phone yet. You can still cancel.'),
                       };
             case 'installing':
+                if (state.cancelAsked) return CANCELLING();
                 if (state.person !== undefined) {
                     const { text, asks } = state.person;
                     return {
@@ -177,9 +180,11 @@ export class RunView {
                 }
                 return {
                     title: _('Installing'),
-                    text: _(
-                        'Do not unplug the phone and do not press its keys. The install cannot be cancelled now: a half-written phone does not start.',
-                    ),
+                    text: !state.touched
+                        ? _('Nothing is written to the phone yet. You can still cancel.')
+                        : _(
+                              'Do not unplug the phone and do not press its keys. The install cannot be cancelled now: a half-written phone does not start.',
+                          ),
                 };
             case 'done':
                 return {
@@ -221,24 +226,26 @@ export class RunView {
         const again = (style?: string): Gtk.Widget => pill(_('Try again'), this.again, style);
         switch (state.phase) {
             case 'preparing':
-                return state.cancelAsked ? [] : [pill(_('Cancel'), () => this.run.cancel())];
+                return canCancel(state) ? [this.cancelButton()] : [];
             case 'installing': {
-                if (person === undefined) return [];
-                const buttons = [];
+                if (person === undefined) return canCancel(state) ? [this.cancelButton()] : [];
+                const buttons = canCancel(state) ? [this.cancelButton()] : [];
                 const keys = this.keysButton(person.index);
                 if (keys !== undefined) buttons.push(keys);
-                if (person.asks) {
-                    const done = pill(
-                        _('I have done this'),
-                        () => {
-                            done.set_sensitive(false);
-                            this.run.personDone(person.index);
-                        },
-                        'suggested-action',
-                    );
-                    buttons.push(done);
+                if (person.asks && !state.cancelAsked) {
+                    const says = (label: string, worked: boolean, style?: string): Gtk.Button => {
+                        const answer = (): void => {
+                            box.set_sensitive(false);
+                            this.run.personDone(person.index, worked);
+                        };
+                        return pill(label, answer, style);
+                    };
+                    if (state.touched) buttons.push(says(_('It did not work'), false));
+                    buttons.push(says(_('I have done this'), true, 'suggested-action'));
                 }
-                return buttons.length === 0 ? [] : [pills(...buttons)];
+                if (buttons.length === 0) return [];
+                const box = pills(...buttons);
+                return [box];
             }
             case 'done':
                 return stored === undefined ? [] : [this.feedbackButton(state, _('Say how it went'))];
@@ -258,6 +265,8 @@ export class RunView {
                 return [again()];
         }
     }
+
+    private readonly cancelButton = (): Gtk.Widget => pill(_('Cancel'), () => this.run.cancel());
 
     private feedbackButton({ stored }: RunState, label: string): Gtk.Widget {
         return pill(
@@ -302,9 +311,12 @@ export class RunView {
                     ? [
                           infoRow(
                               _('The phone does not start?'),
-                              _(
-                                  'Hold the keys for the bootloader. The bench did not touch it, so it still works.',
-                              ),
+                              // A package that came over sideload can bring a bootloader of its own.
+                              this.sentPackage(state)
+                                  ? _('Hold the keys for the bootloader, or for the recovery.')
+                                  : _(
+                                        'Hold the keys for the bootloader. The bench did not touch it, so it still works.',
+                                    ),
                           ),
                           infoRow(
                               _('Try again'),
@@ -328,6 +340,12 @@ export class RunView {
             }
         }
         return parts;
+    }
+
+    private sentPackage({ steps }: RunState): boolean {
+        return this.run.plan.steps.some(
+            ({ kind }, index) => kind === 'sideload' && steps[index] !== 'waiting',
+        );
     }
 
     private guideRow(): Gtk.Widget {

@@ -43,7 +43,7 @@ const model = (codename: string, vendor: string, name: string, ...aliases: strin
 export const DEMO_MODELS: readonly PhoneModel[] = [
     model('fajita', 'OnePlus', '6T', 'OnePlus6T'),
     model('enchilada', 'OnePlus', '6', 'OnePlus6'),
-    model('apollo', 'Xiaomi', 'Mi 10T Pro', 'apollon'),
+    model('apollon', 'Xiaomi', 'Mi 10T Pro', 'apollo'),
     model('starlte', 'Samsung', 'Galaxy S9'),
     model('sargo', 'Google', 'Pixel 3a'),
     model('bonito', 'Google', 'Pixel 3a XL'),
@@ -301,17 +301,31 @@ export function demoSystems(pace = 700): SystemsBackend {
         record('mobian', 'beryllium', '2026-11-30T18:30:00Z', { step: 1, error: 'FAILED (remote: unknown)' }),
     ];
 
+    const stopIfAsked = (cancelled: InstallOptions['cancelled']): void => {
+        if (cancelled?.() === true) throw new InstallError('the install was cancelled');
+    };
+
     async function download(plan: InstallPlan, { onEvent, cancelled }: InstallOptions): Promise<void> {
         for (const { name, size = 0 } of plan.release.files) {
             for (let part = 1; part <= 5; part++) {
-                if (cancelled?.() === true) throw new InstallError('the install was cancelled');
+                stopIfAsked(cancelled);
                 onEvent?.({ kind: 'download', file: name, received: (size * part) / 5, total: size });
                 await beat();
             }
             onEvent?.({ kind: 'verify', file: name });
             await beat();
         }
-        if (cancelled?.() === true) throw new InstallError('the install was cancelled');
+        stopIfAsked(cancelled);
+    }
+
+    /** Waits for the person, who may also cancel before the first write. */
+    async function answered(index: number, options: InstallOptions, wrote: boolean): Promise<void> {
+        let done = false;
+        const answer = Promise.resolve(options.personDone?.(index)).then(() => (done = true));
+        while (!done) {
+            if (!wrote) stopIfAsked(options.cancelled);
+            await Promise.race([answer, beat()]);
+        }
     }
 
     return {
@@ -341,7 +355,7 @@ export function demoSystems(pace = 700): SystemsBackend {
             };
         },
         install: async (plan, options) => {
-            const { onEvent, personDone } = options;
+            const { onEvent } = options;
             requireConfirmation(plan, options.confirm);
             const target = PHONES.find(({ port }) => port === options.port);
             if (target === undefined) throw new InstallError('the phone is gone');
@@ -351,6 +365,7 @@ export function demoSystems(pace = 700): SystemsBackend {
             onEvent?.({ kind: 'ready' });
             await beat();
 
+            let wrote = false;
             const failsAt = plan.release.system === 'mobian' ? 3 : undefined;
             const steps: InstallRecord['steps'][number][] = [];
             for (const [index, step] of plan.steps.entries()) {
@@ -361,9 +376,11 @@ export function demoSystems(pace = 700): SystemsBackend {
                 }
                 if (step.kind === 'person') {
                     onEvent?.({ kind: 'person', index, text, waits: step.until !== undefined });
-                    if (step.until === undefined) await personDone?.(index);
+                    if (step.until === undefined) await answered(index, options, wrote);
                     else await beat(5);
                 } else {
+                    if (!wrote) stopIfAsked(options.cancelled);
+                    wrote ||= step.kind !== 'reboot';
                     onEvent?.({ kind: 'step', index, text });
                     await beat(4);
                 }

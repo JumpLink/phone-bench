@@ -23,6 +23,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Axon 9 Pro',
         aliases: [],
         recipe: { recovery: 'boot', enter: 'again-up', before: ['dtbo'] },
+        models: ['P845A01', 'P845A02'],
     },
     {
         codename: 'akita',
@@ -50,6 +51,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 10T / Mi 10T Pro / Redmi K30S Ultra',
         aliases: ['apollo'],
         recipe: { recovery: 'recovery', enter: 'hold-up', android: '12', shipsFirmware: true },
+        models: ['M2007J3SC', 'M2007J3SG', 'M2007J3SY'],
     },
     {
         codename: 'aston',
@@ -62,6 +64,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             before: ['boot', 'dtbo', 'init_boot', 'vbmeta', 'vendor_boot'],
             android: '16',
         },
+        models: ['CPH2585', 'CPH2609', 'CPH2611'],
     },
     {
         codename: 'astonc',
@@ -74,6 +77,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             before: ['boot', 'dtbo', 'init_boot', 'vbmeta', 'vendor_boot'],
             android: '16',
         },
+        models: ['PJE110'],
     },
     {
         codename: 'audi',
@@ -87,6 +91,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['PJF110'],
     },
     {
         codename: 'aura',
@@ -108,6 +113,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2661', 'CPH2663'],
     },
     { codename: 'avatrn', vendor: 'Motorola', name: 'edge 2024', aliases: [], manual: 'special' },
     {
@@ -122,6 +128,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['AC2001', 'AC2003'],
     },
     {
         codename: 'axolotl',
@@ -144,6 +151,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['RMX3852'],
     },
     { codename: 'bangkk', vendor: 'Motorola', name: 'moto g84 5G', aliases: [], manual: 'special' },
     {
@@ -165,6 +173,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'defy 2021',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '11', shipsFirmware: true },
+        models: ['XT2083-8', 'XT2083-9'],
     },
     { codename: 'beckham', vendor: 'Motorola', name: 'moto z3 play', aliases: [], manual: 'slots' },
     {
@@ -179,6 +188,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2613'],
     },
     { codename: 'berlin', vendor: 'Motorola', name: 'edge 20', aliases: [], manual: 'slots' },
     { codename: 'berlna', vendor: 'Motorola', name: 'edge 2021', aliases: [], manual: 'slots' },
@@ -199,6 +209,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '11',
             shipsFirmware: true,
         },
+        models: ['BE2025', 'BE2026', 'BE2028', 'BE2029'],
     },
     {
         codename: 'blazer',
@@ -239,6 +250,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Pixel 3a XL',
         aliases: [],
         recipe: { recovery: 'boot', enter: 'menu', android: '12', shipsFirmware: true },
+        models: ['G020B', 'G020C', 'G020D'],
     },
     {
         codename: 'borneo',
@@ -246,6 +258,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'moto g power 2021',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '11', shipsFirmware: true },
+        models: ['XT2117-1', 'XT2117-2', 'XT2117-3', 'XT2117-4'],
     },
     {
         codename: 'bramble',
@@ -281,6 +294,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['OPD2403', 'OPD2404'],
     },
     {
         codename: 'caiman',
@@ -307,6 +321,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '11',
             shipsFirmware: true,
         },
+        models: ['XT2127-1', 'XT2127-2', 'XT2127-3', 'XT2127-4'],
     },
     {
         codename: 'caprip',
@@ -320,6 +335,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['XT2129-1', 'XT2129-2', 'XT2129-3'],
     },
     {
         codename: 'cas',
@@ -327,6 +343,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 10 Ultra',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'command', android: '13' },
+        models: ['M2007J1SC'],
     },
     {
         codename: 'casuarina',
@@ -334,6 +351,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Joy 3 / Joy 3+',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu' },
+        models: ['V430A', 'V430E'],
     },
     { codename: 'caymanlm', vendor: 'LG', name: 'Velvet 5G', aliases: [], manual: 'tool' },
     { codename: 'caymanslm', vendor: 'LG', name: 'Velvet 4G', aliases: [], manual: 'special' },
@@ -343,6 +361,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'moto g9 power / K12 Pro',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '11', shipsFirmware: true },
+        models: ['XT2091-3', 'XT2091-4', 'XT2091-7', 'XT2091-8'],
     },
     { codename: 'cepheus', vendor: 'Xiaomi', name: 'Mi 9', aliases: [], manual: 'special' },
     { codename: 'channel', vendor: 'Motorola', name: 'moto g7 play', aliases: [], manual: 'slots' },
@@ -380,6 +399,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 10 Pro',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'command', android: '13' },
+        models: ['M2001J1G'],
     },
     {
         codename: 'comet',
@@ -413,6 +433,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['PJX110'],
     },
     {
         codename: 'crosshatch',
@@ -433,6 +454,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['2201123C', '2201123G'],
     },
     { codename: 'd1', vendor: 'Samsung', name: 'Galaxy Note10', aliases: [], manual: 'tool' },
     { codename: 'd1x', vendor: 'Samsung', name: 'Galaxy Note10 5G', aliases: [], manual: 'tool' },
@@ -457,6 +479,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['XT2131-1'],
     },
     {
         codename: 'devon',
@@ -470,6 +493,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['XT2235-1', 'XT2235-2', 'XT2235-3'],
     },
     { codename: 'dipper', vendor: 'Xiaomi', name: 'Mi 8', aliases: [], manual: 'special' },
     { codename: 'discovery', vendor: 'Sony', name: 'Xperia XA2 Ultra', aliases: [], manual: 'special' },
@@ -485,6 +509,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['22081212C', '22081212R', '22081212UG', '22200414R', 'A201XM'],
     },
     { codename: 'dm1q', vendor: 'Samsung', name: 'Galaxy S23', aliases: [], manual: 'tool' },
     { codename: 'dm3q', vendor: 'Samsung', name: 'Galaxy S23 Ultra', aliases: [], manual: 'tool' },
@@ -500,6 +525,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2649', 'CPH2653', 'CPH2655', 'PJZ110'],
     },
     { codename: 'dre', vendor: 'OnePlus', name: 'Nord N200', aliases: [], manual: 'slots' },
     { codename: 'dubai', vendor: 'Motorola', name: 'edge 30', aliases: [], manual: 'slots' },
@@ -529,6 +555,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['EB2101', 'EB2103'],
     },
     { codename: 'elish', vendor: 'Xiaomi', name: 'Xiaomi Pad 5 Pro', aliases: [], manual: 'slots' },
     { codename: 'ellis', vendor: 'Motorola', name: 'moto g pure', aliases: [], manual: 'special' },
@@ -552,6 +579,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['XT2241-1', 'XT2241-2'],
     },
     { codename: 'equuleus', vendor: 'Xiaomi', name: 'Mi 8 Pro', aliases: [], manual: 'special' },
     {
@@ -566,6 +594,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['OPD2413', 'OPD2415'],
     },
     { codename: 'evert', vendor: 'Motorola', name: 'moto g6 plus', aliases: [], manual: 'slots' },
     { codename: 'f62', vendor: 'Samsung', name: 'Galaxy F62 / Galaxy M62', aliases: [], manual: 'tool' },
@@ -581,6 +610,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '17',
             shipsFirmware: true,
         },
+        models: ['PLZ110'],
     },
     {
         codename: 'fajita',
@@ -671,6 +701,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 10T Lite 5G / Mi 10i 5G / Redmi Note 9 Pro 5G',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up', android: '12' },
+        models: ['M2007J17C', 'M2007J17G', 'M2007J17I'],
     },
     {
         codename: 'gemini',
@@ -705,6 +736,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2645', 'CPH2647', 'CPH2691'],
     },
     {
         codename: 'giuliac',
@@ -718,6 +750,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['PKG110'],
     },
     {
         codename: 'grus',
@@ -725,6 +758,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 9 SE',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up', android: '11' },
+        models: ['M1903F2A', 'M1903F2G'],
     },
     {
         codename: 'gta4l',
@@ -786,6 +820,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['GM1910', 'GM1911', 'GM1913', 'GM1915', 'GM1917'],
     },
     {
         codename: 'guacamoleb',
@@ -799,6 +834,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['GM1900', 'GM1901', 'GM1903', 'GM1905'],
     },
     {
         codename: 'guam',
@@ -806,6 +842,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'moto e7 plus / K12',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '10', shipsFirmware: true },
+        models: ['XT2081-1', 'XT2081-2', 'XT2081-3', 'XT2081-4'],
     },
     {
         codename: 'guamna',
@@ -813,6 +850,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'moto g play (2021)',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '11', shipsFirmware: true },
+        models: ['XT2093-3', 'XT2093-4'],
     },
     {
         codename: 'guamp',
@@ -820,6 +858,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'moto g9 play / moto g9 / K12 Note',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu', before: ['dtbo'], android: '11', shipsFirmware: true },
+        models: ['XT2083-1', 'XT2083-3', 'XT2083-4', 'XT2083-5', 'XT2083-6', 'XT2083-7'],
     },
     {
         codename: 'gunnar',
@@ -833,6 +872,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['CPH2459'],
     },
     {
         codename: 'h830',
@@ -867,6 +907,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['XT2233-1', 'XT2233-2'],
     },
     {
         codename: 'haydn',
@@ -880,6 +921,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['M2012K11C', 'M2012K11G', 'M2012K11I'],
     },
     { codename: 'heart', vendor: 'Lenovo', name: 'Z5 Pro GT', aliases: [], manual: 'special' },
     {
@@ -894,6 +936,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['HD1910', 'HD1911', 'HD1913', 'HD1917'],
     },
     {
         codename: 'hotdogb',
@@ -907,6 +950,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['HD1900', 'HD1901', 'HD1903', 'HD1905', 'HD1907'],
     },
     {
         codename: 'hummer',
@@ -920,6 +964,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['PKR110'],
     },
     {
         codename: 'husky',
@@ -947,6 +992,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '17',
             shipsFirmware: true,
         },
+        models: ['OPD2513', 'OPD2514'],
     },
     {
         codename: 'infiniti',
@@ -960,6 +1006,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '17',
             shipsFirmware: true,
         },
+        models: ['CPH2745', 'CPH2747', 'CPH2749', 'PLK110'],
     },
     {
         codename: 'ingot',
@@ -986,6 +1033,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['IN2010', 'IN2011', 'IN2013', 'IN2015', 'IN2017'],
     },
     {
         codename: 'instantnoodlep',
@@ -999,6 +1047,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['IN2020', 'IN2021', 'IN2023', 'IN2025'],
     },
     {
         codename: 'jagar',
@@ -1058,6 +1107,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['PLQ110'],
     },
     { codename: 'l01k', vendor: 'LG', name: 'V30 (Japan)', aliases: [], manual: 'tool' },
     { codename: 'lake', vendor: 'Motorola', name: 'moto g7 plus', aliases: [], manual: 'slots' },
@@ -1104,6 +1154,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2707', 'CPH2709'],
     },
     {
         codename: 'lisa',
@@ -1117,6 +1168,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['2107119DC', '2109119DG', '2109119DI'],
     },
     { codename: 'ls997', vendor: 'LG', name: 'V20 (Sprint)', aliases: [], manual: 'special' },
     {
@@ -1131,6 +1183,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['RMX3660', 'RMX3661'],
     },
     {
         codename: 'lynx',
@@ -1157,6 +1210,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['XT2303-1', 'XT2303-2', 'XT2303-3'],
     },
     {
         codename: 'm1882',
@@ -1164,6 +1218,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: '16th',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'again-up', before: ['dtbo'] },
+        models: ['M882H', 'M882Q'],
     },
     {
         codename: 'm1892',
@@ -1171,6 +1226,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: '16th Plus',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'again-up', before: ['dtbo'] },
+        models: ['M892Q'],
     },
     { codename: 'm20lte', vendor: 'Samsung', name: 'Galaxy M20', aliases: [], manual: 'tool' },
     { codename: 'm52xq', vendor: 'Samsung', name: 'Galaxy M52 5G', aliases: [], manual: 'tool' },
@@ -1186,6 +1242,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['23049PCD8G', '23049PCD8I', '23049RAD8C'],
     },
     { codename: 'marlin', vendor: 'Google', name: 'Pixel XL', aliases: [], manual: 'special' },
     {
@@ -1200,6 +1257,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['M2102K1AC'],
     },
     { codename: 'martini', vendor: 'OnePlus', name: '9RT', aliases: [], manual: 'special' },
     {
@@ -1221,6 +1279,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['2206123SC'],
     },
     {
         codename: 'merlinx',
@@ -1243,6 +1302,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['XT2245-1'],
     },
     {
         codename: 'miatoll',
@@ -1263,6 +1323,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['XT2215-1', 'XT2215-3', 'XT2215-4'],
     },
     {
         codename: 'mondrian',
@@ -1276,6 +1337,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['23013PC75G', '23013RK75C'],
     },
     { codename: 'munch', vendor: 'Xiaomi', name: 'POCO F4 / Redmi K40S', aliases: [], manual: 'slots' },
     {
@@ -1326,6 +1388,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '12',
             shipsFirmware: true,
         },
+        models: ['RZ80-0460', 'RZ80-0461'],
     },
     { codename: 'nio', vendor: 'Motorola', name: 'edge s / moto g100', aliases: [], manual: 'slots' },
     { codename: 'nuwa', vendor: 'Xiaomi', name: '13 Pro', aliases: [], manual: 'special' },
@@ -1343,6 +1406,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'X',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up' },
+        models: ['NX616J'],
     },
     {
         codename: 'nx619j',
@@ -1350,6 +1414,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Red Magic Mars',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up' },
+        models: ['NX619J'],
     },
     {
         codename: 'nx659j',
@@ -1391,6 +1456,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['RMX3471', 'RMX3472'],
     },
     {
         codename: 'oscarc',
@@ -1404,6 +1470,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['RMX3478'],
     },
     { codename: 'oscaro', vendor: 'OnePlus', name: 'Nord CE 2 Lite 5G', aliases: [], manual: 'slots' },
     {
@@ -1418,6 +1485,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['RMX3474'],
     },
     {
         codename: 'otter',
@@ -1490,6 +1558,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['22071212AG'],
     },
     { codename: 'polaris', vendor: 'Xiaomi', name: 'Mi MIX 2S', aliases: [], manual: 'special' },
     {
@@ -1504,6 +1573,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['A065', 'AIN065'],
     },
     { codename: 'pro1', vendor: 'F(x)tec', name: 'Pro¹', aliases: [], manual: 'special' },
     { codename: 'pro1x', vendor: 'F(x)tec', name: 'Pro¹ X', aliases: [], manual: 'special' },
@@ -1527,6 +1597,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi CC9 / Mi 9 Lite',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up', android: '11' },
+        models: ['M1904F3BC', 'M1904F3BG'],
     },
     {
         codename: 'Q25',
@@ -1612,6 +1683,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['M2101K9C', 'M2101K9G', 'M2101K9R'],
     },
     {
         codename: 'rhode',
@@ -1625,6 +1697,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['XT2221-1', 'XT2221-2'],
     },
     { codename: 'rhodep', vendor: 'Motorola', name: 'moto g82 5G / moto g71s', aliases: [], manual: 'slots' },
     { codename: 'river', vendor: 'Motorola', name: 'moto g7', aliases: [], manual: 'slots' },
@@ -1670,6 +1743,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '13',
             shipsFirmware: true,
         },
+        models: ['I006D', 'ZS590KS'],
     },
     {
         codename: 'salami',
@@ -1683,6 +1757,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2447', 'CPH2449', 'CPH2451', 'PHB110'],
     },
     {
         codename: 'sargo',
@@ -1690,6 +1765,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Pixel 3a',
         aliases: [],
         recipe: { recovery: 'boot', enter: 'menu', android: '12', shipsFirmware: true },
+        models: ['G020F', 'G020G', 'G020H'],
     },
     {
         codename: 'scorpio',
@@ -1704,6 +1780,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Black Shark',
         aliases: [],
         recipe: { recovery: 'boot', enter: 'menu', before: ['dtbo'] },
+        models: ['SKR-A0', 'SKR-H0'],
     },
     {
         codename: 'shiba',
@@ -1731,6 +1808,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['A063'],
     },
     {
         codename: 'sphynx',
@@ -1738,6 +1816,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Pixel C (Linux 4.9)',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'menu' },
+        models: ['dragon'],
     },
     {
         codename: 'stallion',
@@ -1814,6 +1893,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['2203121C'],
     },
     { codename: 'thyme', vendor: 'Xiaomi', name: 'Mi 10S', aliases: [], manual: 'slots' },
     { codename: 'timelm', vendor: 'LG', name: 'V60 ThinQ', aliases: [], manual: 'tool' },
@@ -1837,6 +1917,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'R1',
         aliases: [],
         recipe: { recovery: 'boot', enter: 'again-up', before: ['dtbo'] },
+        models: ['DE106'],
     },
     { codename: 'troika', vendor: 'Motorola', name: 'one action', aliases: [], manual: 'special' },
     {
@@ -1860,6 +1941,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi 10',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'command', android: '13' },
+        models: ['M2001J2G', 'M2001J2I'],
     },
     {
         codename: 'unicorn',
@@ -1873,6 +1955,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['2206122SC'],
     },
     { codename: 'ursa', vendor: 'Xiaomi', name: 'Mi 8 Explorer Edition', aliases: [], manual: 'special' },
     { codename: 'us996', vendor: 'LG', name: 'V20 (GSM Unlocked)', aliases: [], manual: 'special' },
@@ -1891,6 +1974,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'Mi CC9 Meitu Edition',
         aliases: [],
         recipe: { recovery: 'recovery', enter: 'hold-up', android: '11' },
+        models: ['M1904F3BT'],
     },
     {
         codename: 'venus',
@@ -1904,6 +1988,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '14',
             shipsFirmware: true,
         },
+        models: ['M2011K2C', 'M2011K2G'],
     },
     {
         codename: 'vermeer',
@@ -1927,6 +2012,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2573', 'CPH2581', 'CPH2583', 'PJD110'],
     },
     {
         codename: 'walleye',
@@ -1944,6 +2030,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
         name: 'POCO X4 GT / Redmi Note 11T Pro / Redmi Note 11T Pro+ / Redmi K50i',
         aliases: [],
         recipe: { recovery: 'vendor_boot', enter: 'hold-up', before: ['boot'], android: '14' },
+        models: ['22041216C', '22041216G', '22041216I', '22041216UC'],
     },
     { codename: 'xpeng', vendor: 'Motorola', name: 'moto g200 5G / Edge S30', aliases: [], manual: 'slots' },
     {
@@ -1958,6 +2045,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '16',
             shipsFirmware: true,
         },
+        models: ['CPH2551'],
     },
     { codename: 'xz2c', vendor: 'Sony', name: 'Xperia XZ2 Compact', aliases: [], manual: 'special' },
     { codename: 'y2s', vendor: 'Samsung', name: 'Galaxy S20+ (4G/5G)', aliases: [], manual: 'tool' },
@@ -1975,6 +2063,7 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['2201122C', '2201122G'],
     },
     { codename: 'zippo', vendor: 'Lenovo', name: 'Z6 Pro', aliases: [], manual: 'special' },
     {
@@ -1989,5 +2078,6 @@ export const LINEAGEOS_PHONES: readonly RecoveryPhone[] = [
             android: '15',
             shipsFirmware: true,
         },
+        models: ['22061218C'],
     },
 ];

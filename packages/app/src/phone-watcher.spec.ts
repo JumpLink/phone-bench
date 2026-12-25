@@ -55,6 +55,14 @@ export default async () => {
             expect(await beat(63_100)).toBe(before + 1);
         });
 
+        await it('looks again while a battery is too low', async () => {
+            const empty = fine.map((phone) => ({ ...phone, facts: { ...phone.facts, batteryOk: false } }));
+            const { beat } = await watched(async () => empty);
+            await beat(0);
+            const before = await beat(60_000);
+            expect(await beat(63_100)).toBe(before + 1);
+        });
+
         await it('leaves the phone alone during an install', async () => {
             const { phones, beat } = await watched(async () => demo);
             phones.pause();

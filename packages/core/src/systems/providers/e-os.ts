@@ -8,19 +8,10 @@ import type { IndexBodies } from '../provider.js';
 import type { ImageFile, PhoneModel, Release } from '../types.js';
 import { E_OS_PHONES } from './data/e-os.js';
 import { fields, isSha256, isoDate, list, parseJson, size, str } from './json.js';
-import {
-    firmwareWarnings,
-    imageRoles,
-    manualNote,
-    newestFirst,
-    packageWarnings,
-    recoverySteps,
-} from './recovery.js';
+import { imageRoles, newestFirst, recoveryProvider } from './recovery.js';
 import type { RecoveryRecipe } from './recovery.js';
-import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
 
-const find = byCodename(E_OS_PHONES);
 const indexUrl = ({ codename }: PhoneModel): string =>
     `https://images.ecloud.global/api/v2/devices/${codename}/downloads`;
 const page = ({ codename }: PhoneModel): string => `https://doc.e.foundation/devices/${codename}/install`;
@@ -67,8 +58,21 @@ function build(
     };
 }
 
+/**
+ * The builds of the newest Android. The index goes on with older ones, but the install page links only
+ * the newest (all 101 phones with a recipe, 2026-12-25): the firmware in an older package can be older
+ * than what is on the phone, and a bootloader that forbids the way back then never starts again.
+ */
+function newestAndroid(entries: ReturnType<typeof list>): ReturnType<typeof list> {
+    const android = (entry: (typeof entries)[number]): number => Number(entry['android_version'] ?? 0);
+    const newest = Math.max(...entries.map(android));
+    return entries.filter((entry) => android(entry) === newest);
+}
+
 const officialFirst = (a: Release, b: Release): number =>
     Number(b.channel === 'official') - Number(a.channel === 'official') || newestFirst(a, b);
+
+const { recipeOf, ...shared } = recoveryProvider(E_OS_PHONES, '/e/OS', false, indexUrl);
 
 export const eOs: PhoneProvider = {
     info: {
@@ -80,31 +84,19 @@ export const eOs: PhoneProvider = {
         guide: 'https://doc.e.foundation/devices',
         installer: { name: '/e/OS Installer', url: 'https://e.foundation/installer/' },
     },
-    phones: E_OS_PHONES,
-    supports: (model) => find(model) !== undefined,
-    support: (model) => (find(model)?.recipe === undefined ? 'guided' : 'automatic'),
+    ...shared,
     url: page,
-    notes: (model) => {
-        const manual = find(model)?.manual;
-        return manual === undefined ? [] : [manualNote(manual)];
-    },
-    sources: (model) => (find(model)?.recipe === undefined ? [] : [{ url: indexUrl(model) }]),
     releases(model: PhoneModel, bodies: IndexBodies) {
-        const recipe = find(model)?.recipe;
+        const recipe = recipeOf(model);
         if (recipe === undefined) return [];
-        return list(fields(parseJson(bodies.get(indexUrl(model))))['builds'])
+        return newestAndroid(list(fields(parseJson(bodies.get(indexUrl(model))))['builds']))
             .map((entry) => build(model, recipe, entry))
             .filter((release) => release !== undefined)
             .sort(officialFirst);
     },
-    steps: (model) => {
-        const recipe = find(model)?.recipe;
-        return recipe === undefined ? [] : recoverySteps(recipe, '/e/OS');
-    },
-    warnings: (model, _release, facts) => [
+    warnings: (model, release, facts) => [
         // Every install page of doc.e.foundation starts with this.
         _('Going back to an older Android than the one on the phone can damage some phones for good.'),
-        ...packageWarnings(find(model)?.recipe, false),
-        ...firmwareWarnings(find(model)?.recipe, facts),
+        ...shared.warnings(model, release, facts),
     ],
 };

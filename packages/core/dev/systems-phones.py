@@ -50,6 +50,18 @@ SPECIAL = (
     "required_bootloader",
     "install_variant",
 )
+# Every other field of the wiki the script has looked at. A phone with a field that is in none of these
+# lists is guided: the field may stand for a step.
+HARMLESS = set(
+    "architecture battery bluetooth cameras carrier codename cpu cpu_cores cpu_freq current_branch "
+    "custom_unlock_cmd dimensions download_boot firmware_update format_on_upgrade gpu image is_ab_device "
+    "is_unlockable kernel maintainers models name network peripherals quirks ram release screen sdcard soc "
+    "storage tree type variant vendor vendor_short versions wifi".split()
+)
+USED = set(
+    "before_install before_install_device_variants before_lineage_install before_recovery_install "
+    "install_method recovery_boot recovery_partition_name recovery_reboot".split()
+)
 
 # Phones of /e/OS the LineageOS wiki does not have; names from doc.e.foundation.
 E_NAMES = {
@@ -98,8 +110,6 @@ def entry(device):
         return f"hold-{key}"
     if re.fullmatch(r"until the \w+ logo appears, then release Power for a second and hold it again .*", rest):
         return f"again-{key}"
-    if re.search(r"splash appears, release Power and keep pressed Volume Up until recovery appears", rest):
-        return "splash-up"
     return None
 
 
@@ -122,6 +132,10 @@ def recipe(device):
     if device["install_method"] not in PLAIN_METHODS:
         return ("special" if device["install_method"].startswith("fastboot") else "tool"), None
     if any(device.get(key) for key in SPECIAL):
+        return "special", None
+    unknown = {key for key, value in device.items() if value} - HARMLESS - USED - set(SPECIAL)
+    if unknown:
+        print(f"{device['codename']}: new fields {sorted(unknown)}, left to the guide", file=sys.stderr)
         return "special", None
     if device.get("before_lineage_install"):
         slots = device["before_lineage_install"] == "ab_copy_partitions"
@@ -175,6 +189,10 @@ def lineage(sources):
             row["manual"] = "special"
         else:
             row["recipe"] = results[0][1]
+            models = [str(number) for device in variants for number in device.get("models") or []]
+            # A list that leaves out a variant would call a right phone wrong.
+            if models and all(device.get("models") for device in variants):
+                row["models"] = sorted(set(models))
         rows[codename] = row
     return names, rows
 
@@ -218,6 +236,8 @@ def e_os(sources, names, lineage_rows):
             found = {}
         if found:
             row["recipe"] = found
+            if "models" in base:
+                row["models"] = base["models"]
         else:
             row["manual"] = base.get("manual", "special")
         rows[codename] = row

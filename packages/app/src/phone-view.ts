@@ -77,7 +77,6 @@ export const androidCanName = (link: PhoneFacts['link']): boolean => link !== 'a
 /** The drawings show one body each, so only a model with that body gets it. */
 const GUIDES: Readonly<Record<string, string>> = {
     fajita: 'oneplus6t',
-    apollo: 'mi10tpro',
     apollon: 'mi10tpro',
     m7: 'htc-m7',
     starlte: 'galaxy-s9',

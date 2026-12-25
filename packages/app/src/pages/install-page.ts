@@ -42,11 +42,6 @@ export class InstallPage extends BenchPage {
         this.review();
     }
 
-    /** True while the page must stay. */
-    get busy(): boolean {
-        return this.run?.active === true;
-    }
-
     private review(): void {
         const { plan } = this;
         const { release, model } = plan;
@@ -106,6 +101,12 @@ export class InstallPage extends BenchPage {
         this.check();
     }
 
+    /** The run left the phone in another state than the plan was made for. */
+    private again(): void {
+        this.review();
+        this.phoneChanged();
+    }
+
     private phoneChanged(): void {
         if (this.run !== undefined) return;
         const phone = this.shell.phones.at(this.port);
@@ -144,7 +145,7 @@ export class InstallPage extends BenchPage {
         if (!this.go.get_sensitive()) return;
         const run = new InstallRun(this.shell.bench.backend, this.plan, this.port);
         this.run = run;
-        const view = new RunView(this.shell, this.system, run, () => this.review());
+        const view = new RunView(this.shell, this.system, run, () => this.again());
         this.keep(view.release);
         this.view.set_content(view.widget);
         this.keep(run.subscribe(() => this.set_can_pop(!run.active)));

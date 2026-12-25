@@ -6,19 +6,14 @@
 
 import { _, fmt } from '../../i18n.js';
 import type { InstallStep, Partition, PhoneFacts, PhoneModel, Release } from '../types.js';
+import { byCodename } from './table.js';
+import type { PhoneProvider } from './table.js';
 
 /**
  * From the bootloader into the recovery: a command, the bootloader's menu, or keys on a phone that is
- * off. `again`: release the power key at the logo and press it again. `splash`: release it at the logo.
+ * off. `again`: release the power key at the logo and press it again.
  */
-export type RecoveryEntry =
-    | 'command'
-    | 'menu'
-    | 'hold-up'
-    | 'hold-down'
-    | 'again-up'
-    | 'again-down'
-    | 'splash-up';
+export type RecoveryEntry = 'command' | 'menu' | 'hold-up' | 'hold-down' | 'again-up' | 'again-down';
 
 export interface RecoveryRecipe {
     /** Where the recovery lives; phones without a partition for it keep it in `boot`. */
@@ -41,9 +36,11 @@ export type ManualReason = 'tool' | 'slots' | 'special';
 export interface RecoveryPhone extends PhoneModel {
     readonly recipe?: RecoveryRecipe;
     readonly manual?: ManualReason;
+    /** The model numbers the guide of a phone with a recipe names. */
+    readonly models?: readonly string[];
 }
 
-export function manualNote(reason: ManualReason): string {
+function manualNote(reason: ManualReason): string {
     switch (reason) {
         case 'tool':
             return _('This phone is not installed with fastboot. The guide of the project shows the way.');
@@ -74,10 +71,6 @@ const HOLD = {
         _(
             'Turn the phone off. Hold Volume Down and Power until the logo appears. Release Power for a second, then hold it again until the recovery appears.',
         ),
-    'splash-up': () =>
-        _(
-            'Turn the phone off. Hold Volume Up and Power until the logo appears. Release Power and keep holding Volume Up until the recovery appears.',
-        ),
     menu: () =>
         _('Select the recovery in the menu of the bootloader with the volume keys and confirm with Power.'),
 } as const;
@@ -91,7 +84,7 @@ function enterRecovery(entry: RecoveryEntry): InstallStep {
     };
 }
 
-export function recoverySteps(recipe: RecoveryRecipe, system: string): readonly InstallStep[] {
+function recoverySteps(recipe: RecoveryRecipe, system: string): readonly InstallStep[] {
     const { android, recovery, enter } = recipe;
     const before = imageRoles(recipe);
     return [
@@ -133,8 +126,39 @@ export function recoverySteps(recipe: RecoveryRecipe, system: string): readonly 
     ];
 }
 
+/** What LineageOS and /e/OS have in common; `sure` as in `packageWarnings`. */
+export function recoveryProvider(
+    phones: readonly RecoveryPhone[],
+    system: string,
+    sure: boolean,
+    index: (model: PhoneModel) => string,
+) {
+    const find = byCodename(phones);
+    const recipeOf = (model: PhoneModel): RecoveryRecipe | undefined => find(model)?.recipe;
+    return {
+        phones,
+        supports: (model) => find(model) !== undefined,
+        support: (model) => (recipeOf(model) === undefined ? 'guided' : 'automatic'),
+        notes: (model) => {
+            const manual = find(model)?.manual;
+            return manual === undefined ? [] : [manualNote(manual)];
+        },
+        sources: (model) => (recipeOf(model) === undefined ? [] : [{ url: index(model) }]),
+        steps: (model) => {
+            const recipe = recipeOf(model);
+            return recipe === undefined ? [] : recoverySteps(recipe, system);
+        },
+        warnings: (model, _release, facts) => [
+            ...modelWarnings(find(model), facts),
+            ...packageWarnings(recipeOf(model), sure),
+            ...firmwareWarnings(recipeOf(model), facts),
+        ],
+        recipeOf,
+    } satisfies Partial<PhoneProvider> & { recipeOf: unknown };
+}
+
 /** `sure`: the project says so of its own package, not only of the one it is built from. */
-export function packageWarnings(recipe: RecoveryRecipe | undefined, sure: boolean): readonly string[] {
+function packageWarnings(recipe: RecoveryRecipe | undefined, sure: boolean): readonly string[] {
     if (recipe?.shipsFirmware !== true) return [];
     return [
         sure
@@ -150,8 +174,23 @@ export function packageWarnings(recipe: RecoveryRecipe | undefined, sure: boolea
     ];
 }
 
+/** One codename can stand for phones with different firmware; only the model number tells them apart. */
+function modelWarnings(phone: RecoveryPhone | undefined, facts: PhoneFacts): readonly string[] {
+    if (phone?.recipe === undefined || phone.models === undefined) return [];
+    const own = facts.model?.trim().toUpperCase();
+    if (own !== undefined && phone.models.some((number) => number.toUpperCase() === own)) return [];
+    return [
+        fmt(
+            _(
+                'The guide is for the model numbers {models}. Compare yours in the settings under "About phone", and do not install when it is another one.',
+            ),
+            { models: phone.models.join(', ') },
+        ),
+    ];
+}
+
 /** Said when the running Android is another one than the firmware the install needs. */
-export function firmwareWarnings(recipe: RecoveryRecipe | undefined, facts: PhoneFacts): readonly string[] {
+function firmwareWarnings(recipe: RecoveryRecipe | undefined, facts: PhoneFacts): readonly string[] {
     const { androidVersion } = facts;
     if (recipe?.android === undefined || androidVersion === undefined) return [];
     if (Number.parseInt(recipe.android, 10) === androidVersion) return [];

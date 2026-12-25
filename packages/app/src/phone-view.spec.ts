@@ -113,7 +113,7 @@ export default async () => {
             expect(names('pixel 3a').join()).toBe('sargo,bonito');
             expect(names('one plus 6T').join()).toBe('fajita');
             expect(names('FAJITA').join()).toBe('fajita');
-            expect(names('apollon').join()).toBe('apollo');
+            expect(names('apollo').join()).toBe('apollon');
             expect(names('zzz').length).toBe(0);
             expect(names(' ').length).toBe(DEMO_MODELS.length);
         });

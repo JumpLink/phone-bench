@@ -34,6 +34,7 @@ export class FeedbackPage extends BenchPage {
     private readonly stored: StoredRecord;
     private draft: Draft;
     private readonly preview = reportView(_('The report'));
+    private readonly issueTitle = infoRow(_('Title'));
     private readonly missing = paragraph(_('Choose how it went to see the report.'), 'dimmed');
     private readonly long = paragraph(
         _('The report is too long for a link. The bench copies all of it, and you paste it on GitHub.'),
@@ -75,7 +76,7 @@ export class FeedbackPage extends BenchPage {
             this.comment(),
             group(
                 _('This is the report'),
-                [this.missing, this.preview.widget],
+                [this.missing, this.issueTitle, this.preview.widget],
                 _(
                     'Exactly this text. The bench has taken out what it knows to be private, such as the serial number. Please read it once more.',
                 ),
@@ -105,6 +106,8 @@ export class FeedbackPage extends BenchPage {
     private update(): void {
         const { report } = this;
         this.missing.set_visible(report === undefined);
+        this.issueTitle.set_visible(report !== undefined);
+        this.issueTitle.set_subtitle(report?.title ?? '');
         this.preview.widget.set_visible(report !== undefined);
         this.preview.show(report?.text ?? '');
         this.long.set_visible(report?.shortened === true);

@@ -7,19 +7,10 @@ import type { IndexBodies } from '../provider.js';
 import type { ImageFile, PhoneModel, Release } from '../types.js';
 import { LINEAGEOS_PHONES } from './data/lineageos.js';
 import { isSha256, isoDate, list, parseJson, size, str } from './json.js';
-import {
-    firmwareWarnings,
-    imageRoles,
-    manualNote,
-    newestFirst,
-    packageWarnings,
-    recoverySteps,
-} from './recovery.js';
+import { imageRoles, newestFirst, recoveryProvider } from './recovery.js';
 import type { RecoveryRecipe } from './recovery.js';
-import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
 
-const find = byCodename(LINEAGEOS_PHONES);
 const indexUrl = ({ codename }: PhoneModel): string =>
     `https://download.lineageos.org/api/v2/devices/${codename}/builds`;
 
@@ -53,6 +44,8 @@ function build(model: PhoneModel, recipe: RecoveryRecipe, entry: Readonly<Record
     return release;
 }
 
+const { recipeOf, ...shared } = recoveryProvider(LINEAGEOS_PHONES, 'LineageOS', true, indexUrl);
+
 export const lineageos: PhoneProvider = {
     info: {
         id: 'lineageos',
@@ -62,29 +55,14 @@ export const lineageos: PhoneProvider = {
         homepage: 'https://lineageos.org/',
         guide: 'https://wiki.lineageos.org/devices/',
     },
-    phones: LINEAGEOS_PHONES,
-    supports: (model) => find(model) !== undefined,
-    support: (model) => (find(model)?.recipe === undefined ? 'guided' : 'automatic'),
+    ...shared,
     url: ({ codename }) => `https://wiki.lineageos.org/devices/${codename}/`,
-    notes: (model) => {
-        const manual = find(model)?.manual;
-        return manual === undefined ? [] : [manualNote(manual)];
-    },
-    sources: (model) => (find(model)?.recipe === undefined ? [] : [{ url: indexUrl(model) }]),
     releases(model: PhoneModel, bodies: IndexBodies) {
-        const recipe = find(model)?.recipe;
+        const recipe = recipeOf(model);
         if (recipe === undefined) return [];
         return list(parseJson(bodies.get(indexUrl(model))))
             .map((entry) => build(model, recipe, entry))
             .filter((release) => release !== undefined)
             .sort(newestFirst);
     },
-    steps: (model) => {
-        const recipe = find(model)?.recipe;
-        return recipe === undefined ? [] : recoverySteps(recipe, 'LineageOS');
-    },
-    warnings: (model, _release, facts) => [
-        ...packageWarnings(find(model)?.recipe, true),
-        ...firmwareWarnings(find(model)?.recipe, facts),
-    ],
 };

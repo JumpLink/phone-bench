@@ -10,7 +10,7 @@ import { errorText } from './text.js';
 
 /** After a change of the bus: at once, and when a slow phone has started its USB side. */
 const READS_MS = [0, 2_000, 6_000];
-/** While a phone waits for the person. */
+/** While a phone waits for the person or for its charger: neither shows on the bus. */
 const PROBLEM_MS = 3_000;
 
 export class PhoneWatcher {
@@ -64,7 +64,8 @@ export class PhoneWatcher {
         }
         if (this.paused || this.reading !== undefined) return;
         const waits =
-            this.phones.some(({ problem }) => problem !== undefined) && now - this.last >= PROBLEM_MS;
+            this.phones.some(({ problem, facts }) => problem !== undefined || facts.batteryOk === false) &&
+            now - this.last >= PROBLEM_MS;
         if (!waits && (this.due[0] ?? Infinity) > now) return;
         this.due = this.due.filter((at) => at > now);
         void this.read();

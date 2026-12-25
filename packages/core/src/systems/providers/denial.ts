@@ -184,7 +184,15 @@ export const denial: PhoneProvider = {
             { kind: 'reboot', to: 'system' },
         ];
     },
-    warnings: () => [
+    warnings: (_model, _release, { currentSlot }) => [
+        // The guide says the active slot; the project's own phones all run from b (phonewave, devices/).
+        ...(currentSlot === 'a'
+            ? [
+                  _(
+                      'The phone runs from slot a, and the install goes there. The project itself uses slot b, so slot a is less proven.',
+                  ),
+              ]
+            : []),
         _(
             'The project signs its kernels, but not the system image: only the connection to its server vouches for that one.',
         ),

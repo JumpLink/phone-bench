@@ -3,7 +3,7 @@
 // `advance` is pure. `InstallRun` feeds it with the events of the backend, so
 // the page only draws the state.
 
-import { installConfirmation } from '@phone-bench/core';
+import { InstallError, _, installConfirmation } from '@phone-bench/core';
 import type { InstallPlan, InstallStep } from '@phone-bench/core';
 
 import type { InstallEvent, StoredRecord, SystemsBackend } from './systems-api.js';
@@ -42,6 +42,10 @@ export interface RunState {
 
 const writes = (step: InstallStep | undefined): boolean =>
     step?.kind === 'flash' || step?.kind === 'erase' || step?.kind === 'sideload';
+
+/** Until the first write the person may stop at any time. */
+export const canCancel = (state: RunState): boolean =>
+    isActive(state) && !state.touched && !state.cancelAsked;
 
 export const isActive = ({ phase }: RunState): boolean => phase === 'preparing' || phase === 'installing';
 
@@ -135,9 +139,12 @@ export function finished(state: RunState, stored: StoredRecord): RunState {
 /** The end without a record. */
 export function broken(state: RunState, error: unknown): RunState {
     const { person: _person, activity: _activity, ...rest } = state;
-    if (state.touched) return { ...rest, phase: 'lost', error: errorText(error) };
-    if (state.cancelAsked) return { ...rest, phase: 'cancelled' };
-    return { ...rest, phase: 'refused', error: errorText(error) };
+    // The bench throws its own errors only before the first write; after it there is a record.
+    if (state.touched && !(error instanceof InstallError)) {
+        return { ...rest, phase: 'lost', error: errorText(error) };
+    }
+    if (state.cancelAsked) return { ...rest, phase: 'cancelled', touched: false };
+    return { ...rest, phase: 'refused', touched: false, error: errorText(error) };
 }
 
 /** From 0 to 1, or undefined while a size is unknown. */
@@ -155,8 +162,9 @@ export class InstallRun {
     private readonly backend: SystemsBackend;
     private readonly port: string;
     private readonly listeners = new Set<(state: RunState) => void>();
-    private readonly saidDone = new Set<number>();
-    private readonly waiting = new Map<number, () => void>();
+    /** What the person said about a step: true when it is done, false when it did not work. */
+    private readonly said = new Map<number, boolean>();
+    private readonly waiting = new Map<number, (worked: boolean) => void>();
     state: RunState;
 
     constructor(backend: SystemsBackend, plan: InstallPlan, port: string) {
@@ -193,21 +201,21 @@ export class InstallRun {
 
     /** Asks the run to end before the first write; afterwards this does nothing. */
     cancel(): void {
-        if (this.state.phase === 'preparing' && !this.state.cancelAsked) {
-            this.set({ ...this.state, cancelAsked: true });
-        }
+        if (canCancel(this.state)) this.set({ ...this.state, cancelAsked: true });
     }
 
     /** The person did the step. The backend may ask for it before or after. */
-    personDone(index: number): void {
-        this.saidDone.add(index);
-        this.waiting.get(index)?.();
+    personDone(index: number, worked = true): void {
+        this.said.set(index, worked);
+        this.waiting.get(index)?.(worked);
         this.waiting.delete(index);
     }
 
-    private personSays(index: number): Promise<void> {
-        if (this.saidDone.has(index)) return Promise.resolve();
-        return new Promise((resolve) => this.waiting.set(index, resolve));
+    private async personSays(index: number): Promise<void> {
+        const worked =
+            this.said.get(index) ??
+            (await new Promise<boolean>((resolve) => this.waiting.set(index, resolve)));
+        if (!worked) throw new InstallError(_('the person at the phone says that this step did not work'));
     }
 
     private set(state: RunState): void {

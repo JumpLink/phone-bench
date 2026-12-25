@@ -216,6 +216,7 @@ export default async () => {
             const warn = (androidVersion: number) =>
                 lineageos.warnings!(model('umi'), madeUp(lineageos, model('umi')), {
                     ...facts,
+                    model: 'M2001J2G',
                     androidVersion,
                 });
             expect(warn(13).length).toBe(0);
@@ -233,6 +234,15 @@ export default async () => {
                 'reboot bootloader',
                 'flash boot recovery-image',
             ]);
+        });
+        await it('names the model numbers of its guide unless the phone has one of them', async () => {
+            const numbers = (own?: string) =>
+                lineageos.warnings!(model('aston'), madeUp(lineageos, model('aston')), {
+                    ...facts,
+                    ...(own !== undefined && { model: own }),
+                }).filter((text) => text.includes('CPH2609, CPH2611, PJE110'));
+            expect([numbers().length, numbers('CPH9999').length]).toStrictEqual([1, 1]);
+            expect(numbers('cph2609').length).toBe(0);
         });
         await it('asks for the Android version wherever the package brings firmware', async () => {
             const silent = LINEAGEOS_PHONES.filter(
@@ -259,6 +269,18 @@ export default async () => {
                 ['dtbo', 'recovery'].map((name) => `${name}-${zip!.name.replace(/\.zip$/, '.img')}`),
             );
             expect(() => planInstall(eOs, model('shark'), release!, facts)).not.toThrow();
+        });
+        await it('offers only the newest Android: an older package can bring an older bootloader', async () => {
+            const { builds } = JSON.parse(E_OS_SHARK) as { builds: { android_version: number }[] };
+            const [build] = builds;
+            const newest = Math.max(...builds.map(({ android_version }) => android_version));
+            const older = { ...build, android_version: newest - 1, date: '2099-01-01T00:00:00' };
+            const all = eOs.releases(
+                model('shark'),
+                new Map([[E_URL('shark'), JSON.stringify({ builds: [older, ...builds] })]]),
+            );
+            expect(all.length > 0).toBe(true);
+            expect(all.every(({ variant }) => variant === `Android ${newest}`)).toBe(true);
         });
         await it('takes a bare recovery image as it is', async () => {
             const [release] = eOs.releases(model('mata'), new Map([[E_URL('mata'), E_OS_MATA]]));
