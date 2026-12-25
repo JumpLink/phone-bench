@@ -19,6 +19,8 @@
 ../app/src/pages/unlock-page.ts
 ../app/src/phone-view.ts
 ../app/src/phone-watcher.ts
+../app/src/priel-optional.d.ts
+../app/src/priel.ts
 ../app/src/release-choice.ts
 ../app/src/request.ts
 ../app/src/shell.ts
@@ -28,7 +30,6 @@
 ../app/src/widgets/device-drawing.ts
 ../app/src/widgets/parts.ts
 ../app/src/window.ts
-../app/src/zz/p.ts
 ../core/src/apple-devices.ts
 ../core/src/apple-dfu.ts
 ../core/src/apple-linux.ts

@@ -7,11 +7,14 @@ import Gtk from 'gi://Gtk?version=4.0';
 import { _, evidenceName, fmt, profileFor } from '@phone-bench/core';
 import type { Offer, PhoneModel } from '@phone-bench/core';
 
+import { pullToRefresh } from '../priel.js';
+import type { Pull } from '../priel.js';
 import type { Shell } from '../shell.js';
 import { systemName } from '../systems-api.js';
 import type { OfferList } from '../systems-api.js';
 import { errorText, modelName, sentence } from '../text.js';
 import {
+    column,
     emptyState,
     evidenceBadge,
     evidenceCard,
@@ -22,6 +25,7 @@ import {
     loading,
     paragraph,
     pill,
+    scrolled,
     speak,
 } from '../widgets/parts.js';
 import { BenchPage } from './bench-page.js';
@@ -36,7 +40,10 @@ export class SystemsPage extends BenchPage {
     /** The port of the phone; undefined when the person only looks. */
     private readonly port: string | undefined;
     private readonly again = new Gtk.Button({ iconName: 'view-refresh-symbolic' });
+    private readonly spinner = new Adw.Spinner();
     private loads = 0;
+    /** The list on the page and the gesture that fetches it again. */
+    private shown: { readonly place: Adw.Bin; readonly pull: Pull } | undefined;
 
     constructor(shell: Shell, model: PhoneModel, port?: string) {
         super(shell, fmt(_('Systems for {phone}'), { phone: modelName(model) }));
@@ -45,29 +52,62 @@ export class SystemsPage extends BenchPage {
         this.again.set_tooltip_text(_('Fetch the lists of the projects again'));
         this.again.connect('clicked', () => void this.load(true));
         this.header.pack_end(this.again);
+        const keys = new Gtk.ShortcutController({ scope: Gtk.ShortcutScope.MANAGED });
+        for (const key of ['F5', '<primary>r']) {
+            keys.add_shortcut(
+                new Gtk.Shortcut({
+                    trigger: Gtk.ShortcutTrigger.parse_string(key),
+                    action: Gtk.CallbackAction.new(() => {
+                        if (!this.get_mapped() || !this.again.get_sensitive()) return false;
+                        void this.load(true);
+                        return true;
+                    }),
+                }),
+            );
+        }
+        this.add_controller(keys);
         void this.load(false);
     }
 
+    /** A list that is there stays while the bench asks again, so nothing jumps under the finger. */
     private async load(refresh: boolean): Promise<void> {
         const load = ++this.loads;
-        this.again.set_sensitive(false);
-        this.view.set_content(loading(_('Asking the projects')));
+        this.busy(true);
+        if (this.shown === undefined) this.view.set_content(loading(_('Asking the projects')));
         try {
             const list = await this.shell.bench.backend.offers(this.model, refresh);
             if (this.released || load !== this.loads) return;
             this.show_(list);
         } catch (error) {
             if (this.released || load !== this.loads) return;
-            const page = emptyState(
-                'dialog-error-symbolic',
-                _('The systems could not be read'),
-                errorText(error),
-            );
-            page.append(pill(_('Try again'), () => void this.load(true)));
-            this.view.set_content(page);
+            if (this.shown === undefined) this.showError(errorText(error));
+            else this.shell.toast(_('The systems could not be read'));
         } finally {
-            if (load === this.loads) this.again.set_sensitive(true);
+            if (load === this.loads) this.busy(false);
         }
+    }
+
+    private busy(busy: boolean): void {
+        this.again.set_sensitive(!busy);
+        const show = this.shown?.pull.show;
+        if (busy && this.shown !== undefined && show === undefined) this.again.set_child(this.spinner);
+        else this.again.set_icon_name('view-refresh-symbolic');
+        show?.(busy);
+    }
+
+    private showError(text: string): void {
+        const page = emptyState('dialog-error-symbolic', _('The systems could not be read'), text);
+        page.append(pill(_('Try again'), () => void this.load(true)));
+        this.view.set_content(page);
+    }
+
+    private showList(list: Gtk.Widget): void {
+        if (this.shown === undefined) {
+            const place = new Adw.Bin();
+            this.shown = { place, pull: pullToRefresh(scrolled(place), () => void this.load(true)) };
+            this.view.set_content(this.shown.pull.widget);
+        }
+        this.shown.place.set_child(list);
     }
 
     private show_({ offers, problems }: OfferList): void {
@@ -112,7 +152,7 @@ export class SystemsPage extends BenchPage {
             );
         }
         children.push(group('', [keysRow(() => this.shell.pushGuide(profileFor(this.model)))]));
-        this.showColumn(...children);
+        this.showList(column(children));
     }
 
     private list(offers: readonly Offer[]): Gtk.Widget {

@@ -28,5 +28,8 @@
         "@gjsify/cli": "^0.64.73",
         "@gjsify/unit": "^0.64.73",
         "typescript": "^5.6.0"
+    },
+    "optionalDependencies": {
+        "@atoll-os/priel": "^0.0.8"
     }
 }
