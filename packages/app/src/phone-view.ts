@@ -3,7 +3,7 @@
 import { InstallError, _, requireReady } from '@phone-bench/core';
 import type { InstallPlan, PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import type { DetectedPhone } from './systems-api.js';
+import type { DetectedPhone, StoredRecord } from './systems-api.js';
 import { errorText, modelName, sentence } from './text.js';
 
 export type PhoneView =
@@ -79,6 +79,19 @@ export const UNLOCKABLE: Readonly<Record<string, string>> = { apollon: 'apollo' 
 
 export const canUnlock = ({ codename }: PhoneModel, { unlocked }: PhoneFacts): boolean =>
     unlocked === false && UNLOCKABLE[codename] !== undefined;
+
+/** The one thing to do next with a phone the bench knows. */
+export const nextStep = (model: PhoneModel, facts: PhoneFacts): 'unlock' | 'choose' =>
+    facts.serial !== undefined && canUnlock(model, facts) ? 'unlock' : 'choose';
+
+/** The newest install that ran to its end on this phone. A phone without a serial has none. */
+export const lastRun = (
+    records: readonly StoredRecord[],
+    { serial }: PhoneFacts,
+): StoredRecord | undefined =>
+    serial === undefined
+        ? undefined
+        : records.find(({ record, secrets }) => record.result === 'done' && secrets.includes(serial));
 
 /** Why the bench cannot plan an install for this phone, or undefined when it can. */
 export function phoneProblem(model: PhoneModel, phone: DetectedPhone | undefined): string | undefined {

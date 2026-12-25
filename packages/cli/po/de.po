@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 11:12+0100\n"
+"POT-Creation-Date: 2026-12-25 11:33+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -157,7 +157,7 @@ msgid "Let go of the keys."
 msgstr "Lass die Tasten los."
 
 #: ../app/src/guide-page.ts:204 ../app/src/pages/feedback-page.ts:227
-#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:275
+#: ../app/src/pages/offer-page.ts:168 ../app/src/window.ts:275
 msgid "Close"
 msgstr "Schließen"
 
@@ -394,7 +394,7 @@ msgstr "{system} installieren"
 msgid "Erase the phone and install"
 msgstr "Telefon löschen und installieren"
 
-#: ../app/src/pages/install-page.ts:59 ../app/src/pages/phone-page.ts:30
+#: ../app/src/pages/install-page.ts:59 ../app/src/pages/phone-page.ts:32
 msgid "Phone"
 msgstr "Telefon"
 
@@ -428,7 +428,7 @@ msgstr ""
 "Zuerst lädt die Werkbank alle Dateien herunter und prüft sie. Du kannst "
 "abbrechen, bis sie anfängt, auf das Telefon zu schreiben."
 
-#: ../app/src/pages/install-page.ts:107
+#: ../app/src/pages/install-page.ts:106
 msgid "The phone changed, so the steps changed. Read them again."
 msgstr ""
 "Das Telefon hat sich geändert und damit auch die Schritte. Lies sie noch "
@@ -463,11 +463,19 @@ msgstr "Hat geklappt"
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: ../app/src/pages/offer-page.ts:87
+#: ../app/src/pages/offer-page.ts:85
+msgid "Open the page for this phone"
+msgstr "Seite für dieses Telefon öffnen"
+
+#: ../app/src/pages/offer-page.ts:90
+msgid "Open {installer}"
+msgstr "{installer} öffnen"
+
+#: ../app/src/pages/offer-page.ts:97
 msgid "How to get it"
 msgstr "So bekommst du es"
 
-#: ../app/src/pages/offer-page.ts:91
+#: ../app/src/pages/offer-page.ts:101
 msgid ""
 "Phone Bench does not install this system itself. The guide of the project "
 "leads you through it."
@@ -475,7 +483,7 @@ msgstr ""
 "Phone Bench installiert dieses System nicht selbst. Die Anleitung des "
 "Projekts führt dich durch die Installation."
 
-#: ../app/src/pages/offer-page.ts:95
+#: ../app/src/pages/offer-page.ts:105
 msgid ""
 "Phone Bench does not install this system itself. The project has its own "
 "program for it: {installer}."
@@ -483,80 +491,72 @@ msgstr ""
 "Phone Bench installiert dieses System nicht selbst. Das Projekt hat dafür "
 "ein eigenes Programm: {installer}."
 
-#: ../app/src/pages/offer-page.ts:105
-msgid "Open {installer}"
-msgstr "{installer} öffnen"
-
-#: ../app/src/pages/offer-page.ts:111
-msgid "Open the page for this phone"
-msgstr "Seite für dieses Telefon öffnen"
-
-#: ../app/src/pages/offer-page.ts:122
+#: ../app/src/pages/offer-page.ts:116
 msgid "Release"
 msgstr "Version"
 
-#: ../app/src/pages/offer-page.ts:125
+#: ../app/src/pages/offer-page.ts:119
 msgid "Variant"
 msgstr "Variante"
 
-#: ../app/src/pages/offer-page.ts:145
+#: ../app/src/pages/offer-page.ts:139
 msgid "Continue"
 msgstr "Weiter"
 
-#: ../app/src/pages/offer-page.ts:154
+#: ../app/src/pages/offer-page.ts:148
 msgid "Nothing is written yet. You see all the steps first."
 msgstr "Noch wird nichts geschrieben. Du siehst zuerst alle Schritte."
 
-#: ../app/src/pages/offer-page.ts:159
+#: ../app/src/pages/offer-page.ts:154
 msgid "What to install"
 msgstr "Was installiert wird"
 
-#: ../app/src/pages/offer-page.ts:171
+#: ../app/src/pages/offer-page.ts:166
 msgid "This release cannot be installed"
 msgstr "Diese Version lässt sich nicht installieren"
 
-#: ../app/src/pages/phone-page.ts:46
+#: ../app/src/pages/phone-page.ts:49
 msgid "The phone is not connected"
 msgstr "Das Telefon ist nicht verbunden"
 
-#: ../app/src/pages/phone-page.ts:47
+#: ../app/src/pages/phone-page.ts:50
 msgid "Connect it again. If it restarts, wait until it shows up."
 msgstr ""
 "Verbinde es wieder. Falls es gerade neu startet, warte, bis es auftaucht."
 
-#: ../app/src/pages/phone-page.ts:64
+#: ../app/src/pages/phone-page.ts:69
 msgid "Codename {codename}"
 msgstr "Codename {codename}"
 
-#: ../app/src/pages/phone-page.ts:74
+#: ../app/src/pages/phone-page.ts:79
 msgid "The phone needs your help"
 msgstr "Das Telefon braucht deine Hilfe"
 
-#: ../app/src/pages/phone-page.ts:75
+#: ../app/src/pages/phone-page.ts:80
 msgid "{phone} needs your help"
 msgstr "{phone} braucht deine Hilfe"
 
-#: ../app/src/pages/phone-page.ts:78 ../app/src/pages/phone-page.ts:148
-#: ../app/src/pages/phone-page.ts:158
+#: ../app/src/pages/phone-page.ts:83 ../app/src/pages/phone-page.ts:153
+#: ../app/src/pages/phone-page.ts:163
 msgid "What to try"
 msgstr "Das kannst du versuchen"
 
-#: ../app/src/pages/phone-page.ts:80
+#: ../app/src/pages/phone-page.ts:85
 msgid "Look at the screen of the phone"
 msgstr "Schau auf den Bildschirm des Telefons"
 
-#: ../app/src/pages/phone-page.ts:81
+#: ../app/src/pages/phone-page.ts:86
 msgid ""
 "Unlock it. When it asks about USB debugging, allow it for this computer."
 msgstr ""
 "Entsperre ihn. Wenn das Telefon nach USB-Debugging fragt, erlaube es für "
 "diesen Computer."
 
-#: ../app/src/pages/phone-page.ts:84
+#: ../app/src/pages/phone-page.ts:89
 msgid "No question on the screen?"
 msgstr "Keine Frage auf dem Bildschirm?"
 
-#: ../app/src/pages/phone-page.ts:86
+#: ../app/src/pages/phone-page.ts:91
 msgid ""
 "Switch on USB debugging in the developer options of the phone, then unplug "
 "the cable and connect it again."
@@ -564,11 +564,11 @@ msgstr ""
 "Schalte USB-Debugging in den Entwickleroptionen des Telefons ein, zieh dann "
 "das Kabel ab und steck es wieder an."
 
-#: ../app/src/pages/phone-page.ts:90
+#: ../app/src/pages/phone-page.ts:95
 msgid "No permission for the USB device?"
 msgstr "Keine Berechtigung für das USB-Gerät?"
 
-#: ../app/src/pages/phone-page.ts:92
+#: ../app/src/pages/phone-page.ts:97
 msgid ""
 "Install the Android udev rules of your Linux distribution, then connect the "
 "phone again."
@@ -576,15 +576,15 @@ msgstr ""
 "Installiere die Android-udev-Regeln deiner Linux-Distribution und verbinde "
 "das Telefon dann neu."
 
-#: ../app/src/pages/phone-page.ts:97 ../app/src/pages/phone-page.ts:140
+#: ../app/src/pages/phone-page.ts:102 ../app/src/pages/phone-page.ts:145
 msgid "Meanwhile"
 msgstr "In der Zwischenzeit"
 
-#: ../app/src/pages/phone-page.ts:107
+#: ../app/src/pages/phone-page.ts:112
 msgid "Which phone is it?"
 msgstr "Welches Telefon ist es?"
 
-#: ../app/src/pages/phone-page.ts:109
+#: ../app/src/pages/phone-page.ts:114
 msgid ""
 "The names this phone gives fit several models. You can look at the systems "
 "of each one, but the bench does not install: an image for the wrong model "
@@ -594,26 +594,26 @@ msgstr ""
 "dir die Systeme von jedem ansehen, aber die Werkbank installiert nichts: Ein "
 "Abbild für das falsche Modell kann das Telefon kaputt machen."
 
-#: ../app/src/pages/phone-page.ts:113
+#: ../app/src/pages/phone-page.ts:118
 msgid "It could be"
 msgstr "Es könnte eines davon sein"
 
-#: ../app/src/pages/phone-page.ts:125
+#: ../app/src/pages/phone-page.ts:130
 msgid "The bench cannot tell which phone this is"
 msgstr "Die Werkbank kann nicht erkennen, welches Telefon das ist"
 
-#: ../app/src/pages/phone-page.ts:126
+#: ../app/src/pages/phone-page.ts:131
 msgid "This phone is not in the list"
 msgstr "Dieses Telefon ist nicht in der Liste"
 
-#: ../app/src/pages/phone-page.ts:128
+#: ../app/src/pages/phone-page.ts:133
 msgid ""
 "What the phone says here names no model, so the bench does not write to it."
 msgstr ""
 "Was das Telefon hier sagt, nennt kein Modell. Deshalb schreibt die Werkbank "
 "nicht darauf."
 
-#: ../app/src/pages/phone-page.ts:130
+#: ../app/src/pages/phone-page.ts:135
 msgid ""
 "No system the bench knows names this phone, so the bench does not write to "
 "it."
@@ -621,23 +621,23 @@ msgstr ""
 "Kein System, das die Werkbank kennt, nennt dieses Telefon. Deshalb schreibt "
 "die Werkbank nicht darauf."
 
-#: ../app/src/pages/phone-page.ts:133
+#: ../app/src/pages/phone-page.ts:138
 msgid "What the phone says"
 msgstr "Was das Telefon sagt"
 
-#: ../app/src/pages/phone-page.ts:135
+#: ../app/src/pages/phone-page.ts:140
 msgid "Its names"
 msgstr "Seine Namen"
 
-#: ../app/src/pages/phone-page.ts:136
+#: ../app/src/pages/phone-page.ts:141
 msgid "It gives none."
 msgstr "Es nennt keine."
 
-#: ../app/src/pages/phone-page.ts:150
+#: ../app/src/pages/phone-page.ts:155
 msgid "Nothing more on this phone"
 msgstr "Bei diesem Telefon geht nicht mehr"
 
-#: ../app/src/pages/phone-page.ts:152
+#: ../app/src/pages/phone-page.ts:157
 msgid ""
 "The bench has already asked the running system, and nothing else knows the "
 "name better."
@@ -645,15 +645,15 @@ msgstr ""
 "Die Werkbank hat schon das laufende System gefragt, und nichts anderes kennt "
 "den Namen besser."
 
-#: ../app/src/pages/phone-page.ts:160
+#: ../app/src/pages/phone-page.ts:165
 msgid "1. Start the Android that is on the phone"
 msgstr "1. Starte das Android, das auf dem Telefon ist"
 
-#: ../app/src/pages/phone-page.ts:162
+#: ../app/src/pages/phone-page.ts:167
 msgid "2. Allow USB debugging"
 msgstr "2. Erlaube USB-Debugging"
 
-#: ../app/src/pages/phone-page.ts:163
+#: ../app/src/pages/phone-page.ts:168
 msgid ""
 "Switch it on in the developer options, then answer the question on the "
 "screen."
@@ -661,11 +661,11 @@ msgstr ""
 "Schalte es in den Entwickleroptionen ein und beantworte dann die Frage auf "
 "dem Bildschirm."
 
-#: ../app/src/pages/phone-page.ts:166
+#: ../app/src/pages/phone-page.ts:171
 msgid "3. Leave the phone on the cable"
 msgstr "3. Lass das Telefon am Kabel"
 
-#: ../app/src/pages/phone-page.ts:168
+#: ../app/src/pages/phone-page.ts:173
 msgid ""
 "The bench reads the name from Android. For an install it restarts the phone "
 "by itself."
@@ -673,59 +673,66 @@ msgstr ""
 "Die Werkbank liest den Namen aus Android. Für eine Installation startet sie "
 "das Telefon selbst neu."
 
-#: ../app/src/pages/phone-page.ts:172
+#: ../app/src/pages/phone-page.ts:177
 msgid ""
 "In this state many phones name only their chip. Android knows the model."
 msgstr ""
 "In diesem Zustand nennen viele Telefone nur ihren Chip. Android kennt das "
 "Modell."
 
-#: ../app/src/pages/phone-page.ts:182 ../app/src/pages/unlock-page.ts:20
+#: ../app/src/pages/phone-page.ts:184
+msgid "Choose a system"
+msgstr "System auswählen"
+
+#: ../app/src/pages/phone-page.ts:187 ../app/src/pages/unlock-page.ts:20
 msgid "Unlock the bootloader"
 msgstr "Bootloader entsperren"
 
-#: ../app/src/pages/phone-page.ts:183
-msgid "Needed before another system can be installed. Erases the phone."
-msgstr ""
-"Nötig, bevor ein anderes System installiert werden kann. Löscht das Telefon."
+#: ../app/src/pages/phone-page.ts:204
+msgid "How is {system} doing?"
+msgstr "Wie läuft {system}?"
 
-#: ../app/src/pages/phone-page.ts:195
+#: ../app/src/pages/phone-page.ts:205
+msgid "Others want to know whether it works on this phone"
+msgstr "Andere möchten wissen, ob es auf diesem Telefon funktioniert"
+
+#: ../app/src/pages/phone-page.ts:214
 msgid "Back up what exists only in this phone"
 msgstr "Sichern, was es nur in diesem Telefon gibt"
 
-#: ../app/src/pages/phone-page.ts:197
+#: ../app/src/pages/phone-page.ts:216
 msgid "Saved on this computer: IMEI and calibration"
 msgstr "Auf diesem Computer gesichert: IMEI und Kalibrierung"
 
-#: ../app/src/pages/phone-page.ts:198
+#: ../app/src/pages/phone-page.ts:217
 msgid "IMEI and calibration: no download can replace them"
 msgstr "IMEI und Kalibrierung: kein Download kann sie ersetzen"
 
-#: ../app/src/pages/phone-page.ts:209
+#: ../app/src/pages/phone-page.ts:228
 msgid "Systems for this phone"
 msgstr "Systeme für dieses Telefon"
 
-#: ../app/src/pages/phone-page.ts:210
+#: ../app/src/pages/phone-page.ts:229
 msgid "What it can run, and who has tested it"
 msgstr "Was darauf laufen kann und wer es getestet hat"
 
-#: ../app/src/pages/phone-page.ts:227
+#: ../app/src/pages/phone-page.ts:246
 msgid "Find your phone in the list"
 msgstr "Finde dein Telefon in der Liste"
 
-#: ../app/src/pages/phone-page.ts:228
+#: ../app/src/pages/phone-page.ts:247
 msgid "See what a known phone could get"
 msgstr "Sieh nach, was es für ein bekanntes Telefon gibt"
 
-#: ../app/src/pages/phone-page.ts:240
+#: ../app/src/pages/phone-page.ts:259
 msgid "State"
 msgstr "Zustand"
 
-#: ../app/src/pages/phone-page.ts:242
+#: ../app/src/pages/phone-page.ts:261
 msgid "Bootloader"
 msgstr "Bootloader"
 
-#: ../app/src/pages/phone-page.ts:245
+#: ../app/src/pages/phone-page.ts:264
 msgid ""
 "The phone does not say here whether it is unlocked. The bench asks before it "
 "writes."
@@ -733,11 +740,11 @@ msgstr ""
 "Das Telefon sagt hier nicht, ob er entsperrt ist. Die Werkbank fragt nach, "
 "bevor sie schreibt."
 
-#: ../app/src/pages/phone-page.ts:248
+#: ../app/src/pages/phone-page.ts:267
 msgid "Unlocked: another system can be installed."
 msgstr "Entsperrt: Ein anderes System kann installiert werden."
 
-#: ../app/src/pages/phone-page.ts:250
+#: ../app/src/pages/phone-page.ts:269
 msgid ""
 "Locked: unlock it with the way the manufacturer offers before you install a "
 "system. That erases the phone."
@@ -745,19 +752,19 @@ msgstr ""
 "Gesperrt: Entsperre ihn auf dem Weg, den der Hersteller anbietet, bevor du "
 "ein System installierst. Das löscht das Telefon."
 
-#: ../app/src/pages/phone-page.ts:254
+#: ../app/src/pages/phone-page.ts:273
 msgid "Android version"
 msgstr "Android-Version"
 
-#: ../app/src/pages/phone-page.ts:256
+#: ../app/src/pages/phone-page.ts:275
 msgid "Battery"
 msgstr "Akku"
 
-#: ../app/src/pages/phone-page.ts:256
+#: ../app/src/pages/phone-page.ts:275
 msgid "Too low for an install. Charge the phone first."
 msgstr "Zu leer für eine Installation. Lade das Telefon zuerst auf."
 
-#: ../app/src/pages/phone-page.ts:258
+#: ../app/src/pages/phone-page.ts:277
 msgid "This phone"
 msgstr "Dieses Telefon"
 
@@ -1191,25 +1198,25 @@ msgstr "Im Recovery, wartet auf eine Datei"
 msgid "Connected by USB"
 msgstr "Über USB verbunden"
 
-#: ../app/src/phone-view.ts:85
+#: ../app/src/phone-view.ts:98
 msgid "Connect this phone by USB to install a system on it."
 msgstr ""
 "Verbinde dieses Telefon über USB, um ein System darauf zu installieren."
 
-#: ../app/src/phone-view.ts:88
+#: ../app/src/phone-view.ts:101
 msgid ""
 "The bench is not sure which model this phone is, so it does not write to it."
 msgstr ""
 "Die Werkbank ist nicht sicher, welches Modell dieses Telefon ist, und "
 "schreibt deshalb nicht darauf."
 
-#: ../app/src/phone-view.ts:91
+#: ../app/src/phone-view.ts:104
 msgid "Another phone is on the cable now. Connect the one you chose."
 msgstr ""
 "Jetzt hängt ein anderes Telefon am Kabel. Verbinde das, das du ausgewählt "
 "hast."
 
-#: ../app/src/phone-view.ts:102
+#: ../app/src/phone-view.ts:115
 msgid ""
 "The bootloader of this phone is locked. Unlock it with the way the "
 "manufacturer offers, then come back. The bench does not unlock phones."
@@ -5841,6 +5848,11 @@ msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 #: src/i18n.ts:7
 msgid "en"
 msgstr "de"
+
+#~ msgid "Needed before another system can be installed. Erases the phone."
+#~ msgstr ""
+#~ "Nötig, bevor ein anderes System installiert werden kann. Löscht das "
+#~ "Telefon."
 
 #, fuzzy
 #~| msgid "Find your phone in the list"

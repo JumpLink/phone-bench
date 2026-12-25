@@ -6,14 +6,16 @@ import type Gtk from 'gi://Gtk?version=4.0';
 import { _, fmt, profileFor, unlockQuestion } from '@phone-bench/core';
 import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import { androidCanName, canUnlock, linkName, phoneLine, phoneView } from '../phone-view.js';
+import { androidCanName, lastRun, linkName, nextStep, phoneLine, phoneView } from '../phone-view.js';
 import type { Shell } from '../shell.js';
+import { systemName } from '../systems-api.js';
 import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
 import { ask } from '../widgets/ask.js';
-import { emptyState, group, infoRow, keysRow, linkRow } from '../widgets/parts.js';
+import { emptyState, group, infoRow, keysRow, linkRow, pill } from '../widgets/parts.js';
 import { BackupPage } from './backup-page.js';
 import { BenchPage } from './bench-page.js';
+import { FeedbackPage } from './feedback-page.js';
 import { SearchPage } from './search-page.js';
 import { SystemsPage } from './systems-page.js';
 import { UnlockPage } from './unlock-page.js';
@@ -40,6 +42,7 @@ export class PhonePage extends BenchPage {
         if (state === this.shown) return;
         this.shown = state;
         if (phone === undefined) {
+            this.showStep();
             this.view.set_content(
                 emptyState(
                     'phone-symbolic',
@@ -51,6 +54,8 @@ export class PhonePage extends BenchPage {
         }
         this.set_title(phoneLine(phone).title);
         this.showColumn(...this.content(phone));
+        const view = phoneView(phone);
+        this.showStep(...(view.kind === 'known' ? [this.step(view.model, phone)] : []));
     }
 
     private content(phone: DetectedPhone): Gtk.Widget[] {
@@ -173,19 +178,33 @@ export class PhonePage extends BenchPage {
         );
     }
 
-    private actions(model: PhoneModel, phone: DetectedPhone): Gtk.Widget {
-        const rows = [this.systemsRow(model)];
+    private step(model: PhoneModel, phone: DetectedPhone): Gtk.Widget {
         const { serial } = phone.facts;
-        if (serial !== undefined && canUnlock(model, phone.facts)) {
-            rows.unshift(
+        if (nextStep(model, phone.facts) === 'choose' || serial === undefined) {
+            return pill(_('Choose a system'), () => this.openSystems(model), 'suggested-action');
+        }
+        return pill(
+            _('Unlock the bootloader'),
+            () =>
+                void ask(unlockQuestion(model.codename, serial), this, () =>
+                    this.shell.push(new UnlockPage(this.shell, phone)),
+                ),
+            'suggested-action',
+        );
+    }
+
+    private actions(model: PhoneModel, phone: DetectedPhone): Gtk.Widget {
+        // What the button at the lower edge does needs no row.
+        const rows = nextStep(model, phone.facts) === 'choose' ? [] : [this.systemsRow(model)];
+        const { bench } = this.shell;
+        const run = lastRun(bench.backend.records(), phone.facts);
+        if (run !== undefined) {
+            rows.push(
                 linkRow(
-                    _('Unlock the bootloader'),
-                    _('Needed before another system can be installed. Erases the phone.'),
-                    () =>
-                        void ask(unlockQuestion(model.codename, serial), this, () =>
-                            this.shell.push(new UnlockPage(this.shell, phone)),
-                        ),
-                    'changes-allow-symbolic',
+                    fmt(_('How is {system} doing?'), { system: systemName(bench, run.record.system) }),
+                    _('Others want to know whether it works on this phone'),
+                    () => this.shell.push(new FeedbackPage(this.shell, run)),
+                    'object-select-symbolic',
                 ),
             );
         }

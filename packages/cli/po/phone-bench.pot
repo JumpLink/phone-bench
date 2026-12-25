@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 11:12+0100\n"
+"POT-Creation-Date: 2026-12-25 11:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -150,7 +150,7 @@ msgid "Let go of the keys."
 msgstr ""
 
 #: ../app/src/guide-page.ts:204 ../app/src/pages/feedback-page.ts:227
-#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:275
+#: ../app/src/pages/offer-page.ts:168 ../app/src/window.ts:275
 msgid "Close"
 msgstr ""
 
@@ -370,7 +370,7 @@ msgstr ""
 msgid "Erase the phone and install"
 msgstr ""
 
-#: ../app/src/pages/install-page.ts:59 ../app/src/pages/phone-page.ts:30
+#: ../app/src/pages/install-page.ts:59 ../app/src/pages/phone-page.ts:32
 msgid "Phone"
 msgstr ""
 
@@ -401,7 +401,7 @@ msgid ""
 "starts to write to the phone."
 msgstr ""
 
-#: ../app/src/pages/install-page.ts:107
+#: ../app/src/pages/install-page.ts:106
 msgid "The phone changed, so the steps changed. Read them again."
 msgstr ""
 
@@ -434,270 +434,278 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:87
+#: ../app/src/pages/offer-page.ts:85
+msgid "Open the page for this phone"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:90
+msgid "Open {installer}"
+msgstr ""
+
+#: ../app/src/pages/offer-page.ts:97
 msgid "How to get it"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:91
+#: ../app/src/pages/offer-page.ts:101
 msgid ""
 "Phone Bench does not install this system itself. The guide of the project "
 "leads you through it."
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:95
+#: ../app/src/pages/offer-page.ts:105
 msgid ""
 "Phone Bench does not install this system itself. The project has its own "
 "program for it: {installer}."
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:105
-msgid "Open {installer}"
-msgstr ""
-
-#: ../app/src/pages/offer-page.ts:111
-msgid "Open the page for this phone"
-msgstr ""
-
-#: ../app/src/pages/offer-page.ts:122
+#: ../app/src/pages/offer-page.ts:116
 msgid "Release"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:125
+#: ../app/src/pages/offer-page.ts:119
 msgid "Variant"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:145
+#: ../app/src/pages/offer-page.ts:139
 msgid "Continue"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:154
+#: ../app/src/pages/offer-page.ts:148
 msgid "Nothing is written yet. You see all the steps first."
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:159
+#: ../app/src/pages/offer-page.ts:154
 msgid "What to install"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:171
+#: ../app/src/pages/offer-page.ts:166
 msgid "This release cannot be installed"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:46
+#: ../app/src/pages/phone-page.ts:49
 msgid "The phone is not connected"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:47
+#: ../app/src/pages/phone-page.ts:50
 msgid "Connect it again. If it restarts, wait until it shows up."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:64
+#: ../app/src/pages/phone-page.ts:69
 msgid "Codename {codename}"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:74
+#: ../app/src/pages/phone-page.ts:79
 msgid "The phone needs your help"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:75
+#: ../app/src/pages/phone-page.ts:80
 msgid "{phone} needs your help"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:78 ../app/src/pages/phone-page.ts:148
-#: ../app/src/pages/phone-page.ts:158
+#: ../app/src/pages/phone-page.ts:83 ../app/src/pages/phone-page.ts:153
+#: ../app/src/pages/phone-page.ts:163
 msgid "What to try"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:80
+#: ../app/src/pages/phone-page.ts:85
 msgid "Look at the screen of the phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:81
+#: ../app/src/pages/phone-page.ts:86
 msgid ""
 "Unlock it. When it asks about USB debugging, allow it for this computer."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:84
+#: ../app/src/pages/phone-page.ts:89
 msgid "No question on the screen?"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:86
+#: ../app/src/pages/phone-page.ts:91
 msgid ""
 "Switch on USB debugging in the developer options of the phone, then unplug "
 "the cable and connect it again."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:90
+#: ../app/src/pages/phone-page.ts:95
 msgid "No permission for the USB device?"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:92
+#: ../app/src/pages/phone-page.ts:97
 msgid ""
 "Install the Android udev rules of your Linux distribution, then connect the "
 "phone again."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:97 ../app/src/pages/phone-page.ts:140
+#: ../app/src/pages/phone-page.ts:102 ../app/src/pages/phone-page.ts:145
 msgid "Meanwhile"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:107
+#: ../app/src/pages/phone-page.ts:112
 msgid "Which phone is it?"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:109
+#: ../app/src/pages/phone-page.ts:114
 msgid ""
 "The names this phone gives fit several models. You can look at the systems "
 "of each one, but the bench does not install: an image for the wrong model "
 "can break the phone."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:113
+#: ../app/src/pages/phone-page.ts:118
 msgid "It could be"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:125
+#: ../app/src/pages/phone-page.ts:130
 msgid "The bench cannot tell which phone this is"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:126
+#: ../app/src/pages/phone-page.ts:131
 msgid "This phone is not in the list"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:128
+#: ../app/src/pages/phone-page.ts:133
 msgid ""
 "What the phone says here names no model, so the bench does not write to it."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:130
+#: ../app/src/pages/phone-page.ts:135
 msgid ""
 "No system the bench knows names this phone, so the bench does not write to "
 "it."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:133
+#: ../app/src/pages/phone-page.ts:138
 msgid "What the phone says"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:135
+#: ../app/src/pages/phone-page.ts:140
 msgid "Its names"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:136
+#: ../app/src/pages/phone-page.ts:141
 msgid "It gives none."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:150
+#: ../app/src/pages/phone-page.ts:155
 msgid "Nothing more on this phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:152
+#: ../app/src/pages/phone-page.ts:157
 msgid ""
 "The bench has already asked the running system, and nothing else knows the "
 "name better."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:160
+#: ../app/src/pages/phone-page.ts:165
 msgid "1. Start the Android that is on the phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:162
+#: ../app/src/pages/phone-page.ts:167
 msgid "2. Allow USB debugging"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:163
+#: ../app/src/pages/phone-page.ts:168
 msgid ""
 "Switch it on in the developer options, then answer the question on the "
 "screen."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:166
+#: ../app/src/pages/phone-page.ts:171
 msgid "3. Leave the phone on the cable"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:168
+#: ../app/src/pages/phone-page.ts:173
 msgid ""
 "The bench reads the name from Android. For an install it restarts the phone "
 "by itself."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:172
+#: ../app/src/pages/phone-page.ts:177
 msgid ""
 "In this state many phones name only their chip. Android knows the model."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:182 ../app/src/pages/unlock-page.ts:20
+#: ../app/src/pages/phone-page.ts:184
+msgid "Choose a system"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:187 ../app/src/pages/unlock-page.ts:20
 msgid "Unlock the bootloader"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:183
-msgid "Needed before another system can be installed. Erases the phone."
+#: ../app/src/pages/phone-page.ts:204
+msgid "How is {system} doing?"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:195
+#: ../app/src/pages/phone-page.ts:205
+msgid "Others want to know whether it works on this phone"
+msgstr ""
+
+#: ../app/src/pages/phone-page.ts:214
 msgid "Back up what exists only in this phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:197
+#: ../app/src/pages/phone-page.ts:216
 msgid "Saved on this computer: IMEI and calibration"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:198
+#: ../app/src/pages/phone-page.ts:217
 msgid "IMEI and calibration: no download can replace them"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:209
+#: ../app/src/pages/phone-page.ts:228
 msgid "Systems for this phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:210
+#: ../app/src/pages/phone-page.ts:229
 msgid "What it can run, and who has tested it"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:227
+#: ../app/src/pages/phone-page.ts:246
 msgid "Find your phone in the list"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:228
+#: ../app/src/pages/phone-page.ts:247
 msgid "See what a known phone could get"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:240
+#: ../app/src/pages/phone-page.ts:259
 msgid "State"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:242
+#: ../app/src/pages/phone-page.ts:261
 msgid "Bootloader"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:245
+#: ../app/src/pages/phone-page.ts:264
 msgid ""
 "The phone does not say here whether it is unlocked. The bench asks before it "
 "writes."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:248
+#: ../app/src/pages/phone-page.ts:267
 msgid "Unlocked: another system can be installed."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:250
+#: ../app/src/pages/phone-page.ts:269
 msgid ""
 "Locked: unlock it with the way the manufacturer offers before you install a "
 "system. That erases the phone."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:254
+#: ../app/src/pages/phone-page.ts:273
 msgid "Android version"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:256
+#: ../app/src/pages/phone-page.ts:275
 msgid "Battery"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:256
+#: ../app/src/pages/phone-page.ts:275
 msgid "Too low for an install. Charge the phone first."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:258
+#: ../app/src/pages/phone-page.ts:277
 msgid "This phone"
 msgstr ""
 
@@ -1094,20 +1102,20 @@ msgstr ""
 msgid "Connected by USB"
 msgstr ""
 
-#: ../app/src/phone-view.ts:85
+#: ../app/src/phone-view.ts:98
 msgid "Connect this phone by USB to install a system on it."
 msgstr ""
 
-#: ../app/src/phone-view.ts:88
+#: ../app/src/phone-view.ts:101
 msgid ""
 "The bench is not sure which model this phone is, so it does not write to it."
 msgstr ""
 
-#: ../app/src/phone-view.ts:91
+#: ../app/src/phone-view.ts:104
 msgid "Another phone is on the cable now. Connect the one you chose."
 msgstr ""
 
-#: ../app/src/phone-view.ts:102
+#: ../app/src/phone-view.ts:115
 msgid ""
 "The bootloader of this phone is locked. Unlock it with the way the "
 "manufacturer offers, then come back. The bench does not unlock phones."

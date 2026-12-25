@@ -81,9 +81,8 @@ export class InstallPage extends BenchPage {
                     'First the bench downloads and checks all files. You can cancel until it starts to write to the phone.',
                 ),
             ),
-            this.problem,
-            this.go,
         );
+        this.showStep(this.problem, this.go);
         this.check();
     }
 
@@ -137,6 +136,7 @@ export class InstallPage extends BenchPage {
         const view = new RunView(this.shell, this.system, run, () => this.again());
         this.keep(view.release);
         this.view.set_content(view.widget);
+        this.showChangingStep(view.buttons);
         this.keep(run.subscribe(() => this.set_can_pop(!run.active)));
         this.set_can_pop(false);
         this.shell.install(run);

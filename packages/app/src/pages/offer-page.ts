@@ -12,7 +12,7 @@ import { phoneProblem } from '../phone-view.js';
 import { releaseGroups, variantName } from '../release-choice.js';
 import type { Shell } from '../shell.js';
 import { dateText, errorText, sentence } from '../text.js';
-import { evidenceCard, group, icon, infoRow, paragraph, pill, pills } from '../widgets/parts.js';
+import { evidenceCard, group, icon, infoRow, paragraph, pill } from '../widgets/parts.js';
 import { BenchPage } from './bench-page.js';
 import { InstallPage } from './install-page.js';
 
@@ -82,10 +82,20 @@ export class OfferPage extends BenchPage {
     private guided(): Gtk.Widget[] {
         const { system, url } = this.offer;
         const { installer } = system;
+        const page = _('Open the page for this phone');
+        this.showStep(
+            installer === undefined
+                ? pill(page, () => this.shell.open(url), 'suggested-action')
+                : pill(
+                      fmt(_('Open {installer}'), { installer: installer.name }),
+                      () => this.shell.open(installer.url),
+                      'suggested-action',
+                  ),
+        );
         return [
             group(
                 _('How to get it'),
-                [],
+                installer === undefined ? [] : [this.webRow(page, url)],
                 installer === undefined
                     ? _(
                           'Phone Bench does not install this system itself. The guide of the project leads you through it.',
@@ -96,22 +106,6 @@ export class OfferPage extends BenchPage {
                           ),
                           { installer: installer.name },
                       ),
-            ),
-            pills(
-                ...(installer === undefined
-                    ? []
-                    : [
-                          pill(
-                              fmt(_('Open {installer}'), { installer: installer.name }),
-                              () => this.shell.open(installer.url),
-                              'suggested-action',
-                          ),
-                      ]),
-                pill(
-                    _('Open the page for this phone'),
-                    () => this.shell.open(url),
-                    installer === undefined ? 'suggested-action' : undefined,
-                ),
             ),
         ];
     }
@@ -156,7 +150,8 @@ export class OfferPage extends BenchPage {
         };
         this.keep(this.shell.phones.subscribe(update));
         update();
-        return [group(_('What to install'), [release, variant]), problem, next];
+        this.showStep(problem, next);
+        return [group(_('What to install'), [release, variant])];
     }
 
     private review(release: Release): void {
