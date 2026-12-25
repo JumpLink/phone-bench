@@ -6,6 +6,7 @@ import type { DriverFile, ImageSource } from './image.js';
 import { isTar, readTar } from './tar.js';
 
 export type { DriverFile, ImageSource } from './image.js';
+export { LARGEST_TOTAL } from './image.js';
 
 /** The files in an image of drivers or in a tar, in no order. */
 export function readDriverFiles(image: ImageSource): DriverFile[] {

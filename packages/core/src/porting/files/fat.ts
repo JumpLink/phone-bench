@@ -6,6 +6,8 @@ import type { DriverFile, Entry, ImageSource, Inode } from './image.js';
 import { LARGEST_DIRECTORY, damaged, nameOf, viewOf, walk } from './image.js';
 
 const ENTRY = 32;
+/** A long name has 255 letters, in parts of 13. */
+const LONGEST_NAME = 260;
 const [LABEL, DIRECTORY, LONG] = [0x08, 0x10, 0x0f];
 
 interface Layout {
@@ -111,10 +113,16 @@ export function readFat(image: ImageSource): DriverFile[] {
         return { kind: 'directory', bytes, content: () => content(first, bytes) };
     };
 
-    const inodes: Inode[] = [
+    // The size of a directory costs a walk over its clusters, so nobody asks for it before its turn: the limits of
+    // `walk` count directories as it enters them.
+    const inodes: (() => Inode)[] = [
         typeof root === 'number'
-            ? directory(root)
-            : { kind: 'directory', bytes: root.bytes, content: () => [image.read(root.at, root.bytes)] },
+            ? () => directory(root)
+            : () => ({
+                  kind: 'directory',
+                  bytes: root.bytes,
+                  content: () => [image.read(root.at, root.bytes)],
+              }),
     ];
     const entries = (all: Uint8Array): Entry[] => {
         const found: Entry[] = [];
@@ -129,6 +137,7 @@ export function readFat(image: ImageSource): DriverFile[] {
             }
             if ((attributes & 0x3f) === LONG) {
                 long = longPart(entry) + long;
+                if (long.length > LONGEST_NAME) throw damaged();
                 continue;
             }
             const name = nameOf(new TextEncoder().encode(long)) || shortName(entry);
@@ -140,12 +149,12 @@ export function readFat(image: ImageSource): DriverFile[] {
             const isDirectory = (attributes & DIRECTORY) !== 0;
             inodes.push(
                 isDirectory
-                    ? directory(first)
-                    : { kind: 'file', bytes, content: () => content(first, bytes) },
+                    ? () => directory(first)
+                    : () => ({ kind: 'file', bytes, content: () => content(first, bytes) }),
             );
             found.push([name, inodes.length - 1]);
         }
         return found;
     };
-    return walk(0, (number) => inodes[number] as Inode, entries);
+    return walk(0, (number) => (inodes[number] as () => Inode)(), entries);
 }

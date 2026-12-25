@@ -3,9 +3,9 @@
 // Whoever brings another system to a phone needs single files of the maker, above all the firmware its chips load.
 
 import { closeSync, mkdirSync, openSync, readdirSync, rmSync, writeSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
 
-import { InstallError, UsageError, _, driverArea, fmt } from '@phone-bench/core';
+import { InstallError, LARGEST_TOTAL, UsageError, _, driverArea, fmt } from '@phone-bench/core';
 import type { DriverArea, DriverFile } from '@phone-bench/core';
 
 import type { StoredCapture } from './api.js';
@@ -35,11 +35,12 @@ export interface CaptureFiles {
 
 /** The image names the path, so it must not lead out of the directory. */
 function placeIn(directory: string, partition: string, path: string): string {
-    const clean = normalize(path);
-    if (clean.startsWith('/') || clean.split('/').includes('..')) {
+    const own = resolve(directory, partition);
+    const place = resolve(own, path);
+    if (!own.startsWith(resolve(directory) + sep) || !place.startsWith(own + sep)) {
         throw new InstallError('the image names a file outside of itself');
     }
-    return join(directory, partition, clean);
+    return place;
 }
 
 function copy(file: DriverFile, place: string): void {
@@ -72,6 +73,7 @@ export function captureFiles(stored: StoredCapture, choice: FileChoice, to?: str
     const open = new OpenCapture(stored);
     const files: CaptureFile[] = [];
     const missing: { name: string; error: string }[] = [];
+    let total = 0;
     try {
         for (const [partition, read] of open.files()) {
             if (only !== undefined && only !== partition) continue;
@@ -86,10 +88,14 @@ export function captureFiles(stored: StoredCapture, choice: FileChoice, to?: str
             for (const file of inside) {
                 const { path, bytes, link } = file;
                 if (!path.includes(part) || (area !== undefined && driverArea(path) !== area)) continue;
+                total += bytes;
+                if (total > LARGEST_TOTAL) throw new InstallError('the files are larger than any phone');
                 try {
                     if (to !== undefined && link === undefined) copy(file, placeIn(to, partition, path));
                     files.push({ partition, path, bytes, ...(link !== undefined && { link }) });
                 } catch (error) {
+                    // A full disk stays full: the next file would only fail as well.
+                    if ((error as { code?: string }).code === 'ENOSPC') throw error;
                     missing.push({ name: `${partition}/${path}`, error: messageOf(error) });
                 }
             }

@@ -1970,6 +1970,29 @@ const backups = async () => {
                 expect(readFileSync(join(to, 'vendor/lib/b.so'), 'utf8')).toBe('new');
                 const again = (async () => systemFiles(system(), { capture: '2026-2', to }))();
                 expect(await failure(again)).toContain('not empty');
+                // A capture can come from somebody else: no name in it leads out of the directory.
+                const tar = join(root, 'captures/2026-2/driver-files.tar');
+                const tree = join(root, 'tree-2026-2');
+                for (const [name, listed, failed] of [
+                    ['../outside/d.ko', 0, 0],
+                    ['vendor/../../outside.ko', 0, 1],
+                    ['vendor//tmp/../../d.ko', 0, 1],
+                ] as const) {
+                    execFileSync('tar', [
+                        '-cPf',
+                        tar,
+                        '-C',
+                        tree,
+                        '--transform',
+                        `s,.*,${name},`,
+                        'vendor/d.ko',
+                    ]);
+                    const place = join(root, `out-${failed}-${name.length}`);
+                    const held = systemFiles(system(), { capture: '2026-2', to: place });
+                    expect([held.files.length, held.missing.length]).toStrictEqual([listed, failed]);
+                    expect(readdirSync(place)).toStrictEqual([]);
+                }
+                expect(existsSync(join(root, 'outside.ko')) || existsSync(join(root, 'outside'))).toBe(false);
                 const some = await systemCompare(system(), { area: 'libraries' });
                 expect(some.drivers[0]?.files.map(({ path }) => path)).toStrictEqual(['lib/b.so']);
                 expect(
