@@ -28,6 +28,17 @@ export function setCoreTranslator(translator: CoreTranslator | null): void {
     current = translator ?? SOURCE;
 }
 
+/** Builds a text in the English of the source, for readers of another language than the person here. */
+export function inEnglish<T>(build: () => T): T {
+    const before = current;
+    current = SOURCE;
+    try {
+        return build();
+    } finally {
+        current = before;
+    }
+}
+
 export function _(msgid: string): string {
     return current.gettext(msgid);
 }

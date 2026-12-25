@@ -19,7 +19,7 @@
 // WebUSB and web APIs only, and it runs in a browser as well as in GJS.
 
 export { BenchError, LeaseBusy, UsageError } from './errors.js';
-export { _, _n, fmt, setCoreTranslator } from './i18n.js';
+export { _, _n, fmt, inEnglish, setCoreTranslator } from './i18n.js';
 export type { CoreTranslator } from './i18n.js';
 
 export {

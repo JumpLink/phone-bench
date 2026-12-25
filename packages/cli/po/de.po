@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 10:48+0100\n"
+"POT-Creation-Date: 2026-12-25 10:52+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -181,7 +181,7 @@ msgstr "laut der Person am Telefon hat dieser Schritt nicht geklappt"
 msgid "the phone does not say its serial number"
 msgstr "das Telefon nennt seine Seriennummer nicht"
 
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:282
+#: ../app/src/main.ts:36 ../host/src/systems/install.ts:285
 msgid "another phone is on the cable now; the bench does not write to it"
 msgstr ""
 "jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
@@ -4229,7 +4229,7 @@ msgstr ""
 "aus dem Recovery ist sauberer."
 
 #: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:236
-#: ../host/src/systems/install.ts:677
+#: ../host/src/systems/install.ts:680
 msgid "there is no phone at the USB port {port}"
 msgstr "am USB-Port {port} ist kein Telefon"
 
@@ -4371,7 +4371,7 @@ msgstr "auf diesem Computer ist nicht genug Platz für die Sicherung"
 msgid "all partitions with data of its own are empty"
 msgstr "alle Partitionen mit eigenen Daten sind leer"
 
-#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:673
+#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:676
 #: ../host/src/systems/phones.ts:316
 msgid "another run uses the phone: {holder}"
 msgstr "ein anderer Durchlauf benutzt das Telefon: {holder}"
@@ -4409,15 +4409,15 @@ msgstr "die Prüfsumme von {file} ist falsch; die Datei wird nicht benutzt"
 msgid "the transfer ended early"
 msgstr "die Übertragung endete zu früh"
 
-#: ../host/src/systems/install.ts:108
+#: ../host/src/systems/install.ts:109
 msgid "cancelled; nothing was written to the phone"
 msgstr "abgebrochen; auf das Telefon wurde nichts geschrieben"
 
-#: ../host/src/systems/install.ts:269
+#: ../host/src/systems/install.ts:272
 msgid "the phone is no longer on the cable"
 msgstr "das Telefon ist nicht mehr am Kabel"
 
-#: ../host/src/systems/install.ts:290
+#: ../host/src/systems/install.ts:293
 msgid ""
 "the phone is not in the install screen of the new system; the bench does not "
 "write to it"
@@ -4425,7 +4425,7 @@ msgstr ""
 "das Telefon ist nicht im Installationsbildschirm des neuen Systems; die "
 "Werkbank schreibt nicht darauf"
 
-#: ../host/src/systems/install.ts:297
+#: ../host/src/systems/install.ts:300
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
@@ -4433,7 +4433,7 @@ msgstr ""
 "das Telefon zeigt einen Installationsbildschirm statt seines Bootloaders; "
 "die Werkbank schreibt nicht darauf"
 
-#: ../host/src/systems/install.ts:307
+#: ../host/src/systems/install.ts:310
 msgid ""
 "The bootloader does not say which model this is, and its serial number or "
 "port does not prove that it is the phone from before. The bench cannot "
@@ -4443,7 +4443,7 @@ msgstr ""
 "noch Port beweisen, dass es das Telefon von vorher ist. Auf so einem Telefon "
 "kann die Werkbank nicht installieren."
 
-#: ../host/src/systems/install.ts:320
+#: ../host/src/systems/install.ts:323
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, start the install again from here."
@@ -4452,50 +4452,50 @@ msgstr ""
 "also ein anderes Telefon sein. Ist es das richtige, dann starte die "
 "Installation von hier aus neu."
 
-#: ../host/src/systems/install.ts:386
+#: ../host/src/systems/install.ts:389
 msgid "the file {file} is missing"
 msgstr "die Datei {file} fehlt"
 
-#: ../host/src/systems/install.ts:394
+#: ../host/src/systems/install.ts:397
 msgid "the phone is not in its bootloader"
 msgstr "das Telefon ist nicht in seinem Bootloader"
 
-#: ../host/src/systems/install.ts:410
+#: ../host/src/systems/install.ts:413
 msgid "the phone refused the command"
 msgstr "das Telefon hat den Befehl abgelehnt"
 
-#: ../host/src/systems/install.ts:418
+#: ../host/src/systems/install.ts:421
 msgid "the phone did not restart"
 msgstr "das Telefon hat nicht neu gestartet"
 
-#: ../host/src/systems/install.ts:428
+#: ../host/src/systems/install.ts:431
 msgid "the phone does not take commands"
 msgstr "das Telefon nimmt keine Befehle an"
 
-#: ../host/src/systems/install.ts:443
+#: ../host/src/systems/install.ts:446
 msgid "the phone did not come back in its bootloader"
 msgstr "das Telefon kam nicht in seinem Bootloader zurück"
 
-#: ../host/src/systems/install.ts:449
+#: ../host/src/systems/install.ts:452
 msgid "the phone did not come back in its recovery"
 msgstr "das Telefon kam nicht in seinem Recovery zurück"
 
-#: ../host/src/systems/install.ts:463 ../host/src/systems/install.ts:489
+#: ../host/src/systems/install.ts:466 ../host/src/systems/install.ts:492
 msgid "the phone came back into its bootloader instead of the system"
 msgstr "das Telefon kam in seinen Bootloader zurück statt in das System"
 
-#: ../host/src/systems/install.ts:477
+#: ../host/src/systems/install.ts:480
 msgid "the recovery did not finish; read its screen"
 msgstr "das Recovery wurde nicht fertig; lies, was auf seinem Bildschirm steht"
 
-#: ../host/src/systems/install.ts:490
+#: ../host/src/systems/install.ts:493
 msgid ""
 "the phone is still in its recovery instead of the system; read its screen"
 msgstr ""
 "das Telefon ist noch im Recovery statt im System; lies, was auf seinem "
 "Bildschirm steht"
 
-#: ../host/src/systems/install.ts:499
+#: ../host/src/systems/install.ts:502
 msgid ""
 "the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
 "from ADB\" on the phone."
@@ -4503,15 +4503,15 @@ msgstr ""
 "das Recovery wartet nicht auf eine Datei. Wähle am Telefon „Apply update“ "
 "und „Apply from ADB“."
 
-#: ../host/src/systems/install.ts:512
+#: ../host/src/systems/install.ts:515
 msgid "the recovery refused the file"
 msgstr "das Recovery hat die Datei abgelehnt"
 
-#: ../host/src/systems/install.ts:518
+#: ../host/src/systems/install.ts:521
 msgid "the recovery reports status {status} for the install"
 msgstr "das Recovery meldet für die Installation den Status {status}"
 
-#: ../host/src/systems/install.ts:524
+#: ../host/src/systems/install.ts:527
 msgid ""
 "Some recoveries end the transfer like this although the install worked, but "
 "the bench cannot see that. Read the screen of the phone: with \"status 0\" "
@@ -4522,21 +4522,21 @@ msgstr ""
 "des Telefons: Steht dort „status 0“ oder keine Fehlermeldung, starte es von "
 "Hand in das System neu."
 
-#: ../host/src/systems/install.ts:555
+#: ../host/src/systems/install.ts:558
 msgid "the install screen of the new system did not appear"
 msgstr "der Installationsbildschirm des neuen Systems ist nicht erschienen"
 
-#: ../host/src/systems/install.ts:562
+#: ../host/src/systems/install.ts:565
 msgid "the phone did not show up in this mode: {mode}"
 msgstr "das Telefon ist nicht in diesem Modus aufgetaucht: {mode}"
 
-#: ../host/src/systems/install.ts:669
+#: ../host/src/systems/install.ts:672
 msgid "this install needs a person who confirms a step; run it at a terminal"
 msgstr ""
 "diese Installation braucht eine Person, die einen Schritt bestätigt; führe "
 "sie an einem Terminal aus"
 
-#: ../host/src/systems/install.ts:684
+#: ../host/src/systems/install.ts:687
 msgid ""
 "the plan was made for a phone in its bootloader, and the phone is not there "
 "now; make the plan again"

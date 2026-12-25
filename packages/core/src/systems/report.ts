@@ -73,7 +73,8 @@ export function reportText(
         return works === undefined ? [] : [`| ${check} | ${RESULT[`${works}`]} |`];
     });
     const steps = record.steps.map(
-        ({ text, result, seconds }, index) => `${index + 1}. ${text}: ${result} (${Math.round(seconds)} s)`,
+        ({ text, english, result, seconds }, index) =>
+            `${index + 1}. ${english ?? text}: ${result} (${Math.round(seconds)} s)`,
     );
     const tools = Object.entries(record.tools).map(([name, version]) => `${name} ${version}`);
     const comment = feedback.comment.trim();

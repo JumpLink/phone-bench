@@ -231,6 +231,8 @@ export interface InstallRecord {
     readonly failedStep?: number;
     readonly steps: readonly {
         readonly text: string;
+        /** The text for the report, when the person reads another language. */
+        readonly english?: string;
         readonly result: 'done' | 'failed' | 'skipped';
         readonly seconds: number;
     }[];
