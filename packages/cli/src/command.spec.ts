@@ -321,14 +321,14 @@ export default async () => {
             }
         });
 
-        await it('offers no way to unlock a phone and takes no password', async () => {
+        await it('unlocks a phone only as a destructive tool and takes no password', async () => {
             const names = TOOLS.map((tool) => tool.name);
             expect(new Set(names).size).toBe(names.length);
-            expect(names.includes('xiaomi_unlock')).toBe(false);
             const xiaomi = TOOLS.filter((entry) => entry.name.startsWith('xiaomi_'));
             expect(xiaomi.map((tool) => tool.name)).toStrictEqual([
                 'xiaomi_status',
                 'xiaomi_unlock_check',
+                'xiaomi_unlock',
                 'xiaomi_login_send_code',
                 'xiaomi_login_verify',
                 'xiaomi_bind_phone_send',
@@ -340,6 +340,9 @@ export default async () => {
             ]);
             const check = xiaomi.find((tool) => tool.name === 'xiaomi_unlock_check') as Tool;
             expect(check.inputSchema.required).toStrictEqual(['accept_token_burn']);
+            expect(xiaomi.filter((tool) => tool.destructive).map((tool) => tool.name)).toStrictEqual([
+                'xiaomi_unlock',
+            ]);
             for (const tool of xiaomi) {
                 const inputs = Object.keys(tool.inputSchema.properties as object);
                 expect(inputs.some((name) => /password|token$|user/.test(name))).toBe(false);

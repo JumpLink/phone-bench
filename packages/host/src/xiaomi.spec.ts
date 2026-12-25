@@ -42,7 +42,7 @@ import type { HttpLike, ServiceSession, XiaomiSession, PassportError } from './x
 import { loadSession, saveSession, sessionPath } from './xiaomi/index.js';
 import { loginSendCode, loginVerify, status as phoneStatus, unlock, unlockCheck } from './xiaomi/index.js';
 import type { DeviceContext, UnlockApiLike } from './xiaomi/index.js';
-import { locatePhone, restartIntoFastboot } from './xiaomi/restart.js';
+import { locatePhone, restartIntoFastboot, unlockByCall } from './xiaomi/restart.js';
 import { systemsContext } from './systems/seams.js';
 import type { Fastboot } from './fastboot.js';
 import { writePrivate } from './private-files.js';
@@ -670,6 +670,36 @@ export default async () => {
             expect([record.unlocked, record.confirmed, seconds]).toStrictEqual([true, true, 3]);
             expect(phone.writes().at(-1)?.slice(2)).toStrictEqual(['reboot']);
             expect(existsSync(tokenFile)).toBe(false);
+        });
+
+        await it('says so when the phone restarts by itself after the unlock', async () => {
+            const phone = fakePhone();
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            const fastboot: Fastboot = (args) =>
+                args[0] === 'devices' && phone.writes().length === 2 ? completed() : phone.fastboot(args);
+            const record = await unlock({ confirm: 'ERASE apollo' }, flowContext(phone, { fastboot }));
+            expect([record.unlocked, record.confirmed]).toStrictEqual([true, false]);
+            expect(String(record.next)).toContain('restarted by itself');
+            expect([phone.writes().length, existsSync(tokenFile)]).toStrictEqual([2, true]);
+        });
+
+        await it('needs the text of its own plan when no person is at a terminal', async () => {
+            const phone = fakePhone();
+            FakeApi.calls = [];
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            const context = flowContext(phone, { sleep: async () => void (phone.state.unlocked = 'yes') });
+            const plan = await unlockByCall({}, context);
+            expect([plan.dry_run, plan.confirm]).toStrictEqual([true, 'ERASE apollo 0badc0de']);
+            let text = '';
+            try {
+                await unlockByCall({ confirm: 'ERASE apollo' }, context);
+            } catch (error) {
+                text = (error as Error).message;
+            }
+            expect(text).toContain('not confirmed');
+            expect([phone.writes().length, FakeApi.calls.length]).toStrictEqual([0, 0]);
+            const record = await unlockByCall({ confirm: String(plan.confirm) }, context);
+            expect([record.unlocked, record.confirmed]).toStrictEqual([true, true]);
         });
 
         await it('finds the phone in Android too, and brings it into fastboot', async () => {

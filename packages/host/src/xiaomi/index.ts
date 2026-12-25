@@ -95,5 +95,5 @@ export type {
     UnlockOptions,
 } from './device.js';
 
-export { locatePhone, restartIntoFastboot } from './restart.js';
-export type { FoundPhone } from './restart.js';
+export { locatePhone, restartIntoFastboot, unlockByCall } from './restart.js';
+export type { FoundPhone, UnlockCall } from './restart.js';

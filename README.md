@@ -137,7 +137,7 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
 - `--port` chooses the phone when several are attached; `--release-version`, `--channel` and
   `--variant` choose another release than the first one. `--json` prints the record.
 - Without `--confirm` the install asks at a terminal. The bootloader must be unlocked already: no
-  command unlocks one.
+  install unlocks one. For the Mi 10T Pro `xiaomi unlock` does, and erases the phone.
 - Ctrl+C stops a run until the first write. After that it goes on to its end. At a step for a person
   Enter means "done", and `stop` ends the install there.
 - It needs `fastboot` and `adb`, and for some systems `gpgv`, `ssh-keygen`, `xz`, `zstd` or `tar`.

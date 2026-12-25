@@ -1,7 +1,11 @@
 // Finds the Xiaomi phone in fastboot or in Android, and brings it from there
 // into its bootloader.
 
-import { XiaomiDeviceError, LEASE_ID, findDevice } from './fastboot.js';
+import { confirmationPhrase } from '@phone-bench/core';
+
+import { unlock } from './device.js';
+import type { DeviceContext } from './device.js';
+import { DEFAULT_PRODUCT, LEASE_ID, XiaomiDeviceError, findDevice } from './fastboot.js';
 import { fastbootSerials, getvar, realFastboot } from '../fastboot.js';
 import type { Fastboot } from '../fastboot.js';
 import { parseAdbDevices } from '../systems/adb.js';
@@ -74,4 +78,47 @@ export async function restartIntoFastboot(
             await clock.sleep(1000);
         }
     });
+}
+
+/** What a call without a person at the terminal takes. */
+export interface UnlockCall {
+    readonly serial?: string;
+    readonly product?: string;
+    readonly zone?: string;
+    readonly newToken?: boolean;
+    /** The `confirm` of the plan that a call without it returns. */
+    readonly confirm?: string;
+}
+
+/**
+ * The whole unlock for a caller that is no terminal. Without `confirm` it only
+ * says what it would do. The text names the serial, so nobody can guess it or
+ * use it for another phone.
+ */
+export async function unlockByCall(
+    call: UnlockCall,
+    device: Partial<DeviceContext> = {},
+    systems: SystemsContext = systemsContext(),
+): Promise<Record<string, unknown>> {
+    const { fastboot = realFastboot } = device;
+    const found = await locatePhone(call.product ?? DEFAULT_PRODUCT, call.serial, fastboot, systems);
+    const { serial, product, link } = found;
+    const confirm = `${confirmationPhrase(product)} ${serial}`;
+    if (call.confirm === undefined) {
+        return {
+            dry_run: true,
+            ...found,
+            erases_user_data: true,
+            steps: [...(link === 'adb' ? ['restart into fastboot'] : []), 'unlock', 'restart'],
+            confirm,
+        };
+    }
+    if (call.confirm !== confirm) {
+        throw new XiaomiDeviceError(
+            `not confirmed: unlocking erases ALL data; the confirmation is '${confirm}'`,
+        );
+    }
+    await restartIntoFastboot(found, fastboot, systems);
+    const { zone, newToken } = call;
+    return unlock({ serial, product, zone, newToken, confirm: confirmationPhrase(product) }, device);
 }
