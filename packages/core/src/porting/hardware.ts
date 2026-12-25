@@ -84,6 +84,20 @@ function parseChips(facts: Facts): Chip[] {
     });
 }
 
+/** `0x00000001) pedometer  Wakeup | qualcomm | ver: 1 | …`: most sensors are there twice. */
+function parseSensors(facts: Facts): string[] {
+    return unique(
+        lines(facts, 'sensors.txt').flatMap((line) => {
+            const [, name] = /^0x[0-9a-f]+\) ([^|]+)\|/i.exec(line) ?? [];
+            if (name === undefined || !line.includes('ver:')) return [];
+            return name
+                .trim()
+                .replace(/ (?:non-)?wakeup$/i, '')
+                .trim();
+        }),
+    );
+}
+
 export function describeHardware(facts: Facts, tree?: TreeNode): Hardware {
     const nodes = tree === undefined ? [] : enabledNodes(tree);
     const kernel = facts.get('kernel.txt') ?? '';
@@ -96,9 +110,7 @@ export function describeHardware(facts: Facts, tree?: TreeNode): Hardware {
         ...(panel !== undefined && { panel }),
         chips: parseChips(facts),
         inputs: all(facts, 'input.txt', /^N: Name="(.*)"/),
-        sensors: unique(
-            all(facts, 'sensors.txt', /^0x[0-9a-f]+\) (.+?)(?:\s+(?:Wakeup|Non-wakeup))?\s*\|.*ver:/i),
-        ),
+        sensors: parseSensors(facts),
         sound: all(facts, 'sound.txt', /^\s*\d+ \[\w+\s*\]: (.+)$/),
         power: all(facts, 'power.txt', /^POWER_SUPPLY_NAME=(.+)$/),
         cameras: Number(/^Number of camera devices: (\d+)/m.exec(facts.get('cameras.txt') ?? '')?.[1] ?? 0),

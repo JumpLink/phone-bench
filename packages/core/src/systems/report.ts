@@ -35,7 +35,7 @@ export type FeedbackCheck = (typeof FEEDBACK_CHECKS)[number];
 export const MAX_URL_LENGTH = 7500;
 
 const CLEAN: readonly (readonly [RegExp, string])[] = [
-    [/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, '<mail>'],
+    [/(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, '<mail>'],
     [/\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi, '<mac>'],
     [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '<ip>'],
     [/\b\d{14,17}\b/g, '<imei>'],
