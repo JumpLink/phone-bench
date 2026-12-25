@@ -6,6 +6,8 @@ import { enabledNodes, texts } from './device-tree.js';
 import type { TreeNode } from './device-tree.js';
 import type { PhoneCapture } from './capture.js';
 import { MAINLINE_VERSION } from './data/mainline.js';
+import { describeLinux, isLinux } from './linux-state.js';
+import type { LinuxState } from './linux-state.js';
 import { findMainline, findProcessor } from './mainline.js';
 import type { Mainline, MainlineProcessor } from './mainline.js';
 
@@ -15,6 +17,8 @@ export interface Chip {
     readonly name: string;
     /** The driver that took it; without one the chip may not be there at all. */
     readonly driver?: string;
+    /** Its place in the device tree, where the capture has it. */
+    readonly node?: string;
     readonly compatible: readonly string[];
     readonly mainline?: Mainline;
 }
@@ -45,6 +49,8 @@ export interface Hardware {
     /** How many parts the device tree switches on, and how many kinds. */
     readonly nodes: number;
     readonly kinds: readonly string[];
+    /** Only from a phone that ran Linux. */
+    readonly linux?: LinuxState;
 }
 
 type Facts = ReadonlyMap<string, string>;
@@ -86,19 +92,24 @@ function partOf(name: string, compatible: readonly string[] = []): Part {
     return { name, ...(mainline !== undefined && { mainline }) };
 }
 
+/** The path of a node, without the place the kernel shows the tree at. */
+export const nodePath = (path: string): string =>
+    path.trim().replace(/^\/(?:sys\/firmware|proc)\/(?:devicetree\/base|device-tree)(?=\/|$)/, '');
+
 /** Everything Qualcomm names is part of its processor, but for the chips beside it. */
-const isChip = (kind: string): boolean =>
+export const isChip = (kind: string): boolean =>
     /[a-z]{2,}\d{3}/i.test(kind) &&
     (kind.startsWith('qcom,')
         ? /^qcom,(ext-)?(wcd|wsa|pm\d|smb|qca|wcn|sdx)/.test(kind)
         : !/^(arm|android|snps|mediatek|samsung|google|sprd|qcom)[,-]/.test(kind));
 
 /** `/sys/bus/i2c/devices/1-0040|cs35l41|cs35l41-i2c|cirrus,cs35l41`; an adapter is no chip. */
-function parseChips(facts: Facts): Chip[] {
+export function parseChips(facts: Facts): Chip[] {
     return lines(facts, 'chips.txt').flatMap((line): Chip[] => {
-        const [path = '', name = '', driver = '', compatible = ''] = line.split('|');
+        const [path = '', name = '', driver = '', compatible = '', node = ''] = line.split('|');
         const [, bus, address] = /^\/sys\/bus\/([\w-]+)\/devices\/([^/]+)$/.exec(path) ?? [];
-        if (bus === undefined || address === undefined || /^(i2c|spi|i3c)-\d+$/.test(address)) return [];
+        if (bus === undefined || address === undefined || /^((i2c|spi|i3c)-|serial)\d+$/.test(address))
+            return [];
         const names = compatible.split(' ').filter(Boolean);
         return [
             {
@@ -106,6 +117,7 @@ function parseChips(facts: Facts): Chip[] {
                 address,
                 ...partOf(name.trim(), names),
                 ...(driver !== '' && { driver }),
+                ...(node.trim() !== '' && { node: nodePath(node) }),
                 compatible: names,
             },
         ];
@@ -134,15 +146,21 @@ export function describeHardware(facts: Facts, tree?: TreeNode): Hardware {
     const kinds = unique(nodes.flatMap((node) => texts(node, 'compatible').slice(0, 1))).sort();
     const chips = parseChips(facts);
     const placed = new Set(chips.flatMap(({ compatible }) => compatible));
-    const platform = property(facts, 'ro.board.platform');
-    const makers = ['ro.product.manufacturer', 'ro.product.brand'].map((name) => property(facts, name));
+    const compatible = tree === undefined ? [] : texts(tree, 'compatible');
+    // Mainline ends the list of a board with its processor; the tree of a maker has names of its own.
+    const [maker = '', chip = ''] = [compatible[0]?.split(',')[0], compatible.at(-1)?.split(',')[1]];
+    const linux = isLinux(facts);
+    const platform = linux ? chip : property(facts, 'ro.board.platform');
+    const makers = linux
+        ? [maker]
+        : ['ro.product.manufacturer', 'ro.product.brand'].map((name) => property(facts, name));
     const processor = findProcessor(platform, makers);
     return {
         platform,
         ...(processor !== undefined && { processor }),
         kernel: /^Linux version (\S+)/.exec(kernel)?.[1] ?? '',
         model: tree === undefined ? '' : (texts(tree, 'model')[0] ?? ''),
-        compatible: tree === undefined ? [] : texts(tree, 'compatible'),
+        compatible,
         ...(panel !== undefined && { panel }),
         chips,
         parts: kinds.filter((kind) => isChip(kind) && !placed.has(kind)).map((kind) => partOf(kind, [kind])),
@@ -154,6 +172,7 @@ export function describeHardware(facts: Facts, tree?: TreeNode): Hardware {
         modules: all(facts, 'modules.txt', /^(\S+) /),
         nodes: nodes.length,
         kinds,
+        ...(linux && { linux: describeLinux(facts) }),
     };
 }
 
@@ -174,6 +193,35 @@ function mainlineText({ platform, processor }: Hardware): string {
     if (processor === undefined) return `no board with the processor ${platform || 'of this phone'}`;
     const { name, boards } = processor;
     return `the processor is ${name}, and ${boards.length} boards use it: ${boards.slice(0, 8).join(', ')}`;
+}
+
+function linuxSections(state: LinuxState | undefined): string[] {
+    if (state === undefined) return [];
+    const { deferred, remotes, firmware, idle, connectors, videos, iio } = state;
+    return [
+        ...listed(
+            'Display connectors',
+            connectors.map(({ name, status }) => `${name}: ${status}`),
+        ),
+        ...listed('Video devices', videos),
+        ...listed('Sensors the kernel reads', iio),
+        ...listed(
+            'Remote processors',
+            (remotes ?? []).map(({ name, state: now }) => `${name}: ${now}`),
+        ),
+        ...listed(
+            'Drivers that wait',
+            (deferred ?? []).map(({ device, reason }) => `${device}: ${reason}`),
+        ),
+        ...listed(
+            'Firmware that did not load',
+            (firmware ?? []).map(({ file, error }) => `${file}: ${error}`),
+        ),
+        ...listed(
+            'Platform devices without a driver (for some that is normal)',
+            idle.map(({ name, compatible }) => `${name}: ${compatible}`),
+        ),
+    ];
 }
 
 /** The page as Markdown. */
@@ -213,17 +261,22 @@ export function hardwareText(capture: PhoneCapture, hardware: Hardware): string 
             hardware.chips.filter(({ driver }) => driver !== undefined),
         ),
         ...table(
-            'Chips without a driver (often another variant of the phone)',
+            hardware.linux === undefined
+                ? 'Chips without a driver (often another variant of the phone)'
+                : 'Chips without a driver',
             hardware.chips.filter(({ driver }) => driver === undefined),
         ),
         ...listed('Input', hardware.inputs),
         ...listed('Sound', hardware.sound),
         ...listed('Sensors', hardware.sensors.map(withMainline)),
         ...listed(
-            'Chips only the device tree names (of all variants of the phone)',
+            hardware.linux === undefined
+                ? 'Chips only the device tree names (of all variants of the phone)'
+                : 'Chips only the device tree names',
             hardware.parts.map(withMainline),
         ),
         ...listed('Power', hardware.power),
+        ...linuxSections(hardware.linux),
         ...listed('Kernel modules', hardware.modules),
         ...listed(`Device tree: ${hardware.nodes} parts are switched on, of these kinds`, hardware.kinds),
         '',

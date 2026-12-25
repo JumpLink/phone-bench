@@ -68,13 +68,13 @@ export async function fetchKeptLogs(
         const notes: string[] = [];
         for (const name of listed.stdout.split(/\s+/).filter(isKeptLog)) {
             const path = join(directory, `${name}.txt`);
-            const { text, stderr } = await readText(context, target, asRoot(`cat ${PSTORE}/${name}`), {
-                path: `${path}.raw`,
-                maxBytes: LARGEST,
-                timeoutMs: READ_MS,
-            });
+            const command = asRoot(`cat ${PSTORE}/${name}`);
+            const { text, result } = await readText(
+                (options) => context.adb.run(['-s', target, 'shell', command], options),
+                { path: `${path}.raw`, maxBytes: LARGEST, timeoutMs: READ_MS },
+            );
             if (text.trim() === '') {
-                const reason = cleanText(stderr.trim(), own) || _('it is empty or too large');
+                const reason = cleanText(result.stderr.trim(), own) || _('it is empty or too large');
                 notes.push(fmt(_('{name} was not saved: {reason}'), { name, reason }));
                 continue;
             }

@@ -149,7 +149,43 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
 
 Tried on the Mi 10T Pro with LineageOS, with root and without it. The system of a maker may let a shell read less.
 
-Still to do: capture a phone that runs Linux over SSH.
+### A phone that runs Linux
+
+`system-capture --ssh HOST` captures it over SSH; HOST is what `ssh` takes. The questions are in
+`core/src/porting/linux-facts.ts`. So far only a simulated phone has answered them.
+
+- **Only facts, and only reading.** The device tree, the kernel's config and log, chips and platform devices with their
+  driver, drivers that wait, remote processors, screens, sound, power, temperatures, cameras. No images and no files
+  of the person. `system-hardware` makes its page from them.
+- **Root sees more.** A normal user gets what it may read, and `missing` names the rest: usually the list of the drivers
+  that wait, often the kernel's log.
+- **The SSH is that of the other Linux commands**: a key and no password, no forwarding, a `known_hosts` of the bench. A
+  host the bench does not know is refused over MCP.
+- **The codename** comes from the device tree (`xiaomi,apollo` is the `apollon`). The bench does not guess: a board it
+  does not know needs `--codename`.
+- **Names are private too.** Besides what is taken out of a capture of Android, the names of the users and the host, IP
+  addresses, UUIDs and the names of USB devices go before a file is stored. A name that is also a common word or a
+  word of the model stays, or the facts would lose their sense.
+
+### How far a port is
+
+`system-port-state` compares the newest capture of Linux with the newest one of Android of the same model. Android is
+the proof: a chip counts when a driver took it there.
+
+| State | What it means |
+| --- | --- |
+| driven | a driver of Linux took it. Nobody tried whether it works |
+| no driver | it is in the device tree, but no driver took it |
+| disabled | it is in the device tree, but it or its bus is switched off |
+| absent | the place of the chip is known, and the device tree of Linux has nothing there or by that name |
+| unsure | `why` says the reason; it does not count as missing |
+
+- **The place first, then the name.** Two trees name a chip differently, but its wiring is the same: the address of the
+  bus controller in memory and the address on the bus. Without a match there, a name must fit exactly one chip.
+- **Not judged:** the panel, the cameras and the sensors behind a processor of their own, unless Linux lists the
+  sensor by name. Android does not say where they are. The parts inside the processor are not compared at all.
+- **What failed** comes from the capture of Linux: drivers that wait, firmware that did not load, remote processors that
+  do not run. A list nobody could read is shown as not known, not as empty.
 
 ## A run on this computer
 

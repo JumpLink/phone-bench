@@ -13,6 +13,7 @@ import {
     fmt,
     installConfirmation,
     matchPhone,
+    portState,
     recognitionHint,
     reportText,
     reportTitle,
@@ -36,6 +37,7 @@ import type {
     InstallRecord,
     Offer,
     PhoneModel,
+    PortReport,
     Release,
     TryPlan,
     UsbEvent,
@@ -45,13 +47,14 @@ import { checkBoot } from './boot-check.js';
 import { requireTrySeconds } from './boot-try.js';
 import { captureFiles } from './capture-files.js';
 import type { CaptureFiles } from './capture-files.js';
-import { HARDWARE_PAGE, hardwarePage } from './capture.js';
+import { HARDWARE_PAGE, hardwarePage, readFacts } from './capture.js';
 import { compareCaptures } from './compare.js';
 import type { ImageComparison } from './compare.js';
 import type {
     DetectedPhone,
     InstallEvent,
     InstallOptions,
+    LinuxCaptureRequest,
     StoredCapture,
     StoredTry,
     SystemsBackend,
@@ -222,10 +225,46 @@ export async function systemCaptureRelease(
     };
 }
 
-/** One stored capture; without an id the newest one with facts. */
-function storedCapture(backend: SystemsBackend, id: string | undefined): StoredCapture {
+/** Saves the hardware facts of a phone that runs Linux. */
+export async function systemCaptureLinux(
+    backend: SystemsBackend,
+    request: Omit<LinuxCaptureRequest, 'onPart'>,
+    say?: (line: string) => void,
+): Promise<PhoneCaptureRecord> {
+    const stored = await backend.captureLinux({
+        ...request,
+        onPart: (partition, index, count) =>
+            say?.(
+                fmt(_('Saving {partition} ({number} of {count})'), { partition, number: index + 1, count }),
+            ),
+    });
+    return {
+        ...captureRecord(stored),
+        hardware: `${stored.path}/${HARDWARE_PAGE}`,
+        notes: [
+            ...(stored.capture.root
+                ? []
+                : [
+                      _(
+                          'Not read as root: what only root may read is missing, above all which drivers wait for others.',
+                      ),
+                  ]),
+            _('With a capture of its Android, system-port-state says how far Linux is on this phone.'),
+        ],
+    };
+}
+
+const isAndroid = ({ capture }: StoredCapture): boolean =>
+    capture.kind !== 'linux' && capture.facts.length > 0;
+
+/** One stored capture; without an id the newest one that `fits`, which is one with facts. */
+function storedCapture(
+    backend: SystemsBackend,
+    id: string | undefined,
+    fits: (stored: StoredCapture) => boolean = ({ capture }) => capture.facts.length > 0,
+): StoredCapture {
     const captures = backend.captures();
-    const found = captures.find((one) => (id === undefined ? one.capture.facts.length > 0 : one.id === id));
+    const found = captures.find((one) => (id === undefined ? fits(one) : one.id === id));
     if (found !== undefined) return found;
     throw new UsageError(
         fmt(_('there is no such capture; there are: {captures}'), {
@@ -252,6 +291,57 @@ export function systemHardware(
     return { capture_id: stored.id, text: hardwarePage(stored) };
 }
 
+export interface PortStateRecord extends PortReport {
+    readonly codename: string;
+    readonly linux: { readonly capture_id: string; readonly system: string };
+    readonly android: { readonly capture_id: string; readonly system: string };
+}
+
+/** What Linux does with every chip Android proves to be in the phone. */
+export function systemPortState(
+    backend: SystemsBackend,
+    request: { readonly linux?: string | undefined; readonly android?: string | undefined },
+): PortStateRecord {
+    const isLinuxCapture = ({ capture }: StoredCapture): boolean => capture.kind === 'linux';
+    // Without this list nothing is proven.
+    const hasChips = (one: StoredCapture): boolean =>
+        isAndroid(one) && one.capture.facts.includes('chips.txt');
+    const pick = (
+        id: string | undefined,
+        fits: (one: StoredCapture) => boolean,
+        problem: string,
+    ): StoredCapture => {
+        const found = id === undefined ? backend.captures().find(fits) : storedCapture(backend, id);
+        if (found === undefined || !fits(found)) throw new UsageError(problem);
+        return found;
+    };
+    const { linux: linuxId, android: androidId } = request;
+    const wanted = androidId === undefined ? undefined : storedCapture(backend, androidId).capture.codename;
+    const linux = pick(
+        linuxId,
+        (one) => isLinuxCapture(one) && (wanted === undefined || one.capture.codename === wanted),
+        _('there is no such capture of a phone that runs Linux; make one with system-capture --ssh'),
+    );
+    const { codename } = linux.capture;
+    const android = pick(
+        androidId,
+        (one) => hasChips(one) && one.capture.codename === codename,
+        fmt(
+            _(
+                'there is no such capture of a {codename} that runs Android, with its chips; make one with system-capture',
+            ),
+            { codename },
+        ),
+    );
+    const side = ({ id, capture }: StoredCapture) => ({ capture_id: id, system: printable(capture.system) });
+    return {
+        codename,
+        linux: side(linux),
+        android: side(android),
+        ...portState(readFacts(android), readFacts(linux).facts),
+    };
+}
+
 export interface FilesRequest {
     readonly capture?: string;
     readonly partition?: string;
@@ -270,7 +360,8 @@ export interface FilesRecord extends CaptureFiles {
 
 /** The files inside the images of a capture, and copies of them. */
 export function systemFiles(backend: SystemsBackend, request: FilesRequest): FilesRecord {
-    const stored = storedCapture(backend, request.capture);
+    // A capture of Linux has no images.
+    const stored = storedCapture(backend, request.capture, isAndroid);
     const { partition, path, to } = request;
     const area = DRIVER_AREAS.find((one) => one === request.area);
     if (request.area !== undefined && area === undefined) {
@@ -321,9 +412,11 @@ export function systemBootCheck(
     backend: SystemsBackend,
     request: { readonly image: string; readonly capture?: string },
 ): BootCheckRecord {
-    const known = backend.captures().some(({ capture }) => capture.facts.length > 0);
+    const known = backend.captures().some(isAndroid);
     const capture =
-        known || request.capture !== undefined ? storedCapture(backend, request.capture) : undefined;
+        known || request.capture !== undefined
+            ? storedCapture(backend, request.capture, isAndroid)
+            : undefined;
     const { image, findings } = checkBoot(request.image, capture);
     return {
         ...(capture !== undefined && { capture_id: capture.id }),
@@ -517,7 +610,7 @@ function capturePair(
         if (first === second) throw new UsageError(_('choose two captures that are not the same'));
         return [storedCapture(backend, first), storedCapture(backend, second)];
     }
-    const captures = backend.captures();
+    const captures = backend.captures().filter(({ capture }) => capture.kind !== 'linux');
     const newest = first === undefined ? captures[0] : storedCapture(backend, first);
     const other = captures.find(
         (one) => one.id !== newest?.id && one.capture.codename === newest?.capture.codename,

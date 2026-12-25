@@ -9,6 +9,7 @@ import { PHONE_MODELS, PINNED_KEYS, PROVIDERS } from '@phone-bench/core';
 import type { PhoneModel, PinnedKeyData, SystemProvider } from '@phone-bench/core';
 
 import { httpStream } from '../http.js';
+import { defaultKnownHostsDirectory } from '../linux/known-hosts.js';
 import { anyLeaseHeld, leaseHolder, withLease } from '../lease.js';
 import { cacheDir, dataDir } from '../private-files.js';
 import { holdProgram, runProgramAsync } from '../program.js';
@@ -42,6 +43,8 @@ export interface SystemsSeams {
     readonly capturesRoot: string;
     /** The tries of boot images, with the kept logs. */
     readonly triesRoot: string;
+    /** The host keys of phones the bench reached over SSH. */
+    readonly knownHostsRoot: string;
     /** How much the checked downloads may take together. */
     readonly cacheLimitBytes: number;
     readonly freeBytes: (path: string) => number;
@@ -90,6 +93,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         backupsRoot: join(dataDir(), 'systems', 'backups'),
         capturesRoot: join(dataDir(), 'systems', 'captures'),
         triesRoot: join(dataDir(), 'systems', 'tries'),
+        knownHostsRoot: defaultKnownHostsDirectory(),
         cacheLimitBytes: 12 * 1024 ** 3,
         freeBytes,
         hold: holdProgram,
