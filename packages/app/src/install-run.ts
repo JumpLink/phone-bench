@@ -188,7 +188,7 @@ export class InstallRun {
         try {
             const stored = await this.backend.install(this.plan, {
                 port: this.port,
-                confirm: installConfirmation(this.plan),
+                confirm: installConfirmation(this.plan, this.port),
                 onEvent: (event) => this.set(advance(this.plan, this.state, event)),
                 personDone: (index) => this.personSays(index),
                 cancelled: () => this.state.cancelAsked,

@@ -35,7 +35,7 @@ const plan: PlanRecord = {
     erases: ['Everything on the phone.'],
     warnings: ['Back up first.'],
     download_bytes: 2_000_000,
-    confirm: 'INSTALL mobian ON fajita 0123456789',
+    confirm: 'INSTALL mobian ON fajita AT 1-2 0123456789',
 };
 
 const parses = async (line: string[]): Promise<boolean> => {
@@ -73,7 +73,7 @@ export default async () => {
                 '1. Write boot',
                 'Everything on the phone.',
                 'Back up first.',
-                'Confirmation: INSTALL mobian ON fajita 0123456789',
+                'Confirmation: INSTALL mobian ON fajita AT 1-2 0123456789',
             ]) {
                 expect(text).toContain(part);
             }

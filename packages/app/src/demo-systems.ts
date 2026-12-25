@@ -356,7 +356,7 @@ export function demoSystems(pace = 700): SystemsBackend {
         },
         install: async (plan, options) => {
             const { onEvent } = options;
-            requireConfirmation(plan, options.confirm);
+            requireConfirmation(plan, options.port, options.confirm);
             const target = PHONES.find(({ port }) => port === options.port);
             if (target === undefined) throw new InstallError('the phone is gone');
             requireReady(plan, target.match, target.facts);

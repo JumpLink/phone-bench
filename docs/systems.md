@@ -39,7 +39,7 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
    more than that stays `guided`.
 4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
    files are downloaded and checked before the first write.
-5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> <plan id>`, which only
+5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> AT <port> <plan id>`, which only
    the plan prints.
 6. **A run that writes is never cut off.** Cancelling works until the first write.
 7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
@@ -67,7 +67,13 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
   only when the log of the recovery says status 0. Else the step fails and tells the person to read
   the screen.
 - **Before the first write** a refusal or a cancel throws and leaves no record. Later every failure
-  is in the record.
+  is in the record. Until then the bench also refuses a phone that runs from another slot than the plan
+  was made for, and one whose serial number changed with the restart into the bootloader: that may be a
+  second phone of the same model. Whoever has the right one starts the install from the bootloader.
+- **Steps for a person** end with "done" or with "it did not work" (`stop` at the terminal and in
+  `system_continue`). Ctrl+D and a closed terminal never count as "done".
+- **Model numbers.** One codename can stand for phones with different firmware. The plan names the model
+  numbers of the guide unless the phone has shown one of them.
 
 ## Tested list
 

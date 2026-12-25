@@ -125,7 +125,11 @@ export async function unpackFile(
     } catch (error) {
         if (error instanceof InstallError) throw error;
         throw new InstallError(
-            fmt(_('{file} could not be unpacked: {error}'), { file: name, error: messageOf(error) }),
+            fmt(_('{file} could not be unpacked: {error}'), {
+                file: name,
+                // The tools name the paths of this computer.
+                error: messageOf(error).replaceAll(archive, name).replaceAll(output, name),
+            }),
         );
     }
     // tar writes nothing for a link or a directory.

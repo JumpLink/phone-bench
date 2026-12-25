@@ -224,7 +224,10 @@ export default async () => {
         });
         await it('warns when the package brings firmware', async () => {
             const warnings = (codename: string) =>
-                lineageos.warnings!(model(codename), madeUp(lineageos, model(codename)), facts).length;
+                lineageos.warnings!(model(codename), madeUp(lineageos, model(codename)), {
+                    ...facts,
+                    model: 'SKR-A0',
+                }).length;
             expect(warnings('fajita')).toBe(2);
             expect(warnings('shark')).toBe(0);
             const steps = lineageos.steps(model('fajita'), madeUp(lineageos, model('fajita')), facts);
@@ -240,7 +243,7 @@ export default async () => {
                 lineageos.warnings!(model('aston'), madeUp(lineageos, model('aston')), {
                     ...facts,
                     ...(own !== undefined && { model: own }),
-                }).filter((text) => text.includes('CPH2609, CPH2611, PJE110'));
+                }).filter((text) => text.includes('CPH2585, CPH2609, CPH2611'));
             expect([numbers().length, numbers('CPH9999').length]).toStrictEqual([1, 1]);
             expect(numbers('cph2609').length).toBe(0);
         });

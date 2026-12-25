@@ -114,16 +114,18 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_continue',
         description:
-            'Tell a system_install job that the person has done the step it waits at ("Your turn … step N; say when it is done" in its progress). Only after the person said so.',
+            'Tell a system_install job that the person has done the step it waits at ("Your turn … step N; say when it is done" in its progress). Only after the person said so. With stop the install ends there: use it when the person says that the phone is not as the step says, or that the step did not work.',
         inputSchema: schema(
             {
                 job: { type: 'string', description: 'the job id' },
                 step: { type: 'integer', description: 'the number of the step the person did' },
+                stop: { type: 'boolean', description: 'end the install at this step' },
             },
             ['job', 'step'],
         ),
         readOnly: false,
-        handler: ({ job, step }) => continueSystemJob(String(job), Number(step)),
+        handler: ({ job, step, stop }) =>
+            continueSystemJob(String(job), Number(step), systemJobsRoot(), stop === true),
     },
     {
         name: 'system_report',

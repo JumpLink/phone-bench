@@ -12,6 +12,7 @@ export {
     planInstall,
     requireConfirmation,
     requireReady,
+    requireSlot,
     stepText,
 } from './plan.js';
 export { findProvider, offerOf, sortOffers } from './registry.js';

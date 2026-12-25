@@ -123,14 +123,14 @@ request. An install **erases the phone**. The rules are in [docs/systems.md](doc
 | `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |
 | `system-install <system>` | `system_install` | downloads and checks all files, then writes; `--dry-run` (MCP: `dry_run`) prints the plan only |
 | | `system_job` | the progress and the record of an install started over MCP |
-| | `system_continue` | tells that job that the person did the step it waits at |
+| | `system_continue` | tells that job that the person did the step it waits at, or with `stop` that it ends there |
 | `system-report [record]` | `system_report` | the report of an install and the address to send it from; sends nothing |
 
 ```
 phone-bench system-phones
 phone-bench system-offers
 phone-bench system-install nura --dry-run
-phone-bench system-install nura --confirm 'INSTALL nura ON fajita 0123456789'
+phone-bench system-install nura --confirm 'INSTALL nura ON fajita AT 1-2 0123456789'
 phone-bench system-report --outcome worked --works wifi,touch --broken camera --comment '...'
 ```
 
@@ -138,7 +138,8 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
   `--variant` choose another release than the first one. `--json` prints the record.
 - Without `--confirm` the install asks at a terminal. The bootloader must be unlocked already: no
   command unlocks one.
-- Ctrl+C stops a run until the first write. After that it goes on to its end.
+- Ctrl+C stops a run until the first write. After that it goes on to its end. At a step for a person
+  Enter means "done", and `stop` ends the install there.
 - It needs `fastboot` and `adb`, and for some systems `gpgv`, `ssh-keygen`, `xz`, `zstd` or `tar`.
 - Downloads stay in `~/.cache/phone-bench/systems` (up to 12 GB, the oldest go first). The directory
   can be deleted whenever no install runs. The records are in `~/.local/share/phone-bench/systems`.

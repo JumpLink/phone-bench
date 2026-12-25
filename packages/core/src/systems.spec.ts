@@ -272,9 +272,10 @@ export default async () => {
             );
             expect(new Set([plan.id, newer.id, longer.id]).size).toBe(3);
             expect(plan.downloadBytes).toBe(10);
-            expect(() => requireConfirmation(plan, installConfirmation(plan))).not.toThrow();
-            expect(() => requireConfirmation(plan, installConfirmation(newer))).toThrow();
-            expect(() => requireConfirmation(plan, undefined)).toThrow();
+            expect(() => requireConfirmation(plan, '1-2', installConfirmation(plan, '1-2'))).not.toThrow();
+            expect(() => requireConfirmation(plan, '1-2', installConfirmation(newer, '1-2'))).toThrow();
+            expect(() => requireConfirmation(plan, '1-2', installConfirmation(plan, '1-7'))).toThrow();
+            expect(() => requireConfirmation(plan, '1-2', undefined)).toThrow();
         });
         await it('counts an archive with two images once', async () => {
             const [file] = release.files;

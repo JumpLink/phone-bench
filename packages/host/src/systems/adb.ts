@@ -13,7 +13,9 @@ import type { SystemsSeams } from './seams.js';
 
 /** Whether an adb server listens. A server at another address is never ours. */
 export function adbServerRunning(): Promise<boolean> {
-    if (GLib.getenv('ADB_SERVER_SOCKET')) return Promise.resolve(true);
+    if (GLib.getenv('ADB_SERVER_SOCKET') || GLib.getenv('ANDROID_ADB_SERVER_ADDRESS')) {
+        return Promise.resolve(true);
+    }
     const port = Number(GLib.getenv('ANDROID_ADB_SERVER_PORT') || 5037);
     const client = new Gio.SocketClient({ timeout: 2, enable_proxy: false });
     return new Promise((resolve) => {

@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 
 import { LeaseBusy } from '@phone-bench/core';
 
@@ -58,6 +59,26 @@ export default async () => {
                 lease.release();
                 expect(flock(path)).toBe(true);
                 expect(leaseHolder('apollo')).toBe(null);
+            });
+        });
+
+        await it('is not lost with Ctrl+C, and others may look at it meanwhile', async () => {
+            await inDirectory(async (directory) => {
+                const path = join(directory, 'phone-bench', 'apollo.lock');
+                deviceLease('apollo', 'makes the file').release();
+                // Somebody else who only asks holds a shared lock for a moment.
+                const looking = runProgramAsync(['flock', '--shared', path, 'sleep', '0.3']);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                expect(leaseHolder('apollo')).toBe(null);
+                const lease = deviceLease('apollo', 'a test run');
+                await looking;
+                // Ctrl+C reaches the group of this process; the helper leads another one.
+                const groups = runProgram(['ps', '-o', 'pgid=', '--ppid', String(process.pid)]);
+                const own = runProgram(['ps', '-o', 'pgid=', '-p', String(process.pid)]).stdout.trim();
+                expect(groups.stdout.split('\n').some((one) => one.trim() !== '' && one.trim() !== own)).toBe(
+                    true,
+                );
+                lease.release();
             });
         });
 

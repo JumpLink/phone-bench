@@ -111,6 +111,7 @@ export function planInstall(
         release,
         evidence,
         steps,
+        ...(facts.currentSlot !== undefined && { slot: facts.currentSlot }),
         erases: [_('Everything on the phone: apps, photos, messages and accounts.')],
         warnings: [
             ...(provider.warnings?.(model, release, facts) ?? []),
@@ -123,16 +124,16 @@ export function planInstall(
     };
 }
 
-/** What the person has to type or pass. It names the phone, so a stale one does not fit. */
-export function installConfirmation(plan: InstallPlan): string {
-    return `INSTALL ${plan.release.system} ON ${plan.model.codename} ${plan.id}`;
+/** What the person has to type or pass. It names the phone and its USB port, so a stale one does not fit. */
+export function installConfirmation(plan: InstallPlan, port: string): string {
+    return `INSTALL ${plan.release.system} ON ${plan.model.codename} AT ${port} ${plan.id}`;
 }
 
-export function requireConfirmation(plan: InstallPlan, given: string | undefined): void {
-    if (given === installConfirmation(plan)) return;
+export function requireConfirmation(plan: InstallPlan, port: string, given: string | undefined): void {
+    if (given === installConfirmation(plan, port)) return;
     throw new UsageError(
         fmt(_("an install erases the phone and must be confirmed with '{phrase}'"), {
-            phrase: installConfirmation(plan),
+            phrase: installConfirmation(plan, port),
         }),
     );
 }
@@ -163,6 +164,22 @@ export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts)
     if (facts.unlocked === true || facts.installScreen === plan.release.system) return;
     throw new InstallError(
         _('the phone does not say whether its bootloader is unlocked; the bench does not write to it'),
+    );
+}
+
+/**
+ * Refuses a phone that changed its slot since the plan was made: an Android with an update pending does
+ * that at its next start. Only for the time before the first write; an install may change the slot itself.
+ */
+export function requireSlot({ slot }: InstallPlan, { currentSlot }: PhoneFacts): void {
+    if (slot === undefined || currentSlot === undefined || slot === currentSlot) return;
+    throw new InstallError(
+        fmt(
+            _(
+                'the phone runs from slot {now} now, and the plan was made for slot {planned}. Start its Android once, then make the plan again',
+            ),
+            { now: currentSlot, planned: slot },
+        ),
     );
 }
 

@@ -200,7 +200,6 @@ export interface PlanRequest {
     readonly version?: string;
     readonly channel?: string;
     readonly variant?: string;
-    readonly refresh?: boolean;
 }
 
 const releaseName = ({ version, channel, variant }: Release): string =>
@@ -213,7 +212,8 @@ export interface ChosenPlan {
     readonly blocked?: string;
 }
 
-function blockedBy(plan: InstallPlan, { match, facts }: DetectedPhone): string | undefined {
+function blockedBy(plan: InstallPlan, { match, facts, problem }: DetectedPhone): string | undefined {
+    if (problem !== undefined) return problem;
     try {
         requireReady(plan, match, facts);
         return undefined;
@@ -225,7 +225,7 @@ function blockedBy(plan: InstallPlan, { match, facts }: DetectedPhone): string |
 export async function choosePlan(backend: SystemsBackend, request: PlanRequest): Promise<ChosenPlan> {
     const phone = await choosePhone(backend, request.port);
     const model = modelOf(phone);
-    const { offers, problems } = await backend.offers(model, request.refresh);
+    const { offers, problems } = await backend.offers(model);
     const offer = offers.find(({ system }) => system.id === request.system);
     if (offer === undefined) {
         const problem = problems.find(({ system }) => system === request.system);
@@ -304,7 +304,7 @@ export function planRecord({ plan, port, blocked }: ChosenPlan): PlanRecord {
         erases: plan.erases,
         warnings: plan.warnings,
         ...(plan.downloadBytes !== undefined && { download_bytes: plan.downloadBytes }),
-        confirm: installConfirmation(plan),
+        confirm: installConfirmation(plan, port),
     };
 }
 

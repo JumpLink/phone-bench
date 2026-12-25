@@ -203,6 +203,8 @@ export interface InstallPlan {
     readonly erases: readonly string[];
     readonly warnings: readonly string[];
     readonly downloadBytes?: number;
+    /** The slot the phone ran from when the plan was made. */
+    readonly slot?: 'a' | 'b';
 }
 
 /** What a finished or failed run says about itself. Holds nothing that names a person or one phone. */

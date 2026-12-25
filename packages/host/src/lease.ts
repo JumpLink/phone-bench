@@ -79,8 +79,12 @@ export function deviceLease(deviceId: string, purpose: string): Lease {
 
     const child = Gio.Subprocess.new(
         [
+            // Ctrl+C at a terminal goes to its whole group; the lock must outlive it while a write goes on.
+            'setsid',
             'flock',
-            '--nonblock',
+            // Not at once: `leaseHolder` of another process may hold the lock for a moment.
+            '--timeout',
+            '1',
             '--conflict-exit-code',
             String(BUSY),
             '--no-fork',
@@ -135,7 +139,15 @@ export async function withLease<T>(
 export function leaseHolder(deviceId: string): string | null {
     const path = leasePath(deviceId);
     if (!requireOwn(leaseDirectory(), 'directory') || !requireOwn(path, 'file')) return null;
-    const probe = runProgram(['flock', '--nonblock', '--conflict-exit-code', String(BUSY), path, 'true']);
+    const probe = runProgram([
+        'flock',
+        '--shared',
+        '--nonblock',
+        '--conflict-exit-code',
+        String(BUSY),
+        path,
+        'true',
+    ]);
     return probe.status === BUSY ? holderOf(path) : null;
 }
 

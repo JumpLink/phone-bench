@@ -9,7 +9,7 @@ import type { PhoneFacts } from '@phone-bench/core';
 
 import { lines, value } from '../fastboot.js';
 import type { ProgramResult } from '../program.js';
-import { listInterfaces, listUsb } from '../sysfs-usb.js';
+import { listInterfaces, listUsb, peerPort } from '../sysfs-usb.js';
 import type { BusDevice } from '../sysfs-usb.js';
 import { parseAdbDevices, parseGetprop } from './adb.js';
 import type { AdbDevice } from './adb.js';
@@ -263,6 +263,15 @@ function readUsb({ device }: Candidate): Reading {
     };
 }
 
+/** Who installs on the phone in this socket. In its bootloader a phone can move to the port's other name. */
+export function portHolder(context: SystemsContext, port: string): string | null {
+    const peer = peerPort(port, context.sysfsRoot);
+    return (
+        context.leaseHolder(portLease(port)) ??
+        (peer === undefined ? null : context.leaseHolder(portLease(peer)))
+    );
+}
+
 /**
  * Reads the phones. `ports` limits it to those and skips the lease check: that
  * is for the run that holds the lease itself.
@@ -274,9 +283,7 @@ export async function readPhones(context: SystemsContext, ports?: ReadonlySet<st
         .filter(Boolean);
     const all = everything.filter(({ device }) => ports?.has(device.name) ?? true);
     const holders = new Map(
-        ports === undefined
-            ? all.map(({ device }) => [device.name, context.leaseHolder(portLease(device.name))])
-            : [],
+        ports === undefined ? all.map(({ device }) => [device.name, portHolder(context, device.name)]) : [],
     );
     const free = all.filter(({ device }) => !holders.get(device.name));
     const reads = (way: Way): boolean => free.some((candidate) => candidate.way === way);

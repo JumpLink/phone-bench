@@ -160,7 +160,7 @@ export { deviceLease, leaseHolder, withLease } from './lease.js';
 export type { Lease } from './lease.js';
 export { holdProgram, programPath, runProgram, runProgramAsync } from './program.js';
 export type { HeldProgram, ProgramOptions, ProgramResult } from './program.js';
-export { isInteractive, readLine, readSecret } from './terminal.js';
+export { isInteractive, readAnswer, readLine, readSecret } from './terminal.js';
 export { cacheDir, configDir, dataDir, readPrivate, removeFile, writePrivate } from './private-files.js';
 export { finishJob, jobStatus, pidAlive, readJob, runningJobs, sdJobsRoot, startJob } from './jobs.js';
 export type { JobRecord, JobSpec, JobStatus } from './jobs.js';

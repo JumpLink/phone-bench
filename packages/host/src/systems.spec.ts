@@ -366,7 +366,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
             install: (plan, options = {}, more = {}) =>
                 system(more).install(plan, {
                     port: '1-2',
-                    confirm: installConfirmation(plan),
+                    confirm: installConfirmation(plan, '1-2'),
                     onEvent: (event) => void events.push(event),
                     ...options,
                 }),
@@ -375,6 +375,21 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         site.close();
         rmSync(root, { recursive: true, force: true });
     }
+}
+
+/** The plan for a phone that runs Android when the install begins. */
+const fromAndroid = (): InstallPlan =>
+    planInstall(provider([flashBoot, flashData]), fajita, releaseOf(FILES), {
+        link: 'adb',
+        names: ['fajita'],
+    });
+
+/** Makes port 1-2 one of USB 3 whose other name is 2-2. */
+function usb3Port(sysfs: string): string {
+    mkdirSync(join(sysfs, '1-2', 'port'));
+    const link = join(sysfs, '1-2', 'port', 'peer');
+    symlinkSync('../../../usb2/2-0:1.0/usb2-port2', link);
+    return link;
 }
 
 /** The message a promise fails with; empty when it does not. */
@@ -549,9 +564,7 @@ const detection = async () => {
 
         await it('keep their socket when a USB 3 port changes the bus', async () => {
             await onBench(async ({ phone }) => {
-                mkdirSync(join(phone.sysfs, '1-2', 'port'));
-                const link = join(phone.sysfs, '1-2', 'port', 'peer');
-                symlinkSync('../../../usb2/2-0:1.0/usb2-port2', link);
+                const link = usb3Port(phone.sysfs);
                 expect(peerPort('1-2', phone.sysfs)).toBe('2-2');
                 rmSync(link);
                 symlinkSync('../../2-1/2-1:1.0/2-1-port4', link);
@@ -597,6 +610,8 @@ const offers = async () => {
                 expect(list.problems[0]?.error).toContain('404');
                 await backend.offers(fajita);
                 expect(site.requests.filter((path) => path === '/index').length).toBe(1);
+                // The missing one may be back.
+                expect(site.requests.filter((path) => path === '/gone').length).toBe(2);
                 await backend.offers(fajita, true);
                 expect(site.requests.filter((path) => path === '/index').length).toBe(2);
             });
@@ -814,6 +829,23 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
             });
         });
 
+        await it('name no path of this computer when they cannot be unpacked', async () => {
+            await onBench(async ({ root, site, plan, install }) => {
+                site.files.set('/a.xz', 'not xz');
+                const check: Check = { kind: 'sha256', sha256: sha256Text('not xz') };
+                const broken: ImageFile = {
+                    role: 'boot',
+                    name: 'a.xz',
+                    url: `${ORIGIN}/a.xz`,
+                    check,
+                    unpack: { kind: 'xz' },
+                };
+                const text = await failure(install(plan([flashBoot], [broken])));
+                expect(text).toContain('a.xz');
+                expect(text.includes(root)).toBe(false);
+            });
+        });
+
         await it('are checked against signatures of pinned keys', async () => {
             await onBench(async ({ root, phone, site, plan, install }) => {
                 const file = made(
@@ -986,15 +1018,44 @@ const installs = async () => {
             });
         });
 
+        await it('refuses a phone of the same model that was swapped in during the restart', async () => {
+            await onBench(async ({ phone, install }) => {
+                phone.plug('adb');
+                phone.onReboot = () => {
+                    phone.unplug();
+                    phone.serial = 'OTHER0002';
+                    return 'fastboot';
+                };
+                expect(await failure(install(fromAndroid()))).toContain('may be another phone');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('refuses a phone that changed its slot since the plan was made', async () => {
+            await onBench(async ({ phone, install }) => {
+                phone.plug('adb');
+                const text = await failure(install({ ...fromAndroid(), slot: 'b' }));
+                expect(text).toContain('slot a now');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('sees a run that holds the other name of a USB 3 port', async () => {
+            await onBench(async ({ phone, root, plan, install, system }) => {
+                usb3Port(join(root, 'sysfs'));
+                const leaseHolder = (id: string) => (id === 'usb-2-2' ? 'session=1' : null);
+                expect(await failure(install(plan([flashBoot]), {}, { leaseHolder }))).toContain('session=1');
+                expect((await system({ leaseHolder }).phones())[0]?.problem).toContain('session=1');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
         await it('takes a phone that names only its chip over the restart it does itself', async () => {
             await onBench(async ({ phone, plan, install, system }) => {
                 const begin = (): InstallPlan => {
                     phone.codename = 'fajita';
                     phone.plug('adb');
-                    return planInstall(provider([flashBoot, flashData]), fajita, releaseOf(FILES), {
-                        link: 'adb',
-                        names: ['fajita'],
-                    });
+                    return fromAndroid();
                 };
                 phone.onReboot = () => {
                     phone.codename = 'sdm845';
@@ -1053,6 +1114,13 @@ const installs = async () => {
                 phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
             };
 
+            await it('does not take the screen for the bootloader', async () => {
+                await onBench(async ({ phone, install }) => {
+                    phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
+                    expect(await failure(install(screenPlan([flashBoot])))).toContain('instead of its boot');
+                    expect(phone.log).toStrictEqual([]);
+                });
+            });
             await it('goes on in the screen that its own images started', async () => {
                 await onBench(async ({ phone, install }) => {
                     let screens = 0;
@@ -1188,6 +1256,19 @@ const installs = async () => {
             });
         });
 
+        await it('can say that a step did not work: nothing is recorded before the first write', async () => {
+            await onBench(async ({ root, phone, plan, install }) => {
+                const personDone = async () => {
+                    throw new Error('the screen says something else');
+                };
+                expect(await failure(install(plan([read, flashBoot]), { personDone }))).toContain('else');
+                expect([phone.log.length, existsSync(join(root, 'records'))]).toStrictEqual([0, false]);
+                const { record } = await install(plan([flashBoot, read]), { personDone });
+                expect([record.result, record.failedStep]).toStrictEqual(['failed', 2]);
+                expect(record.error).toContain('else');
+            });
+        });
+
         await it('is refused before the download when nobody can answer', async () => {
             await onBench(async ({ site, plan, install }) => {
                 expect(await failure(install(plan([flashBoot, read])))).toContain('person');
@@ -1287,10 +1368,41 @@ const installs = async () => {
             });
         });
 
+        await it('ends when the person says that the step did not work', async () => {
+            await onBench(async ({ root, phone, seams, system }) => {
+                const read: InstallStep = { kind: 'person', text: () => 'Read the screen' };
+                const backend = system({ providers: [provider([read, flashBoot])] });
+                const jobs = join(root, 'jobs');
+                const start = (more: object) =>
+                    startSystemInstall(backend, { system: 'mobian', ...more }, jobs, () => 1);
+                const { confirm } = (await start({ dry_run: true })) as PlanRecord;
+                const { job } = (await start({ confirm })) as { job: string };
+                const clock = {
+                    now: seams.clock!.now,
+                    sleep: async () => {
+                        expect(continueSystemJob(job, 1, jobs, true)).toStrictEqual({
+                            job,
+                            step: 1,
+                            continued: false,
+                        });
+                    },
+                };
+                const directory = join(jobs, job);
+                const status = await finishJob(directory, (spec: JobSpec) =>
+                    systemWorker(spec, directory, backend, () => undefined, clock),
+                );
+                expect(status.state).toBe('failed');
+                expect(JSON.stringify(status)).toContain('ended the install here');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
         await it('says that nobody saw the system start', async () => {
             await onBench(async ({ plan, system }) => {
                 const chosen = { plan: plan([flashBoot]), port: '1-2' };
-                const record = await runPlan(system(), chosen, { confirm: installConfirmation(chosen.plan) });
+                const record = await runPlan(system(), chosen, {
+                    confirm: installConfirmation(chosen.plan, '1-2'),
+                });
                 expect(record.next).toContain('cannot see whether the system starts');
             });
         });

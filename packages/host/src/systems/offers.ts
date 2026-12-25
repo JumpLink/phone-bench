@@ -35,12 +35,18 @@ function readCached(path: string): CachedIndex | undefined {
     }
 }
 
-async function fetchIndex(context: SystemsContext, url: string, refresh: boolean): Promise<string | null> {
+async function fetchIndex(
+    context: SystemsContext,
+    { url, optional }: IndexSource,
+    refresh: boolean,
+): Promise<string | null> {
     const path = join(context.cacheRoot, 'index', `${sha256Text(url)}.json`);
     const cached = refresh ? undefined : readCached(path);
     if (cached !== undefined) return cached.body;
     const bytes = await fetchDocument(context, url);
     const body = bytes === undefined ? null : new TextDecoder().decode(bytes);
+    // A list that has to be there is asked for again next time.
+    if (body === null && optional !== true) return null;
     writePrivate(path, JSON.stringify({ at: Date.now(), body } satisfies CachedIndex));
     return body;
 }
@@ -52,13 +58,13 @@ export async function listOffers(
 ): Promise<OfferList> {
     // Two systems can read the same document.
     const running = new Map<string, Promise<string | null>>();
-    const index = (url: string): Promise<string | null> => {
-        const one = running.get(url) ?? fetchIndex(context, url, refresh);
-        running.set(url, one);
+    const index = (source: IndexSource): Promise<string | null> => {
+        const one = running.get(source.url) ?? fetchIndex(context, source, refresh);
+        running.set(source.url, one);
         return one;
     };
     const read = async (source: IndexSource): Promise<readonly [string, string] | undefined> => {
-        const body = await index(source.url);
+        const body = await index(source);
         if (body === null) {
             if (source.optional === true) return undefined;
             throw new InstallError(

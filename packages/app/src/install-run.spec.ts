@@ -96,7 +96,7 @@ export default async () => {
                 plan,
                 '1-1',
             ).start();
-            expect(confirm).toBe(installConfirmation(plan));
+            expect(confirm).toBe(installConfirmation(plan, '1-1'));
         });
 
         await it('shows the step that failed', async () => {

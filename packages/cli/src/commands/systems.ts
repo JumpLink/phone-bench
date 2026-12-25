@@ -20,6 +20,7 @@ import {
     eventLines,
     isInteractive,
     planRecord,
+    readAnswer,
     readLine,
     realSystems,
     runPlan,
@@ -144,26 +145,35 @@ function confirmation(chosen: ChosenPlan, given: string | undefined): string {
     if (chosen.blocked !== undefined) throw new InstallError(chosen.blocked);
     console.error(
         fmt(_("Type exactly '{phrase}' to go on, anything else aborts."), {
-            phrase: installConfirmation(chosen.plan),
+            phrase: installConfirmation(chosen.plan, chosen.port),
         }),
     );
     return readLine('> ').trim();
 }
 
-/** Runs `work` while Ctrl+C only asks to stop: a run that writes goes on to its end. */
+/** Ctrl+C, a closed terminal and a shutdown only ask to stop: a run that writes goes on to its end. */
+const STOP_SIGNALS = ['SIGINT', 'SIGHUP', 'SIGTERM'] as const;
+
+/** Runs `work`; the signals only set the answer of `cancelled`. */
 async function withInterrupt<T>(work: (cancelled: () => boolean) => Promise<T>): Promise<T> {
     let asked = false;
     const handler = (): void => {
         asked = true;
-        console.error(
-            _('Stopping, unless the bench writes to the phone already: then it goes on. Do not unplug it.'),
-        );
+        try {
+            console.error(
+                _(
+                    'Stopping, unless the bench writes to the phone already: then it goes on. Do not unplug it.',
+                ),
+            );
+        } catch {
+            // The terminal is gone.
+        }
     };
-    process.on('SIGINT', handler);
+    for (const signal of STOP_SIGNALS) process.on(signal, handler);
     try {
         return await work(() => asked);
     } finally {
-        process.off('SIGINT', handler);
+        for (const signal of STOP_SIGNALS) process.off(signal, handler);
     }
 }
 
@@ -177,7 +187,12 @@ async function install(chosen: ChosenPlan, confirm: string | undefined, json: bo
             onEvent: eventLines(chosen.plan.steps.length, (line) => console.error(line)),
             ...(isInteractive() && {
                 personDone: async () => {
-                    readLine(_('Press Enter when it is done. '));
+                    const answer = readAnswer(
+                        _('Press Enter when it is done, or type "stop" to end the install here: '),
+                    );
+                    if (answer === undefined || answer.trim().toLowerCase() === 'stop') {
+                        throw new InstallError(_('the person at the phone ended the install here'));
+                    }
                 },
             }),
         }),

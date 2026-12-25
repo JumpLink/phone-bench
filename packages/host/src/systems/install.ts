@@ -26,6 +26,7 @@ import {
     rememberPhone,
     requireConfirmation,
     requireReady,
+    requireSlot,
     stepText,
 } from '@phone-bench/core';
 import type {
@@ -43,7 +44,7 @@ import { peerPort } from '../sysfs-usb.js';
 import { LEASE_ID } from '../xiaomi/fastboot.js';
 import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { DownloadCache } from './download.js';
-import { portLease, readPhones } from './phones.js';
+import { portHolder, portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
 import { storeRecord } from './records.js';
 import { messageOf } from './seams.js';
@@ -74,6 +75,15 @@ const RECOVERY: readonly Link[] = ['recovery', 'sideload'];
 
 /** The run stopped by a rule, not by a broken step. Before the first write it is thrown as it is. */
 class Refusal extends InstallError {}
+
+/** The same message as a refusal. */
+function refuseWith(check: () => void): void {
+    try {
+        check();
+    } catch (error) {
+        throw new Refusal(messageOf(error));
+    }
+}
 
 /** `requireReady`, with the words that help when the phone is only not recognised. */
 function requirePhone(
@@ -167,7 +177,7 @@ class InstallRun {
             } catch (caught) {
                 if (!this.wrote && caught instanceof Refusal) throw caught;
                 finish('failed');
-                error = cleanText(messageOf(caught), this.secrets);
+                error = cleanText(messageOf(caught), [...this.secrets, context.cacheRoot]);
                 break;
             }
         }
@@ -273,6 +283,15 @@ class InstallRun {
                 _('the phone is not in the install screen of the new system; the bench does not write to it'),
             );
         }
+        // The bootloader speaks fastboot too, and takes the images of the other half of the plan.
+        if (!this.needsScreen && phone.facts.installScreen !== undefined) {
+            throw new Refusal(
+                _(
+                    'the phone shows an install screen instead of its bootloader; the bench does not write to it',
+                ),
+            );
+        }
+        if (!this.wrote) refuseWith(() => requireSlot(this.plan, phone.facts));
         const again = { ...phone, ...(this.wrote && { startedScreen: this.plan.release.system }) };
         // Android was asked already: to start it again would lead here again.
         const hint =
@@ -282,6 +301,18 @@ class InstallRun {
                   )
                 : undefined;
         requirePhone(this.plan, phone, matchAgain(this.known, again, this.context.models), hint);
+        if (!this.wrote) this.requireOneSerial();
+    }
+
+    /** A second phone of the same model looks just like one whose bootloader has its own serial. */
+    private requireOneSerial(): void {
+        const { adb, fastboot } = this.serials;
+        if (adb === undefined || fastboot === undefined || adb === fastboot) return;
+        throw new Refusal(
+            _(
+                'the serial number in the bootloader is not the one Android had, so this may be another phone. If it is the right one, start the install again from here.',
+            ),
+        );
     }
 
     /** Waits until `wanted` says yes to what is in the socket. */
@@ -501,7 +532,12 @@ class InstallRun {
             });
             while (!done) {
                 this.checkCancelled();
-                await Promise.race([answer, this.context.clock.sleep(LIMITS.poll)]);
+                try {
+                    await Promise.race([answer, this.context.clock.sleep(LIMITS.poll)]);
+                } catch (error) {
+                    // The person says no. Before the first write there is nothing to record.
+                    throw this.wrote ? error : new Refusal(messageOf(error));
+                }
             }
         }
     }
@@ -556,7 +592,7 @@ export async function installSystem(
     plan: InstallPlan,
     options: InstallOptions,
 ): Promise<StoredRecord> {
-    requireConfirmation(plan, options.confirm);
+    requireConfirmation(plan, options.port, options.confirm);
     // The plan may come from another process or an older build.
     checkSteps(plan.release, plan.steps);
     const { steps } = plan;
@@ -566,7 +602,7 @@ export async function installSystem(
     ) {
         throw new UsageError(_('this install needs a person who confirms a step; run it at a terminal'));
     }
-    const holder = context.leaseHolder(portLease(options.port));
+    const holder = portHolder(context, options.port);
     if (holder !== null) {
         throw new LeaseBusy(fmt(_('another run uses the phone: {holder}'), { holder }));
     }
