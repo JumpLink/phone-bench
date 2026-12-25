@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 11:33+0100\n"
+"POT-Creation-Date: 2026-12-25 11:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -111,7 +111,7 @@ msgstr ""
 
 #: ../app/src/guide-page.ts:169 ../app/src/pages/run-view.ts:251
 #: ../app/src/pages/run-view.ts:347 ../app/src/pages/run-view.ts:353
-#: ../app/src/pages/systems-page.ts:66
+#: ../app/src/pages/systems-page.ts:100
 msgid "Try again"
 msgstr ""
 
@@ -985,62 +985,62 @@ msgstr[1] ""
 msgid "These are the first {count}. Type more to find the others."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:42
+#: ../app/src/pages/systems-page.ts:49
 msgid "Systems for {phone}"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:45
+#: ../app/src/pages/systems-page.ts:52
 msgid "Fetch the lists of the projects again"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:54
+#: ../app/src/pages/systems-page.ts:76
 msgid "Asking the projects"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:63
+#: ../app/src/pages/systems-page.ts:84 ../app/src/pages/systems-page.ts:99
 msgid "The systems could not be read"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:79
+#: ../app/src/pages/systems-page.ts:119
 msgid "No system found"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:81
+#: ../app/src/pages/systems-page.ts:121
 msgid "None of the projects the bench knows supports this phone."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:82
+#: ../app/src/pages/systems-page.ts:122
 msgid "Some projects did not answer, so there may be one after all."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:92
+#: ../app/src/pages/systems-page.ts:132
 msgid ""
 "Nobody has reported yet whether systems with this mark work on this phone. "
 "The install may fail and leave the phone without a system. If you try one, "
 "tell us how it went."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:102
+#: ../app/src/pages/systems-page.ts:142
 msgid "No answer"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:110
+#: ../app/src/pages/systems-page.ts:150
 msgid "The bench could not read the lists of these projects."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:128 ../app/src/window.ts:90
+#: ../app/src/pages/systems-page.ts:168 ../app/src/window.ts:90
 msgid "Systems"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:141
+#: ../app/src/pages/systems-page.ts:181
 msgid "Phone Bench can install it."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:143
+#: ../app/src/pages/systems-page.ts:183
 msgid "You install it with the guide of the project."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:144
+#: ../app/src/pages/systems-page.ts:184
 msgid "You install it with {installer}."
 msgstr ""
 

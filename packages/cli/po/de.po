@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 11:33+0100\n"
+"POT-Creation-Date: 2026-12-25 11:42+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -116,7 +116,7 @@ msgstr ""
 
 #: ../app/src/guide-page.ts:169 ../app/src/pages/run-view.ts:251
 #: ../app/src/pages/run-view.ts:347 ../app/src/pages/run-view.ts:353
-#: ../app/src/pages/systems-page.ts:66
+#: ../app/src/pages/systems-page.ts:100
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -1073,37 +1073,37 @@ msgstr[1] "{count} Telefone"
 msgid "These are the first {count}. Type more to find the others."
 msgstr "Das sind die ersten {count}. Tippe mehr ein, um die anderen zu finden."
 
-#: ../app/src/pages/systems-page.ts:42
+#: ../app/src/pages/systems-page.ts:49
 msgid "Systems for {phone}"
 msgstr "Systeme für {phone}"
 
-#: ../app/src/pages/systems-page.ts:45
+#: ../app/src/pages/systems-page.ts:52
 msgid "Fetch the lists of the projects again"
 msgstr "Listen der Projekte neu laden"
 
-#: ../app/src/pages/systems-page.ts:54
+#: ../app/src/pages/systems-page.ts:76
 msgid "Asking the projects"
 msgstr "Die Projekte werden gefragt"
 
-#: ../app/src/pages/systems-page.ts:63
+#: ../app/src/pages/systems-page.ts:84 ../app/src/pages/systems-page.ts:99
 msgid "The systems could not be read"
 msgstr "Die Systeme konnten nicht gelesen werden"
 
-#: ../app/src/pages/systems-page.ts:79
+#: ../app/src/pages/systems-page.ts:119
 msgid "No system found"
 msgstr "Kein System gefunden"
 
-#: ../app/src/pages/systems-page.ts:81
+#: ../app/src/pages/systems-page.ts:121
 msgid "None of the projects the bench knows supports this phone."
 msgstr ""
 "Keines der Projekte, die die Werkbank kennt, unterstützt dieses Telefon."
 
-#: ../app/src/pages/systems-page.ts:82
+#: ../app/src/pages/systems-page.ts:122
 msgid "Some projects did not answer, so there may be one after all."
 msgstr ""
 "Einige Projekte haben nicht geantwortet, vielleicht gibt es also doch eines."
 
-#: ../app/src/pages/systems-page.ts:92
+#: ../app/src/pages/systems-page.ts:132
 msgid ""
 "Nobody has reported yet whether systems with this mark work on this phone. "
 "The install may fail and leave the phone without a system. If you try one, "
@@ -1114,27 +1114,27 @@ msgstr ""
 "System zurücklassen. Wenn du eines ausprobierst, sag uns, wie es gelaufen "
 "ist."
 
-#: ../app/src/pages/systems-page.ts:102
+#: ../app/src/pages/systems-page.ts:142
 msgid "No answer"
 msgstr "Keine Antwort"
 
-#: ../app/src/pages/systems-page.ts:110
+#: ../app/src/pages/systems-page.ts:150
 msgid "The bench could not read the lists of these projects."
 msgstr "Die Listen dieser Projekte konnte die Werkbank nicht lesen."
 
-#: ../app/src/pages/systems-page.ts:128 ../app/src/window.ts:90
+#: ../app/src/pages/systems-page.ts:168 ../app/src/window.ts:90
 msgid "Systems"
 msgstr "Systeme"
 
-#: ../app/src/pages/systems-page.ts:141
+#: ../app/src/pages/systems-page.ts:181
 msgid "Phone Bench can install it."
 msgstr "Phone Bench kann es installieren."
 
-#: ../app/src/pages/systems-page.ts:143
+#: ../app/src/pages/systems-page.ts:183
 msgid "You install it with the guide of the project."
 msgstr "Du installierst es mit der Anleitung des Projekts."
 
-#: ../app/src/pages/systems-page.ts:144
+#: ../app/src/pages/systems-page.ts:184
 msgid "You install it with {installer}."
 msgstr "Du installierst es mit {installer}."
 

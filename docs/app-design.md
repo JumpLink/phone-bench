@@ -37,10 +37,19 @@ What starts something stays at the lower edge of the window, however long the pa
 The report keeps its button below the text: the person should have read it. A phone that is back on the cable
 after an install has a row that leads to the report.
 
+## Fetch again
+
+The systems page keeps its list while the bench asks the projects again. The button in the header, F5 and Ctrl+R
+start it, and with Priel (`src/priel.ts`) also a pull on the list. Priel is an optional package: without it, or with
+`PHONE_BENCH_PRIEL=0`, the button shows the spinner instead.
+
+The list of phones has no such pull on purpose. It follows the cable by itself, and a pull that visibly does nothing
+teaches people to distrust the gesture. The back swipe that follows the finger comes from `Adw.NavigationView`.
+
 ## To do
 
-1. **Priel.** A menu sheet for actions and choices in a narrow window, pull to refresh on the list of phones and
-   on the systems, the back swipe that follows the finger. Desktop and a missing library keep today's widgets.
+1. **A sheet for long choices.** Release and variant open a popover; in a narrow window a sheet from the lower edge
+   is easier to reach.
 2. **From phone to phone.** The app on a phone with Linux (arm64) sets up another one by cable. It needs:
    - a package for arm64 with `adb` and `fastboot`,
    - the USB host role: two phones on one USB-C cable agree on who is the host, and it can be the wrong one.

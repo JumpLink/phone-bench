@@ -17,7 +17,8 @@ case "$(uname -m)" in
     aarch64) arch=arm64 ;;
     *) arch=$(uname -m) ;;
 esac
-for dir in "$here"/../../../node_modules/@gjsify/*/prebuilds/linux-"$arch"; do
+for dir in "$here"/../../../node_modules/@gjsify/*/prebuilds/linux-"$arch" \
+    "$here"/../../../node_modules/@atoll-os/*/prebuilds/linux-"$arch"; do
     [ -d "$dir" ] || continue
     GI_TYPELIB_PATH="$dir${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"
     LD_LIBRARY_PATH="$dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
