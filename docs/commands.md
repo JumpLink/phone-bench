@@ -1,0 +1,56 @@
+# The commands for phones and their systems
+
+The bench reads the phone on the cable, lists the mobile systems that support it and installs one on
+request. An install **erases the phone**. The rules are in [systems.md](systems.md).
+
+| command | MCP tool | what it does |
+|---|---|---|
+| `system-phones` | `system_phones` | the phones on the cable: USB port, model, lock state and what stands in the way |
+| `system-backup` | `system_backup` | saves what exists only in this phone (IMEI, calibration) on this computer; reads the phone, needs root |
+| `system-capture` | `system_capture` | saves the drivers, firmware and hardware facts for a port to this phone; reads the phone, best with root. `--from miui` takes the drivers out of a download instead, `--ssh HOST` (MCP: `ssh`) the facts of a phone that runs Linux |
+| `system-hardware` | `system_hardware` | shows the chips of a captured phone, and which of them the mainline Linux kernel knows |
+| `system-files` | `system_files` | lists the files in the drivers and firmware of a capture and copies them out, for example the firmware a chip loads |
+| `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it |
+| `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the log the last kernel kept |
+| `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
+| `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
+| `system-offers [codename]` | `system_offers` | the systems for the phone or a codename, each with its releases and whether anybody saw it work |
+| `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |
+| `system-install <system>` | `system_install` | downloads and checks all files, then writes; `--dry-run` (MCP: `dry_run`) prints the plan only |
+| | `system_job` | the progress and the record of an install started over MCP |
+| | `system_continue` | tells that job that the person did the step it waits at, or with `stop` that it ends there |
+| `system-report [record]` | `system_report` | the report of an install and the address to send it from; sends nothing |
+
+```
+phone-bench system-phones
+phone-bench system-offers
+phone-bench system-install nura --dry-run
+phone-bench system-install nura --confirm 'INSTALL nura ON fajita AT 1-2 0123456789'
+phone-bench system-report --outcome worked --works wifi,touch --broken camera --comment '...'
+```
+
+- `--port` chooses the phone when several are attached; `--release-version`, `--channel` and
+  `--variant` choose another release than the first one. `--json` prints the record.
+- Without `--confirm` the install shows its steps at a terminal, says what will be lost and asks y/N. Over
+  MCP the same question goes to the person when the client can show one. The bootloader must be unlocked already: no
+  install unlocks one. For the Mi 10T Pro `xiaomi unlock` does, and erases the phone.
+- `system-try` needs a capture of the phone, an unlocked bootloader and one yes. The bench writes nothing to the
+  phone, but the image runs with full rights and can erase it. `--seconds` says how long to watch (60).
+- `system-capture --ssh` logs in with your key and changes nothing. The first contact stores the host key of the phone
+  for the bench; after a reinstall `--accept-new-host-key` takes the new one. Over MCP a host the bench does not know
+  is refused, so run it once at a terminal. `--codename` names a phone whose device tree the bench does not know.
+- Ctrl+C stops a run until the first write. After that it goes on to its end. At a step for a person
+  Enter means "done", and `stop` ends the install there.
+- It needs `fastboot` and `adb`, and for some systems `gpgv`, `ssh-keygen`, `xz`, `zstd` or `tar`.
+- Downloads stay in `~/.cache/phone-bench/systems` (up to 12 GB, the oldest go first). The directory
+  can be deleted whenever no install runs. The records are in `~/.local/share/phone-bench/systems`.
+- `system-report --open` opens the address in the browser. The report is sent only there, by you.
+
+## The exit codes
+
+| code | meaning |
+|---|---|
+| `0` | the run did what it was asked to do |
+| `1` | the run failed or only read: a device that is not there, a watch that timed out |
+| `2` | the run was refused: a guard said no, or the command line was wrong |
+| `75` | the device is leased by another run |
