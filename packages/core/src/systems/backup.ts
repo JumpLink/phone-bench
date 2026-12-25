@@ -25,6 +25,8 @@ const UNIQUE: readonly (readonly [UniqueKind, RegExp])[] = [
     // OnePlus and Oppo.
     ['radio', /^((oem|oppo)_?(dycnvbk|stanvbk))$/],
     ['calibration', /^(persist|persist_?(bak|backup)|sns)$/],
+    // What a Qualcomm chip measured about its own memory; `mdmddr` is that of a modem chip of its own.
+    ['calibration', /^(ddr|mdm\w*ddr)$/],
     [
         'identity',
         /^(devinfo|secdata|proinfo|miscdata|oeminfo|oem_misc1|ocdt|cdt|param|utags|utagsbackup|hw|cid|ta|ltalabel)$/,
