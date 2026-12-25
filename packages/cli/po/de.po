@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 12:12+0100\n"
+"POT-Creation-Date: 2026-12-25 12:20+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -2572,37 +2572,37 @@ msgstr "{file} ist kein einfacher Dateiname"
 msgid "two files have the same role"
 msgstr "zwei Dateien haben dieselbe Rolle"
 
-#: ../core/src/systems/plan.ts:52
+#: ../core/src/systems/plan.ts:59
 msgid "it has no steps"
 msgstr "er hat keine Schritte"
 
-#: ../core/src/systems/plan.ts:56
+#: ../core/src/systems/plan.ts:63
 msgid "it writes the partition {partition}"
 msgstr "er beschreibt die Partition {partition}"
 
-#: ../core/src/systems/plan.ts:59
+#: ../core/src/systems/plan.ts:66
 msgid "it erases the partition {partition}"
 msgstr "er löscht die Partition {partition}"
 
-#: ../core/src/systems/plan.ts:62
+#: ../core/src/systems/plan.ts:69
 msgid "it has no file {file}"
 msgstr "er hat keine Datei {file}"
 
-#: ../core/src/systems/plan.ts:96 ../host/src/systems/actions.ts:400
+#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:400
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 "die Werkbank kann {system} auf diesem Telefon nicht selbst installieren; "
 "siehe {url}"
 
-#: ../core/src/systems/plan.ts:103
+#: ../core/src/systems/plan.ts:110
 msgid "the release is for another phone or system"
 msgstr "die Version ist für ein anderes Telefon oder System"
 
-#: ../core/src/systems/plan.ts:117
+#: ../core/src/systems/plan.ts:124
 msgid "Everything on the phone: apps, photos, messages and accounts."
 msgstr "Alles auf dem Telefon: Apps, Fotos, Nachrichten und Konten."
 
-#: ../core/src/systems/plan.ts:125
+#: ../core/src/systems/plan.ts:132
 msgid ""
 "There is no backup of the data that exists only in this phone, such as its "
 "IMEI and its calibration. The bench does not write to it, but no download "
@@ -2613,26 +2613,26 @@ msgstr ""
 "Download kann sie ersetzen. Sie sichert sie vor der Installation, wenn das "
 "Telefon es erlaubt."
 
-#: ../core/src/systems/plan.ts:128
+#: ../core/src/systems/plan.ts:135
 msgid "Back up what you want to keep. The bench cannot bring it back."
 msgstr ""
 "Sichere, was du behalten willst. Die Werkbank kann es nicht zurückholen."
 
-#: ../core/src/systems/plan.ts:144
+#: ../core/src/systems/plan.ts:151
 msgid "an install erases the phone and must be confirmed with '{phrase}'"
 msgstr ""
 "eine Installation löscht das Telefon und muss mit '{phrase}' bestätigt werden"
 
-#: ../core/src/systems/plan.ts:157
+#: ../core/src/systems/plan.ts:164
 msgid "the phone on the cable is not a {phone}; the bench does not write to it"
 msgstr ""
 "das Telefon am Kabel ist kein {phone}; die Werkbank schreibt nicht darauf"
 
-#: ../core/src/systems/plan.ts:163
+#: ../core/src/systems/plan.ts:170
 msgid "the battery is too low; charge the phone first"
 msgstr "der Akku ist zu leer; lade das Telefon zuerst auf"
 
-#: ../core/src/systems/plan.ts:168
+#: ../core/src/systems/plan.ts:175
 msgid ""
 "the bootloader is locked. Unlock it with the way the manufacturer offers, "
 "then try again."
@@ -2640,7 +2640,7 @@ msgstr ""
 "der Bootloader ist gesperrt. Entsperre ihn auf dem Weg, den der Hersteller "
 "anbietet, und versuche es dann noch einmal."
 
-#: ../core/src/systems/plan.ts:175
+#: ../core/src/systems/plan.ts:182
 msgid ""
 "the phone does not say whether its bootloader is unlocked; the bench does "
 "not write to it"
@@ -2648,7 +2648,7 @@ msgstr ""
 "das Telefon sagt nicht, ob sein Bootloader entsperrt ist; die Werkbank "
 "schreibt nicht darauf"
 
-#: ../core/src/systems/plan.ts:188
+#: ../core/src/systems/plan.ts:195
 msgid ""
 "the phone runs from slot {now} now, and the plan was made for slot "
 "{planned}. Start its Android once, then make the plan again"
@@ -2656,35 +2656,35 @@ msgstr ""
 "das Telefon läuft jetzt von Slot {now}, der Plan ist aber für Slot "
 "{planned}. Starte sein Android einmal und erstelle den Plan dann neu"
 
-#: ../core/src/systems/plan.ts:199
+#: ../core/src/systems/plan.ts:206
 msgid "Write {file} to the partition {partition}"
 msgstr "{file} auf die Partition {partition} schreiben"
 
-#: ../core/src/systems/plan.ts:204
+#: ../core/src/systems/plan.ts:211
 msgid "Erase the partition {partition}"
 msgstr "Partition {partition} löschen"
 
-#: ../core/src/systems/plan.ts:206
+#: ../core/src/systems/plan.ts:213
 msgid "Start {file} once, without writing it"
 msgstr "{file} einmal starten, ohne es zu schreiben"
 
-#: ../core/src/systems/plan.ts:208
+#: ../core/src/systems/plan.ts:215
 msgid "Restart into the bootloader"
 msgstr "In den Bootloader neu starten"
 
-#: ../core/src/systems/plan.ts:209
+#: ../core/src/systems/plan.ts:216
 msgid "Restart into the recovery"
 msgstr "In das Recovery neu starten"
 
-#: ../core/src/systems/plan.ts:211
+#: ../core/src/systems/plan.ts:218
 msgid "Restart into the recovery, which then waits for the system"
 msgstr "In das Recovery neu starten, das dann auf das System wartet"
 
-#: ../core/src/systems/plan.ts:212
+#: ../core/src/systems/plan.ts:219
 msgid "Restart into the new system"
 msgstr "In das neue System neu starten"
 
-#: ../core/src/systems/plan.ts:217
+#: ../core/src/systems/plan.ts:224
 msgid ""
 "Send {file} to the recovery. It installs the system and starts it; the first "
 "start can take 15 minutes."
@@ -2692,7 +2692,7 @@ msgstr ""
 "{file} an das Recovery senden. Es installiert das System und startet es; der "
 "erste Start kann 15 Minuten dauern."
 
-#: ../core/src/systems/plan.ts:219
+#: ../core/src/systems/plan.ts:226
 msgid "Send {file} to the recovery"
 msgstr "{file} an das Recovery senden"
 
@@ -4329,7 +4329,9 @@ msgstr ""
 #: ../host/src/systems/actions.ts:196
 msgid ""
 "The drivers and the firmware belong to their makers: do not publish them."
-msgstr "Die Treiber und die Firmware gehören ihren Herstellern: Veröffentliche sie nicht."
+msgstr ""
+"Die Treiber und die Firmware gehören ihren Herstellern: Veröffentliche sie "
+"nicht."
 
 #: ../host/src/systems/actions.ts:221 ../host/src/systems/install.ts:659
 #: ../host/src/systems/partitions.ts:193
@@ -4435,7 +4437,8 @@ msgstr "diese Aufzeichnung gibt es nicht; es gibt: {records}"
 
 #: ../host/src/systems/archive.ts:51
 msgid "{program} is missing on this computer; it comes with the Android tools"
-msgstr "{program} fehlt auf diesem Computer; es gehört zu den Android-Werkzeugen"
+msgstr ""
+"{program} fehlt auf diesem Computer; es gehört zu den Android-Werkzeugen"
 
 #: ../host/src/systems/archive.ts:63 ../host/src/systems/unpack.ts:83
 #: ../host/src/systems/unpack.ts:90 ../host/src/systems/unpack.ts:203
@@ -4448,11 +4451,15 @@ msgstr "in diesem Image sind keine Treiber"
 
 #: ../host/src/systems/archive.ts:91
 msgid "the download of this system has no image the bench can take out"
-msgstr "der Download dieses Systems hat kein Image, das die Werkbank herausnehmen kann"
+msgstr ""
+"der Download dieses Systems hat kein Image, das die Werkbank herausnehmen "
+"kann"
 
 #: ../host/src/systems/archive.ts:115
 msgid "the download has the drivers in a form the bench cannot open"
-msgstr "der Download hat die Treiber in einer Form, die die Werkbank nicht öffnen kann"
+msgstr ""
+"der Download hat die Treiber in einer Form, die die Werkbank nicht öffnen "
+"kann"
 
 #: ../host/src/systems/archive.ts:125 ../host/src/systems/backup.ts:60
 #: ../host/src/systems/capture.ts:91
@@ -5810,7 +5817,9 @@ msgstr ""
 #: src/commands/systems.ts:311
 msgid ""
 "take the drivers out of the download of this system instead, for example miui"
-msgstr "die Treiber stattdessen aus dem Download dieses Systems nehmen, zum Beispiel miui"
+msgstr ""
+"die Treiber stattdessen aus dem Download dieses Systems nehmen, zum Beispiel "
+"miui"
 
 #: src/commands/systems.ts:315
 msgid "with --from: the codename, when no phone is on the cable"

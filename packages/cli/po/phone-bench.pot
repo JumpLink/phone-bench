@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 12:12+0100\n"
+"POT-Creation-Date: 2026-12-25 12:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2344,110 +2344,110 @@ msgstr ""
 msgid "two files have the same role"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:52
+#: ../core/src/systems/plan.ts:59
 msgid "it has no steps"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:56
+#: ../core/src/systems/plan.ts:63
 msgid "it writes the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:59
+#: ../core/src/systems/plan.ts:66
 msgid "it erases the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:62
+#: ../core/src/systems/plan.ts:69
 msgid "it has no file {file}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:96 ../host/src/systems/actions.ts:400
+#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:400
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:103
+#: ../core/src/systems/plan.ts:110
 msgid "the release is for another phone or system"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:117
+#: ../core/src/systems/plan.ts:124
 msgid "Everything on the phone: apps, photos, messages and accounts."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:125
+#: ../core/src/systems/plan.ts:132
 msgid ""
 "There is no backup of the data that exists only in this phone, such as its "
 "IMEI and its calibration. The bench does not write to it, but no download "
 "can replace it. It saves it before the install when the phone allows that."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:128
+#: ../core/src/systems/plan.ts:135
 msgid "Back up what you want to keep. The bench cannot bring it back."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:144
+#: ../core/src/systems/plan.ts:151
 msgid "an install erases the phone and must be confirmed with '{phrase}'"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:157
+#: ../core/src/systems/plan.ts:164
 msgid "the phone on the cable is not a {phone}; the bench does not write to it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:163
+#: ../core/src/systems/plan.ts:170
 msgid "the battery is too low; charge the phone first"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:168
+#: ../core/src/systems/plan.ts:175
 msgid ""
 "the bootloader is locked. Unlock it with the way the manufacturer offers, "
 "then try again."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:175
+#: ../core/src/systems/plan.ts:182
 msgid ""
 "the phone does not say whether its bootloader is unlocked; the bench does "
 "not write to it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:188
+#: ../core/src/systems/plan.ts:195
 msgid ""
 "the phone runs from slot {now} now, and the plan was made for slot "
 "{planned}. Start its Android once, then make the plan again"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:199
+#: ../core/src/systems/plan.ts:206
 msgid "Write {file} to the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:204
+#: ../core/src/systems/plan.ts:211
 msgid "Erase the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:206
+#: ../core/src/systems/plan.ts:213
 msgid "Start {file} once, without writing it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:208
+#: ../core/src/systems/plan.ts:215
 msgid "Restart into the bootloader"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:209
+#: ../core/src/systems/plan.ts:216
 msgid "Restart into the recovery"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:211
+#: ../core/src/systems/plan.ts:218
 msgid "Restart into the recovery, which then waits for the system"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:212
+#: ../core/src/systems/plan.ts:219
 msgid "Restart into the new system"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:217
+#: ../core/src/systems/plan.ts:224
 msgid ""
 "Send {file} to the recovery. It installs the system and starts it; the first "
 "start can take 15 minutes."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:219
+#: ../core/src/systems/plan.ts:226
 msgid "Send {file} to the recovery"
 msgstr ""
 

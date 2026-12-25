@@ -44,11 +44,18 @@ function checkFile(file: ImageFile): void {
     }
 }
 
+/** Refuses files that would leave their directory, come without https or cannot be checked. */
+export function checkFiles(files: readonly ImageFile[]): void {
+    if (new Set(files.map(({ role }) => role)).size !== files.length) {
+        throw broken(_('two files have the same role'));
+    }
+    files.forEach(checkFile);
+}
+
 /** Refuses a plan that writes outside the list or names a file it does not have. */
 export function checkSteps(release: Release, steps: readonly InstallStep[]): void {
     const roles = new Set(release.files.map(({ role }) => role));
-    if (roles.size !== release.files.length) throw broken(_('two files have the same role'));
-    release.files.forEach(checkFile);
+    checkFiles(release.files);
     if (steps.length === 0) throw broken(_('it has no steps'));
     for (const step of steps) {
         // The lists are types, but the steps can come from a table: check them again.

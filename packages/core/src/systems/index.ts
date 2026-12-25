@@ -9,6 +9,7 @@ export { TESTED } from './tested.js';
 export { matchAgain, matchPhone, recognitionHint, rememberPhone } from './match.js';
 export type { KnownPhone, PhoneAgain } from './match.js';
 export {
+    checkFiles,
     checkSteps,
     firstBootloaderStep,
     installConfirmation,

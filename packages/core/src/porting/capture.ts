@@ -113,19 +113,32 @@ export const TEXT_FACTS: readonly Fact[] = [
 /** Where the drivers lie as files, for a phone that lets nobody read its partitions. */
 export const DRIVER_DIRECTORIES: readonly string[] = ['vendor', 'odm', 'vendor_dlkm', 'odm_dlkm'];
 
-/** Values that name one phone and have a name of their own: in the kernel's command line and in `getprop`. */
-const NAMED_WORDS =
-    '\\b(?:[\\w.]+[._])?(?:serial(?:no|number)?|cpuid|chipid|cert|imei\\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)';
-const NAMED = new RegExp(`(${NAMED_WORDS})=\\S+`, 'gi');
-const NAMED_BYTES = new RegExp(`(${NAMED_WORDS}=)([^\\s\\0]+)`, 'gi');
-const NAMED_PROPERTY = new RegExp(`^(\\[${NAMED_WORDS}\\]: )\\[.+\\]`, 'gim');
+// A phone sends these texts, up to some MB. So each pattern starts only where a word
+// starts: one that starts at every letter of a long word would take hours.
+
+/** Names of values that belong to one phone, in the kernel's command line and in `getprop`. */
+const OWN_NAME =
+    /(?:^|[._])(?:serial(?:no|number)?|cpuid|chipid|cert|imei\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)$/i;
+const SETTING = /(?<![\w.])([\w.]+)=([^\s\0]+)/g;
+const PROPERTY = /^\[([^\]\n]+)\]: \[.+\]/gm;
+
+/** `text` with the part between the first `start` and the last `end` after it replaced. */
+function removeBetween(text: string, start: string, end: string): string {
+    const from = text.indexOf(start);
+    const to = text.lastIndexOf(end);
+    return from === -1 || to < from + start.length
+        ? text
+        : `${text.slice(0, from + start.length)}<removed>${text.slice(to)}`;
+}
 
 /** A headset or a keyboard of the person can carry their name. The kernel logs it when it connects. */
-const PAIRED: readonly (readonly [RegExp, string])[] = [
-    [/\binput: .* as (\/devices\/virtual\/misc\/uhid)/g, 'input: <removed> as $1'],
-    [/\binput: .*\(AVRCP\) as /g, 'input: <removed> as '],
-    [/\b(HID v\S+ [\w ]+)\[.*\]/g, '$1[<removed>]'],
-];
+function withoutPaired(line: string): string {
+    if (line.includes('/devices/virtual/misc/uhid') || line.includes('(AVRCP) as ')) {
+        return removeBetween(line, 'input: ', ' as ');
+    }
+    const report = line.indexOf(' HID v');
+    return report === -1 ? line : line.slice(0, report) + removeBetween(line.slice(report), '[', ']');
+}
 
 /** The blocks of an answer whose devices belong to the phone: no Bluetooth, no USB, no battery of a mouse. */
 const OWN_BLOCKS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
@@ -144,8 +157,10 @@ export function cleanFact(file: string, text: string, secrets: readonly string[]
             .filter((block) => !foreign.test(block))
             .join(file === 'input.txt' ? '\n\n' : '\n');
     }
-    clean = clean.replace(NAMED_PROPERTY, '$1[<removed>]').replace(NAMED, '$1=<removed>');
-    for (const [pattern, name] of PAIRED) clean = clean.replace(pattern, name);
+    clean = clean
+        .replace(PROPERTY, (all, name: string) => (OWN_NAME.test(name) ? `[${name}]: [<removed>]` : all))
+        .replace(SETTING, (all, name: string) => (OWN_NAME.test(name) ? `${name}=<removed>` : all));
+    if (file === 'kernel-log.txt') clean = clean.split('\n').map(withoutPaired).join('\n');
     return cleanText(clean, secrets);
 }
 
@@ -157,7 +172,9 @@ export function maskBytes(bytes: Uint8Array, secrets: readonly string[]): Uint8A
     for (const secret of secrets) {
         if (secret.length >= 4) text = text.split(secret).join('x'.repeat(secret.length));
     }
-    text = text.replace(NAMED_BYTES, (_all, name: string, value: string) => name + 'x'.repeat(value.length));
+    text = text.replace(SETTING, (all, name: string, value: string) =>
+        OWN_NAME.test(name) ? `${name}=${'x'.repeat(value.length)}` : all,
+    );
     return Uint8Array.from(text, (letter) => letter.charCodeAt(0));
 }
 

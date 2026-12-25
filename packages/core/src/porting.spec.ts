@@ -171,6 +171,31 @@ export default async () => {
             ]);
         });
 
+        await it('is clean in no time, whatever the phone sends', async () => {
+            const start = Date.now();
+            for (const word of [
+                'a.',
+                'a',
+                ' ',
+                'input: ',
+                ' HID v1 [',
+                '[a',
+                'uid',
+                '| ',
+                'a@',
+                '0x1) a |',
+            ]) {
+                const long = word.repeat(Math.floor(1_000_000 / word.length));
+                for (const file of ['properties.txt', 'kernel-log.txt', 'input.txt', 'power.txt']) {
+                    cleanFact(file, long, ['ABCD1234']);
+                    cleanFact(file, `${long} (AVRCP) as x`, []);
+                }
+                describeHardware(new Map([...FACTS.keys()].map((file) => [file, `0x1) ${long}`])));
+                maskBytes(new TextEncoder().encode(long), []);
+            }
+            expect(Date.now() - start < 20_000).toBe(true);
+        });
+
         await it('leaves out the headset, the keyboard and the mouse of the person', async () => {
             const input = [
                 'I: Bus=0019 Vendor=0001\nN: Name="gpio-keys"\nS: Sysfs=/devices/platform/x',

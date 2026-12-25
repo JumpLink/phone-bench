@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
+import { checkFiles } from '@phone-bench/core';
 import type { ImageFile } from '@phone-bench/core';
 
 import { pidAlive } from '../jobs.js';
@@ -32,6 +33,8 @@ export async function fetchFiles(
     hooks: DownloadHooks,
     directory: string,
 ): Promise<Map<string, string>> {
+    // Names and members can come from the index of a project, and become paths here.
+    checkFiles(files);
     const { onEvent, checkCancelled } = hooks;
     const paths = await new DownloadCache(context, hooks).fetchAll(files, directory);
     for (const [index, file] of files.entries()) {

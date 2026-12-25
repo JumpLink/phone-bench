@@ -1931,6 +1931,22 @@ const backups = async () => {
                 expect(phone.log).toStrictEqual([]);
                 expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
 
+                for (const [name, member] of [
+                    ['../boot.img', 'd/boot.img'],
+                    ['a.tgz', '/etc/hostname'],
+                    ['a.tgz', '../../boot.img'],
+                ] as const) {
+                    const bad: ImageFile = {
+                        ...image('boot', name, sparse),
+                        unpack: { kind: 'tar.gz', member, bytes: 1 },
+                    };
+                    const asked = site.requests.length;
+                    expect(await failure(system({ run }).captureRelease(releaseOf([bad])))).toContain(
+                        'plain file name',
+                    );
+                    expect(site.requests.length).toBe(asked);
+                }
+
                 const without = await system({
                     run: async (argv, options) => {
                         if (argv[0] === 'simg2img') throw new Error(`no such program ${root}`);
