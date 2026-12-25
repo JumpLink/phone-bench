@@ -8,7 +8,7 @@ export { findMainline, findProcessor } from './mainline.js';
 export type { Mainline, MainlineProcessor } from './mainline.js';
 export { DRIVER_AREAS, compareFiles, driverArea, sameContent } from './compare.js';
 export type { DriverArea, FileComparison, FileDifference } from './compare.js';
-export { readDriverFiles } from './files/index.js';
+export { LARGEST_TOTAL, readDriverFiles } from './files/index.js';
 export type { DriverFile, ImageSource } from './files/index.js';
 export { checkBootImage, missingLabels, openBootImage, readOverlays } from './boot-image.js';
 export type { BootFinding, BootImage, BootingPhone, KernelForm, Overlay } from './boot-image.js';

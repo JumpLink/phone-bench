@@ -73,8 +73,9 @@ export class OpenCapture {
         if (files !== undefined && /^[\w-]+\.tar$/.test(files.name)) {
             for (const file of readDriverFiles(this.image(files.name))) {
                 const cut = file.path.indexOf('/');
-                if (cut === -1) continue;
-                const partition = file.path.slice(0, cut);
+                const partition = file.path.slice(0, Math.max(cut, 0));
+                // It becomes the name of a directory, so it is held to the same rule as an image.
+                if (!/^\w+$/.test(partition)) continue;
                 const own = found.get(partition)?.() ?? [];
                 own.push({ ...file, path: file.path.slice(cut + 1) });
                 found.set(partition, () => own);

@@ -34,7 +34,7 @@ const MOST_NAMES = 256 * 1024 * 1024;
 /** A larger file is no driver, and an empty one of a made-up size would take for ever. */
 export const LARGEST_FILE = 4 * 1024 ** 3;
 /** All files together; a partition of drivers has some GB. Made-up sizes would keep the bench busy. */
-const LARGEST_TOTAL = 32 * 1024 ** 3;
+export const LARGEST_TOTAL = 32 * 1024 ** 3;
 /** How much a reader asks for at once. */
 export const PIECE = 1024 * 1024;
 

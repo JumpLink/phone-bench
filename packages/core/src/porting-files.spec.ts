@@ -284,6 +284,42 @@ export default async () => {
             expect(said).toContain('damaged');
         });
 
+        await it('count the second name of a file in full, however large the tar says it is', async () => {
+            const [small, bytes] = [512, 3 * 1024 ** 3];
+            const head = (name: string, type: string, size: number, link = ''): Uint8Array => {
+                const block = new Uint8Array(small);
+                for (const [at, words] of [
+                    [0, name],
+                    [124, size.toString(8).padStart(11, '0')],
+                    [156, type],
+                    [157, link],
+                    [257, 'ustar'],
+                ] as const) {
+                    block.set(text(words), at);
+                }
+                return block;
+            };
+            const read = (links: number): string => {
+                const image = {
+                    bytes: 4 * 1024 ** 3,
+                    read: (at: number, length: number): Uint8Array => {
+                        const second = (at - small - bytes) / small;
+                        if (at < small) return head('vendor/a', '0', bytes).subarray(at, at + length);
+                        return second < links
+                            ? head(`vendor/${second}`, '1', 0, 'vendor/a')
+                            : new Uint8Array(length);
+                    },
+                };
+                try {
+                    return String(readDriverFiles(image).length);
+                } catch (error) {
+                    return (error as Error).message;
+                }
+            };
+            expect(read(9)).toBe('10');
+            expect(read(10)).toContain('damaged');
+        });
+
         await it('says where the data of a partition is and where it goes', async () => {
             const image = payload(8);
             const { blockBytes, partitions } = readPayload(image);

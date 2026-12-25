@@ -3,6 +3,7 @@
 import {
     type DriverFile,
     type ImageSource,
+    LARGEST_TOTAL,
     MOST_FILES,
     PIECE,
     damaged,
@@ -35,6 +36,13 @@ export function readTar(image: ImageSource): DriverFile[] {
     const byPath = new Map<string, DriverFile>();
     let longName: string | undefined;
     let longLink: string | undefined;
+    let total = 0;
+    /** The second name of a file counts in full: whoever copies the files writes its content twice. */
+    const add = (file: DriverFile): void => {
+        total += file.bytes;
+        if (total > LARGEST_TOTAL) throw damaged();
+        files.push(file);
+    };
     let at = 0;
     for (let count = 0; at + BLOCK <= image.bytes; count += 1) {
         if (count > 2 * MOST_FILES) throw damaged();
@@ -65,15 +73,15 @@ export function readTar(image: ImageSource): DriverFile[] {
         longName = undefined;
         longLink = undefined;
         const clean = path.replace(/^(\.?\/)+/, '');
-        if (type === '2') files.push({ path: clean, bytes: 0, link });
+        if (type === '2') add({ path: clean, bytes: 0, link });
         if (type === '0' || type === '\0') {
             const file = { path: clean, bytes, content };
-            files.push(file);
+            add(file);
             byPath.set(path, file);
         }
         // The second name of a file: tar writes its content once.
         const first = type === '1' ? byPath.get(link) : undefined;
-        if (first !== undefined) files.push({ ...first, path: clean });
+        if (first !== undefined) add({ ...first, path: clean });
     }
     return files;
 }
