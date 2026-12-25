@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 09:01+0100\n"
+"POT-Creation-Date: 2026-12-25 09:14+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -71,7 +71,9 @@ msgstr "Laden"
 msgid ""
 "This drawing is typical for the maker. On your phone the keys may sit a "
 "little elsewhere."
-msgstr "Die Zeichnung ist typisch für den Hersteller. Bei deinem Telefon können die Tasten etwas anders sitzen."
+msgstr ""
+"Die Zeichnung ist typisch für den Hersteller. Bei deinem Telefon können die "
+"Tasten etwas anders sitzen."
 
 #: ../app/src/guide-page.ts:60 ../app/src/pages/feedback-page.ts:200
 #: ../app/src/pages/run-view.ts:290 ../app/src/widgets/ask.ts:22
@@ -90,7 +92,9 @@ msgstr "Keine Tastenkombination bekannt"
 msgid ""
 "The bench has no source for the keys of this phone. The guide of the system "
 "names them."
-msgstr "Die Werkbank hat keine Quelle für die Tasten dieses Telefons. Die Anleitung des Systems nennt sie."
+msgstr ""
+"Die Werkbank hat keine Quelle für die Tasten dieses Telefons. Die Anleitung "
+"des Systems nennt sie."
 
 #: ../app/src/guide-page.ts:133
 msgid "Start"
@@ -1223,7 +1227,7 @@ msgstr "Das macht das Telefon selbst."
 msgid "You do this on the phone. The app waits for you."
 msgstr "Das machst du am Telefon. Die App wartet auf dich."
 
-#: ../app/src/widgets/device-drawing.ts:148
+#: ../app/src/widgets/device-drawing.ts:166
 msgid "{key} (back)"
 msgstr "{key} (hinten)"
 
@@ -1541,7 +1545,8 @@ msgstr "Verbinde das USB-Kabel."
 
 #: ../core/src/guide/phones.ts:58
 msgid "Hold {keys} and connect the USB cable. Keep holding."
-msgstr "Halte {keys} gedrückt und stecke das USB-Kabel an. Halte weiter gedrückt."
+msgstr ""
+"Halte {keys} gedrückt und stecke das USB-Kabel an. Halte weiter gedrückt."
 
 #: ../core/src/guide/phones.ts:59
 msgid "Hold {keys} until the phone shows something."
@@ -1550,21 +1555,26 @@ msgstr "Halte {keys} gedrückt, bis das Telefon etwas anzeigt."
 #: ../core/src/guide/phones.ts:66
 msgid ""
 "Let go of Power for one second when you see the logo, then hold it again."
-msgstr "Lass Power beim Logo eine Sekunde lang los und halte es dann wieder gedrückt."
+msgstr ""
+"Lass Power beim Logo eine Sekunde lang los und halte es dann wieder gedrückt."
 
 #: ../core/src/guide/phones.ts:74
 msgid ""
 "Let go of Power when the phone vibrates or shows its logo. Keep holding "
 "{keys}."
-msgstr "Lass Power los, wenn das Telefon vibriert oder sein Logo zeigt. Halte {keys} weiter gedrückt."
+msgstr ""
+"Lass Power los, wenn das Telefon vibriert oder sein Logo zeigt. Halte {keys} "
+"weiter gedrückt."
 
 #: ../core/src/guide/phones.ts:85
 msgid "Let go. Go to the recovery with the volume keys and confirm with Power."
-msgstr "Lass los. Geh mit den Lautstärketasten zum Recovery und bestätige mit Power."
+msgstr ""
+"Lass los. Geh mit den Lautstärketasten zum Recovery und bestätige mit Power."
 
 #: ../core/src/guide/phones.ts:86
 msgid "Let go. Go to fastboot with the volume keys and confirm with Power."
-msgstr "Lass los. Geh mit den Lautstärketasten zu Fastboot und bestätige mit Power."
+msgstr ""
+"Lass los. Geh mit den Lautstärketasten zu Fastboot und bestätige mit Power."
 
 #: ../core/src/guide/phones.ts:92 ../core/src/guide/profiles.ts:399
 msgid "Press Volume up briefly to accept the warning and connect the cable."
@@ -1580,7 +1590,9 @@ msgstr "Recovery"
 msgid ""
 "These keys are usual for this maker. Nobody has confirmed them for this "
 "phone."
-msgstr "Diese Tasten sind bei diesem Hersteller üblich. Für dieses Telefon hat sie noch niemand bestätigt."
+msgstr ""
+"Diese Tasten sind bei diesem Hersteller üblich. Für dieses Telefon hat sie "
+"noch niemand bestätigt."
 
 #: ../core/src/guide/phones.ts:118
 msgid "Switch the phone off first and leave the USB cable connected."

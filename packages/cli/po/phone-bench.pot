@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 09:01+0100\n"
+"POT-Creation-Date: 2026-12-25 09:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1123,7 +1123,7 @@ msgstr ""
 msgid "You do this on the phone. The app waits for you."
 msgstr ""
 
-#: ../app/src/widgets/device-drawing.ts:148
+#: ../app/src/widgets/device-drawing.ts:166
 msgid "{key} (back)"
 msgstr ""
 
