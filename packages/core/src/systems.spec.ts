@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@gjsify/unit';
 
+import { _, inEnglish, setCoreTranslator } from './i18n.js';
 import {
     MAX_URL_LENGTH,
     PHONE_MODELS,
@@ -353,6 +354,22 @@ export default async () => {
             expect(text).toContain('Write boot: failed (1 s)');
             expect(text).toContain('"result":"failed"');
             expect(reportTitle(record, feedback)).toBe('Install report: nura on fajita: failed');
+        });
+        await it('is English, whatever the person reads', async () => {
+            setCoreTranslator({ gettext: () => 'übersetzt', ngettext: () => 'übersetzt' });
+            try {
+                const english = inEnglish(() => _('Restart into the bootloader'));
+                expect([english, _('Restart into the bootloader')]).toStrictEqual([
+                    'Restart into the bootloader',
+                    'übersetzt',
+                ]);
+                const steps = [{ text: 'übersetzt', english, result: 'done' as const, seconds: 1 }];
+                const text = reportText({ ...record, steps }, feedback);
+                expect(text).toContain('1. Restart into the bootloader: done (1 s)');
+                expect(text.includes('übersetzt')).toBe(false);
+            } finally {
+                setCoreTranslator(null);
+            }
         });
         await it('fits into an address, whatever the comment holds', async () => {
             const text = reportText(record, { ...feedback, comment: 'ü😀 '.repeat(5000) });

@@ -6,6 +6,8 @@ The bench finds the phone on the cable, looks up which mobile systems support th
 installs one itself or opens the project's own installer. Most of this was written without the
 phones: until somebody reports a run, the bench says **Not tested yet**.
 
+The first one is tested: LineageOS 24.0 on the Xiaomi Mi 10T Pro.
+
 ## The parts
 
 | Part | Where | Does |

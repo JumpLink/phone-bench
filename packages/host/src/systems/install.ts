@@ -21,6 +21,7 @@ import {
     cleanText,
     firstBootloaderStep,
     fmt,
+    inEnglish,
     matchAgain,
     recognitionHint,
     rememberPhone,
@@ -131,6 +132,7 @@ class InstallRun {
     private readonly ports: ReadonlySet<string>;
     private readonly serials: { fastboot?: string; adb?: string } = {};
     private readonly texts: string[];
+    private readonly english: string[];
     private readonly results: InstallRecord['steps'][number][] = [];
     private wrote = false;
     /** The next writes are for the install screen, not for the bootloader. */
@@ -154,6 +156,7 @@ class InstallRun {
         const peer = peerPort(options.port, context.sysfsRoot);
         this.ports = new Set([options.port, ...(peer === undefined ? [] : [peer])]);
         this.texts = plan.steps.map(stepText);
+        this.english = inEnglish(() => plan.steps.map(stepText));
         this.remember(chosen);
         this.requireSame(chosen);
     }
@@ -205,7 +208,7 @@ class InstallRun {
                 ...this.texts
                     .slice(this.results.length)
                     .map((text) => ({ text, result: 'skipped' as const, seconds: 0 })),
-            ],
+            ].map((step, index) => ({ ...step, english: this.english[index] as string })),
             ...(error !== undefined && { error }),
             tools: await this.tools(),
         };
