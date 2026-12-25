@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 16:02+0100\n"
+"POT-Creation-Date: 2026-12-25 16:32+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -4668,11 +4668,11 @@ msgstr "alle Partitionen mit eigenen Daten sind leer"
 msgid "there is no file {path}"
 msgstr "es gibt keine Datei {path}"
 
-#: ../host/src/systems/boot-try.ts:65
+#: ../host/src/systems/boot-try.ts:66
 msgid "watch the phone for {least} to {most} seconds"
 msgstr "beobachte das Telefon {least} bis {most} Sekunden lang"
 
-#: ../host/src/systems/boot-try.ts:81
+#: ../host/src/systems/boot-try.ts:82
 msgid ""
 "there is no capture of a {codename} to check the image against; make one "
 "with system-capture"
@@ -4680,15 +4680,15 @@ msgstr ""
 "es gibt keine Sicherung eines {codename}, mit der sich das Abbild prüfen "
 "lässt; mach eine mit system-capture"
 
-#: ../host/src/systems/boot-try.ts:145 ../host/src/systems/install.ts:393
+#: ../host/src/systems/boot-try.ts:148 ../host/src/systems/install.ts:393
 msgid "the phone refused the command"
 msgstr "das Telefon hat den Befehl abgelehnt"
 
-#: ../host/src/systems/boot-try.ts:192 ../host/src/systems/install.ts:267
+#: ../host/src/systems/boot-try.ts:195 ../host/src/systems/install.ts:267
 msgid "the phone is no longer on the cable"
 msgstr "das Telefon ist nicht mehr am Kabel"
 
-#: ../host/src/systems/boot-try.ts:207 ../host/src/systems/install.ts:295
+#: ../host/src/systems/boot-try.ts:210 ../host/src/systems/install.ts:295
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
@@ -4696,7 +4696,7 @@ msgstr ""
 "das Telefon zeigt einen Installationsbildschirm statt seines Bootloaders; "
 "die Werkbank schreibt nicht darauf"
 
-#: ../host/src/systems/boot-try.ts:219
+#: ../host/src/systems/boot-try.ts:222
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, run the command again from here."
@@ -4705,7 +4705,7 @@ msgstr ""
 "also ein anderes Telefon sein. Ist es das richtige, dann führe den Befehl "
 "von hier aus noch einmal aus."
 
-#: ../host/src/systems/boot-try.ts:313
+#: ../host/src/systems/boot-try.ts:322
 msgid "the image changed since it was checked; run the command again"
 msgstr ""
 "das Abbild hat sich seit der Prüfung geändert; führe den Befehl noch einmal "

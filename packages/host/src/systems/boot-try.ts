@@ -6,7 +6,7 @@
 // THE WATCH reads the socket of the phone in sysfs, which works for every gadget. Only a device that
 // speaks adb or fastboot is asked who it is.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 import {
@@ -39,6 +39,7 @@ import { laterHint, runningKernel, storeTry, tryKeptLogs } from './kept-log.js';
 import { stampId } from './partitions.js';
 import { readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
+import { workDirectory } from './prepare.js';
 import {
     BOOTLOADER,
     POLL_MS,
@@ -124,6 +125,8 @@ class TryRun {
     constructor(
         private readonly context: SystemsContext,
         private readonly plan: TryPlan,
+        /** The private copy that was compared with the plan. */
+        private readonly image: string,
         private readonly seconds: number,
         private readonly options: TryOptions,
     ) {
@@ -135,7 +138,7 @@ class TryRun {
         const phone = await this.bootloader();
         const before = this.socket();
         options.onEvent?.({ kind: 'start' });
-        const answer = await runUncut(context, ['fastboot', '-s', phone.target, 'boot', plan.image]);
+        const answer = await runUncut(context, ['fastboot', '-s', phone.target, 'boot', this.image]);
         const said = this.clean(lastWords(answer));
         const refused = !answer.ok && /\bremote\b/i.test(said);
         if (!answer.ok && !refused) {
@@ -176,7 +179,7 @@ class TryRun {
     }
 
     private clean(text: string): string {
-        return cleanText(text.split(this.plan.image).join(basename(this.plan.image)), [...this.secrets]);
+        return cleanText(text.split(this.image).join(basename(this.image)), [...this.secrets]);
     }
 
     private async look(): Promise<SeenPhone | undefined> {
@@ -308,14 +311,21 @@ export async function tryBoot(
     const { seconds = TRY_SECONDS } = options;
     requireTrySeconds(seconds);
     requireTryConfirmation(plan, options.confirm);
-    // The person may have built it anew while the question was open.
-    if (!existsSync(plan.image) || (await sha256Of(plan.image)) !== plan.sha256) {
-        throw new InstallError(_('the image changed since it was checked; run the command again'));
-    }
-    requireStartable(plan.findings);
     requireFree(context, plan.port);
     const { codename } = plan.model;
-    return withModel(context, { codename, port: plan.port }, 'phone-bench system-try', () =>
-        new TryRun(context, plan, seconds, options).run(),
-    );
+    // The phone gets a copy: the file can be built anew while the question is open or the phone restarts.
+    const directory = workDirectory(context);
+    try {
+        const image = join(directory, basename(plan.image));
+        if (existsSync(plan.image)) copyFileSync(plan.image, image);
+        if (!existsSync(image) || (await sha256Of(image)) !== plan.sha256) {
+            throw new InstallError(_('the image changed since it was checked; run the command again'));
+        }
+        requireStartable(checkBoot(image, captureOf(context, codename)).findings);
+        return await withModel(context, { codename, port: plan.port }, 'phone-bench system-try', () =>
+            new TryRun(context, plan, image, seconds, options).run(),
+        );
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
 }

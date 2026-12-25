@@ -2424,6 +2424,30 @@ const tries = async () => {
             }, 'enchilada');
         });
 
+        await it('starts the image that was agreed to, also when the file changes meanwhile', async () => {
+            await onTry(async (bench, image) => {
+                const { phone, root, seams } = bench;
+                phone.plug('adb');
+                phone.onReboot = () => {
+                    writeFileSync(image, bootImage(2));
+                    return 'fastboot';
+                };
+                boots(phone, () => undefined);
+                let sent = '';
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    if (argv[3] === 'boot') sent = sha256Of(new Uint8Array(readFileSync(argv[4] ?? '')));
+                    return (seams.run as SystemsSeams['run'])(argv, options);
+                };
+                const system = bench.system({ run });
+                const plan = await systemTryPlan(system, { image });
+                await systemTry(system, plan, { confirm: tryConfirmation(plan), seconds: 5 });
+                expect(sent).toBe(plan.sha256);
+                expect(sha256Of(new Uint8Array(readFileSync(image))) === sent).toBe(false);
+                const left = readdirSync(join(root, 'cache'), { recursive: true }).map(String);
+                expect(left.some((name) => name.endsWith('my.img'))).toBe(false);
+            });
+        });
+
         await it('refuses a locked phone, an unknown one and another one', async () => {
             await onTry(async (bench, image) => {
                 bench.phone.vars = { unlocked: 'no' };
