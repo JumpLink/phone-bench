@@ -194,6 +194,24 @@ export default async () => {
         });
     });
 
+    await describe('Omamobile', async () => {
+        const omamobile = provider('omamobile');
+        await it('warns of the versions that overcharge the Mi 10T Pro', async () => {
+            const [warning] = omamobile.notes(model('apollon'));
+            expect(warning!.includes('0.7.0')).toBe(true);
+            expect(omamobile.url(model('apollon')).includes('OmamobileApollo')).toBe(true);
+        });
+        await it('says of every phone but the Pixel 7 Pro and that one that there is no download', async () => {
+            const without = PHONE_MODELS.filter(
+                (phone) => omamobile.supports(phone) && !['cheetah', 'apollon'].includes(phone.codename),
+            );
+            expect(without.length).toBe(16);
+            for (const phone of without) {
+                expect(omamobile.notes(phone).join().includes('no download')).toBe(true);
+            }
+        });
+    });
+
     await describe('LineageOS', async () => {
         const lineageos = provider('lineageos');
         const bodies = new Map([[LINEAGE_URL, LINEAGEOS_SHARK]]);

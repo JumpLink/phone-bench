@@ -125,6 +125,7 @@
 ../core/src/systems/providers/miui.ts
 ../core/src/systems/providers/mobian.ts
 ../core/src/systems/providers/nura.ts
+../core/src/systems/providers/omamobile.ts
 ../core/src/systems/providers/recovery.ts
 ../core/src/systems/providers/sailfish-os.ts
 ../core/src/systems/providers/table.ts
