@@ -28,6 +28,7 @@
 ../app/src/widgets/device-drawing.ts
 ../app/src/widgets/parts.ts
 ../app/src/window.ts
+../app/src/zz/p.ts
 ../core/src/apple-devices.ts
 ../core/src/apple-dfu.ts
 ../core/src/apple-linux.ts

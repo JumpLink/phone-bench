@@ -7,13 +7,15 @@ import { DEMO_MODELS, demoSystems } from './demo-systems.js';
 import {
     androidCanName,
     installProblem,
+    lastRun,
+    nextStep,
     phoneLine,
     phoneProblem,
     phoneView,
     searchModels,
 } from './phone-view.js';
 import { releaseGroups } from './release-choice.js';
-import type { DetectedPhone } from './systems-api.js';
+import type { DetectedPhone, StoredRecord } from './systems-api.js';
 
 const FAJITA = DEMO_MODELS[0] as PhoneModel;
 
@@ -53,6 +55,39 @@ export default async () => {
             expect(phoneLine(phone({})).title).toBe('OnePlus 6T');
             expect(phoneLine(phone({ names: ['x'], manufacturer: 'A', model: 'B' })).title).toBe('A B');
             expect(phoneLine(phone({ names: ['x'] })).title).toBe('Unknown phone');
+        });
+
+        await it('has one step that comes next', async () => {
+            const apollon = DEMO_MODELS.find(({ codename }) => codename === 'apollon') as PhoneModel;
+            const locked = { link: 'adb' as const, names: ['apollo'], serial: 'S1', unlocked: false };
+            expect(nextStep(apollon, locked)).toBe('unlock');
+            expect(nextStep(apollon, { ...locked, unlocked: true })).toBe('choose');
+            // The bench has no unlock for this one, and none for a phone without a serial.
+            expect(nextStep(FAJITA, locked)).toBe('choose');
+            expect(nextStep(apollon, { link: 'adb', names: [], unlocked: false })).toBe('choose');
+        });
+
+        await it('remembers the last install that ran to its end', async () => {
+            const run = (id: string, serial: string, result: 'done' | 'failed'): StoredRecord => ({
+                id,
+                secrets: [serial],
+                record: {
+                    planId: '',
+                    system: 'lineageos',
+                    codename: 'fajita',
+                    version: '1',
+                    channel: 'stable',
+                    startedAt: '',
+                    result,
+                    steps: [],
+                    tools: {},
+                },
+            });
+            const records = [run('a', 'S1', 'failed'), run('b', 'S2', 'done'), run('c', 'S1', 'done')];
+            const facts: PhoneFacts = { link: 'adb', names: [] };
+            expect(lastRun(records, { ...facts, serial: 'S1' })?.id).toBe('c');
+            expect(lastRun(records, { ...facts, serial: 'S3' })).toBe(undefined);
+            expect(lastRun(records, facts)).toBe(undefined);
         });
 
         await it('sends a person to Android for the name, never to the bootloader', async () => {

@@ -77,7 +77,8 @@ export class RunView {
     });
     /** The phone with the keys to hold, while a step needs them. */
     private readonly drawing = new DeviceDrawing();
-    private readonly buttons = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+    /** For the lower edge of the page. */
+    readonly buttons = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     private readonly details = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 24 });
     private readonly steps: { row: Adw.ActionRow; image: Gtk.Image }[] = [];
     /** What the buttons are for: a rebuild on every event would take the focus away. */
@@ -103,7 +104,6 @@ export class RunView {
                 this.drawing,
                 this.spinner,
                 this.bar,
-                this.buttons,
                 this.details,
                 group(_('Steps'), rows),
             ]),
