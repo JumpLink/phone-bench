@@ -122,6 +122,7 @@ request. An install **erases the phone**. The rules are in [docs/systems.md](doc
 | `system-backup` | `system_backup` | saves what exists only in this phone (IMEI, calibration) on this computer; reads the phone, needs root |
 | `system-capture` | `system_capture` | saves the drivers, firmware and hardware facts for a port to this phone; reads the phone, best with root. `--from miui` takes the drivers out of a download instead |
 | `system-hardware` | `system_hardware` | shows the chips of a captured phone, and which of them the mainline Linux kernel knows |
+| `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
 | `system-offers [codename]` | `system_offers` | the systems for the phone or a codename, each with its releases and whether anybody saw it work |
 | `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |

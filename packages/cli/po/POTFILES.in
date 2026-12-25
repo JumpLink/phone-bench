@@ -60,6 +60,7 @@
 ../core/src/m7/pstore.ts
 ../core/src/m7/usb.ts
 ../core/src/oib-console.ts
+../core/src/porting/boot-image.ts
 ../core/src/porting/capture.ts
 ../core/src/porting/compare.ts
 ../core/src/porting/data/mainline.ts
@@ -200,6 +201,7 @@
 ../host/src/systems/archive.ts
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
+../host/src/systems/boot-check.ts
 ../host/src/systems/capture.ts
 ../host/src/systems/compare.ts
 ../host/src/systems/computer.ts

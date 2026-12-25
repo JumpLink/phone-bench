@@ -157,6 +157,7 @@ export default async () => {
                 'system_phones',
                 'system_hardware',
                 'system_compare',
+                'system_boot_check',
                 'system_offers',
                 'system_plan',
                 'system_job',

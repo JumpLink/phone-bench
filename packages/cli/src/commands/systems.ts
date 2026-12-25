@@ -28,6 +28,7 @@ import {
     runPlan,
     runProgram,
     systemBackup,
+    systemBootCheck,
     systemCapture,
     systemCaptureRelease,
     systemCompare,
@@ -38,6 +39,7 @@ import {
 } from '@phone-bench/host';
 import type {
     BackupRecord,
+    BootCheckRecord,
     PhoneCaptureRecord,
     ChosenPlan,
     CompareRecord,
@@ -84,6 +86,31 @@ export function comparisonLines({ first, second, images, drivers, missing }: Com
             ...files.map(({ path, change }) => `        ${say(change)}  ${path}`),
         ]),
         ...missing.map(({ name, error }) => `${name}: ${error}`),
+    ].join('\n');
+}
+
+export function bootCheckText(record: BootCheckRecord): string {
+    const { version, kernel, device_trees: trees, command_line: line, findings, may_start: may } = record;
+    const size = (bytes: number): string => `${(bytes / 1e6).toFixed(1)} MB`;
+    const marks = { good: '  +', look: '  ?', stop: '  !' };
+    return [
+        fmt(_('Boot image version {version}, kernel {form} {kernel}, ramdisk {ramdisk}'), {
+            version,
+            form: kernel.form,
+            kernel: size(kernel.bytes),
+            ramdisk: size(record.ramdisk_bytes),
+        }),
+        ...trees.map(({ model, compatible }) => `    ${model}  (${compatible.join(', ')})`),
+        `    ${line}`,
+        '',
+        record.capture_id === undefined
+            ? _('There is no capture of this phone to compare it with; system-capture makes one.')
+            : fmt(_('Compared with the capture {capture}'), { capture: record.capture_id }),
+        ...findings.map(({ kind, text }) => `${marks[kind]} ${text}`),
+        '',
+        may
+            ? _('Nothing here keeps the phone from starting it. Whether it starts, only the phone can say.')
+            : _('This image will not start on this phone.'),
     ].join('\n');
 }
 
@@ -394,6 +421,22 @@ export const systemCommands: readonly CommandModule[] = [
         },
         run: async ({ json, ...request }) =>
             emit(await systemCompare(realSystems(), request), json, comparisonLines),
+    }),
+    command({
+        name: 'system-boot-check <image>',
+        describe: _(
+            'check a boot image you built: would this phone start it? Compares it with a capture, needs no phone',
+        ),
+        positionals: { image: { type: 'string', demandOption: true, describe: _('the file') } },
+        options: {
+            capture: { type: 'string', describe: _('its id; default the newest one') },
+            json: jsonOption(),
+        },
+        run: ({ json, ...request }) => {
+            const record = systemBootCheck(realSystems(), request);
+            emit(record, json, bootCheckText);
+            if (!record.may_start) process.exitCode = EXIT.refused;
+        },
     }),
     command({
         name: 'system-offers [codename]',
