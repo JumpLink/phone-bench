@@ -15,6 +15,10 @@ import { BackupError } from './errors.js';
 // contact; with it, only a key already stored is.
 const SSH_OPTIONS = [
     'BatchMode=yes',
+    // The phone gets nothing of this computer, whatever ~/.ssh/config says for the host.
+    'ForwardAgent=no',
+    'ForwardX11=no',
+    'ClearAllForwardings=yes',
     'GlobalKnownHostsFile=/dev/null',
     'HashKnownHosts=no',
     'CheckHostIP=no',

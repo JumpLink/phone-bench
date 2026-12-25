@@ -50,9 +50,16 @@ export interface Fact {
     readonly command: string;
 }
 
-const BUSES = ['i2c', 'spi', 'soundwire', 'slimbus', 'sdio', 'i3c'];
-const each = (paths: string, line: string): string =>
+export const BUSES = ['i2c', 'spi', 'soundwire', 'slimbus', 'sdio', 'i3c'];
+export const each = (paths: string, line: string): string =>
     `for d in ${paths}; do [ -e $d ] || continue; ${line}; done`;
+
+/** One line for each chip: `path|name|driver|compatible|place in the device tree`. */
+export const chipsOn = (buses: readonly string[]): string =>
+    each(
+        buses.map((bus) => `/sys/bus/${bus}/devices/*`).join(' '),
+        'echo "$d|$(cat $d/name $d/modalias 2>/dev/null | head -n 1)|$(readlink $d/driver | sed "s,.*/,,")|$(tr "\\0" " " 2>/dev/null < $d/of_node/compatible)|$(readlink -f $d/of_node)"',
+    );
 
 export const BINARY_FACTS: readonly Fact[] = [
     { file: 'device-tree.dtb', command: 'cat /sys/firmware/fdt' },
@@ -71,10 +78,7 @@ export const TEXT_FACTS: readonly Fact[] = [
     {
         // A chip with a driver is really in the phone; one without is often another variant.
         file: 'chips.txt',
-        command: each(
-            BUSES.map((bus) => `/sys/bus/${bus}/devices/*`).join(' '),
-            'echo "$d|$(cat $d/name $d/modalias 2>/dev/null | head -n 1)|$(readlink $d/driver | sed "s,.*/,,")|$(tr "\\0" " " 2>/dev/null < $d/of_node/compatible)"',
-        ),
+        command: chipsOn(BUSES),
     },
     { file: 'platform-drivers.txt', command: 'ls -l /sys/bus/platform/drivers/*/' },
     { file: 'input.txt', command: 'cat /proc/bus/input/devices' },
@@ -118,7 +122,7 @@ export const DRIVER_DIRECTORIES: readonly string[] = ['vendor', 'odm', 'vendor_d
 
 /** Names of values that belong to one phone, in the kernel's command line and in `getprop`. */
 const OWN_NAME =
-    /(?:^|[._])(?:serial(?:no|number)?|cpuid|chipid|cert|imei\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)$/i;
+    /(?:^|[._])(?:serial(?:_?no|_?number)?|cpuid|chipid|cert|imei\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)$/i;
 /** `CONFIG_USB_SERIAL=m` is a driver and not a number. */
 const KERNEL_OPTION = /^CONFIG_\w+=[ym]$/;
 const SETTING = /(?<![\w.])([\w.]+)=([^\s\0]+)/g;
@@ -168,8 +172,15 @@ export function cleanFact(file: string, text: string, secrets: readonly string[]
     return cleanText(clean, secrets);
 }
 
-/** The same for a file of bytes, such as a device tree: every byte keeps its place. */
-export function maskBytes(bytes: Uint8Array, secrets: readonly string[]): Uint8Array {
+/**
+ * The same for a file of bytes, such as a device tree: every byte keeps its place. What `patterns` find
+ * goes too.
+ */
+export function maskBytes(
+    bytes: Uint8Array,
+    secrets: readonly string[],
+    patterns: readonly RegExp[] = [],
+): Uint8Array {
     let text = Array.from({ length: Math.ceil(bytes.length / 8192) }, (_none, at) =>
         String.fromCharCode(...bytes.subarray(at * 8192, (at + 1) * 8192)),
     ).join('');
@@ -179,6 +190,7 @@ export function maskBytes(bytes: Uint8Array, secrets: readonly string[]): Uint8A
     text = text.replace(SETTING, (all, name: string, value: string) =>
         OWN_NAME.test(name) ? `${name}=${'x'.repeat(value.length)}` : all,
     );
+    for (const pattern of patterns) text = text.replace(pattern, (all) => 'x'.repeat(all.length));
     return Uint8Array.from(text, (letter) => letter.charCodeAt(0));
 }
 
@@ -191,6 +203,8 @@ export interface CapturedImage {
 
 /** The description of a capture. It names a model and no single phone. */
 export interface PhoneCapture {
+    /** A phone that ran Linux, captured over SSH. Without it the capture is one of Android. */
+    readonly kind?: 'linux';
     readonly codename: string;
     /** The version of the system the phone ran. */
     readonly system: string;
