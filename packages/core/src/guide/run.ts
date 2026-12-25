@@ -11,6 +11,8 @@ import type { Combo, GuideStep } from './profiles.js';
 /** A device on the bus. `key` changes with every plug, e.g. port and device number. */
 export interface BusEntry extends UsbIds {
     readonly key: string;
+    /** It speaks fastboot. Many makers have an id of their own for that. */
+    readonly fastboot?: boolean;
 }
 
 export type GuideState =
@@ -64,7 +66,7 @@ export class GuideRun {
         const { goal, traps } = this.combo;
         const modes = bus
             .filter((entry) => !this.before.has(entry.key))
-            .map((entry) => usbMode(entry)?.id)
+            .map((entry) => usbMode(entry)?.id ?? (entry.fastboot === true ? 'fastboot' : undefined))
             .filter((mode) => mode !== undefined);
         // The goal wins over a trap: another phone may start at the same moment.
         if (goal !== undefined && modes.includes(goal)) return { kind: 'done', mode: goal };

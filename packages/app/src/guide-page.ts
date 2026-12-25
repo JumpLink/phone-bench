@@ -11,6 +11,7 @@ import type { Combo, DeviceProfile, GuideState } from '@phone-bench/core';
 import { busEntry } from './bus-watcher.js';
 import type { BusWatcher } from './bus-watcher.js';
 import { DeviceDrawing } from './widgets/device-drawing.js';
+import { infoRow, paragraph } from './widgets/parts.js';
 
 /** Monotonic milliseconds: a clock correction must not skip a step. */
 const now = (): number => GLib.get_monotonic_time() / 1000;
@@ -34,6 +35,11 @@ export class GuidePage extends Adw.NavigationPage {
     private readonly primary = new Gtk.Button({ halign: Gtk.Align.CENTER });
     private readonly cancel = new Gtk.Button({ halign: Gtk.Align.CENTER });
     private readonly combos = new Adw.PreferencesGroup();
+    private readonly typical = paragraph(
+        _('This drawing is typical for the maker. On your phone the keys may sit a little elsewhere.'),
+        'dimmed',
+        'caption',
+    );
     private readonly notice = new Adw.Banner();
     private run: GuideRun | undefined;
     private onPrimary: () => void = () => {};
@@ -55,6 +61,19 @@ export class GuidePage extends Adw.NavigationPage {
         this.primary.connect('clicked', () => this.onPrimary());
         this.cancel.connect('clicked', () => this.showChoice());
         this.combos.set_title(_('Key combinations'));
+        if (profile.combos.length === 0) {
+            this.combos.add(
+                infoRow(
+                    _('No combination known'),
+                    _(
+                        'The bench has no source for the keys of this phone. The guide of the system names them.',
+                    ),
+                ),
+            );
+        }
+        this.typical.set_visible(profile.typical === true);
+        this.typical.set_justify(Gtk.Justification.CENTER);
+        this.typical.set_xalign(0.5);
         for (const combo of profile.combos) {
             const row = new Adw.ActionRow({
                 title: combo.name(),
@@ -78,9 +97,16 @@ export class GuidePage extends Adw.NavigationPage {
             marginStart: 12,
             marginEnd: 12,
         });
-        for (const child of [this.drawing, this.title_, this.text, this.count, buttons, this.combos]) {
-            box.append(child);
-        }
+        const children = [
+            this.drawing,
+            this.typical,
+            this.title_,
+            this.text,
+            this.count,
+            buttons,
+            this.combos,
+        ];
+        for (const child of children) box.append(child);
         const view = new Adw.ToolbarView({
             content: new Gtk.ScrolledWindow({
                 hscrollbarPolicy: Gtk.PolicyType.NEVER,

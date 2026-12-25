@@ -5,7 +5,7 @@ import type GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import Pango from 'gi://Pango?version=1.0';
 
-import { evidenceHint, evidenceName } from '@phone-bench/core';
+import { _, evidenceHint, evidenceName } from '@phone-bench/core';
 import type { Evidence } from '@phone-bench/core';
 
 import { escaped } from '../text.js';
@@ -86,6 +86,15 @@ export function linkRow(
     row.connect('activated', action);
     return row;
 }
+
+/** The row that leads to the drawing with the keys. */
+export const keysRow = (action: () => void): Adw.ActionRow =>
+    linkRow(
+        _('Key guide'),
+        _('Which keys to hold for the bootloader and the recovery'),
+        action,
+        'input-keyboard-symbolic',
+    );
 
 /** The text next to an icon says the same, so a screen reader skips the icon. */
 export const icon = (iconName: string): Gtk.Image =>

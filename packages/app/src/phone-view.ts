@@ -1,7 +1,7 @@
 // Which page a phone gets, and what stands between it and an install.
 
-import { InstallError, _, findProfile, requireReady } from '@phone-bench/core';
-import type { DeviceProfile, InstallPlan, PhoneFacts, PhoneModel } from '@phone-bench/core';
+import { InstallError, _, requireReady } from '@phone-bench/core';
+import type { InstallPlan, PhoneFacts, PhoneModel } from '@phone-bench/core';
 
 import type { DetectedPhone } from './systems-api.js';
 import { errorText, modelName, sentence } from './text.js';
@@ -73,19 +73,6 @@ export function linkName(link: PhoneFacts['link']): string {
  * answer the chip (`sdm845`) or a name that several models share.
  */
 export const androidCanName = (link: PhoneFacts['link']): boolean => link !== 'adb';
-
-/** The drawings show one body each, so only a model with that body gets it. */
-const GUIDES: Readonly<Record<string, string>> = {
-    fajita: 'oneplus6t',
-    apollon: 'mi10tpro',
-    m7: 'htc-m7',
-    starlte: 'galaxy-s9',
-};
-
-export function guideFor(model: PhoneModel): DeviceProfile | undefined {
-    const id = GUIDES[model.codename];
-    return id === undefined ? undefined : findProfile(id);
-}
 
 /** Models with an unlock in the bench, and what their bootloader calls itself. */
 export const UNLOCKABLE: Readonly<Record<string, string>> = { apollon: 'apollo' };

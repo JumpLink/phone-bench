@@ -114,6 +114,7 @@ const SIDELOAD: readonly InstallStep[] = [
     {
         kind: 'person',
         text: () => 'Choose “Recovery mode” with the volume keys and press Power.',
+        keys: ['volume-up', 'volume-down', 'power'],
         until: 'recovery',
     },
     { kind: 'person', text: () => 'In the recovery, choose “Factory reset”, then “Format data”.' },
