@@ -119,6 +119,8 @@ export const DRIVER_DIRECTORIES: readonly string[] = ['vendor', 'odm', 'vendor_d
 /** Names of values that belong to one phone, in the kernel's command line and in `getprop`. */
 const OWN_NAME =
     /(?:^|[._])(?:serial(?:no|number)?|cpuid|chipid|cert|imei\d?|meid|(?:wifi|bt|wlan)_?mac(?:addr)?|uid)$/i;
+/** `CONFIG_USB_SERIAL=m` is a driver and not a number. */
+const KERNEL_OPTION = /^CONFIG_\w+=[ym]$/;
 const SETTING = /(?<![\w.])([\w.]+)=([^\s\0]+)/g;
 const PROPERTY = /^\[([^\]\n]+)\]: \[.+\]/gm;
 
@@ -159,7 +161,9 @@ export function cleanFact(file: string, text: string, secrets: readonly string[]
     }
     clean = clean
         .replace(PROPERTY, (all, name: string) => (OWN_NAME.test(name) ? `[${name}]: [<removed>]` : all))
-        .replace(SETTING, (all, name: string) => (OWN_NAME.test(name) ? `${name}=<removed>` : all));
+        .replace(SETTING, (all, name: string) =>
+            OWN_NAME.test(name) && !KERNEL_OPTION.test(all) ? `${name}=<removed>` : all,
+        );
     if (file === 'kernel-log.txt') clean = clean.split('\n').map(withoutPaired).join('\n');
     return cleanText(clean, secrets);
 }
