@@ -47,6 +47,7 @@ import { peerPort } from '../sysfs-usb.js';
 import { LEASE_ID } from '../xiaomi/fastboot.js';
 import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { canAsk, isBackedUp, saveUnique } from './backup.js';
+import { keepAwake, readComputer } from './computer.js';
 import { DownloadCache } from './download.js';
 import { portHolder, portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
@@ -686,6 +687,8 @@ export async function installSystem(
     ) {
         throw new UsageError(_('this install needs a person who confirms a step; run it at a terminal'));
     }
+    const { problem } = readComputer(context.classRoot);
+    if (problem !== undefined) throw new InstallError(problem);
     const holder = portHolder(context, options.port);
     if (holder !== null) {
         throw new LeaseBusy(fmt(_('another run uses the phone: {holder}'), { holder }));
@@ -706,17 +709,19 @@ export async function installSystem(
 
     const directory = workDirectory(context);
     try {
-        const paths = await prepareFiles(context, plan, options, directory);
-        const purpose = `phone-bench system-install ${plan.release.system}`;
-        return await context.adb.session(() =>
-            context.lease(modelLease(plan.model.codename), purpose, () =>
-                context.lease(portLease(options.port), purpose, async () => {
-                    await backUpFirst(context, phone, options);
-                    options.onEvent?.({ kind: 'ready' });
-                    return new InstallRun(context, plan, options, paths, phone).run();
-                }),
-            ),
-        );
+        return await keepAwake(context, _('A system is being installed on a phone'), async () => {
+            const paths = await prepareFiles(context, plan, options, directory);
+            const purpose = `phone-bench system-install ${plan.release.system}`;
+            return context.adb.session(() =>
+                context.lease(modelLease(plan.model.codename), purpose, () =>
+                    context.lease(portLease(options.port), purpose, async () => {
+                        await backUpFirst(context, phone, options);
+                        options.onEvent?.({ kind: 'ready' });
+                        return new InstallRun(context, plan, options, paths, phone).run();
+                    }),
+                ),
+            );
+        });
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }

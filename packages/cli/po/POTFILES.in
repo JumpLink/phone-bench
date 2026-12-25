@@ -185,6 +185,7 @@
 ../host/src/systems/api.ts
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
+../host/src/systems/computer.ts
 ../host/src/systems/download.ts
 ../host/src/systems/files.ts
 ../host/src/systems/index.ts

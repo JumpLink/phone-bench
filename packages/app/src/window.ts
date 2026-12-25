@@ -278,7 +278,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     private showAttached(): void {
-        const { phones, error } = this.shell.phones;
+        const { phones, error, computer } = this.shell.phones;
         // A phone the bench can read has its own row; the bus says less about it.
         const others = this.bus.devices.flatMap((device) => {
             const mode = usbMode(device);
@@ -291,6 +291,7 @@ export class MainWindow extends Adw.ApplicationWindow {
             phones.map((phone) => [phone.port, phoneLine(phone)]),
             others.map(({ device }) => `${device.name}/${device.address}`),
             error,
+            computer.cable,
         ]);
         if (signature === this.shown) return;
         this.shown = signature;
@@ -303,7 +304,9 @@ export class MainWindow extends Adw.ApplicationWindow {
             this.rows.push(infoRow(_('The phones could not be read'), error, 'dialog-warning-symbolic'));
         }
         if (this.rows.length === 0) {
-            this.rows.push(infoRow(_('No known device'), _('Connect a phone or a console by USB.')));
+            this.rows.push(
+                infoRow(_('No known device'), computer.cable ?? _('Connect a phone or a console by USB.')),
+            );
         }
         for (const row of this.rows) this.attached.add(row);
     }

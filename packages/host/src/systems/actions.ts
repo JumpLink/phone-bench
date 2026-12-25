@@ -78,8 +78,11 @@ function phoneRecord({ port, facts, match, problem }: DetectedPhone): PhoneRecor
 
 export async function systemPhones(
     backend: SystemsBackend,
-): Promise<{ readonly phones: readonly PhoneRecord[] }> {
-    return { phones: (await backend.phones()).map(phoneRecord) };
+): Promise<{ readonly phones: readonly PhoneRecord[]; readonly hint?: string }> {
+    const phones = (await backend.phones()).map(phoneRecord);
+    const { problem, cable } = backend.computer();
+    const hint = phones.length === 0 ? cable : problem;
+    return { phones, ...(hint !== undefined && { hint }) };
 }
 
 /** A backup without the serial. The files themselves name the phone. */

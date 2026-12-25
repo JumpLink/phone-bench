@@ -3,7 +3,7 @@
 import { InstallError, _, requireReady } from '@phone-bench/core';
 import type { InstallPlan, PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import type { DetectedPhone, StoredRecord } from './systems-api.js';
+import type { ComputerState, DetectedPhone, StoredRecord } from './systems-api.js';
 import { errorText, modelName, sentence } from './text.js';
 
 export type PhoneView =
@@ -107,9 +107,14 @@ export function phoneProblem(model: PhoneModel, phone: DetectedPhone | undefined
 }
 
 /** Why this plan cannot start now. The host checks all of it again before it writes. */
-export function installProblem(plan: InstallPlan, phone: DetectedPhone | undefined): string | undefined {
+export function installProblem(
+    plan: InstallPlan,
+    phone: DetectedPhone | undefined,
+    computer: ComputerState = {},
+): string | undefined {
     const problem = phoneProblem(plan.model, phone);
     if (problem !== undefined || phone === undefined) return problem;
+    if (computer.problem !== undefined) return sentence(computer.problem);
     if (phone.facts.unlocked === false) {
         return _(
             'The bootloader of this phone is locked. Unlock it with the way the manufacturer offers, then come back. The bench does not unlock phones.',

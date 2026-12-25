@@ -118,7 +118,8 @@ export class InstallPage extends BenchPage {
     }
 
     private check(): void {
-        const problem = installProblem(this.plan, this.shell.phones.at(this.port));
+        const { phones } = this.shell;
+        const problem = installProblem(this.plan, phones.at(this.port), phones.computer);
         this.problem.set_visible(problem !== undefined);
         this.problem.set_label(problem ?? '');
         this.go.set_sensitive(problem === undefined);

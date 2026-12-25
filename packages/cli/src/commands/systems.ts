@@ -52,8 +52,15 @@ function lockText(unlocked: boolean | undefined): string {
     return unlocked ? _('the bootloader is unlocked') : _('the bootloader is locked');
 }
 
-export function phonesText({ phones }: { readonly phones: readonly PhoneRecord[] }): string {
-    if (phones.length === 0) return _('There is no phone on the cable.');
+export function phonesText({
+    phones,
+    hint,
+}: {
+    readonly phones: readonly PhoneRecord[];
+    readonly hint?: string;
+}): string {
+    const last = hint === undefined ? [] : [hint];
+    if (phones.length === 0) return [_('There is no phone on the cable.'), ...last].join('\n');
     return phones
         .flatMap((phone) => [
             `${phone.port}  ${phone.phone}${phone.codename === undefined ? '' : ` (${phone.codename})`}`,
@@ -64,6 +71,7 @@ export function phonesText({ phones }: { readonly phones: readonly PhoneRecord[]
             ...(phone.battery_ok === false ? [`    ${_('the battery is too low for an install')}`] : []),
             ...(phone.problem === undefined ? [] : [`    ${phone.problem}`]),
         ])
+        .concat(last)
         .join('\n');
 }
 

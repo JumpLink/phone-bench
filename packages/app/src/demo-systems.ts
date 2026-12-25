@@ -338,6 +338,7 @@ export function demoSystems(pace = 700): SystemsBackend {
     }
 
     return {
+        computer: () => ({}),
         phones: async () => PHONES,
         backup: async (_port, onPart) => {
             const partitions = ['modemst1', 'modemst2', 'persist'];

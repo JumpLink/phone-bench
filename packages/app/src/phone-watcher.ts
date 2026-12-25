@@ -5,12 +5,12 @@
 // not show on the bus at all; both get their own reads.
 
 import type { BusWatcher } from './bus-watcher.js';
-import type { DetectedPhone, SystemsBackend } from './systems-api.js';
+import type { ComputerState, DetectedPhone, SystemsBackend } from './systems-api.js';
 import { errorText } from './text.js';
 
 /** After a change of the bus: at once, and when a slow phone has started its USB side. */
 const READS_MS = [0, 2_000, 6_000];
-/** While a phone waits for the person or for its charger: neither shows on the bus. */
+/** While a phone waits for the person or for its charger, and for this computer: the bus shows none of it. */
 const PROBLEM_MS = 3_000;
 
 export class PhoneWatcher {
@@ -21,9 +21,12 @@ export class PhoneWatcher {
     private seen: string | undefined;
     private due: number[] = [];
     private last = 0;
+    private looked = -Infinity;
     private reading: Promise<void> | undefined;
     private paused = false;
     phones: readonly DetectedPhone[] = [];
+    /** What this computer needs before an install, and what may be wrong with the cable. */
+    computer: ComputerState = {};
     /** Why the phones could not be read. */
     error: string | undefined;
 
@@ -62,13 +65,27 @@ export class PhoneWatcher {
             this.seen = seen;
             this.due = READS_MS.map((delay) => now + delay);
         }
-        if (this.paused || this.reading !== undefined) return;
+        if (this.paused) return;
+        this.look(now);
+        if (this.reading !== undefined) return;
         const waits =
             this.phones.some(({ problem, facts }) => problem !== undefined || facts.batteryOk === false) &&
             now - this.last >= PROBLEM_MS;
         if (!waits && (this.due[0] ?? Infinity) > now) return;
         this.due = this.due.filter((at) => at > now);
         void this.read();
+    }
+
+    private look(now: number): void {
+        if (now - this.looked < PROBLEM_MS) return;
+        this.looked = now;
+        const before = JSON.stringify(this.computer);
+        this.computer = this.backend.computer();
+        if (JSON.stringify(this.computer) !== before) this.tell();
+    }
+
+    private tell(): void {
+        for (const listener of this.listeners) listener();
     }
 
     read(): Promise<void> {
@@ -88,7 +105,6 @@ export class PhoneWatcher {
             this.phones = [];
             this.error = errorText(error);
         }
-        if (JSON.stringify([this.phones, this.error]) === before) return;
-        for (const listener of this.listeners) listener();
+        if (JSON.stringify([this.phones, this.error]) !== before) this.tell();
     }
 }

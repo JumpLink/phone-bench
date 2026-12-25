@@ -5,16 +5,20 @@ import type { BusDevice } from '@phone-bench/host';
 import { BusWatcher } from './bus-watcher.js';
 import { demoSystems } from './demo-systems.js';
 import { PhoneWatcher } from './phone-watcher.js';
-import type { DetectedPhone } from './systems-api.js';
+import type { ComputerState, DetectedPhone } from './systems-api.js';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function watched(answer: () => Promise<readonly DetectedPhone[]>) {
+async function watched(
+    answer: () => Promise<readonly DetectedPhone[]>,
+    computer: () => ComputerState = () => ({}),
+) {
     let reads = 0;
     let time = 0;
     const bus = new BusWatcher(() => []);
     const backend = {
         ...demoSystems(0),
+        computer,
         phones: () => {
             reads += 1;
             return answer();
@@ -70,6 +74,25 @@ export default async () => {
             expect(await beat(60_000)).toBe(0);
             phones.resume();
             expect(await beat(60_300)).toBe(1);
+        });
+
+        await it('tells when this computer needs power, and when it has it', async () => {
+            let computer: ComputerState = {};
+            const { phones, beat } = await watched(
+                async () => [],
+                () => computer,
+            );
+            let calls = 0;
+            phones.subscribe(() => (calls += 1));
+            await beat(0);
+            computer = { problem: 'no power' };
+            await beat(300);
+            expect(calls).toBe(0);
+            await beat(3_300);
+            expect([calls, phones.computer.problem]).toStrictEqual([1, 'no power']);
+            computer = {};
+            await beat(6_600);
+            expect([calls, phones.computer.problem]).toStrictEqual([2, undefined]);
         });
 
         await it('tells about a change and about a failure', async () => {

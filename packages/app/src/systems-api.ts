@@ -4,6 +4,7 @@ import type { DetectedPhone, SystemsBackend } from '@phone-bench/host';
 import type { PhoneModel, SystemId, SystemInfo } from '@phone-bench/core';
 
 export type {
+    ComputerState,
     DetectedPhone,
     InstallEvent,
     SystemInstallOptions as InstallOptions,

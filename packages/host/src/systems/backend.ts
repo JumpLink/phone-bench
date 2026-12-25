@@ -4,6 +4,7 @@ import { InstallError, _, findProvider, fmt, planInstall } from '@phone-bench/co
 
 import type { SystemsBackend } from './api.js';
 import { backupPhone, isBackedUp } from './backup.js';
+import { readComputer } from './computer.js';
 import { installSystem } from './install.js';
 import { listOffers } from './offers.js';
 import { listPhones } from './phones.js';
@@ -15,6 +16,7 @@ import type { SystemsSeams } from './seams.js';
 export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
     const context = systemsContext(seams);
     return {
+        computer: () => readComputer(context.classRoot),
         phones: async () =>
             (await listPhones(context)).map((phone) =>
                 isBackedUp(context, phone.facts.serial)
