@@ -12,6 +12,7 @@ import {
     systemBackup,
     systemCapture,
     systemCaptureRelease,
+    systemHardware,
     systemJobsRoot,
     systemOffers,
     systemPhones,
@@ -87,6 +88,16 @@ export const systemTools: readonly Tool[] = [
                 version: optionalText(args.version),
             });
         },
+    },
+    {
+        name: 'system_hardware',
+        description:
+            'The hardware of a phone from a stored system_capture, as Markdown: the processor and which mainline boards use it, the chips with their driver and address, sensors, panel, and for each chip whether the mainline Linux kernel has a driver ("similar": the same part number under another name, a hint and no promise). A good start for judging how much work a port to mainline Linux is. Only reads files of this computer; needs no phone.',
+        inputSchema: schema({
+            capture: { type: 'string', description: 'capture_id; default the newest one with facts' },
+        }),
+        readOnly: true,
+        handler: async (args) => systemHardware(realSystems(), { capture: optionalText(args.capture) }),
     },
     {
         name: 'system_offers',

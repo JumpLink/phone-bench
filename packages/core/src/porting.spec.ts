@@ -7,6 +7,8 @@ import {
     describeHardware,
     describeSystem,
     enabledNodes,
+    findMainline,
+    findProcessor,
     hardwareText,
     imageKind,
     maskBytes,
@@ -258,6 +260,36 @@ export default async () => {
         });
     });
 
+    await describe('the mainline kernel', async () => {
+        const known = (...names: string[]): string => {
+            const one = findMainline(names);
+            return one === undefined ? '-' : `${one.match} ${one.compatible}`;
+        };
+
+        await it('knows a chip by its name, or by its part number under another name', async () => {
+            expect(known('cirrus,cs35l41')).toBe('same cirrus,cs35l41');
+            expect(known('qcom,fsa4480-i2c')).toBe('similar fcs,fsa4480');
+            expect(known('ti,bq2597x-standalone')).toBe('similar ti,bq25975');
+            expect(known('maker,own-name', 'cirrus,cs35l41')).toBe('same cirrus,cs35l41');
+        });
+
+        await it('says nothing of a chip it does not know', async () => {
+            for (const name of ['idt,p9415', 'xiaomi,spi-for-tp', 'qcom,i2c-pmic', 'xxxxx', '', ',']) {
+                expect(known(name)).toBe('-');
+            }
+        });
+
+        await it('names the boards with the processor, those of the same maker first', async () => {
+            const kona = findProcessor('kona', ['Xiaomi']);
+            expect(kona?.name).toBe('sm8250');
+            expect(kona?.boards[0]?.startsWith('sm8250-xiaomi-')).toBe(true);
+            expect(kona?.boards.includes('sm8250-mtp')).toBe(true);
+            expect(findProcessor('sdm845')?.boards.includes('sdm845-oneplus-fajita')).toBe(true);
+            expect(findProcessor('nothing')).toBe(undefined);
+            expect(findProcessor('')).toBe(undefined);
+        });
+    });
+
     await describe('the page about the hardware', async () => {
         const hardware = describeHardware(FACTS, parseDeviceTree(TREE));
 
@@ -266,7 +298,10 @@ export default async () => {
                 ['1-0040', 'cs35l41-i2c'],
                 ['4-003b', undefined],
             ]);
-            expect(hardware.sensors).toStrictEqual(['pedometer', 'stationary_detect_wakeup']);
+            expect(hardware.sensors.map(({ name }) => name)).toStrictEqual([
+                'pedometer',
+                'stationary_detect_wakeup',
+            ]);
             expect([hardware.panel, hardware.cameras, hardware.kernel, hardware.nodes]).toStrictEqual([
                 'qcom,panel_x',
                 5,
@@ -297,7 +332,7 @@ export default async () => {
             expect(empty).toContain('Read by Phone Bench on 2026-12-25, without root.');
             expect(empty.includes('## Chips')).toBe(false);
             expect(hardwareText(capture, hardware)).toContain(
-                '| i2c 1-0040 | cs35l41 | cs35l41-i2c | cirrus,cs35l41 |',
+                '| i2c 1-0040 | cs35l41 | cs35l41-i2c | cirrus,cs35l41 | cirrus,cs35l41 (sound/soc/codecs/cs35l41-i2c) |',
             );
         });
     });

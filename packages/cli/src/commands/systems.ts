@@ -28,6 +28,7 @@ import {
     systemBackup,
     systemCapture,
     systemCaptureRelease,
+    systemHardware,
     systemOffers,
     systemPhones,
     systemReport,
@@ -329,6 +330,14 @@ export const systemCommands: readonly CommandModule[] = [
                       );
             emit(record, json, captureText);
         },
+    }),
+    command({
+        name: 'system-hardware [capture]',
+        describe: _('show the hardware of a captured phone, and which chips the mainline Linux kernel knows'),
+        positionals: { capture: { type: 'string', describe: _('its id; default the newest one') } },
+        options: { json: jsonOption() },
+        run: ({ json, capture }) =>
+            emit(systemHardware(realSystems(), { capture }), json, ({ text }) => text.trimEnd()),
     }),
     command({
         name: 'system-offers [codename]',

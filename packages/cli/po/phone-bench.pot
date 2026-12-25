@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 12:20+0100\n"
+"POT-Creation-Date: 2026-12-25 12:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -699,15 +699,15 @@ msgstr ""
 msgid "Starting"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:163 ../host/src/systems/actions.ts:502
+#: ../app/src/pages/run-view.ts:163 ../host/src/systems/actions.ts:532
 msgid "Checking {file}"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:165 ../host/src/systems/actions.ts:505
+#: ../app/src/pages/run-view.ts:165 ../host/src/systems/actions.ts:535
 msgid "Unpacking {file}"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:168 ../host/src/systems/actions.ts:509
+#: ../app/src/pages/run-view.ts:168 ../host/src/systems/actions.ts:539
 msgid "Saving {partition}, which exists only in this phone"
 msgstr ""
 
@@ -2360,7 +2360,7 @@ msgstr ""
 msgid "it has no file {file}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:400
+#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:430
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 
@@ -3859,121 +3859,129 @@ msgid ""
 "The drivers and the firmware belong to their makers: do not publish them."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:221 ../host/src/systems/install.ts:659
+#: ../host/src/systems/actions.ts:206
+msgid "there is no such capture; there are: {captures}"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:225
+msgid "this capture comes from a download and says nothing about the hardware"
+msgstr ""
+
+#: ../host/src/systems/actions.ts:251 ../host/src/systems/install.ts:659
 #: ../host/src/systems/partitions.ts:193
 msgid "there is no phone at the USB port {port}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:226
+#: ../host/src/systems/actions.ts:256
 msgid "there is no phone on the cable"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:229
+#: ../host/src/systems/actions.ts:259
 msgid "several phones are attached; choose one with its port: {ports}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:243
+#: ../host/src/systems/actions.ts:273
 msgid "the phone fits several models: {models}. The bench does not guess."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:250
+#: ../host/src/systems/actions.ts:280
 msgid ""
 "the bench does not know this phone (it says: {names}). system-offers also "
 "takes a codename."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:318
+#: ../host/src/systems/actions.ts:348
 msgid "the bench knows no phone called {name}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:368
+#: ../host/src/systems/actions.ts:398
 msgid "{system} is not offered for the {phone}; there are: {systems}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:386
+#: ../host/src/systems/actions.ts:416
 msgid "there is no such release; there are: {releases}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:478
+#: ../host/src/systems/actions.ts:508
 msgid ""
 "All steps ran. The bench cannot see whether the system starts: look at the "
 "phone. The first start can take some minutes. Then tell others with system-"
 "report."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:480
+#: ../host/src/systems/actions.ts:510
 msgid ""
 "The run ended with an error. system-report makes a report of it that helps "
 "others."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:496
+#: ../host/src/systems/actions.ts:526
 msgid "Downloading {file}: {progress}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:515
+#: ../host/src/systems/actions.ts:545
 msgid "No backup of the data of this phone: {reason}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:518
+#: ../host/src/systems/actions.ts:548
 msgid "The data of this phone is saved in {path}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:522
+#: ../host/src/systems/actions.ts:552
 msgid "Everything is downloaded and checked."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:525
+#: ../host/src/systems/actions.ts:555
 msgid "Step {number} of {count}: {text}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:531
+#: ../host/src/systems/actions.ts:561
 msgid "Your turn: {text} (the run goes on by itself)"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:532
+#: ../host/src/systems/actions.ts:562
 msgid "Your turn: {text} (step {number}; say when it is done)"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:538
+#: ../host/src/systems/actions.ts:568
 msgid "Step {number} of {count} is done"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:566
+#: ../host/src/systems/actions.ts:596
 msgid "outcome is one of {outcomes}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:577
+#: ../host/src/systems/actions.ts:607
 msgid "name each of these once: {checks}"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:588
+#: ../host/src/systems/actions.ts:618
 msgid "there is no such record; there are: {records}"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:51
+#: ../host/src/systems/archive.ts:52
 msgid "{program} is missing on this computer; it comes with the Android tools"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:63 ../host/src/systems/unpack.ts:83
+#: ../host/src/systems/archive.ts:64 ../host/src/systems/unpack.ts:83
 #: ../host/src/systems/unpack.ts:90 ../host/src/systems/unpack.ts:203
 msgid "the archive is damaged"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:79
+#: ../host/src/systems/archive.ts:80
 msgid "there are no drivers in this image"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:91
+#: ../host/src/systems/archive.ts:92
 msgid "the download of this system has no image the bench can take out"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:115
+#: ../host/src/systems/archive.ts:116
 msgid "the download has the drivers in a form the bench cannot open"
 msgstr ""
 
-#: ../host/src/systems/archive.ts:125 ../host/src/systems/backup.ts:60
-#: ../host/src/systems/capture.ts:91
+#: ../host/src/systems/archive.ts:126 ../host/src/systems/backup.ts:60
+#: ../host/src/systems/capture.ts:92
 msgid "there is not enough space on this computer for the backup"
 msgstr ""
 
@@ -3989,12 +3997,12 @@ msgstr ""
 msgid "all partitions with data of its own are empty"
 msgstr ""
 
-#: ../host/src/systems/capture.ts:144 ../host/src/systems/capture.ts:175
-#: ../host/src/systems/capture.ts:240
+#: ../host/src/systems/capture.ts:145 ../host/src/systems/capture.ts:176
+#: ../host/src/systems/capture.ts:241
 msgid "the phone does not let the bench read this"
 msgstr ""
 
-#: ../host/src/systems/capture.ts:211
+#: ../host/src/systems/capture.ts:212
 msgid "the files of the drivers did not arrive in full"
 msgstr ""
 
@@ -4152,7 +4160,7 @@ msgid ""
 "now; make the plan again"
 msgstr ""
 
-#: ../host/src/systems/job.ts:97 src/commands/systems.ts:236
+#: ../host/src/systems/job.ts:97 src/commands/systems.ts:237
 msgid "the person at the phone ended the install here"
 msgstr ""
 
@@ -4648,7 +4656,7 @@ msgstr ""
 msgid "unknown background job: {worker}"
 msgstr ""
 
-#: src/commands/linux.ts:24 src/commands/systems.ts:158
+#: src/commands/linux.ts:24 src/commands/systems.ts:159
 msgid "Confirmation: {confirm}"
 msgstr ""
 
@@ -4842,7 +4850,7 @@ msgstr ""
 msgid "Effect: {effect}"
 msgstr ""
 
-#: src/commands/switch.ts:152 src/commands/systems.ts:156
+#: src/commands/switch.ts:152 src/commands/systems.ts:157
 msgid "Warnings:"
 msgstr ""
 
@@ -5056,232 +5064,242 @@ msgstr ""
 msgid "directory of .deb files for the first boot"
 msgstr ""
 
-#: src/commands/systems.ts:54
+#: src/commands/systems.ts:55
 msgid "the lock state is unknown"
 msgstr ""
 
-#: src/commands/systems.ts:55
+#: src/commands/systems.ts:56
 msgid "the bootloader is unlocked"
 msgstr ""
 
-#: src/commands/systems.ts:55
+#: src/commands/systems.ts:56
 msgid "the bootloader is locked"
 msgstr ""
 
-#: src/commands/systems.ts:66
+#: src/commands/systems.ts:67
 msgid "There is no phone on the cable."
 msgstr ""
 
-#: src/commands/systems.ts:72
+#: src/commands/systems.ts:73
 msgid "it calls itself {names}"
 msgstr ""
 
-#: src/commands/systems.ts:74
+#: src/commands/systems.ts:75
 msgid "the battery is too low for an install"
 msgstr ""
 
-#: src/commands/systems.ts:85
+#: src/commands/systems.ts:86
 msgid "The drivers and hardware facts of {codename} are saved:"
 msgstr ""
 
-#: src/commands/systems.ts:90
+#: src/commands/systems.ts:91
 msgid "System: {system}"
 msgstr ""
 
-#: src/commands/systems.ts:91
+#: src/commands/systems.ts:92
 msgid "Folder: {path}"
 msgstr ""
 
-#: src/commands/systems.ts:92
+#: src/commands/systems.ts:93
 msgid "The hardware on one page: {path}"
 msgstr ""
 
-#: src/commands/systems.ts:99
+#: src/commands/systems.ts:100
 msgid "The data that exists only in this phone ({codename}) is saved:"
 msgstr ""
 
-#: src/commands/systems.ts:103
+#: src/commands/systems.ts:104
 msgid "Empty on this phone: {partitions}"
 msgstr ""
 
-#: src/commands/systems.ts:105
+#: src/commands/systems.ts:106
 msgid "Not saved: {partition}, {error}"
 msgstr ""
 
-#: src/commands/systems.ts:107
+#: src/commands/systems.ts:108
 msgid "The files are in {path}"
 msgstr ""
 
-#: src/commands/systems.ts:124
+#: src/commands/systems.ts:125
 msgid "The bench can install it: phone-bench system-plan {system}"
 msgstr ""
 
-#: src/commands/systems.ts:125
+#: src/commands/systems.ts:126
 msgid "Install it the way of the project: {url}"
 msgstr ""
 
-#: src/commands/systems.ts:129
+#: src/commands/systems.ts:130
 msgid "No system the bench knows is offered for this phone."
 msgstr ""
 
-#: src/commands/systems.ts:131
+#: src/commands/systems.ts:132
 msgid "{system} could not be asked: {error}"
 msgstr ""
 
-#: src/commands/systems.ts:139
+#: src/commands/systems.ts:140
 msgid "{system} {version} on the {phone} at port {port}"
 msgstr ""
 
-#: src/commands/systems.ts:147
+#: src/commands/systems.ts:148
 msgid "This cannot start now: {reason}"
 msgstr ""
 
-#: src/commands/systems.ts:151
+#: src/commands/systems.ts:152
 msgid "Download: {size}"
 msgstr ""
 
-#: src/commands/systems.ts:152 src/commands/systems.ts:190
+#: src/commands/systems.ts:153 src/commands/systems.ts:191
 msgid "Steps:"
 msgstr ""
 
-#: src/commands/systems.ts:154
+#: src/commands/systems.ts:155
 msgid "This is gone afterwards:"
 msgstr ""
 
-#: src/commands/systems.ts:170
+#: src/commands/systems.ts:171
 msgid "Record: {id}"
 msgstr ""
 
-#: src/commands/systems.ts:175
+#: src/commands/systems.ts:176
 msgid ""
 "Nothing was sent. Read the text above, then open this address to send it:"
 msgstr ""
 
-#: src/commands/systems.ts:185
+#: src/commands/systems.ts:186
 msgid ""
 "an install must be confirmed: pass --confirm with the text its --dry-run "
 "prints, or run it at a terminal"
 msgstr ""
 
-#: src/commands/systems.ts:207
+#: src/commands/systems.ts:208
 msgid ""
 "Stopping, unless the bench writes to the phone already: then it goes on. Do "
 "not unplug it."
 msgstr ""
 
-#: src/commands/systems.ts:233
+#: src/commands/systems.ts:234
 msgid "Press Enter when it is done, or type \"stop\" to end the install here: "
 msgstr ""
 
-#: src/commands/systems.ts:248
+#: src/commands/systems.ts:249
 msgid "USB port of the phone from system-phones, when several are attached"
 msgstr ""
 
-#: src/commands/systems.ts:254
+#: src/commands/systems.ts:255
 msgid "the system from system-offers, for example lineageos"
 msgstr ""
 
-#: src/commands/systems.ts:260
+#: src/commands/systems.ts:261
 msgid "the version (default: the first one offered)"
 msgstr ""
 
-#: src/commands/systems.ts:261
+#: src/commands/systems.ts:262
 msgid "the channel, for example stable"
 msgstr ""
 
-#: src/commands/systems.ts:262
+#: src/commands/systems.ts:263
 msgid "the variant, for example phosh"
 msgstr ""
 
-#: src/commands/systems.ts:286
+#: src/commands/systems.ts:287
 msgid "list the phones on the cable, their model and lock state; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:292
+#: src/commands/systems.ts:293
 msgid ""
 "save what exists only in this phone (IMEI, calibration); reads the phone as "
 "root"
 msgstr ""
 
-#: src/commands/systems.ts:304
+#: src/commands/systems.ts:305
 msgid ""
 "save the drivers, firmware and hardware facts of this phone, for bringing "
 "another system to it; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:311
+#: src/commands/systems.ts:312
 msgid ""
 "take the drivers out of the download of this system instead, for example miui"
 msgstr ""
 
-#: src/commands/systems.ts:315
+#: src/commands/systems.ts:316
 msgid "with --from: the codename, when no phone is on the cable"
 msgstr ""
 
-#: src/commands/systems.ts:317
+#: src/commands/systems.ts:318
 msgid "with --from: the version; default the first one"
 msgstr ""
 
-#: src/commands/systems.ts:335
+#: src/commands/systems.ts:336
+msgid ""
+"show the hardware of a captured phone, and which chips the mainline Linux "
+"kernel knows"
+msgstr ""
+
+#: src/commands/systems.ts:337
+msgid "its id; default the newest one"
+msgstr ""
+
+#: src/commands/systems.ts:344
 msgid "list the mobile systems for the phone on the cable, or for a codename"
 msgstr ""
 
-#: src/commands/systems.ts:336
+#: src/commands/systems.ts:345
 msgid "for example fajita"
 msgstr ""
 
-#: src/commands/systems.ts:343
+#: src/commands/systems.ts:352
 msgid "fetch the lists again instead of using a copy younger than an hour"
 msgstr ""
 
-#: src/commands/systems.ts:351
+#: src/commands/systems.ts:360
 msgid "show the steps, warnings and the confirmation of an install; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:359
+#: src/commands/systems.ts:368
 msgid ""
 "ERASE the phone and install a system on it; the bootloader must be unlocked"
 msgstr ""
 
-#: src/commands/systems.ts:366
+#: src/commands/systems.ts:375
 msgid "show the plan and the confirmation, and write nothing"
 msgstr ""
 
-#: src/commands/systems.ts:370
+#: src/commands/systems.ts:379
 msgid ""
 "the confirmation --dry-run prints; without it the install asks at a terminal"
 msgstr ""
 
-#: src/commands/systems.ts:384
+#: src/commands/systems.ts:393
 msgid ""
 "print the report of an install and the address to send it from; sends nothing"
 msgstr ""
 
-#: src/commands/systems.ts:386
+#: src/commands/systems.ts:395
 msgid "the record of the install (default: the newest)"
 msgstr ""
 
-#: src/commands/systems.ts:393
+#: src/commands/systems.ts:402
 msgid "how it went, by your own look at the phone"
 msgstr ""
 
-#: src/commands/systems.ts:395
+#: src/commands/systems.ts:404
 msgid "what others should know"
 msgstr ""
 
-#: src/commands/systems.ts:398
+#: src/commands/systems.ts:407
 msgid "what works, with commas: {checks}"
 msgstr ""
 
-#: src/commands/systems.ts:400
+#: src/commands/systems.ts:409
 msgid "what does not work, from the same list"
 msgstr ""
 
-#: src/commands/systems.ts:404
+#: src/commands/systems.ts:413
 msgid "open the address in the browser; the report is sent only from there"
 msgstr ""
 
-#: src/commands/systems.ts:417
+#: src/commands/systems.ts:426
 msgid "the browser could not be opened"
 msgstr ""
 

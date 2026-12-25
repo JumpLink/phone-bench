@@ -30,7 +30,7 @@ import type {
     Release,
 } from '@phone-bench/core';
 
-import { HARDWARE_PAGE } from './capture.js';
+import { HARDWARE_PAGE, hardwarePage } from './capture.js';
 import type { DetectedPhone, InstallEvent, InstallOptions, StoredCapture, SystemsBackend } from './api.js';
 import { messageOf } from './seams.js';
 
@@ -195,6 +195,36 @@ export async function systemCaptureRelease(
         ...captureRecord(await backend.captureRelease(release, eventLines(0, say))),
         notes: [_('The drivers and the firmware belong to their makers: do not publish them.')],
     };
+}
+
+/** One stored capture; without an id the newest one with facts. */
+function storedCapture(backend: SystemsBackend, id: string | undefined): StoredCapture {
+    const captures = backend.captures();
+    const found = captures.find((one) => (id === undefined ? one.capture.facts.length > 0 : one.id === id));
+    if (found !== undefined) return found;
+    throw new UsageError(
+        fmt(_('there is no such capture; there are: {captures}'), {
+            captures: captures.map((one) => one.id).join(', ') || '-',
+        }),
+    );
+}
+
+export interface HardwareRecord {
+    readonly capture_id: string;
+    /** Markdown, in English. */
+    readonly text: string;
+}
+
+/** The page about the hardware of a capture, and what the mainline kernel knows of it today. */
+export function systemHardware(
+    backend: SystemsBackend,
+    request: { readonly capture?: string },
+): HardwareRecord {
+    const stored = storedCapture(backend, request.capture);
+    if (stored.capture.facts.length === 0) {
+        throw new UsageError(_('this capture comes from a download and says nothing about the hardware'));
+    }
+    return { capture_id: stored.id, text: hardwarePage(stored) };
 }
 
 function captureRecord({ id, path, capture }: StoredCapture): Omit<PhoneCaptureRecord, 'notes'> {

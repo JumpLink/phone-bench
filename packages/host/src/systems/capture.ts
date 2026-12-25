@@ -4,7 +4,7 @@
 // WITHOUT ROOT there are no images. The driver files most phones let a shell read, so the
 // bench takes those: that way the system of a maker is kept before another one replaces it.
 
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -24,7 +24,7 @@ import {
 } from '@phone-bench/core';
 import type { CapturedImage, Fact, PhoneCapture, TreeNode } from '@phone-bench/core';
 
-import { writePrivate } from '../private-files.js';
+import { readPrivate, writePrivate } from '../private-files.js';
 import type { ProgramOptions, ProgramResult } from '../program.js';
 import type { StoredCapture } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
@@ -57,6 +57,7 @@ const FACT_MS = 60_000;
 
 const DRIVER_FILES = 'driver-files.tar';
 export const HARDWARE_PAGE = 'hardware.md';
+export const MANIFEST = 'capture.json';
 
 /** One capture that is being made. */
 class Capture {
@@ -252,7 +253,7 @@ export const capturePhone = (
                 };
                 const page = hardwareText(capture, describeHardware(made.facts, made.tree));
                 writePrivate(join(staging, HARDWARE_PAGE), page);
-                writePrivate(join(staging, 'capture.json'), JSON.stringify(capture, null, 2));
+                writePrivate(join(staging, MANIFEST), JSON.stringify(capture, null, 2));
                 const path = join(root, id);
                 renameSync(staging, path);
                 return { id, path, capture };
@@ -262,3 +263,37 @@ export const capturePhone = (
             rmSync(staging, { recursive: true, force: true });
         }
     });
+
+/** The newest first. A directory without a readable description is left out. */
+export function listCaptures({ capturesRoot }: Pick<SystemsContext, 'capturesRoot'>): StoredCapture[] {
+    if (!existsSync(capturesRoot)) return [];
+    const captures: StoredCapture[] = [];
+    for (const id of readdirSync(capturesRoot)) {
+        if (id.endsWith('.partial')) continue;
+        const path = join(capturesRoot, id);
+        try {
+            const capture = JSON.parse(readPrivate(join(path, MANIFEST)) ?? '') as PhoneCapture;
+            if (typeof capture.createdAt === 'string' && Array.isArray(capture.facts))
+                captures.push({ id, path, capture });
+        } catch {
+            continue;
+        }
+    }
+    return captures.sort((a, b) => b.capture.createdAt.localeCompare(a.capture.createdAt));
+}
+
+/** The page about the hardware, made anew from the facts: the bench knows more chips by and by. */
+export function hardwarePage({ path, capture }: StoredCapture): string {
+    const facts = new Map(
+        TEXT_FACTS.filter(({ file }) => capture.facts.includes(file)).map(({ file }) => [
+            file,
+            readPrivate(join(path, file)) ?? '',
+        ]),
+    );
+    const tree = BINARY_FACTS.map(({ file }) => file).find((file) => file.endsWith('.dtb')) ?? '';
+    const bytes = capture.facts.includes(tree) ? readFileSync(join(path, tree)) : undefined;
+    return hardwareText(
+        capture,
+        describeHardware(facts, bytes === undefined ? undefined : parseDeviceTree(new Uint8Array(bytes))),
+    );
+}

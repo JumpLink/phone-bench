@@ -109,5 +109,7 @@ export interface SystemsBackend {
     /** Takes the kernel and the drivers out of the download of a system. Needs no phone. */
     captureRelease(release: Release, onEvent?: (event: InstallEvent) => void): Promise<StoredCapture>;
     /** The newest first. */
+    captures(): readonly StoredCapture[];
+    /** The newest first. */
     records(): readonly StoredRecord[];
 }

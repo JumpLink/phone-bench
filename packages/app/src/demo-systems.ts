@@ -391,6 +391,7 @@ export function demoSystems(pace = 700): SystemsBackend {
                 },
             };
         },
+        captures: () => [],
         captureRelease: async () => {
             throw new InstallError('the demo has no downloads');
         },
