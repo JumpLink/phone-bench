@@ -74,7 +74,8 @@ export function requireTrySeconds(seconds: number): void {
 /** The newest capture of this model that came from a phone, not from a download. */
 function captureOf(context: SystemsContext, codename: string) {
     const found = listCaptures(context).find(
-        ({ capture }) => capture.codename === codename && capture.facts.length > 0,
+        ({ capture }) =>
+            capture.kind !== 'linux' && capture.codename === codename && capture.facts.length > 0,
     );
     if (found !== undefined) return found;
     throw new InstallError(

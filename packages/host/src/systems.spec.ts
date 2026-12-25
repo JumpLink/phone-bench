@@ -50,6 +50,8 @@ import {
     systemOffers,
     systemPhones,
     systemReport,
+    systemCaptureLinux,
+    systemPortState,
     systemTry,
     systemTryLog,
     systemTryPlan,
@@ -458,6 +460,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         backupsRoot: join(root, 'backups'),
         capturesRoot: join(root, 'captures'),
         triesRoot: join(root, 'tries'),
+        knownHostsRoot: join(root, 'known'),
         freeBytes: () => 1e12,
         lease: async (id, _purpose, job) => {
             leases.push(id);
@@ -2495,7 +2498,164 @@ const tries = async () => {
     });
 };
 
+const linuxPhones = async () => {
+    const TREE = '/sys/firmware/devicetree/base';
+    /** What a phone with Linux answers, by a part of the command. */
+    const ANSWERS: readonly (readonly [string, string])[] = [
+        [
+            'echo "uid=',
+            `uid=1000\nname=kim\nname=kims-phone\nsecret=${SERIAL}\nmodel=OnePlus 6T\ncompatible=oneplus,fajita qcom,sdm845 \ncmdline=quiet`,
+        ],
+        ['cat /proc/version', 'Linux version 7.1.0 (kim@laptop) #1\nquiet'],
+        ['os-release', 'PRETTY_NAME="Mobian"\n'],
+        ['dmesg', `[ 1.0] Booting Linux\n[ 2.0] kims-phone ${SERIAL} 192.168.1.7 aa:bb:cc:dd:ee:ff\n`],
+        [
+            '/sys/bus/i2c/',
+            `/sys/bus/i2c/devices/5-0038|x|rmi4_i2c|syna,rmi4 |${TREE}/soc@0/i2c@a80000/touch@38`,
+        ],
+        ['find ', `${TREE}/soc@0/i2c@a80000/touch@38||syna,rmi4 `],
+    ];
+
+    /** The bench with an SSH in place of the real one; `calls` are its command lines. */
+    const onLinux = (
+        work: (
+            system: ReturnType<Bench['system']>,
+            calls: (readonly string[])[],
+            bench: Bench,
+            answers: Map<string, string>,
+        ) => Promise<void>,
+        broken?: ProgramResult,
+    ) =>
+        onBench(async (bench) => {
+            const calls: (readonly string[])[] = [];
+            const answers = new Map(ANSWERS);
+            const run: SystemsSeams['run'] = async (argv, options) => {
+                if (argv[0] !== 'ssh') throw new Error(`unexpected program ${argv[0]}`);
+                calls.push(argv);
+                const command = argv.at(-1) ?? '';
+                const found = [...answers].find(([part]) => command.includes(part))?.[1];
+                const result = broken ?? answer(found ?? '', found === undefined ? 'kim may not' : '');
+                if (options?.stdoutPath === undefined) return result;
+                writeFileSync(options.stdoutPath, result.stdout);
+                return { ...result, stdout: '' };
+            };
+            await work(bench.system({ run }), calls, bench, answers);
+        });
+
+    await describe('a phone that runs Linux', async () => {
+        await it('is captured over SSH, without names and addresses', async () => {
+            await onLinux(async (system, calls, { root, leases }) => {
+                const record = await systemCaptureLinux(system, { host: 'kim@phone' });
+                expect([record.codename, record.system, record.root, record.images]).toStrictEqual([
+                    'fajita',
+                    'Mobian, Linux 7.1.0',
+                    false,
+                    [],
+                ]);
+                expect(record.facts).toStrictEqual([
+                    'kernel.txt',
+                    'os-release.txt',
+                    'kernel-log.txt',
+                    'chips.txt',
+                    'tree-nodes.txt',
+                ]);
+                expect(record.missing.find(({ name }) => name === 'deferred.txt')?.error).toBe(
+                    '<removed> may not',
+                );
+                for (const argv of calls) {
+                    for (const option of [
+                        'BatchMode=yes',
+                        'ForwardAgent=no',
+                        'ForwardX11=no',
+                        'ConnectTimeout=10',
+                    ])
+                        expect(argv.includes(option)).toBe(true);
+                    expect(argv.at(-2)).toBe('kim@phone');
+                }
+                expect(leases.length).toBe(1);
+                expect(readdirSync(join(root, 'captures'))).toStrictEqual([record.capture_id]);
+                for (const file of readdirSync(record.path)) {
+                    const path = join(record.path, file);
+                    expect(statSync(path).mode & 0o777).toBe(0o600);
+                    const text = readFileSync(path, 'utf8');
+                    for (const own of [SERIAL, 'kim', 'laptop', '192.168', 'aa:bb'])
+                        expect(text.includes(own)).toBe(false);
+                }
+                expect(systemHardware(system, {}).text).toContain('rmi4_i2c');
+            });
+        });
+
+        await it('is compared with its Android, and never stands in for it', async () => {
+            await onLinux(async (system, _calls, { root }) => {
+                await systemCaptureLinux(system, { host: 'phone' });
+                expect(() => systemPortState(system, {})).toThrow(/runs Android/);
+                const path = join(root, 'captures', '2026-1');
+                mkdirSync(path, { mode: 0o700 });
+                const chips =
+                    '/sys/bus/i2c/devices/1-0038|t|own|maker,own |/sys/firmware/devicetree/base/soc/i2c@a80000/t@38';
+                writeFileSync(join(path, 'chips.txt'), chips, { mode: 0o600 });
+                const capture = {
+                    codename: 'fajita',
+                    createdAt: '1',
+                    system: 'Android',
+                    images: [],
+                    facts: ['chips.txt'],
+                };
+                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                const state = systemPortState(system, {});
+                expect(state.android.capture_id).toBe('2026-1');
+                expect(state.items.map(({ state: one, linux }) => [one, linux?.driver])).toStrictEqual([
+                    ['driven', 'rmi4_i2c'],
+                ]);
+                expect(state.deferred).toBe(undefined);
+                expect(() => systemPortState(system, { linux: '2026-1' })).toThrow(/runs Linux/);
+                // The newest capture is the one of Linux, but the files are those of Android.
+                expect(systemFiles(system, { path: 'x' }).capture_id).toBe('2026-1');
+            });
+        });
+
+        await it('is refused without a host, a known model or a connection', async () => {
+            await onLinux(async (system, calls, _bench, answers) => {
+                for (const host of ['-oProxyCommand=x', '', 'a b']) {
+                    expect(await failure(systemCaptureLinux(system, { host }))).toContain('not a host');
+                }
+                expect(calls.length).toBe(0);
+                answers.set('echo "uid=', 'uid=0\ncompatible=acme,thing qcom,sdm845');
+                expect(await failure(systemCaptureLinux(system, { host: 'phone' }))).toContain('--codename');
+                const named = await systemCaptureLinux(system, { host: 'phone', codename: 'thing' });
+                expect([named.codename, named.root]).toStrictEqual(['thing', true]);
+                answers.set('echo "uid=', 'uid=0\ncompatible=oneplus,fajita');
+                expect(
+                    await failure(systemCaptureLinux(system, { host: 'phone', codename: 'enchilada' })),
+                ).toContain('is a fajita');
+            });
+            const cases: [string, boolean, string][] = [
+                ['ssh: connect to host x: timed out', false, 'does not reach'],
+                ['Host key verification failed.', false, '--accept-new-host-key'],
+                ['Host key verification failed.', true, 'A person has to'],
+            ];
+            for (const [words, strictHostKey, said] of cases) {
+                await onLinux(
+                    async (system, calls, { root }) => {
+                        const request = { host: 'phone', strictHostKey };
+                        expect(await failure(systemCaptureLinux(system, request))).toContain(said);
+                        expect(calls.length).toBe(1);
+                        expect(
+                            calls[0]?.includes(
+                                `StrictHostKeyChecking=${strictHostKey ? 'yes' : 'accept-new'}`,
+                            ),
+                        ).toBe(true);
+                        expect(existsSync(join(root, 'captures'))).toBe(false);
+                    },
+                    answer('', words, 255),
+                );
+            }
+        });
+    });
+};
+
 export default async () => {
+    await linuxPhones();
     await tries();
     await backups();
     await detection();

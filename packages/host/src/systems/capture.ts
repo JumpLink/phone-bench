@@ -11,6 +11,8 @@ import {
     BINARY_FACTS,
     DRIVER_DIRECTORIES,
     InstallError,
+    LINUX_FACTS,
+    LINUX_TREE,
     TEXT_FACTS,
     _,
     cleanFact,
@@ -50,10 +52,10 @@ const GB = 1024 ** 3;
 const LARGEST_IMAGE = 4 * GB;
 const LARGEST_FILES = 6 * GB;
 /** The log and the device tree take 1 MB, the cameras half of it. */
-const LARGEST_FACT = 8 * 1024 * 1024;
+export const LARGEST_FACT = 8 * 1024 * 1024;
 const SPARE_BYTES = GB;
 /** The camera service of a phone with five cameras writes half a megabyte. */
-const FACT_MS = 60_000;
+export const FACT_MS = 60_000;
 
 const DRIVER_FILES = 'driver-files.tar';
 export const HARDWARE_PAGE = 'hardware.md';
@@ -160,15 +162,14 @@ class Capture {
 
     private async textFact({ file, command }: Fact): Promise<void> {
         const path = join(this.directory, file);
-        const { text: answer, stderr } = await readText(
-            this.context,
-            this.target,
-            this.asRoot?.(command) ?? command,
+        const line = this.asRoot?.(command) ?? command;
+        const { text: answer, result } = await readText(
+            (options) => this.context.adb.run(['-s', this.target, 'shell', line], options),
             { path, maxBytes: LARGEST_FACT, timeoutMs: FACT_MS },
         );
         if (answer.trim() === '') {
             throw new InstallError(
-                stderr.trim().split('\n')[0] || _('the phone does not let the bench read this'),
+                result.stderr.trim().split('\n')[0] || _('the phone does not let the bench read this'),
             );
         }
         const text = cleanFact(file, answer, this.secrets);
@@ -211,6 +212,26 @@ class Capture {
     }
 }
 
+/** Makes one directory of the store: `work` fills it and describes it. Nothing is left when it fails. */
+export async function storeCapture(
+    { capturesRoot: root }: SystemsContext,
+    id: string,
+    work: (staging: string) => Promise<PhoneCapture>,
+): Promise<StoredCapture> {
+    mkdirSync(root, { recursive: true, mode: 0o700 });
+    const staging = join(root, `${id}.partial`);
+    mkdirSync(staging, { mode: 0o700 });
+    try {
+        const capture = await work(staging);
+        writePrivate(join(staging, MANIFEST), JSON.stringify(capture, null, 2));
+        const path = join(root, id);
+        renameSync(staging, path);
+        return { id, path, capture };
+    } finally {
+        rmSync(staging, { recursive: true, force: true });
+    }
+}
+
 /** See `SystemsBackend.capture`. */
 export const capturePhone = (
     context: SystemsContext,
@@ -219,12 +240,8 @@ export const capturePhone = (
 ): Promise<StoredCapture> =>
     withPhone(context, port, 'phone-bench system-capture', async (phone) => {
         const { codename, createdAt, id } = captureId(phone);
-        const root = context.capturesRoot;
-        mkdirSync(root, { recursive: true, mode: 0o700 });
-        const staging = join(root, `${id}.partial`);
-        mkdirSync(staging, { mode: 0o700 });
-        try {
-            const work = async (asRoot?: AsRoot): Promise<StoredCapture> => {
+        return storeCapture(context, id, async (staging) => {
+            const work = async (asRoot?: AsRoot): Promise<PhoneCapture> => {
                 // The calibration is the half of a driver that only this phone has.
                 const made = new Capture(context, phone, staging, asRoot, options);
                 if (asRoot !== undefined && !isBackedUp(context, phone.facts.serial)) {
@@ -248,15 +265,10 @@ export const capturePhone = (
                 };
                 const page = hardwareText(capture, describeHardware(made.facts, made.tree));
                 writePrivate(join(staging, HARDWARE_PAGE), page);
-                writePrivate(join(staging, MANIFEST), JSON.stringify(capture, null, 2));
-                const path = join(root, id);
-                renameSync(staging, path);
-                return { id, path, capture };
+                return capture;
             };
-            return await withRoot(context, phone, work, () => work());
-        } finally {
-            rmSync(staging, { recursive: true, force: true });
-        }
+            return withRoot(context, phone, work, () => work());
+        });
     });
 
 /** The newest first. A directory without a readable description is left out. */
@@ -277,18 +289,21 @@ export function listCaptures({ capturesRoot }: Pick<SystemsContext, 'capturesRoo
     return captures.sort((a, b) => b.capture.createdAt.localeCompare(a.capture.createdAt));
 }
 
-/** The page about the hardware, made anew from the facts: the bench knows more chips by and by. */
-export function hardwarePage({ path, capture }: StoredCapture): string {
+/** The facts of a capture as they lie on the disk. */
+export function readFacts({ path, capture }: StoredCapture): { facts: Map<string, string>; tree?: TreeNode } {
+    const known = new Set([...TEXT_FACTS, ...LINUX_FACTS].map(({ file }) => file));
     const facts = new Map(
-        TEXT_FACTS.filter(({ file }) => capture.facts.includes(file)).map(({ file }) => [
-            file,
-            readPrivate(join(path, file)) ?? '',
-        ]),
+        capture.facts
+            .filter((file) => known.has(file))
+            .map((file) => [file, readPrivate(join(path, file)) ?? '']),
     );
-    const tree = BINARY_FACTS.map(({ file }) => file).find((file) => file.endsWith('.dtb')) ?? '';
-    const bytes = capture.facts.includes(tree) ? readFileSync(join(path, tree)) : undefined;
-    return hardwareText(
-        capture,
-        describeHardware(facts, bytes === undefined ? undefined : parseDeviceTree(new Uint8Array(bytes))),
-    );
+    const { file } = LINUX_TREE;
+    if (!capture.facts.includes(file)) return { facts };
+    return { facts, tree: parseDeviceTree(new Uint8Array(readFileSync(join(path, file)))) };
+}
+
+/** The page about the hardware, made anew from the facts: the bench knows more chips by and by. */
+export function hardwarePage(stored: StoredCapture): string {
+    const { facts, tree } = readFacts(stored);
+    return hardwareText(stored.capture, describeHardware(facts, tree));
 }

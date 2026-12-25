@@ -10,6 +10,7 @@ import { capturePhone, listCaptures } from './capture.js';
 import { readComputer } from './computer.js';
 import { installSystem } from './install.js';
 import { keptLog } from './kept-log.js';
+import { captureLinux } from './linux-capture.js';
 import { listOffers } from './offers.js';
 import { listPhones } from './phones.js';
 import { listRecords } from './records.js';
@@ -40,6 +41,7 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
         install: (plan, options) => installSystem(context, plan, options),
         backup: (port, onPart) => backupPhone(context, port, onPart === undefined ? {} : { onPart }),
         capture: (port, onPart) => capturePhone(context, port, onPart === undefined ? {} : { onPart }),
+        captureLinux: (request) => captureLinux(context, request),
         captureRelease: (release, onEvent) => captureRelease(context, release, onEvent),
         planTry: (model, phone, image) => planTry(context, model, phone, image),
         tryBoot: (plan, options) => tryBoot(context, plan, options),

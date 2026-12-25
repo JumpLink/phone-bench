@@ -105,7 +105,7 @@ export class Phone {
     }
 
     /** The ssh command line; the first one forgets the old key when asked to. */
-    private argv(command: string): string[] {
+    argv(command: string): string[] {
         if (!this.prepared) {
             prepareKnownHosts(this.target.knownHostsFile);
             this.prepared = true;

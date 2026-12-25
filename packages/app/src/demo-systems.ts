@@ -401,6 +401,9 @@ export function demoSystems(pace = 700): SystemsBackend {
         keptLog: async () => {
             throw new InstallError('the demo has no logs');
         },
+        captureLinux: async () => {
+            throw new InstallError('the demo has no phone with Linux');
+        },
         captureRelease: async () => {
             throw new InstallError('the demo has no downloads');
         },

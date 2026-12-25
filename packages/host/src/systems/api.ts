@@ -85,6 +85,18 @@ export interface StoredCapture {
     readonly capture: PhoneCapture;
 }
 
+export interface LinuxCaptureRequest {
+    /** What `ssh` takes: an alias of `~/.ssh/config` or `user@host`. */
+    readonly host: string;
+    /** For a phone whose device tree the bench does not know. */
+    readonly codename?: string | undefined;
+    /** Trust no host key on first contact. */
+    readonly strictHostKey?: boolean;
+    /** Forget the stored key of the host first, after a reinstall. */
+    readonly acceptNewHostKey?: boolean;
+    readonly onPart?: (name: string, index: number, count: number) => void;
+}
+
 export type TryEvent =
     /** The phone restarts into its bootloader. */
     | { readonly kind: 'bootloader' }
@@ -134,6 +146,8 @@ export interface SystemsBackend {
         port: string,
         onPart?: (name: string, index: number, count: number) => void,
     ): Promise<StoredCapture>;
+    /** Saves the hardware facts of a phone that runs Linux, over SSH. Reads only; there are no images. */
+    captureLinux(request: LinuxCaptureRequest): Promise<StoredCapture>;
     /** Takes the kernel and the drivers out of the download of a system. Needs no phone. */
     captureRelease(release: Release, onEvent?: (event: InstallEvent) => void): Promise<StoredCapture>;
     /**
