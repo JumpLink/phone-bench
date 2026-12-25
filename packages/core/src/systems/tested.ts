@@ -13,6 +13,6 @@ export const TESTED: readonly TestedInstall[] = [
         date: '2026-12-25',
         result: 'worked',
         issue: 'https://github.com/JumpLink/phone-bench/issues/18',
-        note: 'Calls and mobile data were not tested.',
+        note: 'Calls and mobile data over LTE work as well.',
     },
 ];
