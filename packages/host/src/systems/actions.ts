@@ -30,6 +30,7 @@ import type {
     Release,
 } from '@phone-bench/core';
 
+import { HARDWARE_PAGE } from './capture.js';
 import type { DetectedPhone, InstallEvent, InstallOptions, SystemsBackend } from './api.js';
 import { messageOf } from './seams.js';
 
@@ -132,6 +133,59 @@ export async function systemBackup(
                   ]),
             _(
                 'The files hold the IMEI and fit only this one phone. Keep them private, and keep a copy somewhere else.',
+            ),
+        ],
+    };
+}
+
+export interface PhoneCaptureRecord {
+    readonly capture_id: string;
+    readonly codename: string;
+    /** The directory on this computer, and in it the page about the hardware. */
+    readonly path: string;
+    readonly hardware: string;
+    readonly system: string;
+    readonly root: boolean;
+    readonly images: readonly { readonly partition: string; readonly kind: string; readonly bytes: number }[];
+    /** The driver files as one tar, when there are no images of them. */
+    readonly files?: { readonly name: string; readonly bytes: number };
+    readonly facts: readonly string[];
+    readonly missing: readonly { readonly name: string; readonly error: string }[];
+    readonly notes: readonly string[];
+}
+
+/** Saves the drivers, the firmware and the hardware facts of the phone. */
+export async function systemCapture(
+    backend: SystemsBackend,
+    request: { readonly port?: string },
+    say?: (line: string) => void,
+): Promise<PhoneCaptureRecord> {
+    const { port } = await choosePhone(backend, request.port);
+    const { id, path, capture } = await backend.capture(port, (partition, index, count) =>
+        say?.(fmt(_('Saving {partition} ({number} of {count})'), { partition, number: index + 1, count })),
+    );
+    const { codename, system, root, images, files, facts, missing } = capture;
+    return {
+        capture_id: id,
+        codename,
+        path,
+        hardware: `${path}/${HARDWARE_PAGE}`,
+        system,
+        root,
+        images: images.map(({ partition, kind, bytes }) => ({ partition, kind, bytes })),
+        ...(files !== undefined && { files: { name: files.name, bytes: files.bytes } }),
+        facts,
+        missing,
+        notes: [
+            ...(root
+                ? []
+                : [
+                      _(
+                          'The phone gives no root, so there are no images: only the files and facts everybody may read.',
+                      ),
+                  ]),
+            _(
+                'The drivers and the firmware belong to their makers: do not publish them. The page about the hardware is made to be shown to others.',
             ),
         ],
     };

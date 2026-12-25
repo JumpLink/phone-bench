@@ -1,0 +1,200 @@
+// Reads partitions of a phone: gets root, lists them, copies one and compares the copy.
+//
+// ROOT. Only root may read a partition. The bench takes what the phone offers: a shell
+// that is root already (a recovery), `adb root` (a system with rooted debugging), or
+// `su`, for which the phone may ask the person. The system of a maker offers none.
+
+import { rmSync, statSync } from 'node:fs';
+
+import { InstallError, LeaseBusy, _, fmt } from '@phone-bench/core';
+
+import type { ProgramResult } from '../program.js';
+import { Sha256, hashInto } from './files.js';
+import { portHolder, portLease, readPhones } from './phones.js';
+import type { SeenPhone } from './phones.js';
+import type { SystemsContext } from './seams.js';
+
+const SECOND = 1000;
+export const ASK_MS = 10 * SECOND;
+/** The phone may ask the person whether the bench gets root. */
+const SU_MS = 40 * SECOND;
+export const READ_MS = 10 * 60 * SECOND;
+/** `adb root` and `adb unroot` restart the adb of the phone. */
+const RESTART_MS = 30 * SECOND;
+const POLL_MS = 500;
+const ATTEMPTS = 3;
+
+/** The sizes and the names. One program per partition would take the phone 5 s for each directory. */
+export const LIST =
+    'cat /proc/partitions; ls -l /dev/block/by-name/ /dev/block/bootdevice/by-name/ /dev/block/platform/*/by-name/ /dev/block/platform/*/*/by-name/ /dev/block/mapper/ 2>/dev/null';
+
+/** Runs a command as root. No command in here holds a single quote. */
+export type AsRoot = (command: string) => string;
+
+const isRoot = ({ stdout }: ProgramResult): boolean => stdout.trim().split(/\s+/).at(-1) === '0';
+
+const noRoot = (): InstallError =>
+    new InstallError(
+        _(
+            'the phone does not let the bench read these partitions. LineageOS allows it with "Rooted debugging" in the developer options, or in its recovery with "Advanced" and "Enable ADB". The system of the maker does not allow it.',
+        ),
+    );
+
+/** Gets root, runs `work` and gives root back. Where there is no root `without` runs, or it throws. */
+export async function withRoot<T>(
+    context: SystemsContext,
+    { target }: SeenPhone,
+    work: (asRoot: AsRoot) => Promise<T>,
+    without: () => Promise<T> = () => Promise.reject(noRoot()),
+): Promise<T> {
+    const adb = (args: readonly string[], timeoutMs = ASK_MS): Promise<ProgramResult> =>
+        context.adb.run(['-s', target, ...args], { timeoutMs });
+    const id = (): Promise<ProgramResult> => adb(['shell', 'id -u']);
+    const waitFor = async (done: (answer: ProgramResult) => boolean): Promise<boolean> => {
+        const end = context.clock.now() + RESTART_MS;
+        while (context.clock.now() < end) {
+            await context.clock.sleep(POLL_MS);
+            if (done(await id())) return true;
+        }
+        return false;
+    };
+    const plain: AsRoot = (command) => command;
+
+    if (isRoot(await id())) return work(plain);
+    const { stdout, stderr } = await adb(['root'], ASK_MS);
+    if (/restarting adbd as root/.test(stdout + stderr)) {
+        try {
+            if (await waitFor(isRoot)) return await work(plain);
+        } finally {
+            await adb(['unroot'], ASK_MS);
+            // The next command must not meet a phone that is just away.
+            await waitFor((answer) => answer.ok && !isRoot(answer));
+        }
+    }
+    if (isRoot(await adb(['shell', "su -c 'id -u'"], SU_MS))) return work((command) => `su -c '${command}'`);
+    return without();
+}
+
+export interface Found {
+    readonly partition: string;
+    readonly path: string;
+    readonly bytes: number;
+}
+
+/** The partitions with a name that is wanted, from the answer to `LIST`. */
+export function parsePartitions(
+    stdout: string,
+    wanted: (partition: string) => boolean,
+    largest: number,
+): Found[] {
+    const sizes = new Map<string, number>();
+    const found = new Map<string, Found>();
+    for (const line of stdout.split(/\r?\n/)) {
+        const size = /^\s*\d+\s+\d+\s+(\d+)\s+(\S+)\s*$/.exec(line);
+        if (size !== null) sizes.set(size[2] ?? '', Number(size[1]) * 1024);
+        // Both names go into a command for root or a file name: only plain ones pass.
+        const link = /\s([\w-]+) -> \/dev\/block\/([\w-]+)$/.exec(line);
+        if (link === null) continue;
+        const [, partition = '', device = ''] = link;
+        const bytes = sizes.get(device) ?? 0;
+        if (!wanted(partition) || bytes === 0 || bytes > largest) continue;
+        found.set(partition, { partition, path: `/dev/block/${device}`, bytes });
+    }
+    return [...found.values()];
+}
+
+/** The hash of that many zeros. */
+function emptyHash(bytes: number): string {
+    const hash = new Sha256();
+    const piece = new Uint8Array(1024 * 1024);
+    for (let left = bytes; left > 0; left -= piece.length) {
+        hash.update(left < piece.length ? piece.subarray(0, left) : piece);
+    }
+    return hash.hex();
+}
+
+export interface CopiedPartition {
+    readonly partition: string;
+    readonly bytes: number;
+    readonly sha256: string;
+    /** Only zeros: there is no file. */
+    readonly empty: boolean;
+    /** The phone wrote to it while it was read. */
+    readonly changing: boolean;
+}
+
+/** Copies one partition into `file` and compares it with what the phone says about it. */
+export async function copyPartition(
+    context: SystemsContext,
+    target: string,
+    asRoot: AsRoot,
+    { partition, path, bytes }: Found,
+    file: string,
+): Promise<CopiedPartition> {
+    const adb = (verb: string, command: string, stdoutPath?: string): Promise<ProgramResult> =>
+        context.adb.run(['-s', target, verb, asRoot(command)], {
+            timeoutMs: READ_MS,
+            // The phone decides how much it sends; it must not fill the disk.
+            ...(stdoutPath !== undefined && { stdoutPath, maxFileBytes: bytes }),
+        });
+    let sha256 = '';
+    let changing = true;
+    for (let attempt = 0; changing && attempt < ATTEMPTS; attempt += 1) {
+        const read = await adb('exec-out', `cat ${path}`, file);
+        const { size } = statSync(file);
+        // At the limit the program is killed, with exactly the right size on the disk.
+        if (size > bytes || (read.status === -1 && size === bytes)) {
+            throw new InstallError(_('the phone sent more than this partition holds'));
+        }
+        if (!read.ok || size !== bytes) {
+            throw new InstallError(
+                read.stderr.trim() || fmt(_('only {size} of {bytes} bytes arrived'), { size, bytes }),
+            );
+        }
+        sha256 = (await hashInto(new Sha256(), file)).hex();
+        const said = /^[0-9a-f]{64}/.exec((await adb('shell', `sha256sum ${path}`)).stdout.trim())?.[0];
+        if (said === undefined) throw new InstallError(_('the phone cannot say whether the copy is right'));
+        changing = said !== sha256;
+    }
+    const empty = sha256 === emptyHash(bytes);
+    if (empty) rmSync(file);
+    return { partition, bytes, sha256, empty, changing };
+}
+
+/** Whether the phone is in a mode with a shell. */
+export const canAsk = ({ facts }: Pick<SeenPhone, 'facts'>): boolean =>
+    facts.link === 'adb' || facts.link === 'recovery';
+
+/** The names of something that is saved now from this phone. */
+export function captureId({ match, facts }: SeenPhone): { codename: string; createdAt: string; id: string } {
+    const codename = match.kind === 'exact' ? match.model.codename : (facts.names[0] ?? 'phone');
+    const createdAt = new Date().toISOString();
+    const id = `${createdAt.replace(/\D/g, '').slice(0, 17)}-${codename.replace(/[^\w-]+/g, '_')}`;
+    return { codename, createdAt, id };
+}
+
+/** Leases the phone at a port and hands it to `work`, when it is in a mode with a shell. */
+export async function withPhone<T>(
+    context: SystemsContext,
+    port: string,
+    purpose: string,
+    work: (phone: SeenPhone) => Promise<T>,
+): Promise<T> {
+    const holder = portHolder(context, port);
+    if (holder !== null) throw new LeaseBusy(fmt(_('another run uses the phone: {holder}'), { holder }));
+    return context.adb.session(() =>
+        context.lease(portLease(port), purpose, async () => {
+            const [phone] = await readPhones(context, new Set([port]));
+            if (phone === undefined) {
+                throw new InstallError(fmt(_('there is no phone at the USB port {port}'), { port }));
+            }
+            if (phone.problem !== undefined) throw new InstallError(phone.problem);
+            if (!canAsk(phone)) {
+                throw new InstallError(
+                    _('a backup needs the running system or the recovery; the phone is in another mode now'),
+                );
+            }
+            return work(phone);
+        }),
+    );
+}

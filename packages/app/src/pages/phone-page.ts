@@ -13,7 +13,7 @@ import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
 import { ask } from '../widgets/ask.js';
 import { emptyState, group, infoRow, keysRow, linkRow, pill } from '../widgets/parts.js';
-import { BackupPage } from './backup-page.js';
+import { backupPage, capturePage } from './save-page.js';
 import { BenchPage } from './bench-page.js';
 import { FeedbackPage } from './feedback-page.js';
 import { SearchPage } from './search-page.js';
@@ -215,8 +215,14 @@ export class PhonePage extends BenchPage {
                     phone.facts.backedUp === true
                         ? _('Saved on this computer: IMEI and calibration')
                         : _('IMEI and calibration: no download can replace them'),
-                    () => this.shell.push(new BackupPage(this.shell, this.port)),
+                    () => this.shell.push(backupPage(this.shell, this.port)),
                     'drive-harddisk-symbolic',
+                ),
+                linkRow(
+                    _('Save drivers and hardware data'),
+                    _('For bringing another system to this phone; takes some minutes'),
+                    () => this.shell.push(capturePage(this.shell, this.port)),
+                    'application-x-firmware-symbolic',
                 ),
             );
         }

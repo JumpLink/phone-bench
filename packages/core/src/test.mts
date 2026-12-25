@@ -9,6 +9,7 @@ import testSuiteGuide from './guide.spec.js';
 import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
+import testSuitePorting from './porting.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
 import testSuiteSwitchDiagnosis from './switch-diagnosis.spec.js';
@@ -28,6 +29,7 @@ run({
     testSuiteLinux,
     testSuiteM7,
     testSuiteOibConsole,
+    testSuitePorting,
     testSuiteSphaira,
     testSuiteSwitch,
     testSuiteSwitchDiagnosis,

@@ -366,6 +366,31 @@ export function demoSystems(pace = 700): SystemsBackend {
                 },
             };
         },
+        capture: async (_port, onPart) => {
+            const images = [
+                { partition: 'boot', kind: 'start' as const, bytes: 134_217_728, sha256: 'a'.repeat(64) },
+                { partition: 'vendor', kind: 'drivers' as const, bytes: 746_885_120, sha256: 'b'.repeat(64) },
+                { partition: 'modem', kind: 'firmware' as const, bytes: 469_762_048, sha256: 'c'.repeat(64) },
+            ];
+            for (const [index, { partition }] of images.entries()) {
+                onPart?.(partition, index, images.length);
+                await beat(3);
+            }
+            return {
+                id: 'demo',
+                path: '/demo/captures/demo',
+                capture: {
+                    codename: 'demo',
+                    system: 'Android 15',
+                    drivers: '',
+                    createdAt: new Date().toISOString(),
+                    root: true,
+                    images,
+                    facts: ['device-tree.dtb', 'chips.txt', 'sensors.txt'],
+                    missing: [{ name: 'memory-map.txt', error: 'Permission denied' }],
+                },
+            };
+        },
         offers: async (wanted) => {
             await beat();
             const offers = PROVIDERS.filter((entry) => entry.supports(wanted)).map((entry) => ({

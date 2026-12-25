@@ -10,6 +10,7 @@ import {
     realSystems,
     startSystemInstall,
     systemBackup,
+    systemCapture,
     systemJobsRoot,
     systemOffers,
     systemPhones,
@@ -59,6 +60,14 @@ export const systemTools: readonly Tool[] = [
         inputSchema: schema({ port: PORT }),
         readOnly: false,
         handler: (args) => systemBackup(realSystems(), { port: optionalText(args.port) }),
+    },
+    {
+        name: 'system_capture',
+        description:
+            'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers.',
+        inputSchema: schema({ port: PORT }),
+        readOnly: false,
+        handler: (args) => systemCapture(realSystems(), { port: optionalText(args.port) }),
     },
     {
         name: 'system_offers',

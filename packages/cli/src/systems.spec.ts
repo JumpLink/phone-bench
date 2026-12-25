@@ -148,6 +148,7 @@ export default async () => {
         await it('only write where they say so', async () => {
             expect(names((tool) => !tool.readOnly)).toStrictEqual([
                 'system_backup',
+                'system_capture',
                 'system_install',
                 'system_continue',
             ]);

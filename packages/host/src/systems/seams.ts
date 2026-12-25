@@ -38,6 +38,8 @@ export interface SystemsSeams {
     readonly recordsRoot: string;
     /** The backups of phones: private, and never deleted by the bench. */
     readonly backupsRoot: string;
+    /** The captures: drivers, firmware and hardware facts of phones. */
+    readonly capturesRoot: string;
     /** How much the checked downloads may take together. */
     readonly cacheLimitBytes: number;
     readonly freeBytes: (path: string) => number;
@@ -84,6 +86,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         cacheRoot: join(cacheDir(), 'systems'),
         recordsRoot: join(dataDir(), 'systems', 'records'),
         backupsRoot: join(dataDir(), 'systems', 'backups'),
+        capturesRoot: join(dataDir(), 'systems', 'captures'),
         cacheLimitBytes: 12 * 1024 ** 3,
         freeBytes,
         hold: holdProgram,
