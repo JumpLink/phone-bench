@@ -3,8 +3,8 @@
 An idea, nothing of it is built. The question: can the bench put an Android and a Linux such as Atoll on the same
 phone?
 
-**Yes, on phones with two slots and mainline Linux. The OnePlus 6 and 6T are the ones to start with.** On a phone
-like the Mi 10T Pro it is not worth it: it has one slot, and no Linux in our list supports it.
+**Yes, on phones with two slots and mainline Linux. The OnePlus 6 and 6T are the ones to start with.** A phone with one
+slot, like the Mi 10T Pro, can do it too, but needs more: see "Phones with one slot".
 
 ## How it would work on the 6T
 
@@ -19,6 +19,20 @@ The slot decides what starts. `fastboot set_active` changes it, and so can both 
 
 VibeOS, the base of Atoll, has an installer that carves a `linux` partition out of `userdata` and keeps the old
 partition table for the way back. It does so on other phones; for the 6T this has to be checked.
+
+## Phones with one slot
+
+There is one `boot` for both systems. Android keeps `super`, `dtbo` and `recovery`, and Linux gets a partition cut from
+`userdata`. Two ways to choose what starts:
+
+1. **The computer chooses.** `boot` belongs to one system, the bench starts the other with `fastboot boot`. Nothing more
+   is written, but it needs the cable each time.
+2. **A menu in `boot`** that starts either system. An Android update brings its own `boot` and would replace the menu,
+   so the bench has to put it back.
+
+[xiaomi-lmi-linux-port](https://github.com/electropica/xiaomi-lmi-linux-port) went both steps on a Poco F2 Pro, which has
+the same chip as the Mi 10T Pro: LineageOS and Mobian, first chosen by the computer, then by a menu. That is what its
+records say; we have not tried it. No Linux in our list supports the Mi 10T Pro yet, so that comes first.
 
 ## What makes it hard
 
