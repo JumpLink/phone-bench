@@ -28,6 +28,8 @@ import {
     systemJobsRoot,
     systemOffers,
     systemPhones,
+    systemCaptureLinux,
+    systemPortState,
     systemReport,
     systemTry,
     systemTryLog,
@@ -82,7 +84,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_capture',
         description:
-            'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers.',
+            'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers. With ssh it captures a phone that runs Linux instead: only facts, no images, for system_port_state.',
         inputSchema: schema({
             port: PORT,
             from: {
@@ -90,12 +92,33 @@ export const systemTools: readonly Tool[] = [
                 description:
                     'a system id from system_offers, e.g. miui: take the kernel and the drivers out of its download instead, without touching a phone. Brings back the drivers of the maker after another system replaced them. Downloads a few GB when it is not here yet.',
             },
-            codename: { type: 'string', description: 'with from: the phone, when none is on the cable' },
+            ssh: {
+                type: 'string',
+                description:
+                    'a phone that runs Linux: what ssh takes, an alias of ~/.ssh/config or user@host, with key login. Only reads; root sees more. Take only a host the person named. A host the bench has not met yet is refused: a person runs system-capture --ssh once at a terminal.',
+            },
+            codename: {
+                type: 'string',
+                description:
+                    'with from: the phone, when none is on the cable. With ssh: only when the device tree does not tell; ask the person, do not guess',
+            },
             version: { type: 'string', description: 'with from: a version from system_offers' },
         }),
         readOnly: false,
         handler: (args) => {
             const [port, system] = [optionalText(args.port), optionalText(args.from)];
+            const host = optionalText(args.ssh);
+            if (host !== undefined) {
+                if (port !== undefined || system !== undefined) {
+                    throw new UsageError('ssh does not go together with port or from');
+                }
+                return systemCaptureLinux(realSystems(), {
+                    host,
+                    codename: optionalText(args.codename),
+                    // An agent never trusts a host key on first use.
+                    strictHostKey: true,
+                });
+            }
             if (system === undefined) return systemCapture(realSystems(), { port });
             return systemCaptureRelease(realSystems(), PHONE_MODELS, {
                 system,
@@ -114,6 +137,24 @@ export const systemTools: readonly Tool[] = [
         }),
         readOnly: true,
         handler: async (args) => systemHardware(realSystems(), { capture: optionalText(args.capture) }),
+    },
+    {
+        name: 'system_port_state',
+        description:
+            'How far a port of Linux to a phone is: for every chip a system_capture of its Android proves to be in it (a driver took it there), what Linux does with it, from a system_capture with ssh. state "driven": a driver took it, which does not say that it works; "no driver": in the device tree without one; "disabled"; "absent": not in the device tree; "unsure": why says the reason, never report it as missing. matched_by "address" is certain, "name" likely. mainline names a driver for a chip that has none. Then what failed: deferred (drivers that wait), firmware that did not load, stopped remote processors; a list that is not there could not be read. The parts inside the processor are not compared. Only reads files of this computer; needs no phone.',
+        inputSchema: schema({
+            linux: { type: 'string', description: 'capture_id made with ssh; default the newest one' },
+            android: {
+                type: 'string',
+                description: 'capture_id of its Android; default the newest one of the same phone',
+            },
+        }),
+        readOnly: true,
+        handler: async (args) =>
+            systemPortState(realSystems(), {
+                linux: optionalText(args.linux),
+                android: optionalText(args.android),
+            }),
     },
     {
         name: 'system_compare',

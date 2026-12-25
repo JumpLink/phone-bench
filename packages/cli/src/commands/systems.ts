@@ -18,7 +18,7 @@ import {
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
-import type { FileDifference } from '@phone-bench/core';
+import type { FileDifference, PortItem, PortState, Purpose } from '@phone-bench/core';
 import {
     OUTCOMES,
     choosePlan,
@@ -38,6 +38,8 @@ import {
     systemHardware,
     systemOffers,
     systemPhones,
+    systemCaptureLinux,
+    systemPortState,
     systemReport,
     systemTry,
     systemTryLog,
@@ -56,6 +58,7 @@ import type {
     OffersRecord,
     PhoneRecord,
     PlanRecord,
+    PortStateRecord,
     ReportRecord,
     RunRecord,
     TryLogRecord,
@@ -145,6 +148,112 @@ export function bootCheckText(record: BootCheckRecord): string {
         may
             ? _('Nothing here keeps the phone from starting it. Whether it starts, only the phone can say.')
             : _('This image will not start on this phone.'),
+    ].join('\n');
+}
+
+const PURPOSE_NAMES: Readonly<Record<Purpose, () => string>> = {
+    display: () => _('Display'),
+    touch: () => _('Touch'),
+    sound: () => _('Sound'),
+    sensors: () => _('Sensors'),
+    cameras: () => _('Cameras'),
+    radio: () => _('Radio'),
+    power: () => _('Power'),
+    storage: () => _('Storage'),
+    other: () => _('Other'),
+};
+const STATE_NAMES: Readonly<Record<PortState, () => string>> = {
+    driven: () => _('a driver took it'),
+    'no driver': () => _('in the device tree, but no driver took it'),
+    disabled: () => _('in the device tree, but switched off'),
+    absent: () => _('not in the device tree'),
+    unsure: () => _('not sure'),
+};
+const REASONS: Readonly<Record<NonNullable<PortItem['why']>, () => string>> = {
+    'several fit': () => _('several chips of Linux fit it'),
+    'no place': () => _('Android does not say where it is, and no name in Linux fits'),
+    'no list': () => _('the capture of Linux has no device tree to look in'),
+    'behind a processor': () =>
+        _('Android reads it through a processor of its own, and Linux lists no sensor by that name'),
+    panel: () => _('the two systems name a panel differently; compare it by hand'),
+    cameras: () => _('Android only says how many there are'),
+};
+const STATE_MARKS: Readonly<Record<PortState, string>> = {
+    driven: '+',
+    'no driver': '!',
+    disabled: '!',
+    absent: '-',
+    unsure: '?',
+};
+
+function portItemLine({ name, place, state, linux, matched_by, waits, why, mainline }: PortItem): string {
+    const details = [
+        STATE_NAMES[state](),
+        linux?.driver ?? '',
+        linux !== undefined && linux.name !== name
+            ? fmt(_('Linux calls it {name}'), { name: linux.name })
+            : '',
+        matched_by === 'name' ? _('found by its name') : '',
+        why === undefined ? '' : REASONS[why](),
+        waits === undefined ? '' : fmt(_('its driver waits: {reason}'), { reason: waits }),
+        mainline === undefined
+            ? ''
+            : fmt(
+                  mainline.match === 'same'
+                      ? _('mainline has the driver {driver}')
+                      : _('mainline has a similar one: {driver}'),
+                  { driver: mainline.driver },
+              ),
+    ].filter(Boolean);
+    return `  ${STATE_MARKS[state]} ${name}${place === undefined ? '' : ` (${place})`}: ${details.join('; ')}`;
+}
+
+export function portStateText(record: PortStateRecord): string {
+    const { codename, linux, android, items, counts, deferred, firmware, stopped } = record;
+    const purposes = [...new Set(items.map(({ purpose }) => purpose))];
+    /** A list that is missing is not an empty one. */
+    const failures = (title: string, rows: readonly string[] | undefined): string[] => [
+        '',
+        title,
+        ...(rows === undefined
+            ? [`  ? ${_('not known: the capture could not read it')}`]
+            : rows.length === 0
+              ? [`  + ${_('none')}`]
+              : rows.map((row) => `  ! ${row}`)),
+    ];
+    return [
+        fmt(_('Linux on the {codename}: what it does with the chips Android uses'), { codename }),
+        `  Linux    ${linux.system}  (${linux.capture_id})`,
+        `  Android  ${android.system}  (${android.capture_id})`,
+        '',
+        ...(['driven', 'no driver', 'disabled', 'absent', 'unsure'] as const).map(
+            (state) =>
+                `  ${STATE_MARKS[state]} ${String(counts[state]).padStart(3)}  ${STATE_NAMES[state]()}`,
+        ),
+        ...purposes.flatMap((purpose) => [
+            '',
+            PURPOSE_NAMES[purpose](),
+            ...items.filter((item) => item.purpose === purpose).map(portItemLine),
+        ]),
+        ...failures(
+            _('Devices whose driver waits for another one'),
+            deferred?.map(({ device, reason }) => `${device}: ${reason}`),
+        ),
+        ...failures(
+            _('Firmware that did not load at the first try'),
+            firmware?.map(({ file, error }) => `${file}: ${error}`),
+        ),
+        ...(record.log_is_cut ? [`  ? ${_("the kernel's log begins too late; there may be more")}`] : []),
+        ...failures(
+            _('Remote processors that do not run'),
+            stopped?.map(({ name, state, firmware: file }) =>
+                [`${name}: ${state}`, file].filter(Boolean).join('  '),
+            ),
+        ),
+        '',
+        _(
+            'A driver that took a chip does not mean that it works: nobody tried it here. The parts inside the processor are not compared.',
+        ),
     ].join('\n');
 }
 
@@ -440,9 +549,33 @@ export const systemCommands: readonly CommandModule[] = [
                 describe: _('with --from: the codename, when no phone is on the cable'),
             },
             release: { type: 'string', describe: _('with --from: the version; default the first one') },
+            ssh: {
+                type: 'string',
+                describe: _('capture a phone that runs Linux: what ssh takes, an alias or user@host'),
+            },
+            codename: {
+                type: 'string',
+                describe: _('with --ssh: the codename, when its device tree does not tell'),
+            },
+            'accept-new-host-key': {
+                type: 'boolean',
+                default: false,
+                describe: _('with --ssh: trust the host key the phone shows now, after a reinstall'),
+            },
         },
-        run: async ({ json, port: at, from, phone, release }) => {
+        run: async ({ json, port: at, from, phone, release, ssh, codename, acceptNewHostKey }) => {
             const say = (line: string): void => console.error(line);
+            if (ssh !== undefined) {
+                if (at !== undefined || from !== undefined) {
+                    throw new UsageError(_('--ssh does not go together with --port or --from'));
+                }
+                const request = { host: ssh, codename, acceptNewHostKey };
+                emit(await systemCaptureLinux(realSystems(), request, say), json, captureText);
+                return;
+            }
+            if (codename !== undefined || acceptNewHostKey) {
+                throw new UsageError(_('--codename and --accept-new-host-key need --ssh'));
+            }
             const record =
                 from === undefined
                     ? await systemCapture(realSystems(), { port: at }, say)
@@ -462,6 +595,25 @@ export const systemCommands: readonly CommandModule[] = [
         options: { json: jsonOption() },
         run: ({ json, capture }) =>
             emit(systemHardware(realSystems(), { capture }), json, ({ text }) => text.trimEnd()),
+    }),
+    command({
+        name: 'system-port-state [linux] [android]',
+        describe: _(
+            'say how far Linux is on a phone: what it does with every chip Android uses, and what failed',
+        ),
+        positionals: {
+            linux: {
+                type: 'string',
+                describe: _('the id of a capture made with --ssh; default the newest one'),
+            },
+            android: {
+                type: 'string',
+                describe: _('the id of a capture of its Android; default the newest one of the same phone'),
+            },
+        },
+        options: { json: jsonOption() },
+        run: ({ json, linux, android }) =>
+            emit(systemPortState(realSystems(), { linux, android }), json, portStateText),
     }),
     command({
         name: 'system-compare [first] [second]',

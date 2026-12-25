@@ -8,7 +8,7 @@ import { readFileSync, rmSync, statSync } from 'node:fs';
 
 import { InstallError, _, fmt } from '@phone-bench/core';
 
-import type { ProgramResult } from '../program.js';
+import type { ProgramOptions, ProgramResult } from '../program.js';
 import { Sha256, hashInto } from './files.js';
 import { portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
@@ -167,18 +167,12 @@ export async function copyPartition(
  * sends, so it goes through the file `path` and not into the memory.
  */
 export async function readText(
-    context: SystemsContext,
-    target: string,
-    line: string,
+    run: (options: ProgramOptions) => Promise<ProgramResult>,
     { path, maxBytes, timeoutMs }: { path: string; maxBytes: number; timeoutMs: number },
-): Promise<{ readonly text: string; readonly stderr: string }> {
+): Promise<{ readonly text: string; readonly result: ProgramResult }> {
     try {
-        const { stderr } = await context.adb.run(['-s', target, 'shell', line], {
-            timeoutMs,
-            stdoutPath: path,
-            maxFileBytes: maxBytes,
-        });
-        return { text: statSync(path).size < maxBytes ? readFileSync(path, 'utf8') : '', stderr };
+        const result = await run({ timeoutMs, stdoutPath: path, maxFileBytes: maxBytes });
+        return { text: statSync(path).size < maxBytes ? readFileSync(path, 'utf8') : '', result };
     } finally {
         rmSync(path, { force: true });
     }

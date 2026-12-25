@@ -239,6 +239,9 @@ export default async () => {
                 'ssh',
                 ...[
                     'BatchMode=yes',
+                    'ForwardAgent=no',
+                    'ForwardX11=no',
+                    'ClearAllForwardings=yes',
                     'GlobalKnownHostsFile=/dev/null',
                     'HashKnownHosts=no',
                     'CheckHostIP=no',

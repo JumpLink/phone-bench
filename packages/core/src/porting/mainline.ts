@@ -48,7 +48,7 @@ interface Known {
 }
 
 /** The words of a name that can be part numbers: letters and digits, five at least. */
-const partsOf = (name: string): string[] =>
+export const partsOf = (name: string): string[] =>
     name
         .toLowerCase()
         .split(/[^a-z0-9]+/)
@@ -77,7 +77,7 @@ function table(): NonNullable<typeof known> {
 }
 
 /** `bq2597x` stands for `bq25970`, `bq25975` and more. */
-const sameFamily = (part: string, other: string): boolean =>
+export const sameFamily = (part: string, other: string): boolean =>
     part.length === other.length &&
     [...part].every((letter, at) => letter === other[at] || (letter === 'x' && /\d/.test(other[at] ?? '')));
 

@@ -75,8 +75,11 @@
 ../core/src/porting/files/tar.ts
 ../core/src/porting/hardware.ts
 ../core/src/porting/index.ts
+../core/src/porting/linux-facts.ts
+../core/src/porting/linux-state.ts
 ../core/src/porting/mainline.ts
 ../core/src/porting/payload.ts
+../core/src/porting/port-state.ts
 ../core/src/questions.ts
 ../core/src/shatter.ts
 ../core/src/shell.ts
@@ -217,6 +220,7 @@
 ../host/src/systems/install.ts
 ../host/src/systems/job.ts
 ../host/src/systems/kept-log.ts
+../host/src/systems/linux-capture.ts
 ../host/src/systems/offers.ts
 ../host/src/systems/partitions.ts
 ../host/src/systems/phones.ts

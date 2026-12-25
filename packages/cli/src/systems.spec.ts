@@ -3,11 +3,19 @@
 import { describe, expect, it } from '@gjsify/unit';
 import yargs from 'yargs';
 
-import type { OffersRecord, PlanRecord, ReportRecord, RunRecord, TryRecord } from '@phone-bench/host';
+import type {
+    PortStateRecord,
+    OffersRecord,
+    PlanRecord,
+    ReportRecord,
+    RunRecord,
+    TryRecord,
+} from '@phone-bench/host';
 
 import {
     offersText,
     phonesText,
+    portStateText,
     planText,
     reportRecordText,
     runText,
@@ -65,6 +73,8 @@ export default async () => {
             expect(await parses(['system-report', '--outcome', 'worked', '--comment', 'fine'])).toBe(true);
             expect(await parses(['system-try', 'my.img', '--seconds', '30'])).toBe(true);
             expect(await parses(['system-try', '--log'])).toBe(true);
+            expect(await parses(['system-capture', '--ssh', 'phone', '--codename', 'fajita'])).toBe(true);
+            expect(await parses(['system-port-state', 'a', 'b', '--json'])).toBe(true);
             expect(await parses(['system-try', 'my.img', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
@@ -171,6 +181,42 @@ export default async () => {
         });
     });
 
+    await describe('the state of a port', async () => {
+        const record: PortStateRecord = {
+            codename: 'fajita',
+            linux: { capture_id: 'l1', system: 'Mobian' },
+            android: { capture_id: 'a1', system: 'LineageOS' },
+            items: [
+                {
+                    purpose: 'touch',
+                    name: 'maker,touch',
+                    place: 'i2c@a80000/38',
+                    state: 'driven',
+                    linux: { name: 'syna,rmi4', driver: 'rmi4_i2c' },
+                    matched_by: 'address',
+                },
+                { purpose: 'sensors', name: 'bmi160', state: 'unsure', why: 'behind a processor' },
+            ],
+            counts: { driven: 1, 'no driver': 0, disabled: 0, absent: 0, unsure: 1 },
+            firmware: [],
+            stopped: [{ name: 'adsp', state: 'offline', firmware: 'adsp.mbn' }],
+            log_is_cut: false,
+        };
+        await it('tells a list that is empty from one that nobody could read', async () => {
+            const text = portStateText(record);
+            for (const part of [
+                '+ maker,touch (i2c@a80000/38): a driver took it; rmi4_i2c; Linux calls it syna,rmi4',
+                '? bmi160: not sure',
+                'waits for another one\n  ? not known',
+                'at the first try\n  + none',
+                '! adsp: offline  adsp.mbn',
+                'does not mean that it works',
+            ]) {
+                expect(text).toContain(part);
+            }
+        });
+    });
+
     await describe('the system tools', async () => {
         const own = TOOLS.filter((tool) => tool.name.startsWith('system_'));
         const names = (keep: (tool: Tool) => boolean) => own.filter(keep).map((tool) => tool.name);
@@ -190,6 +236,7 @@ export default async () => {
             expect(names((tool) => tool.readOnly)).toStrictEqual([
                 'system_phones',
                 'system_hardware',
+                'system_port_state',
                 'system_compare',
                 'system_boot_check',
                 'system_offers',

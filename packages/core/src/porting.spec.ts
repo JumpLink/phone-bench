@@ -154,6 +154,13 @@ export default async () => {
     });
 
     await describe('a fact', async () => {
+        await it('keeps the options of the kernel, which only sound like a serial number', async () => {
+            const options = 'CONFIG_USB_SERIAL=m\nCONFIG_GNSS_SERIAL=y';
+            expect(cleanFact('kernel-config.txt', `${options}\nserial=77`, [])).toBe(
+                `${options}\nserial=<removed>`,
+            );
+        });
+
         await it('names no chip number and no radio in the way of getprop', async () => {
             const text = [
                 '[ro.boot.cpuid]: [0xc0ffee]',

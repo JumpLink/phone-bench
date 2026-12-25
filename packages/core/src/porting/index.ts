@@ -3,6 +3,21 @@ export type { CapturedImage, Fact, ImageKind, PhoneCapture } from './capture.js'
 export { enabledNodes, parseDeviceTree, texts } from './device-tree.js';
 export type { TreeNode } from './device-tree.js';
 export { describeHardware, describeSystem, hardwareText } from './hardware.js';
+export {
+    LINUX_FACTS,
+    LINUX_IDENTITY,
+    LINUX_TREE,
+    cleanLinuxFact,
+    cleanLinuxTree,
+    describeRelease,
+    linuxCodename,
+    readIdentity,
+} from './linux-facts.js';
+export type { LinuxIdentity } from './linux-facts.js';
+export { describeLinux } from './linux-state.js';
+export type { LinuxState } from './linux-state.js';
+export { PORT_STATES, PURPOSES, portState } from './port-state.js';
+export type { PortItem, PortReport, PortState, Purpose } from './port-state.js';
 export type { Chip, Hardware, Part } from './hardware.js';
 export { findMainline, findProcessor } from './mainline.js';
 export type { Mainline, MainlineProcessor } from './mainline.js';
