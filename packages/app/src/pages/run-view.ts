@@ -5,15 +5,25 @@ import GLib from 'gi://GLib?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import Pango from 'gi://Pango?version=1.0';
 
-import { _, findCombo, fmt, stepText } from '@phone-bench/core';
+import { _, findCombo, fmt, profileFor, stepText } from '@phone-bench/core';
 import type { SystemInfo } from '@phone-bench/core';
 
 import { canCancel, downloaded, isActive } from '../install-run.js';
 import type { InstallRun, RunState, StepPhase } from '../install-run.js';
-import { guideFor } from '../phone-view.js';
 import type { Shell } from '../shell.js';
 import { modelName, sentence } from '../text.js';
-import { column, group, icon, infoRow, pill, pills, reportView, scrolled } from '../widgets/parts.js';
+import { DeviceDrawing } from '../widgets/device-drawing.js';
+import {
+    column,
+    group,
+    icon,
+    infoRow,
+    keysRow,
+    pill,
+    pills,
+    reportView,
+    scrolled,
+} from '../widgets/parts.js';
 import { FeedbackPage } from './feedback-page.js';
 
 const STEP_ICON: Readonly<Record<StepPhase, string>> = {
@@ -65,6 +75,8 @@ export class RunView {
         heightRequest: 32,
         halign: Gtk.Align.CENTER,
     });
+    /** The phone with the keys to hold, while a step needs them. */
+    private readonly drawing = new DeviceDrawing();
     private readonly buttons = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     private readonly details = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 24 });
     private readonly steps: { row: Adw.ActionRow; image: Gtk.Image }[] = [];
@@ -88,6 +100,7 @@ export class RunView {
             column([
                 this.title,
                 this.text,
+                this.drawing,
                 this.spinner,
                 this.bar,
                 this.buttons,
@@ -116,6 +129,7 @@ export class RunView {
         this.title.set_label(title);
         if (this.text.get_label() !== text) this.text.set_label(text);
         this.spinner.set_visible(state.phase === 'installing' && state.person?.asks !== true);
+        this.showKeys(state);
         this.showBar(state);
         const asked = `${state.phase}/${state.cancelAsked}/${state.touched}/${state.person?.index ?? ''}`;
         if (asked === this.asked) return;
@@ -123,6 +137,13 @@ export class RunView {
         this.replace(this.buttons, this.buttonsFor(state));
         this.replace(this.details, this.detailsFor(state));
         this.focus();
+    }
+
+    private showKeys({ person, phase }: RunState): void {
+        const step = person === undefined ? undefined : this.run.plan.steps[person.index];
+        const keys = phase === 'installing' && step?.kind === 'person' ? step.keys : undefined;
+        this.drawing.set_visible(keys !== undefined);
+        if (keys !== undefined) this.drawing.show_device(profileFor(this.run.plan.model), keys);
     }
 
     private replace(box: Gtk.Box, children: readonly Gtk.Widget[]): void {
@@ -281,9 +302,9 @@ export class RunView {
     /** The key guide, when it knows how to get where this step wants the phone. */
     private keysButton(index: number): Gtk.Widget | undefined {
         const step = this.run.plan.steps[index];
-        const profile = guideFor(this.run.plan.model);
-        if (step?.kind !== 'person' || step.until === undefined || profile === undefined) return undefined;
+        if (step?.kind !== 'person' || step.until === undefined) return undefined;
         const { until } = step;
+        const profile = profileFor(this.run.plan.model);
         if (findCombo(profile, until) === undefined) return undefined;
         return pill(_('Show the keys'), () => this.shell.pushGuide(profile, until));
     }
@@ -326,6 +347,7 @@ export class RunView {
                           ),
                       ]
                     : [infoRow(_('Try again'), _('Check the cable and the message below first.'))]),
+                keysRow(() => this.shell.pushGuide(profileFor(this.run.plan.model))),
                 this.guideRow(),
             );
         }

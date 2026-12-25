@@ -3,7 +3,8 @@
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 
-import { _, _n, fmt } from '@phone-bench/core';
+import { _, _n, fmt, profileFor } from '@phone-bench/core';
+import type { PhoneModel } from '@phone-bench/core';
 
 import { searchModels } from '../phone-view.js';
 import type { Shell } from '../shell.js';
@@ -20,11 +21,16 @@ export class SearchPage extends BenchPage {
         GObject.registerClass({ GTypeName: 'PhoneBenchSearchPage' }, this);
     }
 
+    private readonly goal: 'systems' | 'keys';
     private readonly entry = new Gtk.SearchEntry({ hexpand: true });
     private readonly results = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 12 });
 
-    constructor(shell: Shell) {
+    /** `keys`: the choice leads to the key guide, not to the systems. `names`: what the phone calls itself. */
+    constructor(shell: Shell, goal: 'systems' | 'keys' = 'systems', names: readonly string[] = []) {
         super(shell, _('Find a phone'));
+        this.goal = goal;
+        const guess = names.find((name) => searchModels(shell.bench.models, name).length > 0);
+        if (guess !== undefined) this.entry.set_text(guess);
         this.entry.set_placeholder_text(_('Name or codename'));
         speak(this.entry, _('Name or codename of the phone'));
         this.entry.connect('search-changed', () => this.show_());
@@ -33,7 +39,11 @@ export class SearchPage extends BenchPage {
                 column(
                     [
                         paragraph(
-                            _('See what a phone could get. To install something, connect the phone by USB.'),
+                            goal === 'keys'
+                                ? _('Choose your phone to see its keys.')
+                                : _(
+                                      'See what a phone could get. To install something, connect the phone by USB.',
+                                  ),
                             'dimmed',
                         ),
                         this.entry,
@@ -45,6 +55,11 @@ export class SearchPage extends BenchPage {
         );
         this.connect('shown', () => this.entry.grab_focus());
         this.show_();
+    }
+
+    private open(model: PhoneModel): void {
+        if (this.goal === 'keys') this.shell.pushGuide(profileFor(model));
+        else this.shell.push(new SystemsPage(this.shell, model));
     }
 
     private show_(): void {
@@ -67,11 +82,7 @@ export class SearchPage extends BenchPage {
                 fmt(_n('{count} phone', '{count} phones', found.length), { count: found.length }),
                 found
                     .slice(0, SHOWN)
-                    .map((model) =>
-                        linkRow(modelName(model), model.codename, () =>
-                            this.shell.push(new SystemsPage(this.shell, model)),
-                        ),
-                    ),
+                    .map((model) => linkRow(modelName(model), model.codename, () => this.open(model))),
             ),
         );
         if (found.length > SHOWN) {

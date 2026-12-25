@@ -75,7 +75,15 @@ export class MainWindow extends Adw.ApplicationWindow {
             toast: (text) => this.toasts.add_toast(new Adw.Toast({ title: text, useMarkup: false })),
         };
 
-        const guides = PROFILES.map((profile) => linkRow(profile.name, '', () => this.openDevice(profile)));
+        const guides = [
+            linkRow(
+                _('All phones'),
+                _('Find yours and see its keys'),
+                () => this.openPage(new SearchPage(this.shell, 'keys')),
+                'system-search-symbolic',
+            ),
+            ...PROFILES.map((profile) => linkRow(profile.name, '', () => this.openDevice(profile))),
+        ];
         this.lists = new Adw.PreferencesPage();
         this.lists.add(this.attached);
         this.lists.add(

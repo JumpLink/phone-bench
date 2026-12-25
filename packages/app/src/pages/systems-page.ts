@@ -4,7 +4,7 @@ import Adw from 'gi://Adw?version=1';
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 
-import { _, evidenceName, fmt } from '@phone-bench/core';
+import { _, evidenceName, fmt, profileFor } from '@phone-bench/core';
 import type { Offer, PhoneModel } from '@phone-bench/core';
 
 import type { Shell } from '../shell.js';
@@ -18,6 +18,7 @@ import {
     group,
     icon,
     infoRow,
+    keysRow,
     loading,
     paragraph,
     pill,
@@ -110,6 +111,7 @@ export class SystemsPage extends BenchPage {
                 ),
             );
         }
+        children.push(group('', [keysRow(() => this.shell.pushGuide(profileFor(this.model)))]));
         this.showColumn(...children);
     }
 

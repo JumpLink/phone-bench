@@ -25,6 +25,7 @@ export default async () => {
             expect(request?.combo.goal).toBe('dfu');
             expect(request?.reason).toBe('I need DFU');
             expect(requestFromArgs([])).toBe(undefined);
+            expect(requestFromArgs(['--guide', 'fp4', 'fastboot'])?.profile.name).toBe('Fairphone 4');
         });
 
         await it('is refused when the device does not have the combination', async () => {

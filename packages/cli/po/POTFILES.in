@@ -34,8 +34,11 @@
 ../core/src/boot-chain.ts
 ../core/src/dfu-connection.ts
 ../core/src/errors.ts
+../core/src/guide/data/phone-keys.ts
 ../core/src/guide/index.ts
+../core/src/guide/layouts.ts
 ../core/src/guide/modes.ts
+../core/src/guide/phones.ts
 ../core/src/guide/profiles.ts
 ../core/src/guide/run.ts
 ../core/src/i18n.ts

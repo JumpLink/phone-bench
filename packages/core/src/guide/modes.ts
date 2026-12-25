@@ -45,6 +45,8 @@ const EXACT: Readonly<Record<string, UsbMode>> = {
     '0525:1280': { id: 'openiboot' },
     '18d1:d00d': { id: 'fastboot' },
     '18d1:4ee0': { id: 'fastboot' },
+    // Sony's own id, with the blue light.
+    '0fce:0dde': { id: 'fastboot' },
     '0bb4:0ff0': { id: 'fastboot', profile: 'htc-m7' },
     '05c6:9008': { id: 'edl' },
     '05c6:900e': { id: 'crashdump' },

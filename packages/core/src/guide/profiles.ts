@@ -5,7 +5,7 @@
 // or its manufacturer documents it.
 
 import { _ } from '../i18n.js';
-import type { ModeId, ProfileId } from './modes.js';
+import type { ModeId } from './modes.js';
 
 export type KeyId = 'power' | 'volume-up' | 'volume-down' | 'home' | 'bixby' | 'alert' | 'rail';
 
@@ -20,6 +20,8 @@ export interface Key extends Rect {
     readonly id: KeyId;
     /** A round key, such as the iPhone's Home. */
     readonly round?: boolean;
+    /** The key is on the back; the drawing shows it through the phone. */
+    readonly back?: boolean;
 }
 
 export interface GuideStep {
@@ -51,7 +53,8 @@ export interface Combo {
 }
 
 export interface DeviceProfile {
-    readonly id: ProfileId;
+    /** A `ProfileId`, or the codename of a phone from `profileFor`. */
+    readonly id: string;
     readonly name: string;
     readonly width: number;
     readonly height: number;
@@ -59,6 +62,8 @@ export interface DeviceProfile {
     readonly screen: Rect;
     readonly keys: readonly Key[];
     readonly combos: readonly Combo[];
+    /** The keys sit where they usually do for this maker; nobody has measured them. */
+    readonly typical?: true;
 }
 
 /** The name of a key for a person. */

@@ -1,6 +1,6 @@
 // What another program asks the app to show: `--guide DEVICE COMBO [REASON]`.
 
-import { UsageError, _, findCombo, findProfile, fmt } from '@phone-bench/core';
+import { PHONE_MODELS, UsageError, _, findCombo, findProfile, fmt, profileFor } from '@phone-bench/core';
 import type { Combo, DeviceProfile } from '@phone-bench/core';
 
 export interface GuideRequest {
@@ -10,7 +10,8 @@ export interface GuideRequest {
 }
 
 export function guideRequest(device: string, comboId: string, reason = ''): GuideRequest {
-    const profile = findProfile(device);
+    const model = PHONE_MODELS.find(({ codename }) => codename.toLowerCase() === device.toLowerCase());
+    const profile = findProfile(device) ?? (model && profileFor(model));
     if (profile === undefined) throw new UsageError(fmt(_('unknown device {device}'), { device }));
     const combo = findCombo(profile, comboId);
     if (combo === undefined) {
