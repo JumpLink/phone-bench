@@ -6,3 +6,7 @@ export { describeHardware, describeSystem, hardwareText } from './hardware.js';
 export type { Chip, Hardware, Part } from './hardware.js';
 export { findMainline, findProcessor } from './mainline.js';
 export type { Mainline, MainlineProcessor } from './mainline.js';
+export { DRIVER_AREAS, compareFiles, driverArea, sameContent } from './compare.js';
+export type { DriverArea, FileComparison, FileDifference } from './compare.js';
+export { readDriverFiles } from './files/index.js';
+export type { DriverFile, ImageSource } from './files/index.js';

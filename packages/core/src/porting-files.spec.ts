@@ -1,0 +1,289 @@
+import { describe, expect, it } from '@gjsify/unit';
+
+import { compareFiles, driverArea, readDriverFiles } from './index.js';
+import type { DriverFile } from './index.js';
+
+const BLOCK = 4096;
+const FILE = 0x8000;
+const DIRECTORY = 0x4000;
+const LINK = 0xa000;
+const text = (words: string): Uint8Array => new TextEncoder().encode(words);
+
+/** An image to write into; `read` counts how much a reader asks for. */
+class Image {
+    readonly data: Uint8Array;
+    readonly view: DataView;
+    asked = 0;
+
+    constructor(blocks: number) {
+        this.data = new Uint8Array(blocks * BLOCK);
+        this.view = new DataView(this.data.buffer);
+    }
+
+    get bytes(): number {
+        return this.data.length;
+    }
+
+    put(at: number, bytes: Uint8Array): void {
+        this.data.set(bytes, at);
+    }
+
+    u16(at: number, ...values: number[]): void {
+        for (const [one, value] of values.entries()) this.view.setUint16(at + one * 2, value, true);
+    }
+
+    u32(at: number, ...values: number[]): void {
+        for (const [one, value] of values.entries()) this.view.setUint32(at + one * 4, value, true);
+    }
+
+    read(at: number, length: number): Uint8Array {
+        if (at < 0 || at + length > this.bytes) throw new Error('outside of the image');
+        this.asked += length;
+        return this.data.slice(at, at + length);
+    }
+}
+
+const contentOf = ({ content }: DriverFile): string =>
+    content === undefined
+        ? 'unread'
+        : [...content()].map((piece) => new TextDecoder().decode(piece)).join('');
+
+const listed = (files: readonly DriverFile[]): (readonly string[])[] =>
+    files.map((file) => [file.path, file.link ?? contentOf(file)]);
+
+/** An ext4 image: `etc/a` of one block and a bit, with a hole before it, and the link `l`. */
+function ext4(): Image {
+    const image = new Image(12);
+    image.u32(1024 + 24, 2);
+    image.u32(1024 + 40, 32);
+    image.u16(1024 + 56, 0xef53);
+    image.u32(1024 + 76, 1);
+    image.u16(1024 + 88, 128);
+    image.u32(BLOCK + 8, 2);
+    const inode = (number: number, mode: number, bytes: number, extents: number[][]): void => {
+        const at = 2 * BLOCK + (number - 1) * 128;
+        image.u16(at, mode);
+        image.u32(at + 4, bytes);
+        image.u32(at + 32, 0x80000);
+        image.u16(at + 40, 0xf30a, extents.length, 4, 0);
+        for (const [one, [first = 0, count = 0, block = 0]] of extents.entries()) {
+            image.u32(at + 52 + one * 12, first);
+            image.u16(at + 56 + one * 12, count, 0);
+            image.u32(at + 60 + one * 12, block);
+        }
+    };
+    const directory = (block: number, entries: [string, number][]): void => {
+        let at = block * BLOCK;
+        for (const [one, [name, number]] of entries.entries()) {
+            const length =
+                one === entries.length - 1 ? (block + 1) * BLOCK - at : 8 + ((name.length + 3) & ~3);
+            image.u32(at, number);
+            image.u16(at + 4, length);
+            image.data[at + 6] = name.length;
+            image.put(at + 8, text(name));
+            at += length;
+        }
+    };
+    inode(2, DIRECTORY, BLOCK, [[0, 1, 5]]);
+    directory(5, [
+        ['.', 2],
+        ['..', 2],
+        ['etc', 11],
+        ['gone', 0],
+        ['l', 13],
+    ]);
+    inode(11, DIRECTORY, BLOCK, [[0, 1, 6]]);
+    directory(6, [
+        ['.', 11],
+        ['a', 12],
+    ]);
+    inode(12, FILE, 2 * BLOCK + 3, [[1, 2, 7]]);
+    image.put(7 * BLOCK, text('x'.repeat(BLOCK)));
+    image.put(8 * BLOCK, text('end and more'));
+    inode(13, LINK, 5, []);
+    const link = 2 * BLOCK + 12 * 128;
+    image.u32(link + 32, 0);
+    image.put(link + 40, text('etc/a'));
+    return image;
+}
+
+/** `length` letters x: one, then a repeat of it. */
+function packed(length: number): Uint8Array {
+    const rest = length - 1 - 4 - 15;
+    const more = [...Array.from({ length: Math.floor(rest / 255) }, () => 255), rest % 255];
+    return new Uint8Array([0x1f, 0x78, 1, 0, ...more]);
+}
+
+/** An EROFS image: `p`, packed in two blocks with the short index, and `s` right behind its inode. */
+function erofs(): Image {
+    const image = new Image(5);
+    image.u32(1024, 0xe0f5e1e2);
+    image.data[1024 + 12] = 12;
+    image.u16(1024 + 14, 0);
+    image.u32(1024 + 40, 1);
+    image.u32(1024 + 80, 1);
+    const inode = (number: number, layout: number, mode: number, bytes: number, block: number): number => {
+        const at = BLOCK + number * 32;
+        image.u16(at, layout << 1, 0, mode);
+        image.u32(at + 8, bytes);
+        image.u32(at + 16, block);
+        return at + 32;
+    };
+    const root = inode(0, 2, DIRECTORY, 12 * 3 + 4, 0);
+    for (const [one, [number, start]] of [
+        [0, 36],
+        [8, 37],
+        [16, 39],
+    ].entries()) {
+        image.u32(root + one * 12, number ?? 0);
+        image.u16(root + one * 12 + 8, start ?? 0);
+    }
+    image.put(root + 36, text('.p\0s'));
+    const map = inode(8, 3, FILE, 3 * BLOCK, 0);
+    // Three clusters: a start, the middle of it, and a start 100 bytes into the last one.
+    image.u32(map + 8, (1 << 12) | ((2 << 12) << 16) | (1 << 16), 1);
+    image.u32(map + 16, (1 << 12) | 100, 2);
+    const first = packed(2 * BLOCK + 100);
+    image.put(3 * BLOCK - first.length, first);
+    const second = packed(BLOCK - 100);
+    image.put(4 * BLOCK - second.length, second);
+    image.put(inode(16, 2, FILE, 5, 0), text('short'));
+    return image;
+}
+
+function tar(entries: [path: string, type: string, content: string, link?: string][]): Image {
+    const image = new Image(4);
+    let at = 0;
+    for (const [path, type, content, link = ''] of entries) {
+        image.put(at, text(path));
+        image.put(at + 124, text(content.length.toString(8).padStart(11, '0')));
+        image.put(at + 156, text(type));
+        image.put(at + 157, text(link));
+        image.put(at + 257, text('ustar'));
+        image.put(at + 512, text(content));
+        at += 512 + Math.ceil(content.length / 512) * 512;
+    }
+    return image;
+}
+
+const file = (path: string, content?: string, bytes = content?.length ?? 1): DriverFile => ({
+    path,
+    bytes,
+    ...(content !== undefined && { content: () => [text(content.slice(0, 2)), text(content.slice(2))] }),
+});
+
+export default async () => {
+    await describe('the files of a driver image', async () => {
+        await it('come out of ext4, with holes and short links', async () => {
+            expect(listed(readDriverFiles(ext4()))).toStrictEqual([
+                ['etc/a', `${'\0'.repeat(BLOCK)}${'x'.repeat(BLOCK)}end`],
+                ['l', 'etc/a'],
+            ]);
+        });
+
+        await it('come out of EROFS, packed and right behind the inode', async () => {
+            expect(listed(readDriverFiles(erofs()))).toStrictEqual([
+                ['p', 'x'.repeat(3 * BLOCK)],
+                ['s', 'short'],
+            ]);
+        });
+
+        await it('come out of a tar, with long names and second names', async () => {
+            const long = `vendor/${'n'.repeat(120)}`;
+            const image = tar([
+                ['././@LongLink', 'L', `${long}\0`],
+                ['cut', '0', 'one'],
+                ['././@LongLink', 'K', `${long}\0`],
+                ['vendor/again', '1', ''],
+                ['vendor/link', '2', '', 'there'],
+            ]);
+            expect(listed(readDriverFiles(image))).toStrictEqual([
+                [long, 'one'],
+                ['vendor/again', 'one'],
+                ['vendor/link', 'there'],
+            ]);
+        });
+
+        await it('cannot steer a terminal with their names', async () => {
+            const [only] = readDriverFiles(tar([['vendor/\u001b[2Jx', '0', '']]));
+            expect(only?.path).toBe('vendor/?[2Jx');
+        });
+
+        await it('have a size and no content in a form the bench cannot read', async () => {
+            const image = erofs();
+            // Zstandard in place of LZ4.
+            image.data[BLOCK + 8 * 32 + 32 + 6] = 3;
+            const [first] = readDriverFiles(image);
+            expect([first?.bytes, first?.content]).toStrictEqual([3 * BLOCK, undefined]);
+        });
+
+        await it('end the read in time when the image is damaged', async () => {
+            expect(() => readDriverFiles(new Image(1))).toThrow();
+            // A directory that contains itself.
+            const circle = ext4();
+            circle.u32(6 * BLOCK + 12, 11);
+            expect(() => readDriverFiles(circle)).toThrow();
+            for (const make of [ext4, erofs]) {
+                for (let at = 1024; at < 3 * BLOCK; at += 7) {
+                    const image = make();
+                    image.data[at] = (image.data[at] ?? 0) ^ 0xff;
+                    try {
+                        for (const { bytes, content } of readDriverFiles(image)) {
+                            if (content !== undefined && bytes < 1e6) for (const _ of content()) continue;
+                        }
+                    } catch {
+                        // An error is a good answer; to ask for much more than there is would be a bad one.
+                    }
+                    expect(image.asked < 40 * image.bytes).toBe(true);
+                }
+            }
+        });
+    });
+
+    await describe('two sets of drivers', async () => {
+        await it('are compared by content', async () => {
+            const link = (path: string, to: string): DriverFile => ({ path, bytes: 0, link: to });
+            const damaged: DriverFile = {
+                path: 'd',
+                bytes: 3,
+                content: () => {
+                    throw new Error('damaged');
+                },
+            };
+            const { same, differences } = await compareFiles(
+                [file('a', 'same'), file('b', 'abc'), file('c'), damaged, file('e', 'x'), link('l', 'a')],
+                [
+                    file('a', 'same'),
+                    file('b', 'abd'),
+                    file('c'),
+                    file('d', 'abc'),
+                    file('f', 'y'),
+                    link('l', 'b'),
+                ],
+            );
+            expect(same).toBe(1);
+            expect(differences.map(({ path, change }) => `${path} ${change}`)).toStrictEqual([
+                'b changed',
+                'c unread',
+                'd unread',
+                'e only first',
+                'f only second',
+                'l changed',
+            ]);
+        });
+
+        await it('are sorted by what the files are for', async () => {
+            for (const [path, area] of [
+                ['lib/modules/wlan.ko', 'kernel modules'],
+                ['firmware/a640_zap.mdt', 'firmware'],
+                ['lib64/hw/camera.qcom.so', 'interfaces'],
+                ['lib64/libcamera.so', 'libraries'],
+                ['bin/sensors.qti', 'programs'],
+                ['etc/init/hw.rc', 'settings'],
+                ['app/One/One.apk', 'other'],
+            ] as const) {
+                expect(driverArea(path)).toBe(area);
+            }
+        });
+    });
+};

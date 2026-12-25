@@ -6,6 +6,7 @@ import type { CommandModule } from 'yargs';
 
 import {
     BenchError,
+    DRIVER_AREAS,
     FEEDBACK_CHECKS,
     InstallError,
     PHONE_MODELS,
@@ -15,6 +16,7 @@ import {
     installConfirmation,
     installQuestion,
 } from '@phone-bench/core';
+import type { FileDifference } from '@phone-bench/core';
 import {
     OUTCOMES,
     choosePlan,
@@ -28,6 +30,7 @@ import {
     systemBackup,
     systemCapture,
     systemCaptureRelease,
+    systemCompare,
     systemHardware,
     systemOffers,
     systemPhones,
@@ -37,6 +40,7 @@ import type {
     BackupRecord,
     PhoneCaptureRecord,
     ChosenPlan,
+    CompareRecord,
     EvidenceRecord,
     OffersRecord,
     PhoneRecord,
@@ -48,6 +52,40 @@ import type {
 import { requireYes } from '../ask.js';
 import { command, emit, jsonOption } from '../command.js';
 import { EXIT } from '../exit.js';
+
+function changeText(change: FileDifference['change'], first: string, second: string): string {
+    if (change === 'changed') return _('changed');
+    if (change === 'unread') return _('same size, content not readable');
+    return fmt(_('only in {capture}'), { capture: change === 'only first' ? first : second });
+}
+
+export function comparisonLines({ first, second, images, drivers, missing }: CompareRecord): string {
+    const say = (change: FileDifference['change']): string => changeText(change, 'A', 'B');
+    const byResult = new Map<string, string[]>();
+    for (const { partition, result } of images) {
+        const name = result === 'same' ? _('the same') : say(result);
+        byResult.set(name, [...(byResult.get(name) ?? []), partition]);
+    }
+    return [
+        `A  ${first.system}  (${first.capture_id})`,
+        `B  ${second.system}  (${second.capture_id})`,
+        '',
+        _('Images'),
+        ...[...byResult].map(([name, partitions]) => `    ${name}: ${partitions.join(', ')}`),
+        ...drivers.flatMap(({ partition, same, areas, files }) => [
+            '',
+            `${partition}: ${fmt(_('{count} files are the same'), { count: same })}`,
+            ...Object.entries(areas).map(
+                ([area, counts]) =>
+                    `    ${area}: ${Object.entries(counts)
+                        .map(([change, count]) => `${count} ${say(change as FileDifference['change'])}`)
+                        .join(', ')}`,
+            ),
+            ...files.map(({ path, change }) => `        ${say(change)}  ${path}`),
+        ]),
+        ...missing.map(({ name, error }) => `${name}: ${error}`),
+    ].join('\n');
+}
 
 const evidenceText = ({ name, hint }: EvidenceRecord): string => `${name}. ${hint}`;
 
@@ -338,6 +376,24 @@ export const systemCommands: readonly CommandModule[] = [
         options: { json: jsonOption() },
         run: ({ json, capture }) =>
             emit(systemHardware(realSystems(), { capture }), json, ({ text }) => text.trimEnd()),
+    }),
+    command({
+        name: 'system-compare [first] [second]',
+        describe: _(
+            'show which drivers differ between two captures, for example of the maker and of LineageOS',
+        ),
+        positionals: {
+            first: { type: 'string', describe: _('its id; default the two newest of one phone') },
+            second: { type: 'string', describe: _('the id of the other one') },
+        },
+        options: {
+            area: { type: 'string', choices: DRIVER_AREAS, describe: _('name the files for this purpose') },
+            path: { type: 'string', describe: _('name the files with this in their path') },
+            list: { type: 'boolean', describe: _('name every file that differs') },
+            json: jsonOption(),
+        },
+        run: async ({ json, ...request }) =>
+            emit(await systemCompare(realSystems(), request), json, comparisonLines),
     }),
     command({
         name: 'system-offers [codename]',

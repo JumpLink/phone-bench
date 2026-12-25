@@ -20,8 +20,10 @@ import {
     stepText,
 } from '@phone-bench/core';
 import type {
+    DriverArea,
     Evidence,
     Feedback,
+    FileDifference,
     FeedbackCheck,
     InstallPlan,
     InstallRecord,
@@ -31,6 +33,8 @@ import type {
 } from '@phone-bench/core';
 
 import { HARDWARE_PAGE, hardwarePage } from './capture.js';
+import { compareCaptures } from './compare.js';
+import type { ImageComparison } from './compare.js';
 import type { DetectedPhone, InstallEvent, InstallOptions, StoredCapture, SystemsBackend } from './api.js';
 import { messageOf } from './seams.js';
 
@@ -225,6 +229,95 @@ export function systemHardware(
         throw new UsageError(_('this capture comes from a download and says nothing about the hardware'));
     }
     return { capture_id: stored.id, text: hardwarePage(stored) };
+}
+
+export interface CompareRequest {
+    /** The ids; without them the two newest captures of one model, the older one first. */
+    readonly first?: string;
+    readonly second?: string;
+    /** Only files for this purpose. */
+    readonly area?: string;
+    /** Only files with this in their path. */
+    readonly path?: string;
+    /** Name each file also without `area` and `path`. */
+    readonly list?: boolean;
+}
+
+export interface CompareSide {
+    readonly capture_id: string;
+    readonly codename: string;
+    readonly system: string;
+}
+
+export interface CompareRecord {
+    readonly first: CompareSide;
+    readonly second: CompareSide;
+    readonly images: readonly ImageComparison[];
+    readonly drivers: readonly {
+        readonly partition: string;
+        readonly same: number;
+        /** For each purpose, how many files differ and in which way. */
+        readonly areas: Readonly<
+            Partial<Record<DriverArea, Partial<Record<FileDifference['change'], number>>>>
+        >;
+        /** The files asked for. */
+        readonly files: readonly FileDifference[];
+    }[];
+    readonly missing: readonly { readonly name: string; readonly error: string }[];
+}
+
+const compareSide = ({ id, capture }: StoredCapture): CompareSide => ({
+    capture_id: id,
+    codename: capture.codename,
+    system: capture.system,
+});
+
+/** The two captures to compare, the older one first when nobody chose. */
+function capturePair(
+    backend: SystemsBackend,
+    { first, second }: CompareRequest,
+): [StoredCapture, StoredCapture] {
+    if (first !== undefined && second !== undefined) {
+        if (first === second) throw new UsageError(_('choose two captures that are not the same'));
+        return [storedCapture(backend, first), storedCapture(backend, second)];
+    }
+    const captures = backend.captures();
+    const newest = first === undefined ? captures[0] : storedCapture(backend, first);
+    const other = captures.find(
+        (one) => one.id !== newest?.id && one.capture.codename === newest?.capture.codename,
+    );
+    if (newest === undefined || other === undefined) {
+        throw new UsageError(_('there are no two captures of one phone; make them with system-capture'));
+    }
+    return first === undefined ? [other, newest] : [newest, other];
+}
+
+/** What differs between the drivers of two captures. */
+export async function systemCompare(
+    backend: SystemsBackend,
+    request: CompareRequest,
+): Promise<CompareRecord> {
+    const [first, second] = capturePair(backend, request);
+    const { images, drivers, missing } = await compareCaptures(first, second);
+    const { area, path, list = area !== undefined || path !== undefined } = request;
+    const wanted = (file: FileDifference): boolean =>
+        list &&
+        (area === undefined || file.area === area) &&
+        (path === undefined || file.path.includes(path));
+    return {
+        first: compareSide(first),
+        second: compareSide(second),
+        images,
+        drivers: drivers.map(({ partition, same, differences }) => {
+            const areas: Partial<Record<DriverArea, Partial<Record<FileDifference['change'], number>>>> = {};
+            for (const one of differences) {
+                const counts = (areas[one.area] ??= {});
+                counts[one.change] = (counts[one.change] ?? 0) + 1;
+            }
+            return { partition, same, areas, files: differences.filter(wanted) };
+        }),
+        missing,
+    };
 }
 
 function captureRecord({ id, path, capture }: StoredCapture): Omit<PhoneCaptureRecord, 'notes'> {
