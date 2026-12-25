@@ -154,33 +154,42 @@ export function requireConfirmation(plan: InstallPlan, port: string, given: stri
     );
 }
 
-/**
- * Refuses a phone that is not the one of the plan or cannot take it. The host
- * calls this again after every restart of the phone, before the next write.
- */
-export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts): void {
-    if (match.kind !== 'exact' || match.model.codename !== plan.model.codename) {
-        throw new InstallError(
-            fmt(_('the phone on the cable is not a {phone}; the bench does not write to it'), {
-                phone: `${plan.model.vendor} ${plan.model.name}`,
-            }),
-        );
-    }
-    if (facts.batteryOk === false) {
-        throw new InstallError(_('the battery is too low; charge the phone first'));
-    }
+/** Refuses a phone that is not surely this model. */
+export function requireModel({ vendor, name, codename }: PhoneModel, match: Match): void {
+    if (match.kind === 'exact' && match.model.codename === codename) return;
+    throw new InstallError(
+        fmt(_('the phone on the cable is not a {phone}; the bench does not write to it'), {
+            phone: `${vendor} ${name}`,
+        }),
+    );
+}
+
+/** Refuses a locked bootloader, and one that does not say. */
+export function requireUnlocked({ link, unlocked }: PhoneFacts): void {
     // Android's word is enough for a no: it saves the download and the restart.
-    if (facts.unlocked === false) {
+    if (unlocked === false) {
         throw new InstallError(
             _('the bootloader is locked. Unlock it with the way the manufacturer offers, then try again.'),
         );
     }
     // Only the bootloader says yes for sure, and it is the one that writes.
-    if (facts.link !== 'fastboot' && facts.link !== 'fastbootd') return;
-    if (facts.unlocked === true || facts.installScreen === plan.release.system) return;
+    if (unlocked === true || (link !== 'fastboot' && link !== 'fastbootd')) return;
     throw new InstallError(
         _('the phone does not say whether its bootloader is unlocked; the bench does not write to it'),
     );
+}
+
+/**
+ * Refuses a phone that is not the one of the plan or cannot take it. The host
+ * calls this again after every restart of the phone, before the next write.
+ */
+export function requireReady(plan: InstallPlan, match: Match, facts: PhoneFacts): void {
+    requireModel(plan.model, match);
+    if (facts.batteryOk === false) {
+        throw new InstallError(_('the battery is too low; charge the phone first'));
+    }
+    if (facts.unlocked !== false && facts.installScreen === plan.release.system) return;
+    requireUnlocked(facts);
 }
 
 /**

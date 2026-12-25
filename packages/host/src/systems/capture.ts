@@ -25,7 +25,6 @@ import {
 import type { CapturedImage, Fact, PhoneCapture, TreeNode } from '@phone-bench/core';
 
 import { readPrivate, writePrivate } from '../private-files.js';
-import type { ProgramOptions, ProgramResult } from '../program.js';
 import type { StoredCapture } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import type { BackupOptions } from './backup.js';
@@ -37,6 +36,7 @@ import {
     captureId,
     copyPartition,
     parsePartitions,
+    readText,
     withPhone,
     withRoot,
 } from './partitions.js';
@@ -121,14 +121,11 @@ class Capture {
 
     private async findImages(): Promise<ReturnType<typeof parsePartitions>> {
         if (this.asRoot === undefined) return [];
-        const { stdout } = await this.shell(LIST, ASK_MS);
+        const { stdout } = await this.context.adb.run(['-s', this.target, 'shell', this.asRoot(LIST)], {
+            timeoutMs: ASK_MS,
+        });
         const slot = this.phone.facts.currentSlot;
         return parsePartitions(stdout, (name) => imageKind(name, slot) !== undefined, LARGEST_IMAGE);
-    }
-
-    private shell(command: string, timeoutMs: number, output: ProgramOptions = {}): Promise<ProgramResult> {
-        const line = this.asRoot?.(command) ?? command;
-        return this.context.adb.run(['-s', this.target, 'shell', line], { ...output, timeoutMs });
     }
 
     /** Sends the output of a command into a file. */
@@ -163,14 +160,12 @@ class Capture {
 
     private async textFact({ file, command }: Fact): Promise<void> {
         const path = join(this.directory, file);
-        // The phone decides how much it sends; it must not fill the memory.
-        const { stderr } = await this.shell(command, FACT_MS, {
-            stdoutPath: path,
-            maxFileBytes: LARGEST_FACT,
-        });
-        const { size } = statSync(path);
-        const answer = size < LARGEST_FACT ? readFileSync(path, 'utf8') : '';
-        rmSync(path);
+        const { text: answer, stderr } = await readText(
+            this.context,
+            this.target,
+            this.asRoot?.(command) ?? command,
+            { path, maxBytes: LARGEST_FACT, timeoutMs: FACT_MS },
+        );
         if (answer.trim() === '') {
             throw new InstallError(
                 stderr.trim().split('\n')[0] || _('the phone does not let the bench read this'),

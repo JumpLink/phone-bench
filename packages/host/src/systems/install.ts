@@ -12,7 +12,6 @@ import { join } from 'node:path';
 
 import {
     InstallError,
-    LeaseBusy,
     UsageError,
     _,
     checkSteps,
@@ -29,26 +28,34 @@ import {
     sideloadOrder,
     stepText,
 } from '@phone-bench/core';
-import type {
-    InstallPlan,
-    InstallRecord,
-    InstallStep,
-    KnownPhone,
-    Match,
-    PhoneFacts,
-} from '@phone-bench/core';
+import type { InstallPlan, InstallRecord, InstallStep, KnownPhone, Match } from '@phone-bench/core';
 
-import type { ProgramResult } from '../program.js';
-import { peerPort } from '../sysfs-usb.js';
-import { LEASE_ID } from '../xiaomi/fastboot.js';
 import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import { canAsk } from './partitions.js';
 import { keepAwake, readComputer } from './computer.js';
-import { portHolder, portLease, readPhones } from './phones.js';
+import { readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
 import { fetchFiles, workDirectory } from './prepare.js';
 import { storeRecord } from './records.js';
+import {
+    BOOTLOADER,
+    BOOTLOADER_MS,
+    COMMAND_MS,
+    POLL_MS,
+    WRITE_MS,
+    awaitBootloader,
+    lastWords,
+    requireFree,
+    runUncut,
+    sendRestart,
+    socketPorts,
+    waitForLink,
+    waitForPhone,
+    waitUntilGone,
+    withModel,
+} from './restart.js';
+import type { Followed, Link } from './restart.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
 
@@ -56,12 +63,6 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
 const LIMITS = {
-    command: 30 * SECOND,
-    /** Only a program that hangs reaches this: 3 GB take some minutes. */
-    write: 60 * MINUTE,
-    leave: 30 * SECOND,
-    /** A phone takes about 12 s to show its bootloader. */
-    bootloader: 90 * SECOND,
     recovery: 5 * MINUTE,
     /** The person looks for a button, or reads first. */
     person: 20 * MINUTE,
@@ -69,11 +70,8 @@ const LIMITS = {
     fallback: 20 * SECOND,
     /** The same after a recovery that restarts by itself: it has to finish and to come back first. */
     recoveryFallback: 90 * SECOND,
-    poll: SECOND,
 } as const;
 
-type Link = PhoneFacts['link'];
-const BOOTLOADER: readonly Link[] = ['fastboot', 'fastbootd'];
 const RECOVERY: readonly Link[] = ['recovery', 'sideload'];
 
 /** The run stopped by a rule, not by a broken step. Before the first write it is thrown as it is. */
@@ -106,12 +104,6 @@ function requirePhone(
 
 const cancelled = (): Refusal => new Refusal(_('cancelled; nothing was written to the phone'));
 
-/** What a program said last. */
-function lastWords({ stderr, stdout }: ProgramResult): string {
-    const rows = `${stdout}\n${stderr}`.split(/[\r\n]+/).filter((row) => row.trim() !== '');
-    return rows.slice(-6).join('\n');
-}
-
 /**
  * adb loses some recoveries at the end of a sideload, often at 47%, although
  * the install went on and worked. The LineageOS guides name these messages:
@@ -128,6 +120,7 @@ const ORDER = '/order';
 class InstallRun {
     /** The socket under both its names: a USB 3 phone changes the bus with its mode. */
     private readonly ports: ReadonlySet<string>;
+    private readonly followed: Followed;
     private readonly serials: { fastboot?: string; adb?: string } = {};
     private readonly texts: string[];
     private readonly english: string[];
@@ -151,8 +144,12 @@ class InstallRun {
         /** The phone as it was before the download: only this one gets the install. */
         chosen: SeenPhone,
     ) {
-        const peer = peerPort(options.port, context.sysfsRoot);
-        this.ports = new Set([options.port, ...(peer === undefined ? [] : [peer])]);
+        this.ports = socketPorts(context, options.port);
+        this.followed = {
+            context,
+            look: () => this.look(),
+            checkCancelled: () => this.checkCancelled(),
+        };
         this.texts = plan.steps.map(stepText);
         this.english = inEnglish(() => plan.steps.map(stepText));
         this.remember(chosen);
@@ -232,7 +229,7 @@ class InstallRun {
 
     private async tools(): Promise<Record<string, string>> {
         const version = async (argv: readonly string[]): Promise<string> => {
-            const { stdout } = await this.context.run(argv, { timeoutMs: LIMITS.command });
+            const { stdout } = await this.context.run(argv, { timeoutMs: COMMAND_MS });
             return (
                 /version\s+(\d+\.\d+\.\d+\S*)/i.exec(
                     stdout.split('\n').at(argv[0] === 'adb' ? 1 : 0) ?? '',
@@ -323,31 +320,16 @@ class InstallRun {
         );
     }
 
-    /** Waits until `wanted` says yes to what is in the socket. */
-    private async wait(
+    private wait(
         limitMs: number,
         wanted: (phone: SeenPhone | undefined) => boolean,
         message: string,
     ): Promise<SeenPhone | undefined> {
-        const { clock } = this.context;
-        const end = clock.now() + limitMs;
-        for (;;) {
-            this.checkCancelled();
-            const phone = await this.look();
-            if (wanted(phone)) return phone;
-            if (clock.now() >= end) {
-                throw new InstallError(
-                    phone?.problem === undefined ? message : `${message} (${phone.problem})`,
-                );
-            }
-            await clock.sleep(LIMITS.poll);
-        }
+        return waitForPhone(this.followed, limitMs, wanted, message);
     }
 
-    private async waitForLink(links: readonly Link[], limitMs: number, message: string): Promise<SeenPhone> {
-        const there = (phone: SeenPhone | undefined): boolean =>
-            phone !== undefined && phone.problem === undefined && links.includes(phone.facts.link);
-        return (await this.wait(limitMs, there, message)) as SeenPhone;
+    private waitForLink(links: readonly Link[], limitMs: number, message: string): Promise<SeenPhone> {
+        return waitForLink(this.followed, links, limitMs, message);
     }
 
     private async step(step: InstallStep, index: number): Promise<void> {
@@ -368,7 +350,7 @@ class InstallRun {
                 const phone = await this.bootloader();
                 this.checkCancelled();
                 await this.command(['fastboot', '-s', phone.target, 'boot', this.path(step.file)]);
-                await this.waitUntilGone(phone);
+                await waitUntilGone(this.followed, phone);
                 return;
             }
             case 'reboot':
@@ -391,7 +373,7 @@ class InstallRun {
     private async bootloader(): Promise<SeenPhone> {
         const phone = await this.waitForLink(
             BOOTLOADER,
-            LIMITS.bootloader,
+            BOOTLOADER_MS,
             _('the phone is not in its bootloader'),
         );
         this.ready(phone);
@@ -405,44 +387,20 @@ class InstallRun {
         await this.command(['fastboot', '-s', phone.target, ...args]);
     }
 
-    /** Runs a command that must not be cut off, and fails with its last words. */
+    /** Fails with the last words of the command. */
     private async command(argv: readonly string[]): Promise<void> {
-        const result = await this.context.run(argv, { timeoutMs: LIMITS.write, ownSession: true });
+        const result = await runUncut(this.context, argv);
         if (!result.ok) throw new InstallError(lastWords(result) || _('the phone refused the command'));
-    }
-
-    /** Waits until the phone left the bus or came back: a restart gives it a new address. */
-    private async waitUntilGone(before: SeenPhone, words = ''): Promise<void> {
-        await this.wait(
-            LIMITS.leave,
-            (phone) => phone === undefined || phone.port !== before.port || phone.address !== before.address,
-            words || _('the phone did not restart'),
-        );
     }
 
     private async reboot(to: 'bootloader' | 'recovery' | 'sideload' | 'system'): Promise<void> {
         // Not `reboot recovery`: some bootloaders write that into the same place and lose the order.
         if (to === 'sideload') await this.fastbootWrite(['flash', 'misc', this.path(ORDER)]);
-        const phone = (await this.wait(
-            LIMITS.bootloader,
-            (seen) => seen !== undefined && seen.facts.link !== 'usb' && seen.problem === undefined,
-            _('the phone does not take commands'),
-        )) as SeenPhone;
-        const target = to === 'system' || to === 'sideload' ? [] : [to];
-        const options = { timeoutMs: LIMITS.command, ownSession: true };
-        const result = BOOTLOADER.includes(phone.facts.link)
-            ? await this.context.run(['fastboot', '-s', phone.target, 'reboot', ...target], options)
-            : await this.context.adb.run(['-s', phone.target, 'reboot', ...target], options);
-        // The exit status says little: the phone may leave before it answers. Its restart counts.
-        await this.waitUntilGone(phone, result.ok ? '' : lastWords(result));
+        await sendRestart(this.followed, to === 'bootloader' || to === 'recovery' ? to : undefined);
         this.sideloads = 0;
         this.needsScreen = false;
         if (to === 'bootloader') {
-            await this.waitForLink(
-                BOOTLOADER,
-                LIMITS.bootloader,
-                _('the phone did not come back in its bootloader'),
-            );
+            await awaitBootloader(this.followed);
         } else if (to === 'recovery' || to === 'sideload') {
             await this.waitForLink(
                 to === 'sideload' ? ['sideload'] : RECOVERY,
@@ -457,7 +415,7 @@ class InstallRun {
         const { clock } = this.context;
         const end = clock.now() + LIMITS.fallback;
         while (clock.now() < end) {
-            await clock.sleep(LIMITS.poll);
+            await clock.sleep(POLL_MS);
             const phone = await this.look();
             if (phone !== undefined && this.isOwnScreen(phone)) return;
             if (phone !== undefined && phone.facts.link === 'fastboot') {
@@ -480,7 +438,7 @@ class InstallRun {
         const end = clock.now() + LIMITS.recoveryFallback;
         let last: SeenPhone | undefined;
         while (clock.now() < end) {
-            await clock.sleep(LIMITS.poll);
+            await clock.sleep(POLL_MS);
             last = await this.look();
             if (last !== undefined && BOOTLOADER.includes(last.facts.link)) break;
         }
@@ -505,7 +463,7 @@ class InstallRun {
         this.wrote = true;
         this.sideloads += 1;
         const result = await this.context.adb.run(['-s', phone.target, 'sideload', path], {
-            timeoutMs: LIMITS.write,
+            timeoutMs: WRITE_MS,
             ownSession: true,
         });
         const words = lastWords(result);
@@ -535,13 +493,13 @@ class InstallRun {
             const phone = await this.look();
             if (phone?.facts.link === 'recovery' && phone.problem === undefined) {
                 const { stdout } = await adb.run(['-s', phone.target, 'shell', 'cat', '/tmp/recovery.log'], {
-                    timeoutMs: LIMITS.command,
+                    timeoutMs: COMMAND_MS,
                 });
                 const results = [...stdout.matchAll(SIDELOAD_RESULT)];
                 // With fewer results than files, the last one belongs to an earlier file.
                 if (results.length >= this.sideloads) return Number(results.at(-1)?.[1]);
             }
-            await clock.sleep(LIMITS.poll);
+            await clock.sleep(POLL_MS);
         }
         return undefined;
     }
@@ -570,7 +528,7 @@ class InstallRun {
             while (!done) {
                 this.checkCancelled();
                 try {
-                    await Promise.race([answer, this.context.clock.sleep(LIMITS.poll)]);
+                    await Promise.race([answer, this.context.clock.sleep(POLL_MS)]);
                 } catch (error) {
                     // The person says no. Before the first write there is nothing to record.
                     throw this.wrote ? error : new Refusal(messageOf(error));
@@ -600,12 +558,6 @@ async function prepareFiles(
     checkCancelled();
     return paths;
 }
-
-/**
- * The name other tools lease this phone by. The Xiaomi tools have their own for
- * the Mi 10T Pro: codename `apollon`, although its bootloader answers `apollo`.
- */
-const modelLease = (codename: string): string => (codename === 'apollon' ? LEASE_ID : codename);
 
 /**
  * Saves what exists only in this phone, when it lets the bench and there is no backup yet.
@@ -650,10 +602,7 @@ export async function installSystem(
     }
     const { problem } = readComputer(context.classRoot);
     if (problem !== undefined) throw new InstallError(problem);
-    const holder = portHolder(context, options.port);
-    if (holder !== null) {
-        throw new LeaseBusy(fmt(_('another run uses the phone: {holder}'), { holder }));
-    }
+    requireFree(context, options.port);
     const [phone] = await readPhones(context, new Set([options.port]));
     if (phone === undefined) {
         throw new InstallError(fmt(_('there is no phone at the USB port {port}'), { port: options.port }));
@@ -673,15 +622,12 @@ export async function installSystem(
         return await keepAwake(context, _('A system is being installed on a phone'), async () => {
             const paths = await prepareFiles(context, plan, options, directory);
             const purpose = `phone-bench system-install ${plan.release.system}`;
-            return context.adb.session(() =>
-                context.lease(modelLease(plan.model.codename), purpose, () =>
-                    context.lease(portLease(options.port), purpose, async () => {
-                        await backUpFirst(context, phone, options);
-                        options.onEvent?.({ kind: 'ready' });
-                        return new InstallRun(context, plan, options, paths, phone).run();
-                    }),
-                ),
-            );
+            const { codename } = plan.model;
+            return withModel(context, { codename, port: options.port }, purpose, async () => {
+                await backUpFirst(context, phone, options);
+                options.onEvent?.({ kind: 'ready' });
+                return new InstallRun(context, plan, options, paths, phone).run();
+            });
         });
     } finally {
         rmSync(directory, { recursive: true, force: true });

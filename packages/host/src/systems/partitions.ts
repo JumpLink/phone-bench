@@ -4,14 +4,15 @@
 // that is root already (a recovery), `adb root` (a system with rooted debugging), or
 // `su`, for which the phone may ask the person. The system of a maker offers none.
 
-import { rmSync, statSync } from 'node:fs';
+import { readFileSync, rmSync, statSync } from 'node:fs';
 
-import { InstallError, LeaseBusy, _, fmt } from '@phone-bench/core';
+import { InstallError, _, fmt } from '@phone-bench/core';
 
 import type { ProgramResult } from '../program.js';
 import { Sha256, hashInto } from './files.js';
-import { portHolder, portLease, readPhones } from './phones.js';
+import { portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
+import { requireFree } from './restart.js';
 import type { SystemsContext } from './seams.js';
 
 const SECOND = 1000;
@@ -161,6 +162,28 @@ export async function copyPartition(
     return { partition, bytes, sha256, empty, changing };
 }
 
+/**
+ * The text a command prints, empty when it is longer than `maxBytes`. The phone decides how much it
+ * sends, so it goes through the file `path` and not into the memory.
+ */
+export async function readText(
+    context: SystemsContext,
+    target: string,
+    line: string,
+    { path, maxBytes, timeoutMs }: { path: string; maxBytes: number; timeoutMs: number },
+): Promise<{ readonly text: string; readonly stderr: string }> {
+    try {
+        const { stderr } = await context.adb.run(['-s', target, 'shell', line], {
+            timeoutMs,
+            stdoutPath: path,
+            maxFileBytes: maxBytes,
+        });
+        return { text: statSync(path).size < maxBytes ? readFileSync(path, 'utf8') : '', stderr };
+    } finally {
+        rmSync(path, { force: true });
+    }
+}
+
 /** Whether the phone is in a mode with a shell. */
 export const canAsk = ({ facts }: Pick<SeenPhone, 'facts'>): boolean =>
     facts.link === 'adb' || facts.link === 'recovery';
@@ -184,8 +207,7 @@ export async function withPhone<T>(
     purpose: string,
     work: (phone: SeenPhone) => Promise<T>,
 ): Promise<T> {
-    const holder = portHolder(context, port);
-    if (holder !== null) throw new LeaseBusy(fmt(_('another run uses the phone: {holder}'), { holder }));
+    requireFree(context, port);
     return context.adb.session(() =>
         context.lease(portLease(port), purpose, async () => {
             const [phone] = await readPhones(context, new Set([port]));
@@ -195,7 +217,7 @@ export async function withPhone<T>(
             if (phone.problem !== undefined) throw new InstallError(phone.problem);
             if (!canAsk(phone)) {
                 throw new InstallError(
-                    _('a backup needs the running system or the recovery; the phone is in another mode now'),
+                    _('this needs the running system or the recovery; the phone is in another mode now'),
                 );
             }
             return work(phone);
