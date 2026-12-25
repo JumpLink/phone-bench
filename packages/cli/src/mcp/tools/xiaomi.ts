@@ -31,7 +31,7 @@ export const xiaomiTools: readonly Tool[] = [
     {
         name: 'xiaomi_unlock_check',
         description:
-            "Ask Xiaomi's unlock server how many hours of the waiting period are left. Logs in with PHONE_BENCH_XIAOMI_USER/PASSWORD from the server's environment, the login keyring (stored once by the person with `phone-bench xiaomi login`) or a saved session; never takes or returns a password. Never stages or unlocks the phone, which has no MCP tool on purpose (it erases all data; use the CLI). If the waiting period is over, the server's answer is this month's unlock token. This call keeps it in a private file for the CLI and never returns it, but it may work only until the phone restarts, so accept_token_burn must be true.",
+            "Ask Xiaomi's unlock server how many hours of the waiting period are left. Logs in with PHONE_BENCH_XIAOMI_USER/PASSWORD from the server's environment, the login keyring (stored once by the person with `phone-bench xiaomi login`) or a saved session; never takes or returns a password. Never stages or unlocks the phone, which has no MCP tool on purpose (it erases all data; use the CLI). If the waiting period is over, the server's answer is this month's unlock token. This call keeps it in a private file for the CLI and never returns it, but it works only until the phone restarts, so accept_token_burn must be true.",
         inputSchema: schema(
             {
                 serial: { type: 'string' },
