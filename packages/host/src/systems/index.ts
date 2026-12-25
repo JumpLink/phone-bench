@@ -18,6 +18,7 @@ export {
     systemBackup,
     systemCapture,
     systemCaptureRelease,
+    systemHardware,
     systemOffers,
     systemPhones,
     systemReport,
@@ -25,6 +26,7 @@ export {
 export type {
     BackupRecord,
     PhoneCaptureRecord,
+    HardwareRecord,
     ChosenPlan,
     EvidenceRecord,
     OfferRecord,

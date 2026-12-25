@@ -61,9 +61,11 @@
 ../core/src/m7/usb.ts
 ../core/src/oib-console.ts
 ../core/src/porting/capture.ts
+../core/src/porting/data/mainline.ts
 ../core/src/porting/device-tree.ts
 ../core/src/porting/hardware.ts
 ../core/src/porting/index.ts
+../core/src/porting/mainline.ts
 ../core/src/questions.ts
 ../core/src/shatter.ts
 ../core/src/shell.ts

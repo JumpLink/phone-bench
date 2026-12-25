@@ -41,6 +41,7 @@ import {
     runPlan,
     systemBackup,
     systemCapture,
+    systemHardware,
     systemOffers,
     systemPhones,
     systemReport,
@@ -1874,10 +1875,30 @@ const backups = async () => {
                 expect((await systemPhones(system())).phones[0]?.backed_up).toBe(true);
                 expect(phone.log).toStrictEqual(['root', 'unroot']);
                 expect(leases).toStrictEqual(['usb-1-2']);
-                expect(readFileSync(record.hardware ?? '', 'utf8')).toContain('- Kernel: 4.19.1');
+                const page = readFileSync(record.hardware ?? '', 'utf8');
+                expect(page).toContain('- Kernel: 4.19.1');
+                expect(systemHardware(system(), {})).toStrictEqual({
+                    capture_id: record.capture_id,
+                    text: page,
+                });
                 for (const file of readdirSync(record.path)) {
                     expect(readFileSync(join(record.path, file)).includes(SERIAL)).toBe(false);
                 }
+            });
+        });
+
+        await it('that is not there is a usage error that names the ones that are', async () => {
+            await onBench(async ({ phone, system }) => {
+                expect(() => systemHardware(system(), {})).toThrow();
+                captured(phone, 'adb');
+                const { capture_id: id } = await systemCapture(system(), {});
+                let said = '';
+                try {
+                    systemHardware(system(), { capture: '../backups' });
+                } catch (error) {
+                    said = (error as Error).message;
+                }
+                expect(said).toContain(id);
             });
         });
 

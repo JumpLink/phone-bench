@@ -11,6 +11,7 @@ import type { CapturedImage, PhoneCapture, Release } from '@phone-bench/core';
 
 import { writePrivate } from '../private-files.js';
 import type { InstallEvent, StoredCapture } from './api.js';
+import { MANIFEST } from './capture.js';
 import { requireSpace } from './download.js';
 import { Sha256, hashInto } from './files.js';
 import { stampId } from './partitions.js';
@@ -140,7 +141,7 @@ export async function captureRelease(
             facts: [],
             missing,
         };
-        writePrivate(join(staging, 'capture.json'), JSON.stringify(capture, null, 2));
+        writePrivate(join(staging, MANIFEST), JSON.stringify(capture, null, 2));
         const path = join(root, id);
         renameSync(staging, path);
         return { id, path, capture };

@@ -155,6 +155,7 @@ export default async () => {
             expect(names((tool) => tool.destructive === true)).toStrictEqual(['system_install']);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
                 'system_phones',
+                'system_hardware',
                 'system_offers',
                 'system_plan',
                 'system_job',
