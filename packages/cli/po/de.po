@@ -4377,7 +4377,7 @@ msgstr ""
 "diese Installation braucht eine Person, die einen Schritt bestätigt; führe "
 "sie an einem Terminal aus"
 
-#: ../host/src/systems/install.ts:647 ../host/src/systems/phones.ts:310
+#: ../host/src/systems/install.ts:647 ../host/src/systems/phones.ts:312
 msgid "another run uses the phone: {holder}"
 msgstr "ein anderer Durchlauf benutzt das Telefon: {holder}"
 
@@ -4440,11 +4440,11 @@ msgstr "adb sieht das Telefon nicht; steck es neu an"
 msgid "adb reports the phone as \"{state}\"; plug it in again"
 msgstr "adb meldet das Telefon als „{state}“; steck es neu an"
 
-#: ../host/src/systems/phones.ts:220
+#: ../host/src/systems/phones.ts:222
 msgid "the phone does not answer adb"
 msgstr "das Telefon antwortet adb nicht"
 
-#: ../host/src/systems/phones.ts:263
+#: ../host/src/systems/phones.ts:265
 msgid ""
 "USB debugging is off. Turn it on in the developer options, or start the "
 "phone into its bootloader."
@@ -4452,7 +4452,7 @@ msgstr ""
 "USB-Debugging ist aus. Schalte es in den Entwickleroptionen ein oder starte "
 "das Telefon in seinen Bootloader."
 
-#: ../host/src/systems/phones.ts:319
+#: ../host/src/systems/phones.ts:321
 msgid "adb does not work on this computer"
 msgstr "adb funktioniert auf diesem Computer nicht"
 

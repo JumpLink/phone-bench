@@ -77,7 +77,7 @@ export function firstBootloaderStep(steps: readonly InstallStep[]): number {
 /** The steps with the restart into the bootloader, for a phone that runs its system or recovery. */
 function fromWhereItIs(steps: readonly InstallStep[], { link }: PhoneFacts): readonly InstallStep[] {
     const index = firstBootloaderStep(steps);
-    if (index === -1 || (link !== 'adb' && link !== 'recovery')) return steps;
+    if (index === -1 || (link !== 'adb' && link !== 'recovery' && link !== 'sideload')) return steps;
     return [...steps.slice(0, index), { kind: 'reboot', to: 'bootloader' }, ...steps.slice(index)];
 }
 

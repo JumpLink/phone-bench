@@ -137,6 +137,7 @@ export default async () => {
             const same = matchAgain(known(), { facts: chip, port: '2-2', serials: ['a1b2c3d4'] }, models);
             expect(same).toStrictEqual({ kind: 'exact', model });
             expect(kind({}, { ...adb, link: 'recovery' })).toBe('exact');
+            expect(kind({}, { ...adb, link: 'sideload' })).toBe('exact');
             expect(kind({ link: 'fastbootd' })).toBe('exact');
         });
         await it('needs that history, from its own system', async () => {

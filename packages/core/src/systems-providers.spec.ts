@@ -260,6 +260,8 @@ export default async () => {
             // Another system can be Android 12 too, on any firmware.
             expect(steps({ androidVersion: 12 })).toStrictEqual(['person', ...rest]);
             expect(steps({ androidVersion: 11, makerSystem: true })).toStrictEqual(['person', ...rest]);
+            // A run that stopped in the recovery starts again from the bootloader.
+            expect(steps({ link: 'sideload' })).toStrictEqual(['person', ...rest]);
         });
         await it('writes the order the way the recovery reads it', async () => {
             const order = sideloadOrder();

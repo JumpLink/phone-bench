@@ -66,6 +66,7 @@ class FakePhone {
     link: Link = 'fastboot';
     serial = SERIAL;
     codename = 'fajita';
+    manufacturer = '';
     vars: Record<string, string> = { unlocked: 'yes', 'battery-soc-ok': 'yes', 'current-slot': 'a' };
     adbState = '';
     androidLock = '0';
@@ -104,6 +105,7 @@ class FakePhone {
             devnum: String(this.address),
             serial: this.serial,
             product: 'Android',
+            manufacturer: this.manufacturer,
         });
         if (link === 'usb') write(`${this.port}:1.0`, { interface: 'MTP' });
         else {
@@ -475,6 +477,27 @@ const detection = async () => {
             });
         });
 
+        await it('are told apart by their maker in a recovery without a shell', async () => {
+            const xiaomi: PhoneModel = {
+                codename: 'apollon',
+                vendor: 'Xiaomi',
+                name: 'Mi 10T',
+                aliases: ['apollo'],
+            };
+            const sony: PhoneModel = { codename: 'apollo', vendor: 'Sony', name: 'XZ2 Compact', aliases: [] };
+            await onBench(async ({ phone, system }) => {
+                phone.codename = 'apollo';
+                const kind = async (maker: string): Promise<string> => {
+                    phone.manufacturer = maker;
+                    phone.plug('sideload');
+                    const [seen] = await system({ models: [xiaomi, sony] }).phones();
+                    return seen!.match.kind === 'exact' ? seen!.match.model.codename : seen!.match.kind;
+                };
+                expect(await kind('Xiaomi')).toBe('apollon');
+                expect(await kind('Sony')).toBe('apollo');
+                expect(await kind('Android')).toBe('ambiguous');
+            });
+        });
         await it('do not wait for one that is silent, nor ask it twice', async () => {
             await onBench(async ({ phone, seams, system }) => {
                 const other = new FakePhone(phone.sysfs, '1-3');

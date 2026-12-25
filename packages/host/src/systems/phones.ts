@@ -205,6 +205,8 @@ async function readAdb(
         link,
         serial: device.serial,
         names: [entry?.device, device.product].filter((name): name is string => !!name),
+        // A recovery has no shell to ask, but names the maker on the bus: `apollo` alone is two phones.
+        ...(link !== 'adb' && { manufacturer: device.manufacturer }),
     });
     const problem = adbProblem(state);
     if (problem !== undefined) return { facts: base, problem };

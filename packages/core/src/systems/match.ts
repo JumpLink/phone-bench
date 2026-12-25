@@ -78,7 +78,7 @@ export function rememberPhone(
         model: match.model,
         ports,
         ...(facts.serial !== undefined && { serial: facts.serial }),
-        overAdb: facts.link === 'adb' || facts.link === 'recovery',
+        overAdb: facts.link === 'adb' || facts.link === 'recovery' || facts.link === 'sideload',
     };
 }
 
