@@ -11,6 +11,7 @@ import {
     startSystemInstall,
     systemBackup,
     systemCapture,
+    systemCaptureRelease,
     systemJobsRoot,
     systemOffers,
     systemPhones,
@@ -65,9 +66,27 @@ export const systemTools: readonly Tool[] = [
         name: 'system_capture',
         description:
             'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers.',
-        inputSchema: schema({ port: PORT }),
+        inputSchema: schema({
+            port: PORT,
+            from: {
+                type: 'string',
+                description:
+                    'a system id from system_offers, e.g. miui: take the kernel and the drivers out of its download instead, without touching a phone. Brings back the drivers of the maker after another system replaced them. Downloads a few GB when it is not here yet.',
+            },
+            codename: { type: 'string', description: 'with from: the phone, when none is on the cable' },
+            version: { type: 'string', description: 'with from: a version from system_offers' },
+        }),
         readOnly: false,
-        handler: (args) => systemCapture(realSystems(), { port: optionalText(args.port) }),
+        handler: (args) => {
+            const [port, system] = [optionalText(args.port), optionalText(args.from)];
+            if (system === undefined) return systemCapture(realSystems(), { port });
+            return systemCaptureRelease(realSystems(), PHONE_MODELS, {
+                system,
+                port,
+                codename: optionalText(args.codename),
+                version: optionalText(args.version),
+            });
+        },
     },
     {
         name: 'system_offers',

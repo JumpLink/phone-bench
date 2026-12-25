@@ -7,10 +7,8 @@
 // THE PHONE IS READ AGAIN BEFORE EVERY WRITE, not only after a restart. It
 // costs milliseconds, and somebody may have plugged in another phone.
 
-import GLib from 'gi://GLib';
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import process from 'node:process';
 
 import {
     InstallError,
@@ -32,7 +30,6 @@ import {
     stepText,
 } from '@phone-bench/core';
 import type {
-    ImageFile,
     InstallPlan,
     InstallRecord,
     InstallStep,
@@ -41,7 +38,6 @@ import type {
     PhoneFacts,
 } from '@phone-bench/core';
 
-import { pidAlive } from '../jobs.js';
 import type { ProgramResult } from '../program.js';
 import { peerPort } from '../sysfs-usb.js';
 import { LEASE_ID } from '../xiaomi/fastboot.js';
@@ -49,13 +45,12 @@ import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import { canAsk } from './partitions.js';
 import { keepAwake, readComputer } from './computer.js';
-import { DownloadCache } from './download.js';
 import { portHolder, portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
+import { fetchFiles, workDirectory } from './prepare.js';
 import { storeRecord } from './records.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
-import { unpackFile, unpackTogether } from './unpack.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -585,18 +580,6 @@ class InstallRun {
     }
 }
 
-/** A directory for the unpacked images of this run. Those of runs that died are removed. */
-function workDirectory(context: SystemsContext): string {
-    const root = join(context.cacheRoot, 'work');
-    mkdirSync(root, { recursive: true, mode: 0o700 });
-    for (const name of readdirSync(root)) {
-        if (!pidAlive(Number(name.split('-')[0]))) rmSync(join(root, name), { recursive: true, force: true });
-    }
-    const own = join(root, `${process.pid}-${GLib.uuid_string_random()}`);
-    mkdirSync(own, { mode: 0o700 });
-    return own;
-}
-
 /** Downloads, checks and unpacks everything. The answer has the path of each role. */
 async function prepareFiles(
     context: SystemsContext,
@@ -604,34 +587,11 @@ async function prepareFiles(
     options: InstallOptions,
     directory: string,
 ): Promise<Map<string, string>> {
-    const { files } = plan.release;
-    const onEvent = options.onEvent ?? (() => undefined);
     const checkCancelled = (): void => {
         if (options.cancelled?.() === true) throw cancelled();
     };
-    const paths = await new DownloadCache(context, { onEvent, checkCancelled }).fetchAll(files, directory);
-    for (const [index, file] of files.entries()) {
-        if (file.unpack === undefined || file.unpack.kind === 'tar.gz') continue;
-        checkCancelled();
-        onEvent({ kind: 'unpack', file: file.name });
-        const output = join(directory, `${index}.img`);
-        await unpackFile(context, file, paths.get(file.role) as string, output);
-        paths.set(file.role, output);
-    }
-    // Members of one archive come together: each run of tar would read all of it again.
-    const archives = new Map<string, ImageFile[]>();
-    for (const file of files) {
-        if (file.unpack?.kind !== 'tar.gz') continue;
-        const archive = paths.get(file.role) as string;
-        archives.set(archive, [...(archives.get(archive) ?? []), file]);
-    }
-    for (const [archive, members] of archives) {
-        checkCancelled();
-        onEvent({ kind: 'unpack', file: (members[0] as ImageFile).name });
-        for (const [role, path] of await unpackTogether(context, members, archive, directory)) {
-            paths.set(role, path);
-        }
-    }
+    const hooks = { onEvent: options.onEvent ?? (() => undefined), checkCancelled };
+    const paths = await fetchFiles(context, plan.release.files, hooks, directory);
     if (plan.steps.some((step) => step.kind === 'reboot' && step.to === 'sideload')) {
         const order = join(directory, 'order.img');
         writeFileSync(order, sideloadOrder());

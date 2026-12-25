@@ -187,6 +187,7 @@
 ../host/src/systems/actions.ts
 ../host/src/systems/adb.ts
 ../host/src/systems/api.ts
+../host/src/systems/archive.ts
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
 ../host/src/systems/capture.ts
@@ -199,6 +200,7 @@
 ../host/src/systems/offers.ts
 ../host/src/systems/partitions.ts
 ../host/src/systems/phones.ts
+../host/src/systems/prepare.ts
 ../host/src/systems/records.ts
 ../host/src/systems/seams.ts
 ../host/src/systems/signatures.ts

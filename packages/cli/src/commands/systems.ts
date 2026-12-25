@@ -27,6 +27,7 @@ import {
     runProgram,
     systemBackup,
     systemCapture,
+    systemCaptureRelease,
     systemOffers,
     systemPhones,
     systemReport,
@@ -84,11 +85,11 @@ export function captureText(record: PhoneCaptureRecord): string {
         fmt(_('The drivers and hardware facts of {codename} are saved:'), { codename }),
         ...images.map(({ partition, bytes }) => `  - ${partition}  ${size(bytes)}`),
         ...(files === undefined ? [] : [`  - ${files.name}  ${size(files.bytes)}`]),
-        `  - ${facts.join(', ')}`,
+        ...(facts.length === 0 ? [] : [`  - ${facts.join(', ')}`]),
         ...missing.map(({ name, error }) => `  ! ${name}: ${error}`),
         fmt(_('System: {system}'), { system: system || '-' }),
         fmt(_('Folder: {path}'), { path }),
-        fmt(_('The hardware on one page: {path}'), { path: hardware }),
+        ...(hardware === undefined ? [] : [fmt(_('The hardware on one page: {path}'), { path: hardware })]),
         ...notes,
     ].join('\n');
 }
@@ -302,13 +303,32 @@ export const systemCommands: readonly CommandModule[] = [
         describe: _(
             'save the drivers, firmware and hardware facts of this phone, for bringing another system to it; only reads',
         ),
-        options: { json: jsonOption(), port },
-        run: async ({ json, port: at }) =>
-            emit(
-                await systemCapture(realSystems(), { port: at }, (line) => console.error(line)),
-                json,
-                captureText,
-            ),
+        options: {
+            json: jsonOption(),
+            port,
+            from: {
+                type: 'string',
+                describe: _('take the drivers out of the download of this system instead, for example miui'),
+            },
+            phone: {
+                type: 'string',
+                describe: _('with --from: the codename, when no phone is on the cable'),
+            },
+            release: { type: 'string', describe: _('with --from: the version; default the first one') },
+        },
+        run: async ({ json, port: at, from, phone, release }) => {
+            const say = (line: string): void => console.error(line);
+            const record =
+                from === undefined
+                    ? await systemCapture(realSystems(), { port: at }, say)
+                    : await systemCaptureRelease(
+                          realSystems(),
+                          PHONE_MODELS,
+                          { system: from, port: at, codename: phone, version: release },
+                          say,
+                      );
+            emit(record, json, captureText);
+        },
     }),
     command({
         name: 'system-offers [codename]',

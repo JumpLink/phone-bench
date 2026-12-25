@@ -17,6 +17,7 @@ export {
     runPlan,
     systemBackup,
     systemCapture,
+    systemCaptureRelease,
     systemOffers,
     systemPhones,
     systemReport,

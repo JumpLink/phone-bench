@@ -31,7 +31,7 @@ import type {
 } from '@phone-bench/core';
 
 import { HARDWARE_PAGE } from './capture.js';
-import type { DetectedPhone, InstallEvent, InstallOptions, SystemsBackend } from './api.js';
+import type { DetectedPhone, InstallEvent, InstallOptions, StoredCapture, SystemsBackend } from './api.js';
 import { messageOf } from './seams.js';
 
 const phoneName = ({ vendor, name }: PhoneModel): string => `${vendor} ${name}`;
@@ -143,7 +143,7 @@ export interface PhoneCaptureRecord {
     readonly codename: string;
     /** The directory on this computer, and in it the page about the hardware. */
     readonly path: string;
-    readonly hardware: string;
+    readonly hardware?: string;
     readonly system: string;
     readonly root: boolean;
     readonly images: readonly { readonly partition: string; readonly kind: string; readonly bytes: number }[];
@@ -161,23 +161,14 @@ export async function systemCapture(
     say?: (line: string) => void,
 ): Promise<PhoneCaptureRecord> {
     const { port } = await choosePhone(backend, request.port);
-    const { id, path, capture } = await backend.capture(port, (partition, index, count) =>
+    const stored = await backend.capture(port, (partition, index, count) =>
         say?.(fmt(_('Saving {partition} ({number} of {count})'), { partition, number: index + 1, count })),
     );
-    const { codename, system, root, images, files, facts, missing } = capture;
     return {
-        capture_id: id,
-        codename,
-        path,
-        hardware: `${path}/${HARDWARE_PAGE}`,
-        system,
-        root,
-        images: images.map(({ partition, kind, bytes }) => ({ partition, kind, bytes })),
-        ...(files !== undefined && { files: { name: files.name, bytes: files.bytes } }),
-        facts,
-        missing,
+        ...captureRecord(stored),
+        hardware: `${stored.path}/${HARDWARE_PAGE}`,
         notes: [
-            ...(root
+            ...(stored.capture.root
                 ? []
                 : [
                       _(
@@ -188,6 +179,36 @@ export async function systemCapture(
                 'The drivers and the firmware belong to their makers: do not publish them. The page about the hardware is made to be shown to others.',
             ),
         ],
+    };
+}
+
+/** Takes the kernel and the drivers out of the download of a system, without touching a phone. */
+export async function systemCaptureRelease(
+    backend: SystemsBackend,
+    models: readonly PhoneModel[],
+    request: PlanRequest & { readonly codename?: string },
+    say: (line: string) => void = () => undefined,
+): Promise<PhoneCaptureRecord> {
+    const model = await chooseModel(backend, models, request);
+    const release = chooseRelease(await chooseOffer(backend, model, request.system), request);
+    return {
+        ...captureRecord(await backend.captureRelease(release, eventLines(0, say))),
+        notes: [_('The drivers and the firmware belong to their makers: do not publish them.')],
+    };
+}
+
+function captureRecord({ id, path, capture }: StoredCapture): Omit<PhoneCaptureRecord, 'notes'> {
+    const { codename, system, root, images, files, facts, missing } = capture;
+    return {
+        capture_id: id,
+        codename,
+        path,
+        system,
+        root,
+        images: images.map(({ partition, kind, bytes }) => ({ partition, kind, bytes })),
+        ...(files !== undefined && { files: { name: files.name, bytes: files.bytes } }),
+        facts,
+        missing,
     };
 }
 
@@ -285,23 +306,25 @@ export interface OffersRecord {
     readonly problems: readonly { readonly system: string; readonly error: string }[];
 }
 
+/** The model with this codename, or the one on the cable. */
+async function chooseModel(
+    backend: SystemsBackend,
+    models: readonly PhoneModel[],
+    request: { readonly codename?: string; readonly port?: string },
+): Promise<PhoneModel> {
+    if (request.codename === undefined) return modelOf(await choosePhone(backend, request.port));
+    const match = matchPhone({ names: [request.codename] }, models);
+    if (match.kind === 'exact') return match.model;
+    throw new UsageError(fmt(_('the bench knows no phone called {name}'), { name: request.codename }));
+}
+
 /** The offers for a codename, or for the phone on the cable. */
 export async function systemOffers(
     backend: SystemsBackend,
     models: readonly PhoneModel[],
     request: { readonly codename?: string; readonly port?: string; readonly refresh?: boolean },
 ): Promise<OffersRecord> {
-    let model: PhoneModel;
-    if (request.codename === undefined) model = modelOf(await choosePhone(backend, request.port));
-    else {
-        const match = matchPhone({ names: [request.codename] }, models);
-        if (match.kind !== 'exact') {
-            throw new UsageError(
-                fmt(_('the bench knows no phone called {name}'), { name: request.codename }),
-            );
-        }
-        model = match.model;
-    }
+    const model = await chooseModel(backend, models, request);
     const { offers, problems } = await backend.offers(model, request.refresh);
     return { phone: phoneName(model), codename: model.codename, offers: offers.map(offerRecord), problems };
 }
@@ -335,22 +358,43 @@ function blockedBy(plan: InstallPlan, { match, facts, problem }: DetectedPhone):
     }
 }
 
-export async function choosePlan(backend: SystemsBackend, request: PlanRequest): Promise<ChosenPlan> {
-    const phone = await choosePhone(backend, request.port);
-    const model = modelOf(phone);
+async function chooseOffer(backend: SystemsBackend, model: PhoneModel, wanted: string): Promise<Offer> {
     const { offers, problems } = await backend.offers(model);
-    const offer = offers.find(({ system }) => system.id === request.system);
+    const offer = offers.find(({ system }) => system.id === wanted);
     if (offer === undefined) {
-        const problem = problems.find(({ system }) => system === request.system);
+        const problem = problems.find(({ system }) => system === wanted);
         if (problem !== undefined) throw new InstallError(problem.error);
         throw new UsageError(
             fmt(_('{system} is not offered for the {phone}; there are: {systems}'), {
-                system: request.system,
+                system: wanted,
                 phone: phoneName(model),
                 systems: offers.map(({ system }) => system.id).join(', ') || '-',
             }),
         );
     }
+    return offer;
+}
+
+function chooseRelease({ releases }: Offer, request: PlanRequest): Release {
+    const release = releases.find((one) =>
+        (['version', 'channel', 'variant'] as const).every(
+            (key) => request[key] === undefined || request[key] === one[key],
+        ),
+    );
+    if (release === undefined) {
+        throw new UsageError(
+            fmt(_('there is no such release; there are: {releases}'), {
+                releases: releases.map(releaseName).join('; '),
+            }),
+        );
+    }
+    return release;
+}
+
+export async function choosePlan(backend: SystemsBackend, request: PlanRequest): Promise<ChosenPlan> {
+    const phone = await choosePhone(backend, request.port);
+    const model = modelOf(phone);
+    const offer = await chooseOffer(backend, model, request.system);
     if (offer.support === 'guided') {
         throw new UsageError(
             fmt(_('the bench cannot install {system} on this phone itself; see {url}'), {
@@ -359,18 +403,7 @@ export async function choosePlan(backend: SystemsBackend, request: PlanRequest):
             }),
         );
     }
-    const release = offer.releases.find((one) =>
-        (['version', 'channel', 'variant'] as const).every(
-            (key) => request[key] === undefined || request[key] === one[key],
-        ),
-    );
-    if (release === undefined) {
-        throw new UsageError(
-            fmt(_('there is no such release; there are: {releases}'), {
-                releases: offer.releases.map(releaseName).join('; '),
-            }),
-        );
-    }
+    const release = chooseRelease(offer, request);
     const plan = backend.plan(model, release, phone.facts);
     const blocked = blockedBy(plan, phone);
     return { plan, port: phone.port, ...(blocked !== undefined && { blocked }) };

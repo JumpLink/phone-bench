@@ -25,7 +25,7 @@ import {
 import type { CapturedImage, Fact, PhoneCapture, TreeNode } from '@phone-bench/core';
 
 import { writePrivate } from '../private-files.js';
-import type { ProgramResult } from '../program.js';
+import type { ProgramOptions, ProgramResult } from '../program.js';
 import type { StoredCapture } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import type { BackupOptions } from './backup.js';
@@ -49,7 +49,8 @@ const GB = 1024 ** 3;
 /** The drivers of a new phone take 2 GB. */
 const LARGEST_IMAGE = 4 * GB;
 const LARGEST_FILES = 6 * GB;
-const LARGEST_FACT = 64 * 1024 * 1024;
+/** The log and the device tree take 1 MB, the cameras half of it. */
+const LARGEST_FACT = 8 * 1024 * 1024;
 const SPARE_BYTES = GB;
 /** The camera service of a phone with five cameras writes half a megabyte. */
 const FACT_MS = 60_000;
@@ -124,9 +125,9 @@ class Capture {
         return parsePartitions(stdout, (name) => imageKind(name, slot) !== undefined, LARGEST_IMAGE);
     }
 
-    private shell(command: string, timeoutMs = FACT_MS): Promise<ProgramResult> {
+    private shell(command: string, timeoutMs: number, output: ProgramOptions = {}): Promise<ProgramResult> {
         const line = this.asRoot?.(command) ?? command;
-        return this.context.adb.run(['-s', this.target, 'shell', line], { timeoutMs });
+        return this.context.adb.run(['-s', this.target, 'shell', line], { ...output, timeoutMs });
     }
 
     /** Sends the output of a command into a file. */
@@ -160,14 +161,22 @@ class Capture {
     }
 
     private async textFact({ file, command }: Fact): Promise<void> {
-        const { stdout, stderr } = await this.shell(command);
-        if (stdout.trim() === '') {
+        const path = join(this.directory, file);
+        // The phone decides how much it sends; it must not fill the memory.
+        const { stderr } = await this.shell(command, FACT_MS, {
+            stdoutPath: path,
+            maxFileBytes: LARGEST_FACT,
+        });
+        const { size } = statSync(path);
+        const answer = size < LARGEST_FACT ? readFileSync(path, 'utf8') : '';
+        rmSync(path);
+        if (answer.trim() === '') {
             throw new InstallError(
                 stderr.trim().split('\n')[0] || _('the phone does not let the bench read this'),
             );
         }
-        const text = cleanFact(stdout, this.secrets);
-        writePrivate(join(this.directory, file), text);
+        const text = cleanFact(file, answer, this.secrets);
+        writePrivate(path, text);
         this.facts.set(file, text);
         this.names.push(file);
     }
