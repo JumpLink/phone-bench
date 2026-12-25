@@ -36,6 +36,8 @@ export interface ProgramOptions {
     readonly stdinPath?: string;
     /** A file for stdout, for output too large for memory; `stdout` is empty then. A new file is 0600. */
     readonly stdoutPath?: string;
+    /** How large a file the program may write; one that writes more is killed. In steps of 512 bytes. */
+    readonly maxFileBytes?: number;
     /** The working directory. */
     readonly cwd?: string;
     /** How long to wait before it is killed, in milliseconds (0 waits forever). */
@@ -88,6 +90,9 @@ const failure = (stderr: string): ProgramResult => ({ ok: false, status: -1, std
 
 const timedOut = (timeoutMs: number): ProgramResult => failure(`timed out after ${timeoutMs} ms`);
 
+/** Sets the limit of the kernel for written files, then becomes the program. */
+const LIMITED = 'ulimit -f "$1" && shift && exec "$@"';
+
 /** Starts the program, or answers why it did not start. */
 function start(argv: readonly string[], options: ProgramOptions): Gio.Subprocess | ProgramResult {
     const [program, ...args] = argv;
@@ -106,7 +111,16 @@ function start(argv: readonly string[], options: ProgramOptions): Gio.Subprocess
             closeSync(openSync(options.stdoutPath, 'w', 0o600));
             launcher.set_stdout_file_path(options.stdoutPath);
         }
-        return launcher.spawnv([...(options.ownSession === true ? ['setsid'] : []), program, ...args]);
+        const limit =
+            options.maxFileBytes === undefined
+                ? []
+                : ['sh', '-c', LIMITED, 'sh', String(Math.ceil(options.maxFileBytes / 512))];
+        return launcher.spawnv([
+            ...(options.ownSession === true ? ['setsid'] : []),
+            ...limit,
+            program,
+            ...args,
+        ]);
     } catch (error) {
         return failure(error instanceof Error ? error.message : String(error));
     }

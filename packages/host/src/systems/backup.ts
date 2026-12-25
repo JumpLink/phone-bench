@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { InstallError, LeaseBusy, _, fmt, uniqueKind } from '@phone-bench/core';
+import { InstallError, LeaseBusy, _, cleanText, fmt, uniqueKind } from '@phone-bench/core';
 import type { BackupPart, PhoneBackup } from '@phone-bench/core';
 
 import { readPrivate, writePrivate } from '../private-files.js';
@@ -131,13 +131,18 @@ async function savePart(
     const adb = (verb: string, command: string, stdoutPath?: string): Promise<ProgramResult> =>
         context.adb.run(['-s', target, verb, asRoot(command)], {
             timeoutMs: READ_MS,
-            ...(stdoutPath !== undefined && { stdoutPath }),
+            // The phone decides how much it sends; it must not fill the disk.
+            ...(stdoutPath !== undefined && { stdoutPath, maxFileBytes: bytes }),
         });
     let sha256 = '';
     let changing = true;
     for (let attempt = 0; changing && attempt < ATTEMPTS; attempt += 1) {
         const read = await adb('exec-out', `cat ${path}`, file);
         const { size } = statSync(file);
+        // At the limit the program is killed, with exactly the right size on the disk.
+        if (size > bytes || (read.status === -1 && size === bytes)) {
+            throw new InstallError(_('the phone sent more than this partition holds'));
+        }
         if (!read.ok || size !== bytes) {
             throw new InstallError(
                 read.stderr.trim() || fmt(_('only {size} of {bytes} bytes arrived'), { size, bytes }),
@@ -172,6 +177,9 @@ export async function saveUnique(
     const root = context.backupsRoot;
     mkdirSync(root, { recursive: true, mode: 0o700 });
     const staging = join(root, `${id}.partial`);
+    // adb names the phone by its serial when it loses it.
+    const secrets = [target, facts.serial ?? ''].filter(Boolean);
+    const clean = (error: unknown): string => cleanText(messageOf(error), secrets);
     return withRoot(context, phone, async (asRoot) => {
         const listed = await context.adb.run(['-s', target, 'shell', asRoot(LIST)], { timeoutMs: ASK_MS });
         const found = parsePartitions(listed.stdout);
@@ -194,7 +202,7 @@ export async function saveUnique(
                     parts.push(await savePart(context, target, asRoot, one, file));
                 } catch (error) {
                     rmSync(file, { force: true });
-                    failed.push({ partition: one.partition, error: messageOf(error) });
+                    failed.push({ partition: one.partition, error: clean(error) });
                 }
             }
             if (parts.every(({ empty }) => empty)) {

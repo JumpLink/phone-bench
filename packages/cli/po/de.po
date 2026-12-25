@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 10:17+0100\n"
+"POT-Creation-Date: 2026-12-25 10:48+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -231,7 +231,9 @@ msgstr "Die Daten dieses Telefons sind gesichert"
 msgid ""
 "The files hold the IMEI and fit only this one phone. Keep them private, and "
 "keep a copy somewhere else."
-msgstr "Die Dateien enthalten die IMEI und passen nur zu genau diesem Telefon. Behalte sie für dich und bewahre eine Kopie woanders auf."
+msgstr ""
+"Die Dateien enthalten die IMEI und passen nur zu genau diesem Telefon. "
+"Behalte sie für dich und bewahre eine Kopie woanders auf."
 
 #: ../app/src/pages/backup-page.ts:69
 msgid "In the backup"
@@ -2426,13 +2428,18 @@ msgstr "subdir muss auf der Karte bleiben: {subdir}"
 msgid ""
 "No radio data was found, so the IMEI is not in this backup. This phone keeps "
 "it somewhere the bench does not know."
-msgstr "Es wurden keine Funkdaten gefunden, die IMEI ist also nicht in dieser Sicherung. Dieses Telefon bewahrt sie an einer Stelle auf, die die Werkbank nicht kennt."
+msgstr ""
+"Es wurden keine Funkdaten gefunden, die IMEI ist also nicht in dieser "
+"Sicherung. Dieses Telefon bewahrt sie an einer Stelle auf, die die Werkbank "
+"nicht kennt."
 
 #: ../core/src/systems/backup.ts:78
 msgid ""
 "No calibration data was found; this phone keeps it somewhere the bench does "
 "not know."
-msgstr "Es wurden keine Kalibrierungsdaten gefunden; dieses Telefon bewahrt sie an einer Stelle auf, die die Werkbank nicht kennt."
+msgstr ""
+"Es wurden keine Kalibrierungsdaten gefunden; dieses Telefon bewahrt sie an "
+"einer Stelle auf, die die Werkbank nicht kennt."
 
 #: ../core/src/systems/evidence.ts:23
 msgid "Not tested yet"
@@ -2535,7 +2542,11 @@ msgid ""
 "There is no backup of the data that exists only in this phone, such as its "
 "IMEI and its calibration. The bench does not write to it, but no download "
 "can replace it. It saves it before the install when the phone allows that."
-msgstr "Es gibt keine Sicherung der Daten, die nur in diesem Telefon stehen, etwa IMEI und Kalibrierung. Die Werkbank schreibt nicht darauf, aber kein Download kann sie ersetzen. Sie sichert sie vor der Installation, wenn das Telefon es erlaubt."
+msgstr ""
+"Es gibt keine Sicherung der Daten, die nur in diesem Telefon stehen, etwa "
+"IMEI und Kalibrierung. Die Werkbank schreibt nicht darauf, aber kein "
+"Download kann sie ersetzen. Sie sichert sie vor der Installation, wenn das "
+"Telefon es erlaubt."
 
 #: ../core/src/systems/plan.ts:128
 msgid "Back up what you want to keep. The bench cannot bring it back."
@@ -4213,9 +4224,11 @@ msgstr "unbekanntes Modell"
 msgid ""
 "The phone wrote to {partitions} meanwhile. A backup from the recovery is "
 "cleaner."
-msgstr "Das Telefon hat währenddessen auf {partitions} geschrieben. Eine Sicherung aus dem Recovery ist sauberer."
+msgstr ""
+"Das Telefon hat währenddessen auf {partitions} geschrieben. Eine Sicherung "
+"aus dem Recovery ist sauberer."
 
-#: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:228
+#: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:236
 #: ../host/src/systems/install.ts:677
 msgid "there is no phone at the USB port {port}"
 msgstr "am USB-Port {port} ist kein Telefon"
@@ -4326,38 +4339,50 @@ msgid ""
 "the phone does not let the bench read these partitions. LineageOS allows it "
 "with \"Rooted debugging\" in the developer options, or in its recovery with "
 "\"Advanced\" and \"Enable ADB\". The system of the maker does not allow it."
-msgstr "das Telefon lässt die Werkbank diese Partitionen nicht lesen. LineageOS erlaubt es mit „Root-Debugging“ in den Entwickleroptionen oder in seinem Recovery mit „Advanced“ und „Enable ADB“. Das System des Herstellers erlaubt es nicht."
+msgstr ""
+"das Telefon lässt die Werkbank diese Partitionen nicht lesen. LineageOS "
+"erlaubt es mit „Root-Debugging“ in den Entwickleroptionen oder in seinem "
+"Recovery mit „Advanced“ und „Enable ADB“. Das System des Herstellers erlaubt "
+"es nicht."
 
-#: ../host/src/systems/backup.ts:143
+#: ../host/src/systems/backup.ts:144
+msgid "the phone sent more than this partition holds"
+msgstr "das Telefon hat mehr gesendet, als in diese Partition passt"
+
+#: ../host/src/systems/backup.ts:148
 msgid "only {size} of {bytes} bytes arrived"
 msgstr "nur {size} von {bytes} Bytes sind angekommen"
 
-#: ../host/src/systems/backup.ts:148
+#: ../host/src/systems/backup.ts:153
 msgid "the phone cannot say whether the copy is right"
 msgstr "das Telefon kann nicht sagen, ob die Kopie stimmt"
 
-#: ../host/src/systems/backup.ts:179
+#: ../host/src/systems/backup.ts:187
 msgid "the phone names no partition the bench knows as its own data"
-msgstr "das Telefon nennt keine Partition, die die Werkbank als seine eigenen Daten kennt"
+msgstr ""
+"das Telefon nennt keine Partition, die die Werkbank als seine eigenen Daten "
+"kennt"
 
-#: ../host/src/systems/backup.ts:183
+#: ../host/src/systems/backup.ts:191
 msgid "there is not enough space on this computer for the backup"
 msgstr "auf diesem Computer ist nicht genug Platz für die Sicherung"
 
-#: ../host/src/systems/backup.ts:202
+#: ../host/src/systems/backup.ts:210
 msgid "all partitions with data of its own are empty"
 msgstr "alle Partitionen mit eigenen Daten sind leer"
 
-#: ../host/src/systems/backup.ts:223 ../host/src/systems/install.ts:673
+#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:673
 #: ../host/src/systems/phones.ts:316
 msgid "another run uses the phone: {holder}"
 msgstr "ein anderer Durchlauf benutzt das Telefon: {holder}"
 
-#: ../host/src/systems/backup.ts:233
+#: ../host/src/systems/backup.ts:241
 msgid ""
 "a backup needs the running system or the recovery; the phone is in another "
 "mode now"
-msgstr "eine Sicherung braucht das laufende System oder das Recovery; das Telefon ist gerade in einem anderen Modus"
+msgstr ""
+"eine Sicherung braucht das laufende System oder das Recovery; das Telefon "
+"ist gerade in einem anderen Modus"
 
 #: ../host/src/systems/download.ts:66
 msgid "{target} is not https"
@@ -5493,7 +5518,8 @@ msgstr "der Akku ist zu leer für eine Installation"
 
 #: src/commands/systems.ts:72
 msgid "The data that exists only in this phone ({codename}) is saved:"
-msgstr "Die Daten, die es nur in diesem Telefon ({codename}) gibt, sind gesichert:"
+msgstr ""
+"Die Daten, die es nur in diesem Telefon ({codename}) gibt, sind gesichert:"
 
 #: src/commands/systems.ts:76
 msgid "Empty on this phone: {partitions}"
@@ -5605,7 +5631,9 @@ msgstr "die Telefone am Kabel mit Modell und Sperrzustand auflisten; liest nur"
 msgid ""
 "save what exists only in this phone (IMEI, calibration); reads the phone as "
 "root"
-msgstr "sichern, was es nur in diesem Telefon gibt (IMEI, Kalibrierung); liest das Telefon als Root"
+msgstr ""
+"sichern, was es nur in diesem Telefon gibt (IMEI, Kalibrierung); liest das "
+"Telefon als Root"
 
 #: src/commands/systems.ts:276
 msgid "list the mobile systems for the phone on the cable, or for a codename"

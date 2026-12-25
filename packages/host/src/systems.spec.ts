@@ -1642,6 +1642,32 @@ const backups = async () => {
             });
         });
 
+        await it('takes no more than a partition holds, and names no serial in an error', async () => {
+            await onBench(async ({ phone, system }) => {
+                rooted(phone);
+                const limits: (number | undefined)[] = [];
+                const { backup } = await system({
+                    run: async (argv, options) => {
+                        const [program, ...args] = argv;
+                        if (program !== 'adb') return phone.fastboot(args);
+                        const path = options?.stdoutPath;
+                        const result = phone.adb(args, path);
+                        if (path === undefined) return result;
+                        limits.push(options?.maxFileBytes);
+                        if (path.endsWith('mdm1m9kefs1.img')) writeFileSync(path, filled(12, 2));
+                        return path.endsWith('modemst1.img')
+                            ? answer('', `adb: device '${SERIAL}' not found`, 1)
+                            : result;
+                    },
+                }).backup('1-2');
+                expect(limits).toStrictEqual([4096, 8192, 16384]);
+                expect(backup.parts.map(({ partition }) => partition)).toStrictEqual(['persist']);
+                const errors = backup.failed.map(({ error }) => error).join(' | ');
+                expect(errors).toContain('more than this partition holds');
+                expect(errors.includes(SERIAL)).toBe(false);
+            });
+        });
+
         await it('leaves nothing behind when it fails', async () => {
             await onBench(async ({ phone, root, seams, system }) => {
                 rooted(phone);

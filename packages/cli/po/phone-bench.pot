@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 10:17+0100\n"
+"POT-Creation-Date: 2026-12-25 10:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3769,7 +3769,7 @@ msgid ""
 "cleaner."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:228
+#: ../host/src/systems/actions.ts:143 ../host/src/systems/backup.ts:236
 #: ../host/src/systems/install.ts:677
 msgid "there is no phone at the USB port {port}"
 msgstr ""
@@ -3872,32 +3872,36 @@ msgid ""
 "\"Advanced\" and \"Enable ADB\". The system of the maker does not allow it."
 msgstr ""
 
-#: ../host/src/systems/backup.ts:143
-msgid "only {size} of {bytes} bytes arrived"
+#: ../host/src/systems/backup.ts:144
+msgid "the phone sent more than this partition holds"
 msgstr ""
 
 #: ../host/src/systems/backup.ts:148
+msgid "only {size} of {bytes} bytes arrived"
+msgstr ""
+
+#: ../host/src/systems/backup.ts:153
 msgid "the phone cannot say whether the copy is right"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:179
+#: ../host/src/systems/backup.ts:187
 msgid "the phone names no partition the bench knows as its own data"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:183
+#: ../host/src/systems/backup.ts:191
 msgid "there is not enough space on this computer for the backup"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:202
+#: ../host/src/systems/backup.ts:210
 msgid "all partitions with data of its own are empty"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:223 ../host/src/systems/install.ts:673
+#: ../host/src/systems/backup.ts:231 ../host/src/systems/install.ts:673
 #: ../host/src/systems/phones.ts:316
 msgid "another run uses the phone: {holder}"
 msgstr ""
 
-#: ../host/src/systems/backup.ts:233
+#: ../host/src/systems/backup.ts:241
 msgid ""
 "a backup needs the running system or the recovery; the phone is in another "
 "mode now"
