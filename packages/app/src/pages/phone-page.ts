@@ -12,6 +12,7 @@ import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
 import { ask } from '../widgets/ask.js';
 import { emptyState, group, infoRow, keysRow, linkRow } from '../widgets/parts.js';
+import { BackupPage } from './backup-page.js';
 import { BenchPage } from './bench-page.js';
 import { SearchPage } from './search-page.js';
 import { SystemsPage } from './systems-page.js';
@@ -185,6 +186,18 @@ export class PhonePage extends BenchPage {
                             this.shell.push(new UnlockPage(this.shell, phone)),
                         ),
                     'changes-allow-symbolic',
+                ),
+            );
+        }
+        if (phone.facts.link === 'adb' || phone.facts.link === 'recovery') {
+            rows.push(
+                linkRow(
+                    _('Back up what exists only in this phone'),
+                    phone.facts.backedUp === true
+                        ? _('Saved on this computer: IMEI and calibration')
+                        : _('IMEI and calibration: no download can replace them'),
+                    () => this.shell.push(new BackupPage(this.shell, this.port)),
+                    'drive-harddisk-symbolic',
                 ),
             );
         }

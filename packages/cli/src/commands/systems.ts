@@ -25,11 +25,13 @@ import {
     realSystems,
     runPlan,
     runProgram,
+    systemBackup,
     systemOffers,
     systemPhones,
     systemReport,
 } from '@phone-bench/host';
 import type {
+    BackupRecord,
     ChosenPlan,
     EvidenceRecord,
     OffersRecord,
@@ -63,6 +65,21 @@ export function phonesText({ phones }: { readonly phones: readonly PhoneRecord[]
             ...(phone.problem === undefined ? [] : [`    ${phone.problem}`]),
         ])
         .join('\n');
+}
+
+export function backupText({ codename, path, saved, empty, failed, notes }: BackupRecord): string {
+    return [
+        fmt(_('The data that exists only in this phone ({codename}) is saved:'), { codename }),
+        ...saved.map(({ partition, bytes }) => `  - ${partition}  ${GLib.format_size(bytes)}`),
+        ...(empty.length === 0
+            ? []
+            : [fmt(_('Empty on this phone: {partitions}'), { partitions: empty.join(', ') })]),
+        ...failed.map(({ partition, error }) =>
+            fmt(_('Not saved: {partition}, {error}'), { partition, error }),
+        ),
+        fmt(_('The files are in {path}'), { path }),
+        ...notes,
+    ].join('\n');
 }
 
 export function offersText({ phone, codename, offers, problems }: OffersRecord): string {
@@ -242,6 +259,17 @@ export const systemCommands: readonly CommandModule[] = [
         describe: _('list the phones on the cable, their model and lock state; only reads'),
         options: { json: jsonOption() },
         run: async ({ json }) => emit(await systemPhones(realSystems()), json, phonesText),
+    }),
+    command({
+        name: 'system-backup',
+        describe: _('save what exists only in this phone (IMEI, calibration); reads the phone as root'),
+        options: { json: jsonOption(), port },
+        run: async ({ json, port: at }) =>
+            emit(
+                await systemBackup(realSystems(), { port: at }, (line) => console.error(line)),
+                json,
+                backupText,
+            ),
     }),
     command({
         name: 'system-offers [codename]',

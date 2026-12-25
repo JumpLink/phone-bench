@@ -339,6 +339,32 @@ export function demoSystems(pace = 700): SystemsBackend {
 
     return {
         phones: async () => PHONES,
+        backup: async (_port, onPart) => {
+            const partitions = ['modemst1', 'modemst2', 'persist'];
+            for (const [index, partition] of partitions.entries()) {
+                onPart?.(partition, index, partitions.length);
+                await beat(3);
+            }
+            const parts = partitions.map((partition) => ({
+                partition,
+                kind: partition === 'persist' ? ('calibration' as const) : ('radio' as const),
+                bytes: 2_097_152,
+                sha256: 'a'.repeat(64),
+                empty: false,
+                changing: false,
+            }));
+            return {
+                id: 'demo',
+                path: '/demo/backups/demo',
+                backup: {
+                    codename: 'demo',
+                    serial: '',
+                    createdAt: new Date().toISOString(),
+                    parts,
+                    failed: [],
+                },
+            };
+        },
         offers: async (wanted) => {
             await beat();
             const offers = PROVIDERS.filter((entry) => entry.supports(wanted)).map((entry) => ({

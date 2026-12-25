@@ -3,6 +3,7 @@ import { describe, expect, it } from '@gjsify/unit';
 import {
     MAX_URL_LENGTH,
     PHONE_MODELS,
+    backupGaps,
     checkSteps,
     firstBootloaderStep,
     cleanText,
@@ -19,6 +20,7 @@ import {
     requireConfirmation,
     requireReady,
     sortOffers,
+    uniqueKind,
 } from './systems/index.js';
 import type {
     Feedback,
@@ -358,6 +360,42 @@ export default async () => {
             expect(url.length <= MAX_URL_LENGTH).toBe(true);
             expect(decodeURIComponent(url)).toContain('shortened');
             expect(cleanText('nothing to hide')).toBe('nothing to hide');
+        });
+    });
+
+    await describe('the data that exists only in one phone', async () => {
+        await it('is known by the partition names of many chips', async () => {
+            const names = {
+                radio: 'modemst1 fsg mdm1m9kefs1 mdm1m9kefsc efs sec_efs modem_userdata nvram nvdata protect1 l_fixnv1 modemnvm_factory oem_stanvbk oppodycnvbk',
+                calibration: 'persist persistbak',
+                identity: 'devinfo proinfo oeminfo utagsBackup secdata',
+            };
+            for (const [kind, list] of Object.entries(names)) {
+                for (const name of list.split(' '))
+                    expect(`${name} ${uniqueKind(name)}`).toBe(`${name} ${kind}`);
+            }
+            for (const name of ['boot', 'super', 'userdata', 'metadata', 'modem', 'misc', 'frp', 'abl']) {
+                expect(uniqueKind(name)).toBe(undefined);
+            }
+        });
+        await it('is not complete without the radio', async () => {
+            const part = { bytes: 1024, sha256: '', changing: false };
+            const parts = [
+                { ...part, partition: 'modemst1', kind: 'radio' as const, empty: true },
+                { ...part, partition: 'persist', kind: 'calibration' as const, empty: false },
+            ];
+            const [gap, ...more] = backupGaps({ parts, failed: [] });
+            expect(gap).toContain('IMEI');
+            expect(more.length).toBe(0);
+        });
+        await it('is a warning of a plan until there is a backup', async () => {
+            const warned = (backedUp?: boolean): boolean =>
+                planInstall(provider(), model, release, {
+                    link: 'fastboot',
+                    names: [],
+                    ...(backedUp !== undefined && { backedUp }),
+                }).warnings.some((text) => text.includes('IMEI'));
+            expect([warned(), warned(true)]).toStrictEqual([true, false]);
         });
     });
 };

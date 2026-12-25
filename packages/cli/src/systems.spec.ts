@@ -95,6 +95,7 @@ export default async () => {
                         names: ['sdm845'],
                         unlocked: false,
                         problem: 'plug it in again',
+                        backed_up: false,
                     },
                 ],
             });
@@ -145,7 +146,11 @@ export default async () => {
         const own = TOOLS.filter((tool) => tool.name.startsWith('system_'));
         const names = (keep: (tool: Tool) => boolean) => own.filter(keep).map((tool) => tool.name);
         await it('only write where they say so', async () => {
-            expect(names((tool) => !tool.readOnly)).toStrictEqual(['system_install', 'system_continue']);
+            expect(names((tool) => !tool.readOnly)).toStrictEqual([
+                'system_backup',
+                'system_install',
+                'system_continue',
+            ]);
             expect(names((tool) => tool.destructive === true)).toStrictEqual(['system_install']);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
                 'system_phones',

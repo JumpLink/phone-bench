@@ -59,6 +59,8 @@ export interface PhoneFacts {
     readonly androidVersion?: number;
     /** The running system is the phone maker's own, so its version is also that of the firmware. */
     readonly makerSystem?: boolean;
+    /** This computer has a backup of the data that exists only in this phone. */
+    readonly backedUp?: boolean;
 }
 
 /** A phone model. `codename` is the Android one (`fajita`); the key of every table. */

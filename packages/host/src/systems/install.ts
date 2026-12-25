@@ -44,6 +44,7 @@ import type { ProgramResult } from '../program.js';
 import { peerPort } from '../sysfs-usb.js';
 import { LEASE_ID } from '../xiaomi/fastboot.js';
 import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
+import { canAsk, isBackedUp, saveUnique } from './backup.js';
 import { DownloadCache } from './download.js';
 import { portHolder, portLease, readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
@@ -626,6 +627,31 @@ async function prepareFiles(
  */
 const modelLease = (codename: string): string => (codename === 'apollon' ? LEASE_ID : codename);
 
+/**
+ * Saves what exists only in this phone, when it lets the bench and there is no backup yet.
+ * It is no condition for the install, which leaves these partitions alone.
+ */
+async function backUpFirst(
+    context: SystemsContext,
+    phone: SeenPhone,
+    { onEvent, cancelled: asked }: InstallOptions,
+): Promise<void> {
+    if (!canAsk(phone) || isBackedUp(context, phone.facts.serial)) return;
+    const checkCancelled = (): void => {
+        if (asked?.() === true) throw cancelled();
+    };
+    try {
+        const { path } = await saveUnique(context, phone, {
+            onPart: (partition) => onEvent?.({ kind: 'backup', partition }),
+            checkCancelled,
+        });
+        onEvent?.({ kind: 'backup-done', path });
+    } catch (error) {
+        checkCancelled();
+        onEvent?.({ kind: 'backup-done', problem: messageOf(error) });
+    }
+}
+
 /** See `SystemsBackend.install`. */
 export async function installSystem(
     context: SystemsContext,
@@ -666,7 +692,8 @@ export async function installSystem(
         const purpose = `phone-bench system-install ${plan.release.system}`;
         return await context.adb.session(() =>
             context.lease(modelLease(plan.model.codename), purpose, () =>
-                context.lease(portLease(options.port), purpose, () => {
+                context.lease(portLease(options.port), purpose, async () => {
+                    await backUpFirst(context, phone, options);
                     options.onEvent?.({ kind: 'ready' });
                     return new InstallRun(context, plan, options, paths, phone).run();
                 }),

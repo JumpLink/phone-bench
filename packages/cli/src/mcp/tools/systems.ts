@@ -9,6 +9,7 @@ import {
     planRecord,
     realSystems,
     startSystemInstall,
+    systemBackup,
     systemJobsRoot,
     systemOffers,
     systemPhones,
@@ -50,6 +51,14 @@ export const systemTools: readonly Tool[] = [
         inputSchema: schema(),
         readOnly: true,
         handler: () => systemPhones(realSystems()),
+    },
+    {
+        name: 'system_backup',
+        description:
+            'Save the partitions that exist only in this one phone (IMEI and radio data, sensor calibration, factory data) to a private directory on this computer, and compare each with the phone. Reads the phone, never writes it, but needs root: a system with rooted debugging, a recovery with adb, or su. Takes a minute or two. Run it when system_phones says backed_up false and before anything is installed; system_install tries it by itself. Never read, print or upload the files: they hold the IMEI. Tell the person the notes.',
+        inputSchema: schema({ port: PORT }),
+        readOnly: false,
+        handler: (args) => systemBackup(realSystems(), { port: optionalText(args.port) }),
     },
     {
         name: 'system_offers',

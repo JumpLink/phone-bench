@@ -52,6 +52,26 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 firmware of the modem, the bootloader and the other chips. It expects those of one version of the maker, and
 that version came onto the phone with the maker's own Android. Nothing of the old system itself is used.
 
+## The backup of what exists only once
+
+Some partitions hold data that no image brings back: the radio data with the IMEI, the calibration of the
+sensors, what the factory wrote about this one phone. `system-backup` saves them; `core/src/systems/backup.ts`
+has the list for Qualcomm, MediaTek, Samsung, Tensor, Unisoc and Huawei, tried so far on the Mi 10T Pro only.
+
+- **It needs root.** The bench takes a shell that is root (a recovery), `adb root` (rooted debugging of
+  LineageOS) or `su`, and gives `adb root` back afterwards. The system of a maker and a bootloader let nobody
+  read these partitions.
+- **It never writes.** There is no restore command: writing them back wrongly ends the phone's radio. The files
+  are plain images for somebody who knows how, and for this one phone only.
+- **Each file is compared** with the SHA-256 the phone gives. When it differs three times, the phone writes there
+  itself, and the backup says so.
+- **What is missing is said.** Empty partitions get no file. A phone can keep its radio data in another place
+  than its chip suggests: the Mi 10T Pro has an empty `modemst1` and uses `mdm1m9kefs1` to `3`.
+- **An install saves first** when the phone lets it and has no backup yet, before the first write. It is no
+  condition: an install does not touch these partitions, and most phones come with the maker's system.
+- **It stays private**: `~/.local/share/phone-bench/systems/backups`, readable by its owner only, never part of a
+  report.
+
 ## A run on this computer
 
 - **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only

@@ -36,9 +36,17 @@ import type { JobSpec } from './jobs.js';
 import { runProgram, runProgramAsync } from './program.js';
 import type { ProgramResult } from './program.js';
 import { listUsb, peerPort } from './sysfs-usb.js';
-import { choosePlan, runPlan, systemOffers, systemPhones, systemReport } from './systems/actions.js';
+import {
+    choosePlan,
+    runPlan,
+    systemBackup,
+    systemOffers,
+    systemPhones,
+    systemReport,
+} from './systems/actions.js';
 import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
+import { listBackups, parsePartitions } from './systems/backup.js';
 import type { InstallEvent, InstallOptions } from './systems/api.js';
 import { realSystems } from './systems/backend.js';
 import { SPARE_BYTES, checksumFor } from './systems/download.js';
@@ -79,6 +87,12 @@ class FakePhone {
     /** The bootloader never answers. */
     silent = false;
     readonly log: string[] = [];
+    /** How the phone gives root, and what is in its partitions then. */
+    root: 'none' | 'adb' | 'su' = 'none';
+    readonly partitions = new Map<string, Uint8Array>();
+    /** Runs after a partition was read. */
+    afterRead: (partition: string) => void = () => undefined;
+    private adbIsRoot = false;
     private address = 1;
     private back: { at: number; link: Link } | undefined;
 
@@ -174,7 +188,53 @@ class FakePhone {
         return answer('', 'OKAY');
     }
 
-    adb(args: readonly string[]): ProgramResult {
+    /** What root may do; undefined for everything else. */
+    private asRoot(verb: string, line: string, output?: string): ProgramResult | undefined {
+        if (verb === 'root') {
+            if (this.root !== 'adb') return answer('adbd cannot run as root in production builds\n');
+            this.adbIsRoot = true;
+            this.log.push('root');
+            return answer('restarting adbd as root\n');
+        }
+        if (verb === 'unroot') {
+            this.adbIsRoot = false;
+            this.log.push('unroot');
+            return answer('restarting adbd as non root\n');
+        }
+        const inner = /^su -c '([^']*)'$/.exec(line)?.[1];
+        if (inner !== undefined && this.root !== 'su')
+            return answer('', 'su: inaccessible or not found', 127);
+        const command = inner ?? line;
+        const allowed = this.adbIsRoot || inner !== undefined;
+        if (command === 'id -u') return answer(allowed ? '0\n' : '2000\n');
+        if (command.startsWith('cat /proc/partitions')) {
+            const names = [...this.partitions.keys()];
+            const size = (name: string): number => (this.partitions.get(name)?.length ?? 0) / 1024;
+            return answer(
+                [
+                    'major minor  #blocks  name',
+                    '',
+                    ...names.map((name, at) => `   8  ${at}  ${size(name)} sda${at}`),
+                    '/dev/block/by-name/:',
+                    ...names.map(
+                        (name, at) =>
+                            `lrwxrwxrwx 1 root root 15 1970-07-16 01:15 ${name} -> /dev/block/sda${at}`,
+                    ),
+                ].join('\n'),
+            );
+        }
+        const [, tool, at] = /^(cat|sha256sum) \/dev\/block\/sda(\d+)$/.exec(command) ?? [];
+        if (tool === undefined) return undefined;
+        if (!allowed) return answer('', 'Permission denied', 1);
+        const name = [...this.partitions.keys()][Number(at)] ?? '';
+        const bytes = this.partitions.get(name) ?? new Uint8Array();
+        if (tool === 'sha256sum') return answer(`${sha256Of(bytes)}  /dev/block/sda${at}\n`);
+        writeFileSync(output as string, bytes, { mode: 0o600 });
+        this.afterRead(name);
+        return answer();
+    }
+
+    adb(args: readonly string[], output?: string): ProgramResult {
         if (args[0] === 'version') return answer('Android Debug Bridge version 1.0.41\nVersion 37.0.0-1\n');
         if (args[0] === 'kill-server') {
             this.log.push('kill-server');
@@ -197,6 +257,8 @@ class FakePhone {
                 `[ro.product.device]: [${this.codename}]\n[ro.product.model]: [ONEPLUS A6013]\n[ro.build.version.release]: [11]\n[ro.boot.flash.locked]: [${this.androidLock}]\n[ro.boot.slot_suffix]: [_b]\n`,
             );
         }
+        const asRoot = this.asRoot(verb ?? '', rest.join(' '), output);
+        if (asRoot !== undefined) return asRoot;
         if (verb === 'shell') return answer(this.recoveryLog);
         this.log.push([verb, ...rest].join(' ').replace(/ \/.*\//, ' '));
         if (verb === 'reboot') return this.reboot(rest[0] ?? 'system');
@@ -325,7 +387,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         run: async (argv, options) => {
             const [program, ...args] = argv;
             if (program === 'fastboot') return phone.fastboot(args);
-            if (program === 'adb') return phone.adb(args);
+            if (program === 'adb') return phone.adb(args, options?.stdoutPath);
             return runProgramAsync(argv, options);
         },
         http: site.http,
@@ -342,6 +404,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         keys: {},
         cacheRoot: join(root, 'cache'),
         recordsRoot: join(root, 'records'),
+        backupsRoot: join(root, 'backups'),
         freeBytes: () => 1e12,
         lease: async (id, _purpose, job) => {
             leases.push(id);
@@ -1499,7 +1562,137 @@ const installs = async () => {
     });
 };
 
+const filled = (kilobytes: number, value: number): Uint8Array => new Uint8Array(kilobytes * 1024).fill(value);
+
+const backups = async () => {
+    await describe('a backup of what exists only in one phone', async () => {
+        const rooted = (phone: FakePhone, root: FakePhone['root'] = 'adb'): void => {
+            phone.root = root;
+            phone.partitions.set('boot', filled(4, 1));
+            phone.partitions.set('modemst1', filled(4, 0));
+            phone.partitions.set('mdm1m9kefs1', filled(8, 2));
+            phone.partitions.set('persist', filled(16, 3));
+            phone.plug('adb');
+        };
+
+        await it('saves the partitions, leaves out the empty ones and gives root back', async () => {
+            await onBench(async ({ phone, root, system, leases }) => {
+                rooted(phone);
+                expect((await systemPhones(system())).phones[0]?.backed_up).toBe(false);
+                const record = await systemBackup(system(), {});
+                expect(record.saved.map(({ partition }) => partition)).toStrictEqual([
+                    'mdm1m9kefs1',
+                    'persist',
+                ]);
+                expect(record.empty).toStrictEqual(['modemst1']);
+                expect(record.failed).toStrictEqual([]);
+                expect(record.notes.length).toBe(1);
+                expect(JSON.stringify(record).includes(SERIAL)).toBe(false);
+                expect(phone.log).toStrictEqual(['root', 'unroot']);
+                expect(leases).toStrictEqual(['usb-1-2']);
+                expect(readdirSync(join(root, 'backups'))).toStrictEqual([record.backup_id]);
+                expect(readdirSync(record.path).sort()).toStrictEqual([
+                    'backup.json',
+                    'mdm1m9kefs1.img',
+                    'persist.img',
+                ]);
+                expect(sha256Of(new Uint8Array(readFileSync(join(record.path, 'persist.img'))))).toBe(
+                    sha256Of(filled(16, 3)),
+                );
+                expect((await systemPhones(system())).phones[0]?.backed_up).toBe(true);
+            });
+        });
+
+        await it('takes root from su, and says what helps when there is none', async () => {
+            await onBench(async ({ phone, system }) => {
+                rooted(phone, 'su');
+                expect((await systemBackup(system(), {})).saved.length).toBe(2);
+                expect(phone.log).toStrictEqual([]);
+                phone.root = 'none';
+                expect(await failure(systemBackup(system(), {}))).toContain('Rooted debugging');
+                phone.plug('fastboot');
+                expect(await failure(systemBackup(system(), {}))).toContain('another mode');
+            });
+        });
+
+        await it('says which partition was cut off or written to meanwhile', async () => {
+            await onBench(async ({ phone, system }) => {
+                rooted(phone);
+                let value = 10;
+                phone.afterRead = (name) => {
+                    if (name === 'persist') phone.partitions.set(name, filled(16, (value += 1)));
+                };
+                const { backup } = await system().backup('1-2');
+                expect(backup.parts.map(({ changing }) => changing)).toStrictEqual([false, false, true]);
+                phone.afterRead = (name) => {
+                    if (name === 'mdm1m9kefs1') phone.partitions.set(name, filled(8, 2));
+                };
+                const cut = await system({
+                    run: async (argv, options) => {
+                        const [program, ...args] = argv;
+                        const result =
+                            program === 'adb' ? phone.adb(args, options?.stdoutPath) : phone.fastboot(args);
+                        const path = options?.stdoutPath;
+                        if (path?.endsWith('mdm1m9kefs1.img')) writeFileSync(path, filled(4, 2));
+                        return result;
+                    },
+                }).backup('1-2');
+                expect(cut.backup.failed.map(({ partition }) => partition)).toStrictEqual(['mdm1m9kefs1']);
+                expect(existsSync(join(cut.path, 'mdm1m9kefs1.img'))).toBe(false);
+            });
+        });
+
+        await it('leaves nothing behind when it fails', async () => {
+            await onBench(async ({ phone, root, seams, system }) => {
+                rooted(phone);
+                phone.partitions.set('mdm1m9kefs1', filled(8, 0));
+                phone.partitions.set('persist', filled(16, 0));
+                expect(await failure(system().backup('1-2'))).toContain('empty');
+                expect(readdirSync(join(root, 'backups'))).toStrictEqual([]);
+                expect(phone.log).toStrictEqual(['root', 'unroot']);
+                expect(listBackups({ backupsRoot: seams.backupsRoot as string })).toStrictEqual([]);
+            });
+        });
+
+        await it('comes before an install, once, and is no condition for it', async () => {
+            await onBench(async ({ phone, events, install }) => {
+                rooted(phone);
+                expect((await install(fromAndroid())).record.result).toBe('done');
+                const kinds = events.map(({ kind }) => kind);
+                expect(kinds.indexOf('backup-done') < kinds.indexOf('ready')).toBe(true);
+                expect(phone.log.slice(0, 3)).toStrictEqual(['root', 'unroot', 'reboot bootloader']);
+                events.length = 0;
+                phone.plug('adb');
+                await install(fromAndroid());
+                expect(events.some(({ kind }) => kind === 'backup-done')).toBe(false);
+            });
+            await onBench(async ({ phone, events, install }) => {
+                phone.plug('adb');
+                expect((await install(fromAndroid())).record.result).toBe('done');
+                const end = events.find(({ kind }) => kind === 'backup-done');
+                expect((end as { problem?: string } | undefined)?.problem).toContain('Rooted debugging');
+            });
+        });
+
+        await it('passes only plain names to a command for root', async () => {
+            const list = [
+                '   8  1  64 sda1',
+                '   8  2  1048576 sda2',
+                'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 persist -> /dev/block/sda1',
+                'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 efs -> /dev/block/sda1;reboot',
+                'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 nvram -> /dev/block/../sda1',
+                'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 nvdata -> /dev/block/sda2',
+                'lrwxrwxrwx 1 root root 15 1970-07-16 01:15 fsg -> /dev/block/sda9',
+            ].join('\r\n');
+            expect(parsePartitions(list)).toStrictEqual([
+                { partition: 'persist', path: '/dev/block/sda1', bytes: 65536 },
+            ]);
+        });
+    });
+};
+
 export default async () => {
+    await backups();
     await detection();
     await offers();
     await downloads();

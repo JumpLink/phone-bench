@@ -8,6 +8,7 @@ export type {
     InstallEvent,
     SystemInstallOptions as InstallOptions,
     OfferList,
+    StoredBackup,
     StoredRecord,
     SystemsBackend,
 } from '@phone-bench/host';

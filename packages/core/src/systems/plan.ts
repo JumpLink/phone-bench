@@ -118,6 +118,13 @@ export function planInstall(
         warnings: [
             ...(provider.warnings?.(model, release, facts) ?? []),
             ...(evidence.kind === 'worked' ? [] : [evidenceHint(evidence)]),
+            ...(facts.backedUp === true
+                ? []
+                : [
+                      _(
+                          'There is no backup of the data that exists only in this phone, such as its IMEI and its calibration. The bench does not write to it, but no download can replace it. It saves it before the install when the phone allows that.',
+                      ),
+                  ]),
             _('Back up what you want to keep. The bench cannot bring it back.'),
         ],
         ...(sizes.every((size) => size !== undefined) && {

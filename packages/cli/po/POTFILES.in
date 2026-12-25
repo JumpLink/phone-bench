@@ -6,6 +6,7 @@
 ../app/src/i18n-init.ts
 ../app/src/install-run.ts
 ../app/src/main.ts
+../app/src/pages/backup-page.ts
 ../app/src/pages/bench-page.ts
 ../app/src/pages/feedback-page.ts
 ../app/src/pages/install-page.ts
@@ -76,6 +77,7 @@
 ../core/src/switch/rcm.ts
 ../core/src/switch/sd.ts
 ../core/src/systems-providers.samples.ts
+../core/src/systems/backup.ts
 ../core/src/systems/bootloader-message.ts
 ../core/src/systems/errors.ts
 ../core/src/systems/evidence.ts
@@ -178,6 +180,7 @@
 ../host/src/systems/adb.ts
 ../host/src/systems/api.ts
 ../host/src/systems/backend.ts
+../host/src/systems/backup.ts
 ../host/src/systems/download.ts
 ../host/src/systems/files.ts
 ../host/src/systems/index.ts
