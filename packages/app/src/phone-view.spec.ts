@@ -132,6 +132,7 @@ export default async () => {
             ] as const) {
                 expect(typeof installProblem(plan, phone(facts))).toBe('string');
             }
+            expect(installProblem(plan, phone({}), { problem: 'no power' })).toBe('No power.');
         });
     });
 

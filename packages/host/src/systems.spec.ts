@@ -48,6 +48,7 @@ import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
 import { listBackups, parsePartitions } from './systems/backup.js';
 import type { InstallEvent, InstallOptions } from './systems/api.js';
+import { keepAwake, readComputer } from './systems/computer.js';
 import { realSystems } from './systems/backend.js';
 import { SPARE_BYTES, checksumFor } from './systems/download.js';
 import { sha256Text } from './systems/files.js';
@@ -399,6 +400,8 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
             },
         },
         sysfsRoot: sysfs,
+        classRoot: join(root, 'class'),
+        hold: () => ({ firstLine: 'held', release: () => {} }),
         models: [fajita, enchilada],
         providers: [],
         keys: {},
@@ -459,6 +462,16 @@ function usb3Port(sysfs: string): string {
 }
 
 /** The message a promise fails with; empty when it does not. */
+/** Writes files below `root`, one directory with its attributes at a time. */
+const classFiles =
+    (root: string) =>
+    (directory: string, attributes: Readonly<Record<string, string>> = {}): void => {
+        mkdirSync(join(root, directory), { recursive: true });
+        for (const [name, text] of Object.entries(attributes)) {
+            writeFileSync(join(root, directory, name), `${text}\n`);
+        }
+    };
+
 async function failure(promise: Promise<unknown>): Promise<string> {
     try {
         await promise;
@@ -666,6 +679,51 @@ const detection = async () => {
                 expect(peerPort('1-9', phone.sysfs)).toBe(undefined);
                 expect(listUsb(phone.sysfs).length).toBe(1);
             });
+        });
+    });
+
+    await describe('the computer of the bench', async () => {
+        const read = (...files: [string, Record<string, string>?][]) => {
+            const root = mkdtempSync(join(tmpdir(), 'phone-bench-class-'));
+            try {
+                for (const [directory, attributes] of files) classFiles(root)(directory, attributes);
+                return readComputer(root);
+            } finally {
+                rmSync(root, { recursive: true, force: true });
+            }
+        };
+        const battery = { type: 'Battery', status: 'Discharging', capacity: '12' };
+
+        await it('needs power only when it lives on a battery that is almost empty', async () => {
+            expect(read().problem).toBe(undefined);
+            expect(read(['power_supply/bat', battery]).problem).toContain('12 %');
+            expect(read(['power_supply/bat', { ...battery, capacity: '20' }]).problem).toBe(undefined);
+            expect(read(['power_supply/bat', { ...battery, status: 'Charging' }]).problem).toBe(undefined);
+            expect(read(['power_supply/mouse', { ...battery, scope: 'Device' }]).problem).toBe(undefined);
+            expect(read(['power_supply/bat', { type: 'Battery', status: 'Discharging' }]).problem).toBe(
+                undefined,
+            );
+            const second = { ...battery, status: 'Not charging', capacity: '80' };
+            expect(read(['power_supply/a', battery], ['power_supply/b', second]).problem).toBe(undefined);
+        });
+
+        await it('sees that it is the accessory on its USB-C cable', async () => {
+            const accessory: [string, Record<string, string>] = [
+                'typec/port0',
+                { data_role: 'host [device]' },
+            ];
+            expect(read(accessory).cable).toBe(undefined);
+            expect(typeof read(accessory, ['typec/port0-partner']).cable).toBe('string');
+            expect(read(['typec/port0', { data_role: '[host] device' }], ['typec/port0-partner']).cable).toBe(
+                undefined,
+            );
+        });
+
+        await it('installs also where nothing can keep it awake', async () => {
+            const hold = (): never => {
+                throw new Error('no systemd-inhibit');
+            };
+            expect(await keepAwake({ hold }, 'x', async () => 7)).toBe(7);
         });
     });
 
@@ -1120,6 +1178,23 @@ const installs = async () => {
                 phone.codename = 'enchilada';
                 expect(await failure(install(plan([flashBoot])))).toContain('not a OnePlus 6T');
                 expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('does not start on a computer with a low battery, and keeps it awake else', async () => {
+            await onBench(async ({ root, phone, site, plan, install }) => {
+                const battery = classFiles(join(root, 'class'));
+                battery('power_supply/bat', { type: 'Battery', status: 'Discharging', capacity: '9' });
+                const held: string[] = [];
+                const hold: SystemsSeams['hold'] = (argv) => {
+                    held.push(argv[0] ?? '');
+                    return { firstLine: 'held', release: () => void held.push('released') };
+                };
+                expect(await failure(install(plan([flashBoot]), {}, { hold }))).toContain('at 9 %');
+                expect([phone.log.length, site.requests.length, held.length]).toStrictEqual([0, 0, 0]);
+                battery('power_supply/bat', { status: 'Charging' });
+                await install(plan([flashBoot]), {}, { hold });
+                expect(held).toStrictEqual(['systemd-inhibit', 'released']);
             });
         });
 

@@ -47,7 +47,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_phones',
         description:
-            'List the phones on the cable with their USB port, model, mode, lock state and what stands in the way (USB debugging not allowed, no permission). Only reads. match "exact" is the only one an install accepts.',
+            'List the phones on the cable with their USB port, model, mode, lock state and what stands in the way (USB debugging not allowed, no permission). hint says what this computer needs: power, or another role on its USB-C cable. Only reads. match "exact" is the only one an install accepts.',
         inputSchema: schema(),
         readOnly: true,
         handler: () => systemPhones(realSystems()),

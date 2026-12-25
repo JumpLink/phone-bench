@@ -50,11 +50,9 @@ teaches people to distrust the gesture. The back swipe that follows the finger c
 
 1. **A sheet for long choices.** Release and variant open a popover; in a narrow window a sheet from the lower edge
    is easier to reach.
-2. **From phone to phone.** The app on a phone with Linux (arm64) sets up another one by cable. It needs:
-   - a package for arm64 with `adb` and `fastboot`,
-   - the USB host role: two phones on one USB-C cable agree on who is the host, and it can be the wrong one.
-     Linux shows it in `/sys/class/typec/*/data_role`; the app has to say so and offer to swap it,
-   - enough power: the host's battery feeds the other phone, so check both batteries first,
-   - no suspend while an install runs.
-
-Neither of the two has been tried on a phone yet.
+2. **From phone to phone.** The app on a phone with Linux (arm64) sets up another one by cable. It needs a package
+   for arm64 with `adb` and `fastboot`. What it already does (`host/src/systems/computer.ts`, not tried on a phone):
+   - no install starts while the computer of the bench is below 20 % and not on power,
+   - the computer stays awake during an install,
+   - it says so when no phone shows up and it is the accessory on its USB-C cable. The bench does not swap the
+     role itself: that needs root on the host (`/sys/class/typec/*/data_role`), and the phone has a setting for it.

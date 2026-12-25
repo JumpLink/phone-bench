@@ -33,6 +33,7 @@ export type {
     RunRecord,
 } from './actions.js';
 export { realSystems } from './backend.js';
+export type { ComputerState } from './computer.js';
 export { portLease } from './phones.js';
 export { SYSTEM_WORKER, continueSystemJob, startSystemInstall, systemJobsRoot, systemWorker } from './job.js';
 export type { SystemInstallRequest } from './job.js';

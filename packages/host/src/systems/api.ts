@@ -3,6 +3,7 @@
 // The CLI, the MCP tools and the app all use this one interface. The app's
 // tests and its demo mode pass a fake one.
 
+import type { ComputerState } from './computer.js';
 import type {
     InstallPlan,
     InstallRecord,
@@ -73,6 +74,8 @@ export interface StoredBackup {
 }
 
 export interface SystemsBackend {
+    /** The computer the bench runs on, read anew. */
+    computer(): ComputerState;
     phones(): Promise<readonly DetectedPhone[]>;
     /** With `refresh` the indexes are fetched again; else a copy younger than an hour is good. */
     offers(model: PhoneModel, refresh?: boolean): Promise<OfferList>;

@@ -11,7 +11,7 @@ import type { PhoneModel, PinnedKeyData, SystemProvider } from '@phone-bench/cor
 import { httpStream } from '../http.js';
 import { anyLeaseHeld, leaseHolder, withLease } from '../lease.js';
 import { cacheDir, dataDir } from '../private-files.js';
-import { runProgramAsync } from '../program.js';
+import { holdProgram, runProgramAsync } from '../program.js';
 import { SYSFS_USB } from '../sysfs-usb.js';
 import { AdbServer, adbServerRunning } from './adb.js';
 
@@ -27,6 +27,8 @@ export interface SystemsSeams {
     readonly http: typeof httpStream;
     readonly clock: Clock;
     readonly sysfsRoot: string;
+    /** `/sys/class`: the batteries and USB-C ports of this computer. */
+    readonly classRoot: string;
     readonly providers: readonly SystemProvider[];
     readonly models: readonly PhoneModel[];
     readonly keys: Readonly<Record<string, PinnedKeyData>>;
@@ -39,6 +41,7 @@ export interface SystemsSeams {
     /** How much the checked downloads may take together. */
     readonly cacheLimitBytes: number;
     readonly freeBytes: (path: string) => number;
+    readonly hold: typeof holdProgram;
     readonly lease: typeof withLease;
     readonly leaseHolder: typeof leaseHolder;
     readonly anyLeaseHeld: typeof anyLeaseHeld;
@@ -74,6 +77,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         http: httpStream,
         clock: realClock,
         sysfsRoot: SYSFS_USB,
+        classRoot: '/sys/class',
         providers: PROVIDERS,
         models: PHONE_MODELS,
         keys: PINNED_KEYS,
@@ -82,6 +86,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         backupsRoot: join(dataDir(), 'systems', 'backups'),
         cacheLimitBytes: 12 * 1024 ** 3,
         freeBytes,
+        hold: holdProgram,
         lease: withLease,
         leaseHolder,
         anyLeaseHeld,
