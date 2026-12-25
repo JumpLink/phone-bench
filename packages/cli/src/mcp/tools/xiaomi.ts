@@ -1,6 +1,6 @@
-// The Xiaomi tools. There is none that unlocks: that erases the phone, so a
-// person confirms it at a terminal. No tool takes or returns a password, a
-// token or a code it was given.
+// The Xiaomi tools. The one that unlocks erases the phone, so it wants a text
+// that only its own plan shows. No tool takes or returns a password, a token
+// or a code it was given.
 
 import { ZONES } from '@phone-bench/core';
 import {
@@ -10,6 +10,7 @@ import {
     loginVerify,
     status,
     statusRecord,
+    unlockByCall,
     unlockCheck,
 } from '@phone-bench/host';
 
@@ -31,7 +32,7 @@ export const xiaomiTools: readonly Tool[] = [
     {
         name: 'xiaomi_unlock_check',
         description:
-            "Ask Xiaomi's unlock server how many hours of the waiting period are left. Logs in with PHONE_BENCH_XIAOMI_USER/PASSWORD from the server's environment, the login keyring (stored once by the person with `phone-bench xiaomi login`) or a saved session; never takes or returns a password. Never stages or unlocks the phone, which has no MCP tool on purpose (it erases all data; use the CLI). If the waiting period is over, the server's answer is this month's unlock token. This call keeps it in a private file for the CLI and never returns it, but it works only until the phone restarts, so accept_token_burn must be true.",
+            "Ask Xiaomi's unlock server how many hours of the waiting period are left. Logs in with PHONE_BENCH_XIAOMI_USER/PASSWORD from the server's environment, the login keyring (stored once by the person with `phone-bench xiaomi login`) or a saved session; never takes or returns a password. Never stages or unlocks the phone; xiaomi_unlock does. If the waiting period is over, the server's answer is this month's unlock token. This call keeps it in a private file for xiaomi_unlock and never returns it, but it works only until the phone restarts, so accept_token_burn must be true.",
         inputSchema: schema(
             {
                 serial: { type: 'string' },
@@ -49,6 +50,35 @@ export const xiaomiTools: readonly Tool[] = [
                 zone: text(args.zone),
                 allowPrompt: false,
                 acceptTokenBurn: args.accept_token_burn === true,
+            }),
+    },
+    {
+        name: 'xiaomi_unlock',
+        description:
+            'Unlock the bootloader of the Xiaomi phone. ERASES ALL DATA on it; use it only after the person has said that this very phone may be erased. Without confirm it changes nothing and returns the plan with the confirm text. With it: restarts the phone from Android into fastboot if needed, logs in like xiaomi_unlock_check, gets the token, unlocks, waits until the phone says so (confirmed) and starts it. Takes up to two minutes. After an error leave the phone in fastboot and call again: the token is kept, but only works until the phone restarts. If the login needs a second step, use xiaomi_login_send_code and xiaomi_login_verify, then call again.',
+        inputSchema: schema(
+            {
+                serial: { type: 'string' },
+                product: { type: 'string', description: 'default apollo' },
+                zone: { type: 'string', enum: Object.keys(ZONES) },
+                confirm: { type: 'string', description: 'the confirm text of the plan' },
+                again: {
+                    type: 'boolean',
+                    description:
+                        'ask the server for another token although one is kept; only when the phone refuses it',
+                },
+            },
+            [],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: (args) =>
+            unlockByCall({
+                serial: text(args.serial),
+                product: text(args.product),
+                zone: text(args.zone),
+                confirm: text(args.confirm),
+                newToken: args.again === true,
             }),
     },
     {

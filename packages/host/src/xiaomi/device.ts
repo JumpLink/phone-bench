@@ -11,7 +11,7 @@
 // credentials never come from an argument and are never logged; the only
 // write to the phone is `stage` + `oem unlock`, and a restart, after the exact phrase
 // `ERASE <product>`; `unlock-check` without a terminal needs `--yes` and only
-// keeps the token it may get; no MCP tool may unlock.
+// keeps the token it may get; the MCP tool wants a text that names the serial.
 
 import GLib from 'gi://GLib';
 import { writeSync } from 'node:fs';
@@ -502,9 +502,12 @@ async function unlocked(
     return {
         ...done,
         confirmed: false,
-        next:
-            'The phone accepted the unlock, but does not confirm it yet. If it is still in fastboot, ' +
-            'leave it there and ask it with `xiaomi status`.',
+        // A Mi 10T Pro restarts by itself right after the unlock (seen 2026-12-25).
+        next: fastbootSerials(fastboot).includes(serial)
+            ? 'The phone accepted the unlock, but does not confirm it yet. Leave it in fastboot and ask it ' +
+              'with `xiaomi status`.'
+            : 'The phone accepted the unlock and restarted by itself; it erases its data now. Boot it with ' +
+              'Power + Volume down later and run `xiaomi status` to see that it is unlocked.',
     };
 }
 
