@@ -138,7 +138,8 @@ export function readExt4(image: ImageSource): DriverFile[] {
         const kind = kindOf(view.getUint16(0, true));
         const bytes = view.getUint32(4, true) + view.getUint32(108, true) * 2 ** 32;
         const flags = view.getUint32(32, true);
-        const map = inode.subarray(40, 100);
+        // A copy: the inode is a view of a larger piece of the image, and the map stays for long.
+        const map = inode.slice(40, 100);
         // A short link sits where the map would be.
         if (kind === 'link' && bytes < 60 && (flags & USES_EXTENTS) === 0) {
             return { kind, bytes, content: () => [map.slice(0, bytes)] };

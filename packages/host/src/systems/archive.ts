@@ -16,11 +16,14 @@ import { requireSpace } from './download.js';
 import { Sha256, hashInto } from './files.js';
 import { stampId } from './partitions.js';
 import { fetchFiles, workDirectory } from './prepare.js';
+import { openUpdatePackage } from './update-package.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
 
 const UNPACK_MS = 60 * 60_000;
 const SUPER = 'super';
+/** The update package that a recovery installs; it has all images of a system in it. */
+const PACKAGE = 'package';
 const SPARSE_MAGIC = 0xed26ff3a;
 
 /** The size a sparse image has when it is written out, or undefined for a plain one. */
@@ -87,7 +90,11 @@ export async function captureRelease(
     release: Release,
     onEvent: (event: InstallEvent) => void = () => undefined,
 ): Promise<StoredCapture> {
-    const files = release.files.filter(({ role }) => role === SUPER || imageKind(role) !== undefined);
+    const packages = release.files.filter(({ role }) => role === PACKAGE);
+    const files =
+        packages.length > 0
+            ? packages
+            : release.files.filter(({ role }) => role === SUPER || imageKind(role) !== undefined);
     if (files.length === 0) {
         throw new InstallError(_('the download of this system has no image the bench can take out'));
     }
@@ -101,6 +108,12 @@ export async function captureRelease(
         const hooks = { onEvent, checkCancelled: () => undefined };
         const paths = await fetchFiles(context, files, hooks, work);
         const missing: { name: string; error: string }[] = [];
+        const update = paths.get(PACKAGE);
+        if (update !== undefined) {
+            paths.delete(PACKAGE);
+            onEvent({ kind: 'unpack', file: packages[0]?.name ?? PACKAGE });
+            for (const [name, path] of await openUpdatePackage(context, update, work)) paths.set(name, path);
+        }
         const whole = paths.get(SUPER);
         if (whole !== undefined) {
             paths.delete(SUPER);
@@ -110,7 +123,7 @@ export async function captureRelease(
             } catch (error) {
                 missing.push({ name: SUPER, error: messageOf(error).replaceAll(work, '') });
             }
-        } else if (!files.some(({ role }) => imageKind(role) === 'drivers')) {
+        } else if (![...paths.keys()].some((name) => imageKind(name) === 'drivers')) {
             missing.push({
                 name: 'vendor',
                 error: _('the download has the drivers in a form the bench cannot open'),

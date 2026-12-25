@@ -2041,6 +2041,80 @@ const backups = async () => {
             });
         });
 
+        await it('of drivers comes out of an update package of both forms', async () => {
+            await onBench(async ({ root, seams, site, system }) => {
+                const made = runProgram([
+                    'python3',
+                    '-I',
+                    '-c',
+                    `
+import bz2, hashlib, lzma, struct, sys, zipfile
+def varint(n):
+    out = b''
+    while n > 127: out += bytes([n % 128 + 128]); n //= 128
+    return out + bytes([n])
+def field(number, value):
+    if isinstance(value, int): return varint(number * 8) + varint(value)
+    return varint(number * 8 + 2) + varint(len(value)) + value
+block = lambda letter: letter * 4096
+image = block(b'a') + bytes(4096) + block(b'c') + block(b'd') + block(b'e') + block(b'f')
+data, operations = b'', b''
+for kind, packed, extents in [
+    (8, lzma.compress(block(b'd') + block(b'a')), [(3, 1), (0, 1)]),
+    (0, block(b'c'), [(2, 1)]),
+    (8, lzma.compress(block(b'e')), [(4, 1)]),
+    (1, bz2.compress(block(b'f')), [(5, 1)]),
+    (6, b'', [(1, 1)]),
+]:
+    operations += field(8, field(1, kind) + field(2, len(data)) + field(3, len(packed))
+        + b''.join(field(6, field(1, start) + field(2, count)) for start, count in extents))
+    data += packed
+def payload(sha256):
+    manifest = b''.join(field(13, field(1, name) + operations + field(7, field(1, len(image)) + field(2, sha256)))
+        for name in (b'vendor', b'system'))
+    return b'CrAU' + struct.pack('>QQI', 2, len(manifest), 5) + manifest + b'other' + data
+for name, sha256 in ('new.zip', hashlib.sha256(image).digest()), ('bad.zip', bytes(32)):
+    with zipfile.ZipFile(sys.argv[1] + '/' + name, 'w') as z: z.writestr('payload.bin', payload(sha256))
+with zipfile.ZipFile(sys.argv[1] + '/old.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    z.writestr('boot.img', b'boot')
+    z.writestr('system.new.dat.br', b'no')
+    z.writestr('system.transfer.list', 'no')
+    z.writestr('vendor.new.dat.br', image[8192:] + image[:4096])
+    z.writestr('vendor.transfer.list', '4\\n5\\n0\\n0\\nerase 2,0,6\\nnew 2,2,6\\nnew 2,0,1\\n')
+open(sys.argv[1] + '/image', 'wb').write(image)
+`,
+                    root,
+                ]);
+                expect(made.stderr).toBe('');
+                const image = sha256Of(new Uint8Array(readFileSync(join(root, 'image'))));
+                // Not every computer has brotli; here it gets data that is not packed.
+                const run: SystemsSeams['run'] = async (argv, options) =>
+                    seams.run!(argv[0] === 'brotli' ? ['cat', argv.at(-1) as string] : argv, options);
+                const open = (name: string): ReturnType<ReturnType<typeof system>['captureRelease']> => {
+                    const bytes = new Uint8Array(readFileSync(join(root, name)));
+                    site.files.set(`/${name}`, bytes);
+                    const check = { kind: 'sha256', sha256: sha256Of(bytes) } as const;
+                    const file = (role: string): ImageFile => ({
+                        role,
+                        name,
+                        url: `${ORIGIN}/${name}`,
+                        check,
+                    });
+                    return system({ run }).captureRelease(releaseOf([file('boot'), file('package')]));
+                };
+                const images = async (name: string): Promise<(readonly [string, string])[]> =>
+                    (await open(name)).capture.images.map(({ partition, sha256 }) => [partition, sha256]);
+                expect(await images('new.zip')).toStrictEqual([['vendor', image]]);
+                expect(await images('old.zip')).toStrictEqual([
+                    ['boot', sha256Of(new TextEncoder().encode('boot'))],
+                    ['vendor', image],
+                ]);
+                expect(await failure(open('bad.zip'))).toContain('damaged');
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(readdirSync(join(root, 'captures')).length).toBe(2);
+            });
+        });
+
         await it('of drivers takes the files everybody may read when there is no root', async () => {
             await onBench(async ({ root, phone, system }) => {
                 captured(phone, 'none');

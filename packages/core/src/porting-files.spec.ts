@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@gjsify/unit';
 
-import { compareFiles, driverArea, readDriverFiles } from './index.js';
+import { compareFiles, driverArea, readDriverFiles, readPayload, readTransferList } from './index.js';
 import type { DriverFile } from './index.js';
 
 const BLOCK = 4096;
@@ -172,7 +172,110 @@ const file = (path: string, content?: string, bytes = content?.length ?? 1): Dri
     ...(content !== undefined && { content: () => [text(content.slice(0, 2)), text(content.slice(2))] }),
 });
 
+/** A field of a protocol buffer: a number, or a message. */
+function field(number: number, value: number | readonly number[]): number[] {
+    const varint = (left: number): number[] =>
+        left < 128 ? [left] : [(left % 128) + 128, ...varint(Math.floor(left / 128))];
+    return typeof value === 'number'
+        ? [...varint(number * 8), ...varint(value)]
+        : [...varint(number * 8 + 2), ...varint(value.length), ...value];
+}
+
+/** A payload with the partition `vendor` of two blocks: one of plain data, one of the type `second`. */
+function payload(second: number, blocks = 1): Image {
+    const operation = (type: number, start: number, count: number): number[] =>
+        field(8, [
+            ...field(1, type),
+            ...field(2, 0),
+            ...field(3, 4),
+            ...field(6, [...field(1, start), ...field(2, count)]),
+        ]);
+    const partition = [
+        ...field(1, [...text('vendor')]),
+        ...operation(0, 0, 1),
+        ...operation(second, 1, blocks),
+        ...field(7, [
+            ...field(1, 2 * BLOCK),
+            ...field(
+                2,
+                Array.from({ length: 32 }, () => 0xab),
+            ),
+        ]),
+    ];
+    // Field 14 is a date the bench does not read; as a negative number it has ten bytes.
+    const manifest = [...field(13, partition), 14 * 8, ...Array.from({ length: 9 }, () => 0xff), 1];
+    const image = new Image(1);
+    image.put(0, text('CrAU'));
+    image.view.setUint32(8, 2);
+    image.view.setUint32(16, manifest.length);
+    image.view.setUint32(20, 3);
+    image.put(24, new Uint8Array(manifest));
+    return image;
+}
+
 export default async () => {
+    await describe('an update package', async () => {
+        await it('says where the data of a partition is and where it goes', async () => {
+            const image = payload(8);
+            const { blockBytes, partitions } = readPayload(image);
+            const at = 24 + image.view.getUint32(16) + 3;
+            expect(blockBytes).toBe(BLOCK);
+            expect(partitions).toStrictEqual([
+                {
+                    name: 'vendor',
+                    bytes: 2 * BLOCK,
+                    sha256: 'ab'.repeat(32),
+                    operations: [
+                        { packing: 'plain', at, length: 4, to: [{ start: 0, count: 1 }] },
+                        { packing: 'xz', at, length: 4, to: [{ start: 1, count: 1 }] },
+                    ],
+                },
+            ]);
+        });
+
+        await it('that changes an older system has no operations the bench can do', async () => {
+            expect(readPayload(payload(4)).partitions[0]?.operations).toBe(undefined);
+        });
+
+        await it('cannot write outside of its partition, and a damaged one ends in time', async () => {
+            expect(() => readPayload(payload(8, 2))).toThrow();
+            expect(() => readPayload(new Image(1))).toThrow();
+            for (let at = 0; at < 200; at += 1) {
+                const image = payload(8);
+                image.data[at] = (image.data[at] ?? 0) ^ 0xff;
+                try {
+                    for (const { bytes, operations } of readPayload(image).partitions) {
+                        for (const { to } of operations ?? []) {
+                            for (const { start, count } of to) {
+                                expect((start + count) * 512 <= bytes + 65536).toBe(true);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    expect(error instanceof Error).toBe(true);
+                }
+            }
+        });
+
+        await it('of the older form lists its blocks', async () => {
+            expect(
+                readTransferList('4\n9\n0\n0\nerase 2,0,9\nnew 4,0,2,5,6\nzero 2,2,5\nnew 2,6,9\n'),
+            ).toStrictEqual([
+                { start: 0, count: 2 },
+                { start: 5, count: 1 },
+                { start: 6, count: 3 },
+            ]);
+            for (const bad of [
+                '',
+                '4\n1\n0\n0\nnew 2,0',
+                '4\n1\n0\n0\nnew 2,5,1',
+                '4\n1\n0\n0\nmove 2,0,1',
+            ]) {
+                expect(() => readTransferList(bad)).toThrow();
+            }
+        });
+    });
+
     await describe('the files of a driver image', async () => {
         await it('come out of ext4, with holes and short links', async () => {
             expect(listed(readDriverFiles(ext4()))).toStrictEqual([

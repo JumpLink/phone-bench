@@ -2,13 +2,11 @@
 //
 // The bench reads the images itself. So it needs no mount, no root and no tools for their file systems.
 
-import { closeSync, openSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
     type DriverFile,
     type FileComparison,
-    type ImageSource,
     InstallError,
     compareFiles,
     readDriverFiles,
@@ -16,10 +14,8 @@ import {
 } from '@phone-bench/core';
 
 import type { StoredCapture } from './api.js';
+import { ImageFileSource } from './image-file.js';
 
-/** Packed files are read in blocks of 4 kB; one call for each would take most of the time. */
-const WINDOW = 256 * 1024;
-const PIECE = 1024 * 1024;
 /** How long the bench works before it lets a window or a server do something else. */
 const TURN_MS = 50;
 
@@ -39,61 +35,21 @@ export interface CaptureComparison {
     readonly missing: readonly { readonly name: string; readonly error: string }[];
 }
 
-class OpenImage implements ImageSource {
-    readonly bytes: number;
-    private readonly file: number;
-    private window = new Uint8Array();
-    private start = 0;
-
-    constructor(path: string) {
-        this.bytes = statSync(path).size;
-        this.file = openSync(path, 'r');
-    }
-
-    read(at: number, length: number): Uint8Array {
-        if (!Number.isSafeInteger(at) || at < 0 || length < 0 || at + length > this.bytes) {
-            throw new InstallError('the image is damaged');
-        }
-        if (at < this.start || at + length > this.start + this.window.length) {
-            // A new one each time: what was given out before stays as it was.
-            this.window = new Uint8Array(Math.min(Math.max(length, WINDOW), this.bytes - at));
-            this.start = at;
-            let filled = 0;
-            while (filled < this.window.length) {
-                const count = readSync(
-                    this.file,
-                    this.window,
-                    filled,
-                    this.window.length - filled,
-                    at + filled,
-                );
-                if (count === 0) throw new InstallError('the image is damaged');
-                filled += count;
-            }
-        }
-        return this.window.subarray(at - this.start, at - this.start + length);
-    }
-
-    close(): void {
-        closeSync(this.file);
-    }
-}
-
 const plainName = (partition: string): string => partition.replace(/_[ab]$/, '');
 
 /** One capture with its images open. */
 class OpenCapture {
-    private readonly open: OpenImage[] = [];
+    private readonly open: ImageFileSource[] = [];
 
     constructor(private readonly stored: StoredCapture) {}
 
-    private image(name: string): OpenImage {
-        const image = new OpenImage(join(this.stored.path, name));
+    private image(name: string): ImageFileSource {
+        const image = new ImageFileSource(join(this.stored.path, name));
         this.open.push(image);
         return image;
     }
 
-    images(): Map<string, { readonly sha256: string; readonly open: () => OpenImage }> {
+    images(): Map<string, { readonly sha256: string; readonly open: () => ImageFileSource }> {
         return new Map(
             this.stored.capture.images
                 .filter(({ kind, partition }) => kind !== 'drivers' && /^\w+$/.test(partition))
@@ -130,16 +86,11 @@ class OpenCapture {
     }
 }
 
-function* piecesOf(image: ImageSource, bytes: number): Generator<Uint8Array> {
-    for (let at = 0; at < bytes; at += PIECE) yield image.read(at, Math.min(PIECE, bytes - at));
-}
-
 /** A download holds an image, a phone the whole partition: the rest of that is empty. */
-function sameImage(first: ImageSource, second: ImageSource): boolean {
+function sameImage(first: ImageFileSource, second: ImageFileSource): boolean {
     const [short, large] = first.bytes < second.bytes ? [first, second] : [second, first];
-    if (!sameContent(piecesOf(short, short.bytes), piecesOf(large, short.bytes))) return false;
-    for (let at = short.bytes; at < large.bytes; at += PIECE) {
-        const rest = large.read(at, Math.min(PIECE, large.bytes - at));
+    if (!sameContent(short.pieces(0, short.bytes), large.pieces(0, short.bytes))) return false;
+    for (const rest of large.pieces(short.bytes, large.bytes - short.bytes)) {
         if (rest.some((byte) => byte !== 0)) return false;
     }
     return true;
