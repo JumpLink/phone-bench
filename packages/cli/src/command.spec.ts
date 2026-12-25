@@ -132,7 +132,13 @@ export default async () => {
         };
 
         await it('needs a terminal and --erase-all-data unless it is a dry run', async () => {
-            const base = { json: false, saveSession: false, eraseAllData: false, dryRun: false };
+            const base = {
+                json: false,
+                saveSession: false,
+                eraseAllData: false,
+                newToken: false,
+                dryRun: false,
+            };
             expect(refuses(() => unlockGuard(base, false)).includes('terminal')).toBe(true);
             expect(refuses(() => unlockGuard(base, true)).includes('--erase-all-data')).toBe(true);
             expect(refuses(() => unlockGuard({ ...base, eraseAllData: true }, true))).toBe('');

@@ -193,6 +193,7 @@
 ../host/src/xiaomi/index.ts
 ../host/src/xiaomi/keyring.ts
 ../host/src/xiaomi/session.ts
+../host/src/xiaomi/unlock-token.ts
 ../host/src/zip.ts
 src/command.ts
 src/commands/apple.ts

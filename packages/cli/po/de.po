@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 07:54+0100\n"
+"POT-Creation-Date: 2026-12-25 07:56+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -5329,95 +5329,99 @@ msgstr "die Adresse im Browser öffnen; der Bericht wird erst dort gesendet"
 msgid "the browser could not be opened"
 msgstr "der Browser konnte nicht geöffnet werden"
 
-#: src/commands/xiaomi.ts:299
+#: src/commands/xiaomi.ts:305
 msgid "the fastboot serial, with more than one phone attached"
 msgstr "die Fastboot-Seriennummer, wenn mehr als ein Telefon angeschlossen ist"
 
-#: src/commands/xiaomi.ts:300
+#: src/commands/xiaomi.ts:306
 msgid "the fastboot product (default: apollo)"
 msgstr "das Fastboot-Produkt (Standard: apollo)"
 
-#: src/commands/xiaomi.ts:303
+#: src/commands/xiaomi.ts:309
 msgid "the unlock server zone (default: from the account)"
 msgstr "die Zone des Unlock-Servers (Standard: aus dem Konto)"
 
-#: src/commands/xiaomi.ts:304
+#: src/commands/xiaomi.ts:310
 msgid "keep the login in a private file"
 msgstr "die Anmeldung in einer privaten Datei speichern"
 
-#: src/commands/xiaomi.ts:308
+#: src/commands/xiaomi.ts:314
 msgid "have Xiaomi send a code"
 msgstr "Xiaomi einen Code senden lassen"
 
-#: src/commands/xiaomi.ts:309
+#: src/commands/xiaomi.ts:315
 msgid "where the code goes"
 msgstr "wohin der Code geht"
 
-#: src/commands/xiaomi.ts:310
+#: src/commands/xiaomi.ts:316
 msgid "the code that came; - reads it from stdin"
 msgstr "der erhaltene Code; - liest ihn von stdin"
 
-#: src/commands/xiaomi.ts:311
+#: src/commands/xiaomi.ts:317
 msgid "the text a person read from the CAPTCHA picture"
 msgstr "der Text, den eine Person aus dem CAPTCHA-Bild gelesen hat"
 
-#: src/commands/xiaomi.ts:317
+#: src/commands/xiaomi.ts:323
 msgid "read the phone in fastboot; changes nothing"
 msgstr "das Telefon im Fastboot lesen; ändert nichts"
 
-#: src/commands/xiaomi.ts:323
+#: src/commands/xiaomi.ts:329
 msgid "ask the server how long the waiting period still runs"
 msgstr "den Server fragen, wie lange die Wartezeit noch läuft"
 
-#: src/commands/xiaomi.ts:330
+#: src/commands/xiaomi.ts:336
 msgid "accept that a finished wait spends this month's token"
 msgstr ""
 "akzeptieren, dass eine beendete Wartezeit das Token dieses Monats verbraucht"
 
-#: src/commands/xiaomi.ts:337
+#: src/commands/xiaomi.ts:343
 msgid "unlock the bootloader; ERASES ALL DATA, a person confirms at a terminal"
 msgstr ""
 "den Bootloader entsperren; LÖSCHT ALLE DATEN, eine Person bestätigt an einem "
 "Terminal"
 
-#: src/commands/xiaomi.ts:344
+#: src/commands/xiaomi.ts:350
 msgid "accept that the phone is erased"
 msgstr "akzeptieren, dass das Telefon gelöscht wird"
 
-#: src/commands/xiaomi.ts:346
+#: src/commands/xiaomi.ts:355
+msgid "ask the server again although a token is saved"
+msgstr "den Server erneut fragen, obwohl ein Token gespeichert ist"
+
+#: src/commands/xiaomi.ts:357
 msgid "print the plan and stop"
 msgstr "den Plan ausgeben und anhalten"
 
-#: src/commands/xiaomi.ts:352
+#: src/commands/xiaomi.ts:363
 msgid "store the account in the login keyring, or log in with a code"
 msgstr ""
 "das Konto im Anmeldeschlüsselbund speichern oder sich mit einem Code anmelden"
 
-#: src/commands/xiaomi.ts:358
+#: src/commands/xiaomi.ts:369
 msgid "bind a phone number to the Xiaomi account"
 msgstr "eine Telefonnummer an das Xiaomi-Konto binden"
 
-#: src/commands/xiaomi.ts:363
+#: src/commands/xiaomi.ts:374
 msgid "the code of the identity check, from the recovery e-mail"
 msgstr "der Code der Identitätsprüfung aus der Wiederherstellungs-E-Mail"
 
-#: src/commands/xiaomi.ts:365
+#: src/commands/xiaomi.ts:376
 msgid "the number, international, e.g. +49..."
 msgstr "die Nummer, international, z. B. +49..."
 
-#: src/commands/xiaomi.ts:366
+#: src/commands/xiaomi.ts:377
 msgid "the result of Xiaomi's slider check (fallback)"
 msgstr "das Ergebnis von Xiaomis Schieberegler-Prüfung (Fallback)"
 
-#: src/commands/xiaomi.ts:370
+#: src/commands/xiaomi.ts:381
 msgid "replace the number already on the account"
 msgstr "die bereits am Konto hinterlegte Nummer ersetzen"
 
-#: src/commands/xiaomi.ts:377
+#: src/commands/xiaomi.ts:388
 msgid "delete the saved session and the keyring entry"
 msgstr "die gespeicherte Sitzung und den Schlüsselbund-Eintrag löschen"
 
-#: src/commands/xiaomi.ts:386
+#: src/commands/xiaomi.ts:397
 msgid "the Xiaomi account and the bootloader unlock"
 msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 
