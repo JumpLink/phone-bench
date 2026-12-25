@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 08:51+0100\n"
+"POT-Creation-Date: 2026-12-25 09:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,83 +70,99 @@ msgstr ""
 msgid "Charging"
 msgstr ""
 
-#: ../app/src/guide-page.ts:54 ../app/src/pages/feedback-page.ts:200
-#: ../app/src/pages/run-view.ts:269 ../app/src/widgets/ask.ts:22
+#: ../app/src/guide-page.ts:39
+msgid ""
+"This drawing is typical for the maker. On your phone the keys may sit a "
+"little elsewhere."
+msgstr ""
+
+#: ../app/src/guide-page.ts:60 ../app/src/pages/feedback-page.ts:200
+#: ../app/src/pages/run-view.ts:290 ../app/src/widgets/ask.ts:22
 msgid "Cancel"
 msgstr ""
 
-#: ../app/src/guide-page.ts:57
+#: ../app/src/guide-page.ts:63
 msgid "Key combinations"
 msgstr ""
 
-#: ../app/src/guide-page.ts:107
+#: ../app/src/guide-page.ts:67
+msgid "No combination known"
+msgstr ""
+
+#: ../app/src/guide-page.ts:69
+msgid ""
+"The bench has no source for the keys of this phone. The guide of the system "
+"names them."
+msgstr ""
+
+#: ../app/src/guide-page.ts:133
 msgid "Start"
 msgstr ""
 
-#: ../app/src/guide-page.ts:115
+#: ../app/src/guide-page.ts:141
 msgid "The steps run on a timer. Look at the drawing for the keys."
 msgstr ""
 
-#: ../app/src/guide-page.ts:116
+#: ../app/src/guide-page.ts:142
 msgid ""
 "The steps run on a timer, and this window tells you when the device has "
 "answered."
 msgstr ""
 
-#: ../app/src/guide-page.ts:143 ../app/src/pages/run-view.ts:226
-#: ../app/src/pages/run-view.ts:322 ../app/src/pages/run-view.ts:328
-#: ../app/src/pages/systems-page.ts:65
+#: ../app/src/guide-page.ts:169 ../app/src/pages/run-view.ts:247
+#: ../app/src/pages/run-view.ts:343 ../app/src/pages/run-view.ts:349
+#: ../app/src/pages/systems-page.ts:66
 msgid "Try again"
 msgstr ""
 
-#: ../app/src/guide-page.ts:148
+#: ../app/src/guide-page.ts:174
 msgid "Step {number} of {total}"
 msgstr ""
 
-#: ../app/src/guide-page.ts:156
+#: ../app/src/guide-page.ts:182
 msgid "{seconds} second"
 msgid_plural "{seconds} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../app/src/guide-page.ts:159
+#: ../app/src/guide-page.ts:185
 msgid "Next"
 msgstr ""
 
-#: ../app/src/guide-page.ts:166
+#: ../app/src/guide-page.ts:192
 msgid "Waiting for the device"
 msgstr ""
 
-#: ../app/src/guide-page.ts:167
+#: ../app/src/guide-page.ts:193
 msgid "The steps are over. Keep holding the keys until the device answers."
 msgstr ""
 
-#: ../app/src/guide-page.ts:173 ../app/src/pages/run-view.ts:33
+#: ../app/src/guide-page.ts:199 ../app/src/pages/run-view.ts:43
 msgid "Done"
 msgstr ""
 
-#: ../app/src/guide-page.ts:173
+#: ../app/src/guide-page.ts:199
 msgid "Got it, you can let go"
 msgstr ""
 
-#: ../app/src/guide-page.ts:176
+#: ../app/src/guide-page.ts:202
 msgid "Let go of the keys."
 msgstr ""
 
-#: ../app/src/guide-page.ts:178 ../app/src/pages/feedback-page.ts:227
-#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:267
+#: ../app/src/guide-page.ts:204 ../app/src/pages/feedback-page.ts:227
+#: ../app/src/pages/offer-page.ts:173 ../app/src/window.ts:275
 msgid "Close"
 msgstr ""
 
-#: ../app/src/guide-page.ts:185
+#: ../app/src/guide-page.ts:211
 msgid "Wrong mode: {mode}"
 msgstr ""
 
-#: ../app/src/guide-page.ts:193
+#: ../app/src/guide-page.ts:219
 msgid "The device did not answer"
 msgstr ""
 
-#: ../app/src/guide-page.ts:194
+#: ../app/src/guide-page.ts:220
 msgid "Let go of the keys, check the cable and try again."
 msgstr ""
 
@@ -168,8 +184,8 @@ msgid ""
 "and which systems a phone can get."
 msgstr ""
 
-#: ../app/src/main.ts:118 ../app/src/pages/run-view.ts:175
-#: ../app/src/window.ts:200
+#: ../app/src/main.ts:118 ../app/src/pages/run-view.ts:196
+#: ../app/src/window.ts:208
 msgid "Your hands are needed"
 msgstr ""
 
@@ -367,7 +383,7 @@ msgstr ""
 msgid "Worked"
 msgstr ""
 
-#: ../app/src/pages/offer-page.ts:61 ../app/src/pages/run-view.ts:35
+#: ../app/src/pages/offer-page.ts:61 ../app/src/pages/run-view.ts:45
 #: ../app/src/pages/runs-page.ts:50
 msgid "Failed"
 msgstr ""
@@ -440,8 +456,8 @@ msgstr ""
 msgid "{phone} needs your help"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:77 ../app/src/pages/phone-page.ts:144
-#: ../app/src/pages/phone-page.ts:154
+#: ../app/src/pages/phone-page.ts:77 ../app/src/pages/phone-page.ts:147
+#: ../app/src/pages/phone-page.ts:157
 msgid "What to try"
 msgstr ""
 
@@ -474,363 +490,355 @@ msgid ""
 "phone again."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:95 ../app/src/pages/phone-page.ts:136
+#: ../app/src/pages/phone-page.ts:96 ../app/src/pages/phone-page.ts:139
 msgid "Meanwhile"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:103
+#: ../app/src/pages/phone-page.ts:106
 msgid "Which phone is it?"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:105
+#: ../app/src/pages/phone-page.ts:108
 msgid ""
 "The names this phone gives fit several models. You can look at the systems "
 "of each one, but the bench does not install: an image for the wrong model "
 "can break the phone."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:109
+#: ../app/src/pages/phone-page.ts:112
 msgid "It could be"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:121
+#: ../app/src/pages/phone-page.ts:124
 msgid "The bench cannot tell which phone this is"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:122
+#: ../app/src/pages/phone-page.ts:125
 msgid "This phone is not in the list"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:124
+#: ../app/src/pages/phone-page.ts:127
 msgid ""
 "What the phone says here names no model, so the bench does not write to it."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:126
+#: ../app/src/pages/phone-page.ts:129
 msgid ""
 "No system the bench knows names this phone, so the bench does not write to "
 "it."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:129
+#: ../app/src/pages/phone-page.ts:132
 msgid "What the phone says"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:131
+#: ../app/src/pages/phone-page.ts:134
 msgid "Its names"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:132
+#: ../app/src/pages/phone-page.ts:135
 msgid "It gives none."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:146
+#: ../app/src/pages/phone-page.ts:149
 msgid "Nothing more on this phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:148
+#: ../app/src/pages/phone-page.ts:151
 msgid ""
 "The bench has already asked the running system, and nothing else knows the "
 "name better."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:156
+#: ../app/src/pages/phone-page.ts:159
 msgid "1. Start the Android that is on the phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:158
+#: ../app/src/pages/phone-page.ts:161
 msgid "2. Allow USB debugging"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:159
+#: ../app/src/pages/phone-page.ts:162
 msgid ""
 "Switch it on in the developer options, then answer the question on the "
 "screen."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:162
+#: ../app/src/pages/phone-page.ts:165
 msgid "3. Leave the phone on the cable"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:164
+#: ../app/src/pages/phone-page.ts:167
 msgid ""
 "The bench reads the name from Android. For an install it restarts the phone "
 "by itself."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:168
+#: ../app/src/pages/phone-page.ts:171
 msgid ""
 "In this state many phones name only their chip. Android knows the model."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:178 ../app/src/pages/unlock-page.ts:20
+#: ../app/src/pages/phone-page.ts:181 ../app/src/pages/unlock-page.ts:20
 msgid "Unlock the bootloader"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:179
+#: ../app/src/pages/phone-page.ts:182
 msgid "Needed before another system can be installed. Erases the phone."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:192
-msgid "Key guide"
-msgstr ""
-
-#: ../app/src/pages/phone-page.ts:193
-msgid "Which keys to hold for the bootloader and the recovery"
-msgstr ""
-
-#: ../app/src/pages/phone-page.ts:204
+#: ../app/src/pages/phone-page.ts:196
 msgid "Systems for this phone"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:205
+#: ../app/src/pages/phone-page.ts:197
 msgid "What it can run, and who has tested it"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:213
+#: ../app/src/pages/phone-page.ts:214
 msgid "Find your phone in the list"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:214
+#: ../app/src/pages/phone-page.ts:215
 msgid "See what a known phone could get"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:226
+#: ../app/src/pages/phone-page.ts:227
 msgid "State"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:228
+#: ../app/src/pages/phone-page.ts:229
 msgid "Bootloader"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:231
+#: ../app/src/pages/phone-page.ts:232
 msgid ""
 "The phone does not say here whether it is unlocked. The bench asks before it "
 "writes."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:234
+#: ../app/src/pages/phone-page.ts:235
 msgid "Unlocked: another system can be installed."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:236
+#: ../app/src/pages/phone-page.ts:237
 msgid ""
 "Locked: unlock it with the way the manufacturer offers before you install a "
 "system. That erases the phone."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:240
+#: ../app/src/pages/phone-page.ts:241
 msgid "Android version"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:242
+#: ../app/src/pages/phone-page.ts:243
 msgid "Battery"
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:242
+#: ../app/src/pages/phone-page.ts:243
 msgid "Too low for an install. Charge the phone first."
 msgstr ""
 
-#: ../app/src/pages/phone-page.ts:244
+#: ../app/src/pages/phone-page.ts:245
 msgid "This phone"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:29
+#: ../app/src/pages/run-view.ts:39
 msgid "Did not run"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:29
+#: ../app/src/pages/run-view.ts:39
 msgid "Waiting"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:31
+#: ../app/src/pages/run-view.ts:41
 msgid "Running now"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:40
+#: ../app/src/pages/run-view.ts:50
 msgid "Cancelling"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:41
+#: ../app/src/pages/run-view.ts:51
 msgid "The bench stops as soon as it can. Nothing is written to the phone."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:95
+#: ../app/src/pages/run-view.ts:108
 msgid "Steps"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:140
+#: ../app/src/pages/run-view.ts:161
 msgid "Starting"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:142 ../host/src/systems/actions.ts:356
+#: ../app/src/pages/run-view.ts:163 ../host/src/systems/actions.ts:356
 msgid "Checking {file}"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:144 ../host/src/systems/actions.ts:359
+#: ../app/src/pages/run-view.ts:165 ../host/src/systems/actions.ts:359
 msgid "Unpacking {file}"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:150
+#: ../app/src/pages/run-view.ts:171
 msgid "{received} downloaded"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:151
+#: ../app/src/pages/run-view.ts:172
 msgid "{received} of {total}"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:167
+#: ../app/src/pages/run-view.ts:188
 msgid "Downloading and checking"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:168 ../app/src/pages/run-view.ts:184
+#: ../app/src/pages/run-view.ts:189 ../app/src/pages/run-view.ts:205
 msgid "Nothing is written to the phone yet. You can still cancel."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:178
+#: ../app/src/pages/run-view.ts:199
 msgid "The install goes on by itself when the phone is ready."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:182
+#: ../app/src/pages/run-view.ts:203
 msgid "Installing"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:186
+#: ../app/src/pages/run-view.ts:207
 msgid ""
 "Do not unplug the phone and do not press its keys. The install cannot be "
 "cancelled now: a half-written phone does not start."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:191
+#: ../app/src/pages/run-view.ts:212
 msgid "{system} is on the phone"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:194
+#: ../app/src/pages/run-view.ts:215
 msgid ""
 "The {phone} starts into the new system. The first start can take several "
 "minutes. You can unplug the cable once it is up."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:202 ../app/src/window.ts:210
+#: ../app/src/pages/run-view.ts:223 ../app/src/window.ts:218
 msgid "The install failed"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:205
+#: ../app/src/pages/run-view.ts:226
 msgid ""
 "Part of the new system may be on the phone, so it may not start. That can "
 "usually be repaired: leave it on the cable and read on."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:208
+#: ../app/src/pages/run-view.ts:229
 msgid ""
 "The bench had not written anything yet, so the old system should still be "
 "there."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:213
+#: ../app/src/pages/run-view.ts:234
 msgid "The install did not start"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:214
+#: ../app/src/pages/run-view.ts:235
 msgid "Nothing was written to the phone."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:218
+#: ../app/src/pages/run-view.ts:239
 msgid "Cancelled"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:219
+#: ../app/src/pages/run-view.ts:240
 msgid "Nothing was written to the phone. It is as it was before."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:243
+#: ../app/src/pages/run-view.ts:264
 msgid "It did not work"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:244
+#: ../app/src/pages/run-view.ts:265
 msgid "I have done this"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:251
+#: ../app/src/pages/run-view.ts:272
 msgid "Say how it went"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:257
+#: ../app/src/pages/run-view.ts:278
 msgid "Report the problem"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:288
+#: ../app/src/pages/run-view.ts:309
 msgid "Show the keys"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:298
+#: ../app/src/pages/run-view.ts:319
 msgid "It does not start?"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:300
+#: ../app/src/pages/run-view.ts:321
 msgid ""
 "Wait ten minutes. If nothing changes, hold the keys for the bootloader and "
 "install again."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:304
+#: ../app/src/pages/run-view.ts:325
 msgid "Help the next person"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:305
+#: ../app/src/pages/run-view.ts:326
 msgid ""
 "Say how it went, so that others know whether this system works on this phone."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:313
+#: ../app/src/pages/run-view.ts:334
 msgid "The phone does not start?"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:316
+#: ../app/src/pages/run-view.ts:337
 msgid "Hold the keys for the bootloader, or for the recovery."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:318
+#: ../app/src/pages/run-view.ts:339
 msgid ""
 "Hold the keys for the bootloader. The bench did not touch it, so it still "
 "works."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:324
+#: ../app/src/pages/run-view.ts:345
 msgid ""
 "Use another cable or USB port if the connection broke. A phone that is still "
 "running needs no keys: the bench restarts it."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:328
+#: ../app/src/pages/run-view.ts:349
 msgid "Check the cable and the message below first."
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:333
+#: ../app/src/pages/run-view.ts:355
 msgid "What to do next"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:335
+#: ../app/src/pages/run-view.ts:357
 msgid "Why"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:337
+#: ../app/src/pages/run-view.ts:359
 msgid "Message of the failure"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:339
+#: ../app/src/pages/run-view.ts:361
 msgid "What went wrong"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:353
+#: ../app/src/pages/run-view.ts:375
 msgid "Still stuck?"
 msgstr ""
 
-#: ../app/src/pages/run-view.ts:354
+#: ../app/src/pages/run-view.ts:376
 msgid "The install guide of the project knows the usual problems."
 msgstr ""
 
-#: ../app/src/pages/runs-page.ts:20 ../app/src/window.ts:90
+#: ../app/src/pages/runs-page.ts:20 ../app/src/window.ts:98
 msgid "Past installs"
 msgstr ""
 
@@ -866,99 +874,103 @@ msgstr ""
 msgid "The list could not be read"
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:27 ../app/src/window.ts:84
+#: ../app/src/pages/search-page.ts:30 ../app/src/window.ts:92
 msgid "Find a phone"
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:28
+#: ../app/src/pages/search-page.ts:34
 msgid "Name or codename"
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:29
+#: ../app/src/pages/search-page.ts:35
 msgid "Name or codename of the phone"
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:36
+#: ../app/src/pages/search-page.ts:43
+msgid "Choose your phone to see its keys."
+msgstr ""
+
+#: ../app/src/pages/search-page.ts:45
 msgid ""
 "See what a phone could get. To install something, connect the phone by USB."
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:59
+#: ../app/src/pages/search-page.ts:74
 msgid "No phone found"
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:60
+#: ../app/src/pages/search-page.ts:75
 msgid ""
 "Try fewer letters or the codename. A phone that is missing here has no known "
 "system."
 msgstr ""
 
-#: ../app/src/pages/search-page.ts:67
+#: ../app/src/pages/search-page.ts:82
 msgid "{count} phone"
 msgid_plural "{count} phones"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../app/src/pages/search-page.ts:80
+#: ../app/src/pages/search-page.ts:91
 msgid "These are the first {count}. Type more to find the others."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:41
+#: ../app/src/pages/systems-page.ts:42
 msgid "Systems for {phone}"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:44
+#: ../app/src/pages/systems-page.ts:45
 msgid "Fetch the lists of the projects again"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:53
+#: ../app/src/pages/systems-page.ts:54
 msgid "Asking the projects"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:62
+#: ../app/src/pages/systems-page.ts:63
 msgid "The systems could not be read"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:78
+#: ../app/src/pages/systems-page.ts:79
 msgid "No system found"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:80
+#: ../app/src/pages/systems-page.ts:81
 msgid "None of the projects the bench knows supports this phone."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:81
+#: ../app/src/pages/systems-page.ts:82
 msgid "Some projects did not answer, so there may be one after all."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:91
+#: ../app/src/pages/systems-page.ts:92
 msgid ""
 "Nobody has reported yet whether systems with this mark work on this phone. "
 "The install may fail and leave the phone without a system. If you try one, "
 "tell us how it went."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:101
+#: ../app/src/pages/systems-page.ts:102
 msgid "No answer"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:109
+#: ../app/src/pages/systems-page.ts:110
 msgid "The bench could not read the lists of these projects."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:126 ../app/src/window.ts:82
+#: ../app/src/pages/systems-page.ts:128 ../app/src/window.ts:90
 msgid "Systems"
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:139
+#: ../app/src/pages/systems-page.ts:141
 msgid "Phone Bench can install it."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:141
+#: ../app/src/pages/systems-page.ts:143
 msgid "You install it with the guide of the project."
 msgstr ""
 
-#: ../app/src/pages/systems-page.ts:142
+#: ../app/src/pages/systems-page.ts:144
 msgid "You install it with {installer}."
 msgstr ""
 
@@ -1020,20 +1032,20 @@ msgstr ""
 msgid "Connected by USB"
 msgstr ""
 
-#: ../app/src/phone-view.ts:98
+#: ../app/src/phone-view.ts:85
 msgid "Connect this phone by USB to install a system on it."
 msgstr ""
 
-#: ../app/src/phone-view.ts:101
+#: ../app/src/phone-view.ts:88
 msgid ""
 "The bench is not sure which model this phone is, so it does not write to it."
 msgstr ""
 
-#: ../app/src/phone-view.ts:104
+#: ../app/src/phone-view.ts:91
 msgid "Another phone is on the cable now. Connect the one you chose."
 msgstr ""
 
-#: ../app/src/phone-view.ts:115
+#: ../app/src/phone-view.ts:102
 msgid ""
 "The bootloader of this phone is locked. Unlock it with the way the "
 "manufacturer offers, then come back. The bench does not unlock phones."
@@ -1051,15 +1063,15 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
-#: ../app/src/request.ts:14
+#: ../app/src/request.ts:15
 msgid "unknown device {device}"
 msgstr ""
 
-#: ../app/src/request.ts:18
+#: ../app/src/request.ts:19
 msgid "{device} has no key combination {combo}; it has: {known}"
 msgstr ""
 
-#: ../app/src/request.ts:33
+#: ../app/src/request.ts:34
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr ""
 
@@ -1111,6 +1123,18 @@ msgstr ""
 msgid "You do this on the phone. The app waits for you."
 msgstr ""
 
+#: ../app/src/widgets/device-drawing.ts:148
+msgid "{key} (back)"
+msgstr ""
+
+#: ../app/src/widgets/parts.ts:93
+msgid "Key guide"
+msgstr ""
+
+#: ../app/src/widgets/parts.ts:94
+msgid "Which keys to hold for the bootloader and the recovery"
+msgstr ""
+
 #: ../app/src/window.ts:51
 msgid "An install is running. The list waits until it ends."
 msgstr ""
@@ -1119,90 +1143,98 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: ../app/src/window.ts:85
+#: ../app/src/window.ts:80
+msgid "All phones"
+msgstr ""
+
+#: ../app/src/window.ts:81
+msgid "Find yours and see its keys"
+msgstr ""
+
+#: ../app/src/window.ts:93
 msgid "What a phone could get, without a cable"
 msgstr ""
 
-#: ../app/src/window.ts:91
+#: ../app/src/window.ts:99
 msgid "Say how one went"
 msgstr ""
 
-#: ../app/src/window.ts:97
+#: ../app/src/window.ts:105
 msgid "Key guides"
 msgstr ""
 
-#: ../app/src/window.ts:110
+#: ../app/src/window.ts:118
 msgid "Demo: the phones and installs are not real."
 msgstr ""
 
-#: ../app/src/window.ts:175
+#: ../app/src/window.ts:183
 msgid "Choose a phone or a device"
 msgstr ""
 
-#: ../app/src/window.ts:176
+#: ../app/src/window.ts:184
 msgid "Connect a phone to see which systems it can get, or open a key guide."
 msgstr ""
 
-#: ../app/src/window.ts:192
+#: ../app/src/window.ts:200
 msgid "A system is being installed on a phone"
 msgstr ""
 
-#: ../app/src/window.ts:210
+#: ../app/src/window.ts:218
 msgid "The install is finished"
 msgstr ""
 
-#: ../app/src/window.ts:236
+#: ../app/src/window.ts:244
 msgid "The install is still running"
 msgstr ""
 
-#: ../app/src/window.ts:238
+#: ../app/src/window.ts:246
 msgid ""
 "The bench is writing to the phone. If the window closes now, the phone is "
 "left half-written and may not start. You can close the window when the "
 "install has ended."
 msgstr ""
 
-#: ../app/src/window.ts:240
+#: ../app/src/window.ts:248
 msgid "Keep it open"
 msgstr ""
 
-#: ../app/src/window.ts:245
+#: ../app/src/window.ts:253
 msgid "Cancel the install?"
 msgstr ""
 
-#: ../app/src/window.ts:246
+#: ../app/src/window.ts:254
 msgid "Nothing is written to the phone yet."
 msgstr ""
 
-#: ../app/src/window.ts:247
+#: ../app/src/window.ts:255
 msgid "Cancel the install"
 msgstr ""
 
-#: ../app/src/window.ts:248
+#: ../app/src/window.ts:256
 msgid "Go on"
 msgstr ""
 
-#: ../app/src/window.ts:259
+#: ../app/src/window.ts:267
 msgid "Demo: the browser stays closed."
 msgstr ""
 
-#: ../app/src/window.ts:267
+#: ../app/src/window.ts:275
 msgid "The browser could not be opened"
 msgstr ""
 
-#: ../app/src/window.ts:295
+#: ../app/src/window.ts:303
 msgid "The phones could not be read"
 msgstr ""
 
-#: ../app/src/window.ts:298
+#: ../app/src/window.ts:306
 msgid "No known device"
 msgstr ""
 
-#: ../app/src/window.ts:298
+#: ../app/src/window.ts:306
 msgid "Connect a phone or a console by USB."
 msgstr ""
 
-#: ../app/src/window.ts:317
+#: ../app/src/window.ts:325
 msgid "USB {id} on port {port}"
 msgstr ""
 
@@ -1273,281 +1305,326 @@ msgstr ""
 msgid "unknown key {key}; known: {known}"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:77 ../core/src/guide/profiles.ts:102
+#: ../core/src/guide/modes.ts:79 ../core/src/guide/profiles.ts:107
 msgid "Recovery mode (RCM)"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:79
+#: ../core/src/guide/modes.ts:81
 msgid "hekate, SD card shared"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:81
+#: ../core/src/guide/modes.ts:83
 msgid "Linux on the Switch"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:83 ../core/src/guide/profiles.ts:166
+#: ../core/src/guide/modes.ts:85 ../core/src/guide/profiles.ts:171
 msgid "DFU mode"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:85
+#: ../core/src/guide/modes.ts:87
 msgid "Recovery mode"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:87
+#: ../core/src/guide/modes.ts:89
 msgid "iOS is running"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:89
+#: ../core/src/guide/modes.ts:91
 msgid "openiBoot console"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:91 ../core/src/guide/profiles.ts:227
-#: ../core/src/guide/profiles.ts:318 ../core/src/guide/profiles.ts:349
+#: ../core/src/guide/modes.ts:93 ../core/src/guide/phones.ts:110
+#: ../core/src/guide/profiles.ts:232 ../core/src/guide/profiles.ts:323
+#: ../core/src/guide/profiles.ts:354
 msgid "Fastboot"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:93 ../core/src/guide/profiles.ts:262
+#: ../core/src/guide/modes.ts:95 ../core/src/guide/profiles.ts:267
 msgid "Emergency download (EDL)"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:95
+#: ../core/src/guide/modes.ts:97
 msgid "CrashDump"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:97 ../core/src/guide/profiles.ts:384
+#: ../core/src/guide/modes.ts:99 ../core/src/guide/phones.ts:111
+#: ../core/src/guide/profiles.ts:389
 msgid "Download mode"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:99
+#: ../core/src/guide/modes.ts:101
 msgid "Android is running"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:101
+#: ../core/src/guide/modes.ts:103
 msgid "Linux is running"
 msgstr ""
 
-#: ../core/src/guide/modes.ts:109
+#: ../core/src/guide/modes.ts:111
 msgid ""
 "The screen stays black. That is normal: the console waits for a payload over "
 "USB."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:111
+#: ../core/src/guide/modes.ts:113
 msgid "hekate is running and shares the SD card with this computer."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:113
+#: ../core/src/guide/modes.ts:115
 msgid ""
 "The screen stays black. The phone waits for its first boot stage over USB."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:115
+#: ../core/src/guide/modes.ts:117
 msgid "The screen shows a cable and a computer. This is not DFU mode."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:117
+#: ../core/src/guide/modes.ts:119
 msgid "The phone takes boot commands over USB."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:120
+#: ../core/src/guide/modes.ts:122
 msgid ""
 "The bootloader takes commands over USB. Do not press Power: it runs the "
 "selected entry."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:123
+#: ../core/src/guide/modes.ts:125
 msgid "The screen stays black. The processor waits for a loader over USB."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:125
+#: ../core/src/guide/modes.ts:127
 msgid "The phone crashed and keeps its memory. A reset loses the last log."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:127
+#: ../core/src/guide/modes.ts:129
 msgid "The phone takes images over USB."
 msgstr ""
 
-#: ../core/src/guide/modes.ts:132
+#: ../core/src/guide/modes.ts:134
 msgid "The system on the device is running."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:68
+#: ../core/src/guide/phones.ts:49 ../core/src/guide/profiles.ts:332
+msgid "Connect the USB cable."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:58
+msgid "Hold {keys} and connect the USB cable. Keep holding."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:59
+msgid "Hold {keys} until the phone shows something."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:66
+msgid ""
+"Let go of Power for one second when you see the logo, then hold it again."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:74
+msgid ""
+"Let go of Power when the phone vibrates or shows its logo. Keep holding "
+"{keys}."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:85
+msgid "Let go. Go to the recovery with the volume keys and confirm with Power."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:86
+msgid "Let go. Go to fastboot with the volume keys and confirm with Power."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:92 ../core/src/guide/profiles.ts:399
+msgid "Press Volume up briefly to accept the warning and connect the cable."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:108 ../core/src/guide/profiles.ts:294
+#: ../core/src/guide/profiles.ts:407
+msgid "Recovery"
+msgstr ""
+
+#: ../core/src/guide/phones.ts:115
+msgid ""
+"These keys are usual for this maker. Nobody has confirmed them for this "
+"phone."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:118
+msgid "Switch the phone off first and leave the USB cable connected."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:120
+msgid "Switch the phone off first and unplug the USB cable."
+msgstr ""
+
+#: ../core/src/guide/phones.ts:121 ../core/src/guide/profiles.ts:295
+#: ../core/src/guide/profiles.ts:325 ../core/src/guide/profiles.ts:391
+#: ../core/src/guide/profiles.ts:408
+msgid "Switch the phone off first."
+msgstr ""
+
+#: ../core/src/guide/profiles.ts:73
 msgid "Power"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:70
+#: ../core/src/guide/profiles.ts:75
 msgid "Volume up"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:72
+#: ../core/src/guide/profiles.ts:77
 msgid "Volume down"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:74
+#: ../core/src/guide/profiles.ts:79
 msgid "Home"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:76
+#: ../core/src/guide/profiles.ts:81
 msgid "Bixby"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:78
+#: ../core/src/guide/profiles.ts:83
 msgid "Alert slider"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:80
+#: ../core/src/guide/profiles.ts:85
 msgid "Right rail"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:105
+#: ../core/src/guide/profiles.ts:110
 msgid ""
 "Use a proper RCM jig. Paper clips, foil and other metal can damage the "
 "console."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:106
+#: ../core/src/guide/profiles.ts:111
 msgid "Plug the USB cable straight into this computer, not into a dock."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:110
+#: ../core/src/guide/profiles.ts:115
 msgid "Hold Power for 12 seconds. The console switches off."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:117
+#: ../core/src/guide/profiles.ts:122
 msgid ""
 "Take off the right Joy-Con, push the jig down into the rail and connect the "
 "cable."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:122
+#: ../core/src/guide/profiles.ts:127
 msgid "Hold Volume up."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:127
+#: ../core/src/guide/profiles.ts:132
 msgid "Keep holding Volume up and tap Power."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:136
+#: ../core/src/guide/profiles.ts:141
 msgid "Force power off"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:140
+#: ../core/src/guide/profiles.ts:145
 msgid "Disconnect USB and hold Power for 20 seconds."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:168
+#: ../core/src/guide/profiles.ts:173
 msgid "Connect the phone to USB. The screen may show anything."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:171
+#: ../core/src/guide/profiles.ts:176
 msgid "Hold Power and Home together until the screen is black."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:176
+#: ../core/src/guide/profiles.ts:181
 msgid "Let go of Power and keep holding Home."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:186
+#: ../core/src/guide/profiles.ts:191
 msgid ""
 "This is recovery mode. Hold Power and Home until the screen is black and try "
 "again."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:191
+#: ../core/src/guide/profiles.ts:196
 msgid "iOS has started. Let go of Power a little earlier next time."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:197
+#: ../core/src/guide/profiles.ts:202
 msgid "Restart"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:201
+#: ../core/src/guide/profiles.ts:206
 msgid "Hold Power and Home until the Apple logo appears, then let go."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:230
+#: ../core/src/guide/profiles.ts:235
 msgid ""
 "Unplug the USB cable first. With the cable in, both volume keys can lead to "
 "EDL."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:234
+#: ../core/src/guide/profiles.ts:239
 msgid "Hold Power until the screen is black."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:239
+#: ../core/src/guide/profiles.ts:244
 msgid "Now hold all three keys. Let go of Power when the phone vibrates."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:244
+#: ../core/src/guide/profiles.ts:249
 msgid "The bootloader menu is on the screen. Connect the USB cable."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:251
+#: ../core/src/guide/profiles.ts:256
 msgid "This is EDL. Hold Power alone for 15 seconds, then try again."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:256
+#: ../core/src/guide/profiles.ts:261
 msgid ""
 "The phone crashed. Hold Power until the screen is black, then all three keys."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:264
+#: ../core/src/guide/profiles.ts:269
 msgid "Switch the phone off and unplug it."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:267
+#: ../core/src/guide/profiles.ts:272
 msgid ""
 "Hold both volume keys and connect the USB cable. The screen stays black."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:276
+#: ../core/src/guide/profiles.ts:281
 msgid "Leave EDL"
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:280
+#: ../core/src/guide/profiles.ts:285
 msgid "Hold Power and Volume up until the phone starts."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:289 ../core/src/guide/profiles.ts:402
-msgid "Recovery"
-msgstr ""
-
-#: ../core/src/guide/profiles.ts:290 ../core/src/guide/profiles.ts:320
-#: ../core/src/guide/profiles.ts:386 ../core/src/guide/profiles.ts:403
-msgid "Switch the phone off first."
-msgstr ""
-
-#: ../core/src/guide/profiles.ts:293
+#: ../core/src/guide/profiles.ts:298
 msgid "Hold Power and Volume down until the logo appears."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:323
+#: ../core/src/guide/profiles.ts:328
 msgid "Hold Power and Volume down until the word FASTBOOT appears."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:327
-msgid "Connect the USB cable."
-msgstr ""
-
-#: ../core/src/guide/profiles.ts:354
+#: ../core/src/guide/profiles.ts:359
 msgid "Hold Power and Volume down until the white bootloader menu appears."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:359
+#: ../core/src/guide/profiles.ts:364
 msgid ""
 "Choose FASTBOOT with the volume keys, press Power and connect the cable."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:389
+#: ../core/src/guide/profiles.ts:394
 msgid "Hold Volume down, Bixby and Power until a warning appears."
 msgstr ""
 
-#: ../core/src/guide/profiles.ts:394
-msgid "Press Volume up briefly to accept the warning and connect the cable."
-msgstr ""
-
-#: ../core/src/guide/profiles.ts:406
+#: ../core/src/guide/profiles.ts:411
 msgid "Hold Volume up, Bixby and Power until the logo appears."
 msgstr ""
 
@@ -2394,108 +2471,108 @@ msgid ""
 "this install does not work. Stop here if it is another one."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:46
+#: ../core/src/systems/providers/recovery.ts:47
 msgid ""
 "This phone is not installed with fastboot. The guide of the project shows "
 "the way."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:49
+#: ../core/src/systems/providers/recovery.ts:50
 msgid ""
 "The guide of this phone first copies its bootloader and modem firmware to "
 "the other half of the storage. The bench leaves that to the guide."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:52
+#: ../core/src/systems/providers/recovery.ts:53
 msgid "This phone needs steps of its own. Follow the guide of the project."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:61
+#: ../core/src/systems/providers/recovery.ts:62
 msgid ""
 "Turn the phone off. Hold Volume Up and Power until the logo appears, then "
 "wait for the recovery."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:64
+#: ../core/src/systems/providers/recovery.ts:65
 msgid ""
 "Turn the phone off. Hold Volume Down and Power until the logo appears, then "
 "wait for the recovery."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:68
+#: ../core/src/systems/providers/recovery.ts:69
 msgid ""
 "Turn the phone off. Hold Volume Up and Power until the logo appears. Release "
 "Power for a second, then hold it again until the recovery appears."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:72
+#: ../core/src/systems/providers/recovery.ts:73
 msgid ""
 "Turn the phone off. Hold Volume Down and Power until the logo appears. "
 "Release Power for a second, then hold it again until the recovery appears."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:75
+#: ../core/src/systems/providers/recovery.ts:76
 msgid ""
 "Select the recovery in the menu of the bootloader with the volume keys and "
 "confirm with Power."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:83
+#: ../core/src/systems/providers/recovery.ts:93
 msgid "Do not start the old system: it would replace the new recovery."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:120
+#: ../core/src/systems/providers/recovery.ts:130
 msgid ""
 "{system} needs the maker's own Android {version} as the last firmware on "
 "this phone. Check it, and stop here if it is another version or you do not "
 "know."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:140
+#: ../core/src/systems/providers/recovery.ts:150
 msgid ""
 "In the recovery select \"Factory reset\", then \"Format data / factory "
 "reset\" and confirm. Go back and select \"Apply update\", then \"Apply from "
 "ADB\"."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:149
+#: ../core/src/systems/providers/recovery.ts:159
 msgid ""
 "When the recovery reports success, go back to its main menu and select "
 "\"Reboot system now\". If it asks to restart into the recovery first, select "
 "No. The first start can take 15 minutes."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:201
+#: ../core/src/systems/providers/recovery.ts:211
 msgid ""
 "The package can also write modem and bootloader firmware. It is made for "
 "this model number."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:204
+#: ../core/src/systems/providers/recovery.ts:214
 msgid ""
 "The package also writes modem and bootloader firmware, made for exactly this "
 "model. Compare the model number with the guide first."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:207
+#: ../core/src/systems/providers/recovery.ts:217
 msgid ""
 "The package can also write modem and bootloader firmware, made for exactly "
 "this model. Compare the model number with the guide first."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:210
+#: ../core/src/systems/providers/recovery.ts:220
 msgid ""
 "The phone must not lose power or the cable while the package is installed: "
 "it might never start again."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:228
+#: ../core/src/systems/providers/recovery.ts:238
 msgid ""
 "The guide is for the model numbers {models}. Compare yours in the settings "
 "under \"About phone\", and do not install when it is another one."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:241
+#: ../core/src/systems/providers/recovery.ts:251
 msgid ""
 "The phone runs Android {found}, but this install needs the firmware of "
 "Android {needed}."

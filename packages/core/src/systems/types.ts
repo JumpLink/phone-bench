@@ -5,6 +5,8 @@
 // the steps. A plan is complete before the first byte is written, so a person
 // can read all of it first.
 
+import type { KeyId } from '../guide/profiles.js';
+
 /** The systems the bench knows. */
 export type SystemId =
     | 'nura'
@@ -159,6 +161,8 @@ export type InstallStep =
           readonly kind: 'person';
           readonly text: () => string;
           readonly until?: 'fastboot' | 'recovery' | 'sideload' | 'installScreen';
+          /** The keys the text talks about, for a drawing. */
+          readonly keys?: readonly KeyId[];
       };
 
 /** Whether an install was ever seen to work. */

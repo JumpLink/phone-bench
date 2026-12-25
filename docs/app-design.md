@@ -7,6 +7,21 @@ The rules are in [AGENTS.md](../AGENTS.md#the-app). This is what is there and wh
 | up to 640sp | one page at a time, back by button or swipe |
 | above | the list of phones beside the page |
 
+## The key guide
+
+Every phone in the list has a drawing with its keys, in the size of the phone (`profileFor` in
+`core/src/guide/phones.ts`). The keys to hold are coloured, have an arrow and a name.
+
+- **Which keys:** `guide/data/phone-keys.ts`, generated from the LineageOS wiki by `core/dev/phone-keys.py`.
+  A phone that is not in there gets the usual keys of its maker, and the guide says that nobody has confirmed
+  them. A phone without Android gets a drawing and no combination.
+- **Where they sit:** no project publishes that. `guide/layouts.ts` has what is usual for the maker, and the
+  guide says that too. Six devices are measured (`guide/profiles.ts`). Whoever has a phone at hand and sees a key
+  elsewhere corrects `layouts.ts`.
+- **When it shows:** as "Key guide" on the page of a phone, of its systems and in the sidebar, and by itself in
+  an install step that needs keys (`keys` of a `person` step).
+- **Whether it worked** the bus says: the guide sees a fastboot interface under any USB id.
+
 ## To do
 
 1. **Priel.** A menu sheet for actions and choices in a narrow window, pull to refresh on the list of phones and

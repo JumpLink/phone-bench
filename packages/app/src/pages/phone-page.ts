@@ -3,15 +3,15 @@
 import GObject from 'gi://GObject?version=2.0';
 import type Gtk from 'gi://Gtk?version=4.0';
 
-import { _, fmt, unlockQuestion } from '@phone-bench/core';
+import { _, fmt, profileFor, unlockQuestion } from '@phone-bench/core';
 import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import { androidCanName, canUnlock, guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
+import { androidCanName, canUnlock, linkName, phoneLine, phoneView } from '../phone-view.js';
 import type { Shell } from '../shell.js';
 import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
 import { ask } from '../widgets/ask.js';
-import { emptyState, group, infoRow, linkRow } from '../widgets/parts.js';
+import { emptyState, group, infoRow, keysRow, linkRow } from '../widgets/parts.js';
 import { BenchPage } from './bench-page.js';
 import { SearchPage } from './search-page.js';
 import { SystemsPage } from './systems-page.js';
@@ -92,9 +92,12 @@ export class PhonePage extends BenchPage {
                             ),
                         ),
                     ]),
-                    group(_('Meanwhile'), [
-                        view.model === undefined ? this.searchRow() : this.systemsRow(view.model),
-                    ]),
+                    group(
+                        _('Meanwhile'),
+                        view.model === undefined
+                            ? [this.keySearchRow(phone.facts), this.searchRow()]
+                            : [this.keysRow(view.model), this.systemsRow(view.model)],
+                    ),
                 ];
             case 'choose':
                 return [
@@ -133,7 +136,7 @@ export class PhonePage extends BenchPage {
                         ),
                     ]),
                     this.naming(phone),
-                    group(_('Meanwhile'), [this.searchRow()]),
+                    group(_('Meanwhile'), [this.keySearchRow(phone.facts), this.searchRow()]),
                 ];
         }
     }
@@ -185,18 +188,7 @@ export class PhonePage extends BenchPage {
                 ),
             );
         }
-        const profile = guideFor(model);
-        if (profile !== undefined) {
-            rows.push(
-                linkRow(
-                    _('Key guide'),
-                    _('Which keys to hold for the bootloader and the recovery'),
-                    () => this.shell.pushGuide(profile),
-                    'input-keyboard-symbolic',
-                ),
-            );
-        }
-        return group('', rows);
+        return group('', [...rows, this.keysRow(model)]);
     }
 
     private systemsRow(model: PhoneModel): Gtk.Widget {
@@ -206,6 +198,15 @@ export class PhonePage extends BenchPage {
             () => this.openSystems(model),
             'folder-download-symbolic',
         );
+    }
+
+    private keysRow(model: PhoneModel): Gtk.Widget {
+        return keysRow(() => this.shell.pushGuide(profileFor(model)));
+    }
+
+    /** For a phone without a clear name: the person picks it, starting from what it calls itself. */
+    private keySearchRow({ names }: PhoneFacts): Gtk.Widget {
+        return keysRow(() => this.shell.push(new SearchPage(this.shell, 'keys', names)));
     }
 
     private searchRow(): Gtk.Widget {

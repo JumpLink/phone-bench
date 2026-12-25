@@ -5,6 +5,7 @@
 // device_install.md and snippets/recovery_reboot.md. doc.e.foundation has the same steps.
 
 import { _, fmt } from '../../i18n.js';
+import type { KeyId } from '../../guide/profiles.js';
 import type { InstallStep, Partition, PhoneFacts, PhoneModel, Release } from '../types.js';
 import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
@@ -75,11 +76,20 @@ const HOLD = {
         _('Select the recovery in the menu of the bootloader with the volume keys and confirm with Power.'),
 } as const;
 
+const KEYS: Readonly<Record<keyof typeof HOLD, readonly KeyId[]>> = {
+    'hold-up': ['volume-up', 'power'],
+    'hold-down': ['volume-down', 'power'],
+    'again-up': ['volume-up', 'power'],
+    'again-down': ['volume-down', 'power'],
+    menu: ['volume-up', 'volume-down', 'power'],
+};
+
 function enterRecovery(entry: RecoveryEntry): InstallStep {
     if (entry === 'command') return { kind: 'reboot', to: 'recovery' };
     const text = HOLD[entry];
     return {
         kind: 'person',
+        keys: KEYS[entry],
         text: () => `${text()} ${_('Do not start the old system: it would replace the new recovery.')}`,
     };
 }

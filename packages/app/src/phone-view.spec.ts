@@ -6,7 +6,6 @@ import { matchPhone } from '@phone-bench/core';
 import { DEMO_MODELS, demoSystems } from './demo-systems.js';
 import {
     androidCanName,
-    guideFor,
     installProblem,
     phoneLine,
     phoneProblem,
@@ -62,11 +61,6 @@ export default async () => {
             expect(androidCanName('fastboot')).toBe(true);
             expect(androidCanName('usb')).toBe(true);
             expect(androidCanName('adb')).toBe(false);
-        });
-
-        await it('has a key guide only for the body in the drawing', async () => {
-            expect(guideFor(FAJITA)?.name).toBe('OnePlus 6T');
-            expect(guideFor(DEMO_MODELS[1] as PhoneModel)).toBe(undefined);
         });
     });
 

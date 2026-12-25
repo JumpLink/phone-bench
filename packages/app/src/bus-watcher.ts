@@ -6,15 +6,20 @@
 
 import GLib from 'gi://GLib?version=2.0';
 
-import { listUsb } from '@phone-bench/host';
+import { listInterfaces, listUsb } from '@phone-bench/host';
 import type { BusDevice } from '@phone-bench/host';
 import type { BusEntry } from '@phone-bench/core';
 
 const INTERVAL_MS = 300;
 
+/** Class, subclass and protocol of a fastboot interface. */
+const FASTBOOT = 'ff/42/03';
+
 /** The port and the device number: a new plug is a new entry. */
-export function busEntry({ name, address, vendorId, productId }: BusDevice): BusEntry {
-    return { key: `${name}/${address}`, vendorId, productId };
+export function busEntry(device: BusDevice): BusEntry {
+    const { name, address, vendorId, productId } = device;
+    const fastboot = listInterfaces(device).some(({ type }) => type === FASTBOOT);
+    return { key: `${name}/${address}`, vendorId, productId, fastboot };
 }
 
 export class BusWatcher {
