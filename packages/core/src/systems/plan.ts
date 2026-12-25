@@ -14,6 +14,8 @@ const SHA256 = /^[0-9a-f]{64}$/;
 const broken = (reason: string): InstallError =>
     new InstallError(fmt(_('this install plan is not safe to run: {reason}'), { reason }));
 
+const ERASABLE: readonly string[] = ['dtbo', 'userdata', 'metadata'];
+
 const isHttps = (url: string): boolean => /^https:\/\/[^\s/]+\/\S*$/.test(url);
 
 function checkFile(file: ImageFile): void {
@@ -53,7 +55,7 @@ export function checkSteps(release: Release, steps: readonly InstallStep[]): voi
         if (step.kind === 'flash' && !(WRITABLE_PARTITIONS as readonly string[]).includes(step.partition)) {
             throw broken(fmt(_('it writes the partition {partition}'), { partition: step.partition }));
         }
-        if (step.kind === 'erase' && step.partition !== 'dtbo' && step.partition !== 'userdata') {
+        if (step.kind === 'erase' && !ERASABLE.includes(step.partition)) {
             throw broken(fmt(_('it erases the partition {partition}'), { partition: step.partition }));
         }
         if ('file' in step && !roles.has(step.file)) {
@@ -75,7 +77,7 @@ export function firstBootloaderStep(steps: readonly InstallStep[]): number {
 /** The steps with the restart into the bootloader, for a phone that runs its system or recovery. */
 function fromWhereItIs(steps: readonly InstallStep[], { link }: PhoneFacts): readonly InstallStep[] {
     const index = firstBootloaderStep(steps);
-    if (index === -1 || (link !== 'adb' && link !== 'recovery')) return steps;
+    if (index === -1 || (link !== 'adb' && link !== 'recovery' && link !== 'sideload')) return steps;
     return [...steps.slice(0, index), { kind: 'reboot', to: 'bootloader' }, ...steps.slice(index)];
 }
 
@@ -198,9 +200,18 @@ export function stepText(step: InstallStep): string {
         case 'reboot':
             if (step.to === 'bootloader') return _('Restart into the bootloader');
             if (step.to === 'recovery') return _('Restart into the recovery');
+            if (step.to === 'sideload')
+                return _('Restart into the recovery, which then waits for the system');
             return _('Restart into the new system');
         case 'sideload':
-            return fmt(_('Send {file} to the recovery'), { file: step.file });
+            return fmt(
+                step.restarts === true
+                    ? _(
+                          'Send {file} to the recovery. It installs the system and starts it; the first start can take 15 minutes.',
+                      )
+                    : _('Send {file} to the recovery'),
+                { file: step.file },
+            );
         case 'person':
             return step.text();
     }

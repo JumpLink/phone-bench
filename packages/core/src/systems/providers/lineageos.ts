@@ -44,7 +44,10 @@ function build(model: PhoneModel, recipe: RecoveryRecipe, entry: Readonly<Record
     return release;
 }
 
-const { recipeOf, ...shared } = recoveryProvider(LINEAGEOS_PHONES, 'LineageOS', true, indexUrl);
+// apollon: github.com/LineageOS/android_device_xiaomi_sm8250-common, rootdir/etc/fstab.qcom.
+const HANDS_FREE = ['apollon'];
+
+const { recipeOf, ...shared } = recoveryProvider(LINEAGEOS_PHONES, 'LineageOS', true, indexUrl, HANDS_FREE);
 
 export const lineageos: PhoneProvider = {
     info: {

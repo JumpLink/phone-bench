@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 08:51+0100\n"
+"POT-Creation-Date: 2026-12-25 09:14+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -181,7 +181,7 @@ msgstr "laut der Person am Telefon hat dieser Schritt nicht geklappt"
 msgid "the phone does not say its serial number"
 msgstr "das Telefon nennt seine Seriennummer nicht"
 
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:275
+#: ../app/src/main.ts:36 ../host/src/systems/install.ts:281
 msgid "another phone is on the cable now; the bench does not write to it"
 msgstr ""
 "jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
@@ -2409,73 +2409,73 @@ msgstr ""
 msgid "this install plan is not safe to run: {reason}"
 msgstr "dieser Installationsplan ist nicht sicher: {reason}"
 
-#: ../core/src/systems/plan.ts:27
+#: ../core/src/systems/plan.ts:29
 msgid "{file} does not come over https"
 msgstr "{file} kommt nicht über https"
 
-#: ../core/src/systems/plan.ts:29
+#: ../core/src/systems/plan.ts:31
 msgid "{file} has no valid checksum"
 msgstr "{file} hat keine gültige Prüfsumme"
 
-#: ../core/src/systems/plan.ts:38 ../core/src/systems/plan.ts:41
+#: ../core/src/systems/plan.ts:40 ../core/src/systems/plan.ts:43
 #: ../host/src/systems/unpack.ts:27
 msgid "{file} is not a plain file name"
 msgstr "{file} ist kein einfacher Dateiname"
 
-#: ../core/src/systems/plan.ts:48
+#: ../core/src/systems/plan.ts:50
 msgid "two files have the same role"
 msgstr "zwei Dateien haben dieselbe Rolle"
 
-#: ../core/src/systems/plan.ts:50
+#: ../core/src/systems/plan.ts:52
 msgid "it has no steps"
 msgstr "er hat keine Schritte"
 
-#: ../core/src/systems/plan.ts:54
+#: ../core/src/systems/plan.ts:56
 msgid "it writes the partition {partition}"
 msgstr "er beschreibt die Partition {partition}"
 
-#: ../core/src/systems/plan.ts:57
+#: ../core/src/systems/plan.ts:59
 msgid "it erases the partition {partition}"
 msgstr "er löscht die Partition {partition}"
 
-#: ../core/src/systems/plan.ts:60
+#: ../core/src/systems/plan.ts:62
 msgid "it has no file {file}"
 msgstr "er hat keine Datei {file}"
 
-#: ../core/src/systems/plan.ts:94 ../host/src/systems/actions.ts:243
+#: ../core/src/systems/plan.ts:96 ../host/src/systems/actions.ts:243
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 "die Werkbank kann {system} auf diesem Telefon nicht selbst installieren; "
 "siehe {url}"
 
-#: ../core/src/systems/plan.ts:101
+#: ../core/src/systems/plan.ts:103
 msgid "the release is for another phone or system"
 msgstr "die Version ist für ein anderes Telefon oder System"
 
-#: ../core/src/systems/plan.ts:115
+#: ../core/src/systems/plan.ts:117
 msgid "Everything on the phone: apps, photos, messages and accounts."
 msgstr "Alles auf dem Telefon: Apps, Fotos, Nachrichten und Konten."
 
-#: ../core/src/systems/plan.ts:119
+#: ../core/src/systems/plan.ts:121
 msgid "Back up what you want to keep. The bench cannot bring it back."
 msgstr ""
 "Sichere, was du behalten willst. Die Werkbank kann es nicht zurückholen."
 
-#: ../core/src/systems/plan.ts:135
+#: ../core/src/systems/plan.ts:137
 msgid "an install erases the phone and must be confirmed with '{phrase}'"
 msgstr ""
 "eine Installation löscht das Telefon und muss mit '{phrase}' bestätigt werden"
 
-#: ../core/src/systems/plan.ts:148
+#: ../core/src/systems/plan.ts:150
 msgid "the phone on the cable is not a {phone}; the bench does not write to it"
 msgstr ""
 "das Telefon am Kabel ist kein {phone}; die Werkbank schreibt nicht darauf"
 
-#: ../core/src/systems/plan.ts:154
+#: ../core/src/systems/plan.ts:156
 msgid "the battery is too low; charge the phone first"
 msgstr "der Akku ist zu leer; lade das Telefon zuerst auf"
 
-#: ../core/src/systems/plan.ts:159
+#: ../core/src/systems/plan.ts:161
 msgid ""
 "the bootloader is locked. Unlock it with the way the manufacturer offers, "
 "then try again."
@@ -2483,7 +2483,7 @@ msgstr ""
 "der Bootloader ist gesperrt. Entsperre ihn auf dem Weg, den der Hersteller "
 "anbietet, und versuche es dann noch einmal."
 
-#: ../core/src/systems/plan.ts:166
+#: ../core/src/systems/plan.ts:168
 msgid ""
 "the phone does not say whether its bootloader is unlocked; the bench does "
 "not write to it"
@@ -2491,7 +2491,7 @@ msgstr ""
 "das Telefon sagt nicht, ob sein Bootloader entsperrt ist; die Werkbank "
 "schreibt nicht darauf"
 
-#: ../core/src/systems/plan.ts:179
+#: ../core/src/systems/plan.ts:181
 msgid ""
 "the phone runs from slot {now} now, and the plan was made for slot "
 "{planned}. Start its Android once, then make the plan again"
@@ -2499,31 +2499,43 @@ msgstr ""
 "das Telefon läuft jetzt von Slot {now}, der Plan ist aber für Slot "
 "{planned}. Starte sein Android einmal und erstelle den Plan dann neu"
 
-#: ../core/src/systems/plan.ts:190
+#: ../core/src/systems/plan.ts:192
 msgid "Write {file} to the partition {partition}"
 msgstr "{file} auf die Partition {partition} schreiben"
 
-#: ../core/src/systems/plan.ts:195
+#: ../core/src/systems/plan.ts:197
 msgid "Erase the partition {partition}"
 msgstr "Partition {partition} löschen"
 
-#: ../core/src/systems/plan.ts:197
+#: ../core/src/systems/plan.ts:199
 msgid "Start {file} once, without writing it"
 msgstr "{file} einmal starten, ohne es zu schreiben"
 
-#: ../core/src/systems/plan.ts:199
+#: ../core/src/systems/plan.ts:201
 msgid "Restart into the bootloader"
 msgstr "In den Bootloader neu starten"
 
-#: ../core/src/systems/plan.ts:200
+#: ../core/src/systems/plan.ts:202
 msgid "Restart into the recovery"
 msgstr "In das Recovery neu starten"
 
-#: ../core/src/systems/plan.ts:201
+#: ../core/src/systems/plan.ts:204
+msgid "Restart into the recovery, which then waits for the system"
+msgstr "In das Recovery neu starten, das dann auf das System wartet"
+
+#: ../core/src/systems/plan.ts:205
 msgid "Restart into the new system"
 msgstr "In das neue System neu starten"
 
-#: ../core/src/systems/plan.ts:203
+#: ../core/src/systems/plan.ts:210
+msgid ""
+"Send {file} to the recovery. It installs the system and starts it; the first "
+"start can take 15 minutes."
+msgstr ""
+"{file} an das Recovery senden. Es installiert das System und startet es; der "
+"erste Start kann 15 Minuten dauern."
+
+#: ../core/src/systems/plan.ts:212
 msgid "Send {file} to the recovery"
 msgstr "{file} an das Recovery senden"
 
@@ -2682,7 +2694,7 @@ msgstr ""
 "Das Installationsprogramm des Projekts macht die Arbeit; nicht jedes Telefon "
 "ist dabei. Sieh auf seiner Seite nach."
 
-#: ../core/src/systems/providers/lineageos.ts:54
+#: ../core/src/systems/providers/lineageos.ts:57
 msgid "Android without Google apps, updated for years after the maker stops."
 msgstr ""
 "Android ohne Google-Apps, das noch Jahre nach dem Ende beim Hersteller "
@@ -2806,7 +2818,7 @@ msgstr ""
 msgid "Do not start the old system: it would replace the new recovery."
 msgstr "Starte nicht das alte System: Es würde das neue Recovery ersetzen."
 
-#: ../core/src/systems/providers/recovery.ts:110
+#: ../core/src/systems/providers/recovery.ts:130
 msgid ""
 "{system} needs the maker's own Android {version} as the last firmware on "
 "this phone. Check it, and stop here if it is another version or you do not "
@@ -2816,7 +2828,7 @@ msgstr ""
 "auf diesem Telefon. Prüfe das und hör hier auf, wenn es eine andere Version "
 "ist oder du es nicht weißt."
 
-#: ../core/src/systems/providers/recovery.ts:124
+#: ../core/src/systems/providers/recovery.ts:150
 msgid ""
 "In the recovery select \"Factory reset\", then \"Format data / factory "
 "reset\" and confirm. Go back and select \"Apply update\", then \"Apply from "
@@ -2825,7 +2837,7 @@ msgstr ""
 "Wähle im Recovery „Factory reset“, dann „Format data / factory reset“ und "
 "bestätige. Geh zurück und wähle „Apply update“, dann „Apply from ADB“."
 
-#: ../core/src/systems/providers/recovery.ts:133
+#: ../core/src/systems/providers/recovery.ts:159
 msgid ""
 "When the recovery reports success, go back to its main menu and select "
 "\"Reboot system now\". If it asks to restart into the recovery first, select "
@@ -2835,7 +2847,15 @@ msgstr ""
 "„Reboot system now“. Fragt es vorher, ob es in das Recovery neu starten "
 "soll, wähle „No“. Der erste Start kann 15 Minuten dauern."
 
-#: ../core/src/systems/providers/recovery.ts:176
+#: ../core/src/systems/providers/recovery.ts:211
+msgid ""
+"The package can also write modem and bootloader firmware. It is made for "
+"this model number."
+msgstr ""
+"Das Paket kann auch Modem- und Bootloader-Firmware schreiben. Es ist für "
+"diese Modellnummer gemacht."
+
+#: ../core/src/systems/providers/recovery.ts:214
 msgid ""
 "The package also writes modem and bootloader firmware, made for exactly this "
 "model. Compare the model number with the guide first."
@@ -2843,7 +2863,7 @@ msgstr ""
 "Das Paket schreibt auch Modem- und Bootloader-Firmware, die genau für dieses "
 "Modell gemacht ist. Vergleiche vorher die Modellnummer mit der Anleitung."
 
-#: ../core/src/systems/providers/recovery.ts:179
+#: ../core/src/systems/providers/recovery.ts:217
 msgid ""
 "The package can also write modem and bootloader firmware, made for exactly "
 "this model. Compare the model number with the guide first."
@@ -2852,7 +2872,7 @@ msgstr ""
 "dieses Modell gemacht ist. Vergleiche vorher die Modellnummer mit der "
 "Anleitung."
 
-#: ../core/src/systems/providers/recovery.ts:182
+#: ../core/src/systems/providers/recovery.ts:220
 msgid ""
 "The phone must not lose power or the cable while the package is installed: "
 "it might never start again."
@@ -2860,7 +2880,7 @@ msgstr ""
 "Während das Paket installiert wird, darf das Telefon weder Strom noch Kabel "
 "verlieren: Es startet sonst vielleicht nie wieder."
 
-#: ../core/src/systems/providers/recovery.ts:195
+#: ../core/src/systems/providers/recovery.ts:238
 msgid ""
 "The guide is for the model numbers {models}. Compare yours in the settings "
 "under \"About phone\", and do not install when it is another one."
@@ -2869,7 +2889,7 @@ msgstr ""
 "Einstellungen unter „Über das Telefon“ und installiere nicht, wenn es eine "
 "andere ist."
 
-#: ../core/src/systems/providers/recovery.ts:208
+#: ../core/src/systems/providers/recovery.ts:251
 msgid ""
 "The phone runs Android {found}, but this install needs the firmware of "
 "Android {needed}."
@@ -4108,7 +4128,7 @@ msgstr ""
 msgid "unknown model"
 msgstr "unbekanntes Modell"
 
-#: ../host/src/systems/actions.ts:87 ../host/src/systems/install.ts:611
+#: ../host/src/systems/actions.ts:87 ../host/src/systems/install.ts:651
 msgid "there is no phone at the USB port {port}"
 msgstr "am USB-Port {port} ist kein Telefon"
 
@@ -4230,15 +4250,15 @@ msgstr "die Prüfsumme von {file} ist falsch; die Datei wird nicht benutzt"
 msgid "the transfer ended early"
 msgstr "die Übertragung endete zu früh"
 
-#: ../host/src/systems/install.ts:104
+#: ../host/src/systems/install.ts:107
 msgid "cancelled; nothing was written to the phone"
 msgstr "abgebrochen; auf das Telefon wurde nichts geschrieben"
 
-#: ../host/src/systems/install.ts:262
+#: ../host/src/systems/install.ts:268
 msgid "the phone is no longer on the cable"
 msgstr "das Telefon ist nicht mehr am Kabel"
 
-#: ../host/src/systems/install.ts:283
+#: ../host/src/systems/install.ts:289
 msgid ""
 "the phone is not in the install screen of the new system; the bench does not "
 "write to it"
@@ -4246,7 +4266,7 @@ msgstr ""
 "das Telefon ist nicht im Installationsbildschirm des neuen Systems; die "
 "Werkbank schreibt nicht darauf"
 
-#: ../host/src/systems/install.ts:290
+#: ../host/src/systems/install.ts:296
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
@@ -4254,7 +4274,7 @@ msgstr ""
 "das Telefon zeigt einen Installationsbildschirm statt seines Bootloaders; "
 "die Werkbank schreibt nicht darauf"
 
-#: ../host/src/systems/install.ts:300
+#: ../host/src/systems/install.ts:306
 msgid ""
 "The bootloader does not say which model this is, and its serial number or "
 "port does not prove that it is the phone from before. The bench cannot "
@@ -4264,7 +4284,7 @@ msgstr ""
 "noch Port beweisen, dass es das Telefon von vorher ist. Auf so einem Telefon "
 "kann die Werkbank nicht installieren."
 
-#: ../host/src/systems/install.ts:313
+#: ../host/src/systems/install.ts:319
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, start the install again from here."
@@ -4273,39 +4293,50 @@ msgstr ""
 "also ein anderes Telefon sein. Ist es das richtige, dann starte die "
 "Installation von hier aus neu."
 
-#: ../host/src/systems/install.ts:379
+#: ../host/src/systems/install.ts:385
 msgid "the file {file} is missing"
 msgstr "die Datei {file} fehlt"
 
-#: ../host/src/systems/install.ts:387
+#: ../host/src/systems/install.ts:393
 msgid "the phone is not in its bootloader"
 msgstr "das Telefon ist nicht in seinem Bootloader"
 
-#: ../host/src/systems/install.ts:403
+#: ../host/src/systems/install.ts:409
 msgid "the phone refused the command"
 msgstr "das Telefon hat den Befehl abgelehnt"
 
-#: ../host/src/systems/install.ts:411
+#: ../host/src/systems/install.ts:417
 msgid "the phone did not restart"
 msgstr "das Telefon hat nicht neu gestartet"
 
-#: ../host/src/systems/install.ts:419
+#: ../host/src/systems/install.ts:427
 msgid "the phone does not take commands"
 msgstr "das Telefon nimmt keine Befehle an"
 
-#: ../host/src/systems/install.ts:434
+#: ../host/src/systems/install.ts:442
 msgid "the phone did not come back in its bootloader"
 msgstr "das Telefon kam nicht in seinem Bootloader zurück"
 
-#: ../host/src/systems/install.ts:440
+#: ../host/src/systems/install.ts:448
 msgid "the phone did not come back in its recovery"
 msgstr "das Telefon kam nicht in seinem Recovery zurück"
 
-#: ../host/src/systems/install.ts:454
+#: ../host/src/systems/install.ts:462 ../host/src/systems/install.ts:488
 msgid "the phone came back into its bootloader instead of the system"
 msgstr "das Telefon kam in seinen Bootloader zurück statt in das System"
 
-#: ../host/src/systems/install.ts:464
+#: ../host/src/systems/install.ts:476
+msgid "the recovery did not finish; read its screen"
+msgstr "das Recovery wurde nicht fertig; lies, was auf seinem Bildschirm steht"
+
+#: ../host/src/systems/install.ts:489
+msgid ""
+"the phone is still in its recovery instead of the system; read its screen"
+msgstr ""
+"das Telefon ist noch im Recovery statt im System; lies, was auf seinem "
+"Bildschirm steht"
+
+#: ../host/src/systems/install.ts:498
 msgid ""
 "the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
 "from ADB\" on the phone."
@@ -4313,15 +4344,15 @@ msgstr ""
 "das Recovery wartet nicht auf eine Datei. Wähle am Telefon „Apply update“ "
 "und „Apply from ADB“."
 
-#: ../host/src/systems/install.ts:477
+#: ../host/src/systems/install.ts:511
 msgid "the recovery refused the file"
 msgstr "das Recovery hat die Datei abgelehnt"
 
-#: ../host/src/systems/install.ts:482
+#: ../host/src/systems/install.ts:517
 msgid "the recovery reports status {status} for the install"
 msgstr "das Recovery meldet für die Installation den Status {status}"
 
-#: ../host/src/systems/install.ts:488
+#: ../host/src/systems/install.ts:523
 msgid ""
 "Some recoveries end the transfer like this although the install worked, but "
 "the bench cannot see that. Read the screen of the phone: with \"status 0\" "
@@ -4332,25 +4363,25 @@ msgstr ""
 "des Telefons: Steht dort „status 0“ oder keine Fehlermeldung, starte es von "
 "Hand in das System neu."
 
-#: ../host/src/systems/install.ts:519
+#: ../host/src/systems/install.ts:554
 msgid "the install screen of the new system did not appear"
 msgstr "der Installationsbildschirm des neuen Systems ist nicht erschienen"
 
-#: ../host/src/systems/install.ts:526
+#: ../host/src/systems/install.ts:561
 msgid "the phone did not show up in this mode: {mode}"
 msgstr "das Telefon ist nicht in diesem Modus aufgetaucht: {mode}"
 
-#: ../host/src/systems/install.ts:603
+#: ../host/src/systems/install.ts:643
 msgid "this install needs a person who confirms a step; run it at a terminal"
 msgstr ""
 "diese Installation braucht eine Person, die einen Schritt bestätigt; führe "
 "sie an einem Terminal aus"
 
-#: ../host/src/systems/install.ts:607 ../host/src/systems/phones.ts:308
+#: ../host/src/systems/install.ts:647 ../host/src/systems/phones.ts:312
 msgid "another run uses the phone: {holder}"
 msgstr "ein anderer Durchlauf benutzt das Telefon: {holder}"
 
-#: ../host/src/systems/install.ts:618
+#: ../host/src/systems/install.ts:658
 msgid ""
 "the plan was made for a phone in its bootloader, and the phone is not there "
 "now; make the plan again"
@@ -4409,11 +4440,11 @@ msgstr "adb sieht das Telefon nicht; steck es neu an"
 msgid "adb reports the phone as \"{state}\"; plug it in again"
 msgstr "adb meldet das Telefon als „{state}“; steck es neu an"
 
-#: ../host/src/systems/phones.ts:220
+#: ../host/src/systems/phones.ts:222
 msgid "the phone does not answer adb"
 msgstr "das Telefon antwortet adb nicht"
 
-#: ../host/src/systems/phones.ts:261
+#: ../host/src/systems/phones.ts:265
 msgid ""
 "USB debugging is off. Turn it on in the developer options, or start the "
 "phone into its bootloader."
@@ -4421,7 +4452,7 @@ msgstr ""
 "USB-Debugging ist aus. Schalte es in den Entwickleroptionen ein oder starte "
 "das Telefon in seinen Bootloader."
 
-#: ../host/src/systems/phones.ts:317
+#: ../host/src/systems/phones.ts:321
 msgid "adb does not work on this computer"
 msgstr "adb funktioniert auf diesem Computer nicht"
 
@@ -5595,33 +5626,6 @@ msgstr "das Xiaomi-Konto und das Entsperren des Bootloaders"
 #: src/i18n.ts:7
 msgid "en"
 msgstr "de"
-
-#~ msgid "Restart into the recovery, which then waits for the system"
-#~ msgstr "In das Recovery neu starten, das dann auf das System wartet"
-
-#~ msgid ""
-#~ "Send {file} to the recovery. It installs the system and starts it; the "
-#~ "first start can take 15 minutes."
-#~ msgstr ""
-#~ "{file} an das Recovery senden. Es installiert das System und startet es; "
-#~ "der erste Start kann 15 Minuten dauern."
-
-#~ msgid ""
-#~ "The package can also write modem and bootloader firmware. It is made for "
-#~ "this model number."
-#~ msgstr ""
-#~ "Das Paket kann auch Modem- und Bootloader-Firmware schreiben. Es ist für "
-#~ "diese Modellnummer gemacht."
-
-#~ msgid "the recovery did not finish; read its screen"
-#~ msgstr ""
-#~ "das Recovery wurde nicht fertig; lies, was auf seinem Bildschirm steht"
-
-#~ msgid ""
-#~ "the phone is still in its recovery instead of the system; read its screen"
-#~ msgstr ""
-#~ "das Telefon ist noch im Recovery statt im System; lies, was auf seinem "
-#~ "Bildschirm steht"
 
 #, fuzzy
 #~| msgid "Find your phone in the list"

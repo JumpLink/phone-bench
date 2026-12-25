@@ -19,6 +19,7 @@ import {
     offerOf,
     planInstall,
     requireReady,
+    sideloadOrder,
 } from './systems/index.js';
 import { LINEAGEOS_PHONES } from './systems/providers/data/lineageos.js';
 import type { InstallStep, PhoneFacts, PhoneModel, Release, SystemProvider } from './systems/index.js';
@@ -237,6 +238,39 @@ export default async () => {
                 'reboot bootloader',
                 'flash boot recovery-image',
             ]);
+        });
+        await it('needs no hand on a phone whose recovery takes an order', async () => {
+            const steps = (extra: Partial<PhoneFacts>) =>
+                outline(
+                    planInstall(lineageos, model('apollon'), madeUp(lineageos, model('apollon')), {
+                        ...facts,
+                        link: 'adb',
+                        ...extra,
+                    }).steps,
+                );
+            const rest = [
+                'reboot bootloader',
+                'flash recovery recovery-image',
+                'erase userdata',
+                'erase metadata',
+                'reboot sideload',
+                'sideload package',
+            ];
+            expect(steps({ androidVersion: 12, makerSystem: true })).toStrictEqual(rest);
+            // Another system can be Android 12 too, on any firmware.
+            expect(steps({ androidVersion: 12 })).toStrictEqual(['person', ...rest]);
+            expect(steps({ androidVersion: 11, makerSystem: true })).toStrictEqual(['person', ...rest]);
+            // A run that stopped in the recovery starts again from the bootloader.
+            expect(steps({ link: 'sideload' })).toStrictEqual(['person', ...rest]);
+        });
+        await it('writes the order the way the recovery reads it', async () => {
+            const order = sideloadOrder();
+            const text = (from: number, length: number) =>
+                String.fromCharCode(...order.slice(from, from + length)).replace(/\0+$/, '');
+            expect(order.length).toBe(4096);
+            expect(text(0, 32)).toBe('boot-recovery');
+            expect(text(32, 32)).toBe('');
+            expect(text(64, 4032)).toBe('recovery\n--sideload_auto_reboot\n');
         });
         await it('names the model numbers of its guide unless the phone has one of them', async () => {
             const numbers = (own?: string) =>

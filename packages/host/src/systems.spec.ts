@@ -66,11 +66,13 @@ class FakePhone {
     link: Link = 'fastboot';
     serial = SERIAL;
     codename = 'fajita';
+    manufacturer = '';
     vars: Record<string, string> = { unlocked: 'yes', 'battery-soc-ok': 'yes', 'current-slot': 'a' };
     adbState = '';
     androidLock = '0';
     recoveryLog = '';
     sideload: ProgramResult = answer('Total xfer: 1.00x');
+    afterSideload: () => void = () => this.plug('recovery');
     /** What a restart does; it returns the new link, or undefined for a phone that stays away. */
     onReboot: (to: string) => Link | undefined = (to) =>
         to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
@@ -103,6 +105,7 @@ class FakePhone {
             devnum: String(this.address),
             serial: this.serial,
             product: 'Android',
+            manufacturer: this.manufacturer,
         });
         if (link === 'usb') write(`${this.port}:1.0`, { interface: 'MTP' });
         else {
@@ -198,7 +201,7 @@ class FakePhone {
         this.log.push([verb, ...rest].join(' ').replace(/ \/.*\//, ' '));
         if (verb === 'reboot') return this.reboot(rest[0] ?? 'system');
         if (verb === 'sideload') {
-            this.plug('recovery');
+            this.afterSideload();
             return this.sideload;
         }
         return answer('', 'unknown', 1);
@@ -474,6 +477,34 @@ const detection = async () => {
             });
         });
 
+        await it('are told apart by their maker in a recovery without a shell', async () => {
+            const xiaomi: PhoneModel = {
+                codename: 'apollon',
+                vendor: 'Xiaomi',
+                name: 'Mi 10T',
+                aliases: ['apollo'],
+            };
+            const sony: PhoneModel = { codename: 'apollo', vendor: 'Sony', name: 'XZ2 Compact', aliases: [] };
+            await onBench(async ({ phone, system }) => {
+                phone.codename = 'apollo';
+                const kind = async (maker: string): Promise<string> => {
+                    phone.manufacturer = maker;
+                    phone.plug('sideload');
+                    const [seen] = await system({ models: [xiaomi, sony] }).phones();
+                    return seen!.match.kind === 'exact' ? seen!.match.model.codename : seen!.match.kind;
+                };
+                expect(await kind('Xiaomi')).toBe('apollon');
+                expect(await kind('Sony')).toBe('apollo');
+                expect(await kind('Android')).toBe('ambiguous');
+                // A bootloader has the name of Google on the bus, but Xiaomi's knows a variable of its own.
+                phone.plug('fastboot');
+                const inFastboot = async () =>
+                    (await system({ models: [xiaomi, sony] }).phones())[0]!.match.kind;
+                expect(await inFastboot()).toBe('ambiguous');
+                phone.vars = { ...phone.vars, anti: '1' };
+                expect(await inFastboot()).toBe('exact');
+            });
+        });
         await it('do not wait for one that is silent, nor ask it twice', async () => {
             await onBench(async ({ phone, seams, system }) => {
                 const other = new FakePhone(phone.sysfs, '1-3');
@@ -1338,6 +1369,41 @@ const installs = async () => {
                     const { record } = await install(plan([send]));
                     expect(record.result).toBe(wanted);
                     if (result === LOST && log === '') expect(record.error).toContain('cannot see');
+                });
+            }
+        });
+
+        await it('without a hand on the phone ends in the system, not in the recovery', async () => {
+            const steps: InstallStep[] = [
+                flashBoot,
+                { kind: 'erase', partition: 'metadata' },
+                { kind: 'reboot', to: 'sideload' },
+                { ...send, restarts: true },
+            ];
+            const cases: [ProgramResult, Link | undefined, string][] = [
+                [answer('Total xfer: 1.00x'), 'usb', ''],
+                [LOST, 'usb', ''],
+                // A new system without a USB mode is not on the bus.
+                [LOST, undefined, ''],
+                [LOST, 'fastboot', 'bootloader instead'],
+                [LOST, 'recovery', 'still in its recovery'],
+                [LOST, 'sideload', 'still in its recovery'],
+                [answer('', 'adb: sideload connection failed: closed', 1), 'usb', 'closed'],
+            ];
+            for (const [result, after, problem] of cases) {
+                await onBench(async ({ phone, plan, install }) => {
+                    phone.onReboot = () => 'sideload';
+                    phone.sideload = result;
+                    phone.afterSideload = () => (after === undefined ? phone.unplug() : phone.plug(after));
+                    const { record } = await install(plan(steps));
+                    expect(phone.log.slice(1)).toStrictEqual([
+                        'erase metadata',
+                        'flash misc order.img',
+                        'reboot',
+                        'sideload 0-boot.img',
+                    ]);
+                    expect(record.result).toBe(problem === '' ? 'done' : 'failed');
+                    if (problem !== '') expect(record.error).toContain(problem);
                 });
             }
         });

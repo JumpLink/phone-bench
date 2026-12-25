@@ -1,4 +1,5 @@
 export * from './types.js';
+export { sideloadOrder } from './bootloader-message.js';
 export { InstallError } from './errors.js';
 export type { IndexBodies, IndexSource, SystemProvider } from './provider.js';
 export { evidenceFor, evidenceHint, evidenceName } from './evidence.js';

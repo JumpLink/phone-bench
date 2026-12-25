@@ -1,6 +1,6 @@
 # Systems: which one a phone can get, and how it gets there
 
-Status: active, 2026-12-24.
+Status: active, 2026-12-25.
 
 The bench finds the phone on the cable, looks up which mobile systems support that model, and either
 installs one itself or opens the project's own installer. Most of this was written without the
@@ -35,7 +35,8 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
    manufacturer's way, never a command.
 3. **The bench writes only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist
-   or partition table. An official package may write the firmware it ships; a project whose install needs
+   or partition table. The one exception is the order for the recovery in `misc` (see below), which the
+   bench makes itself. An official package may write the firmware it ships; a project whose install needs
    more than that stays `guided`.
 4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
    files are downloaded and checked before the first write.
@@ -46,6 +47,10 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
    recipe comes with the source of each step in a comment.
 8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
+
+**What the maker's own system is needed for.** A build for a phone like the Mi 10T brings Android, but not the
+firmware of the modem, the bootloader and the other chips. It expects those of one version of the maker, and
+that version came onto the phone with the maker's own Android. Nothing of the old system itself is used.
 
 ## A run on this computer
 
@@ -67,6 +72,15 @@ phones: until somebody reports a run, the bench says **Not tested yet**.
 - **Sideload.** adb often loses the recovery at 47% although the install worked. That counts as done
   only when the log of the recovery says status 0. Else the step fails and tells the person to read
   the screen.
+- **Without a hand on the phone.** On the phones in `HANDS_FREE` (`providers/lineageos.ts`; so far the
+  Mi 10T Pro) the bench erases `userdata` and `metadata` itself and writes an order into `misc`: wait for
+  one package, install it, restart (`bootloader-message.ts`). The phone then starts its recovery until the
+  order is done, so a lost cable does not lead back to the old system. The recovery restarts after a failure
+  too, and its log cannot be read. It waits 5 minutes for the package and then starts the old system. The bench therefore watches 90 s whether the phone falls back into its
+  bootloader or recovery. A phone may join the list when it has no slots, its fstab marks both partitions as
+  `formattable`, and its bootloader writes `misc`.
+- **The firmware question** goes away when the phone runs its maker's own Android in the needed version. So
+  far the bench sees that on Xiaomi phones only (`makerSystem`).
 - **Before the first write** a refusal or a cancel throws and leaves no record. Later every failure
   is in the record. Until then the bench also refuses a phone that runs from another slot than the plan
   was made for, and one whose serial number changed with the restart into the bootloader: that may be a
