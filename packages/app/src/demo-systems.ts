@@ -70,7 +70,14 @@ const PHONES: readonly DetectedPhone[] = [
         slotCount: 2,
         batteryOk: true,
     }),
-    phone('1-8', { link: 'adb', names: ['apollo'], unlocked: false, batteryOk: true, androidVersion: 12 }),
+    phone('1-8', {
+        link: 'adb',
+        serial: 'DEMO-SERIAL-2',
+        names: ['apollo'],
+        unlocked: false,
+        batteryOk: true,
+        androidVersion: 12,
+    }),
     phone('1-2', { link: 'fastboot', names: ['sargo'], unlocked: false, batteryOk: true }),
     phone(
         '1-3',

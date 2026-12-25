@@ -171,13 +171,14 @@ export class PhonePage extends BenchPage {
 
     private actions(model: PhoneModel, phone: DetectedPhone): Gtk.Widget {
         const rows = [this.systemsRow(model)];
-        if (canUnlock(model, phone.facts)) {
+        const { serial } = phone.facts;
+        if (serial !== undefined && canUnlock(model, phone.facts)) {
             rows.unshift(
                 linkRow(
                     _('Unlock the bootloader'),
                     _('Needed before another system can be installed. Erases the phone.'),
                     () =>
-                        void ask(unlockQuestion(model.codename), this, () =>
+                        void ask(unlockQuestion(model.codename, serial), this, () =>
                             this.shell.push(new UnlockPage(this.shell, phone)),
                         ),
                     'changes-allow-symbolic',

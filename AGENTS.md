@@ -50,3 +50,12 @@ A command and a tool for the same action call the same host function and return 
 leave the translation to a later pass.
 
 Tests run under GJS. A single package: `npm test -w @phone-bench/host </dev/null`.
+
+## The app
+
+- **Phone first.** Design each page for a window 360 wide and a thumb, then let it grow: one column on a
+  phone, list and page side by side on a tablet and a desktop. Look at 360x720, 800x1100 and 1280x800
+  before a page is done. The app also has to run on a phone with Linux that sets up another one by cable.
+- It follows the GNOME HIG. Patterns that people know from iOS and Android are welcome where libadwaita has
+  none: Priel (`@atoll-os/priel`) comes first for them, and stays optional, so the app starts without it.
+- `docs/app-design.md` says what comes next.

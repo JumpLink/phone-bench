@@ -16,7 +16,7 @@ import {
 } from '@phone-bench/host';
 import type { PlanRequest } from '@phone-bench/host';
 
-import { notConfirmed } from '../../ask.js';
+import { consent } from '../../ask.js';
 import { optionalText, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
 
@@ -99,16 +99,16 @@ export const systemTools: readonly Tool[] = [
         handler: async (args, ask) => {
             const backend = realSystems();
             const request = planRequest(args);
-            let confirm = optionalText(args.confirm);
-            const dry = args.dry_run === true;
-            if (!dry && confirm === undefined) {
-                const chosen = await choosePlan(backend, request);
-                // No question that ends in a refusal.
-                if (chosen.blocked !== undefined || ask === undefined) return planRecord(chosen);
-                if (!(await ask(installQuestion(chosen.plan)))) throw notConfirmed();
-                confirm = installConfirmation(chosen.plan, chosen.port);
-            }
-            return startSystemInstall(backend, { ...request, confirm, dry_run: dry });
+            if (args.dry_run === true) return startSystemInstall(backend, { ...request, dry_run: true });
+            const chosen = await choosePlan(backend, request);
+            // No question that ends in a refusal.
+            if (chosen.blocked !== undefined) return planRecord(chosen);
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: installQuestion(chosen.plan, chosen.port),
+                confirm: installConfirmation(chosen.plan, chosen.port),
+            });
+            if (confirm === undefined) return planRecord(chosen);
+            return startSystemInstall(backend, { ...request, confirm });
         },
     },
     {
