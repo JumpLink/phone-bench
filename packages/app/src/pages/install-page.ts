@@ -1,10 +1,10 @@
 // The install: everything to know first, the confirmation, then the run.
 
-import Adw from 'gi://Adw?version=1';
+import type Adw from 'gi://Adw?version=1';
 import GObject from 'gi://GObject?version=2.0';
 import type Gtk from 'gi://Gtk?version=4.0';
 
-import { _, evidenceHint, fmt, stepText } from '@phone-bench/core';
+import { _, evidenceHint, fmt, installQuestion, stepText } from '@phone-bench/core';
 import type { InstallPlan, SystemInfo } from '@phone-bench/core';
 
 import { InstallRun } from '../install-run.js';
@@ -13,6 +13,7 @@ import { variantName } from '../release-choice.js';
 import type { Shell } from '../shell.js';
 import type { DetectedPhone } from '../systems-api.js';
 import { errorText, modelName, sentence, sizeText, stepHint } from '../text.js';
+import { ask } from '../widgets/ask.js';
 import { evidenceCard, group, infoRow, paragraph, pill } from '../widgets/parts.js';
 import { BenchPage } from './bench-page.js';
 import { RunView } from './run-view.js';
@@ -28,9 +29,9 @@ export class InstallPage extends BenchPage {
     /** What the plan was made from; the phone may restart into another state while the person reads. */
     private facts: string;
     private run: InstallRun | undefined;
-    private entry!: Adw.EntryRow;
     private go!: Gtk.Button;
     private problem!: Gtk.Label;
+    private question: Adw.AlertDialog | undefined;
 
     constructor(shell: Shell, system: SystemInfo, plan: InstallPlan, phone: DetectedPhone) {
         super(shell, fmt(_('Install {system}'), { system: system.name }));
@@ -46,12 +47,10 @@ export class InstallPage extends BenchPage {
         const { plan } = this;
         const { release, model } = plan;
         this.run = undefined;
+        // It asks about steps that are gone.
+        this.question?.force_close();
         // New ones each time: the old ones still have their parent when the review comes back.
-        this.entry = new Adw.EntryRow({
-            title: fmt(_('Type {codename} to confirm'), { codename: model.codename }),
-        });
-        this.entry.connect('changed', () => this.check());
-        this.go = pill(_('Erase the phone and install'), () => this.start(), 'destructive-action');
+        this.go = pill(_('Erase the phone and install'), () => this.confirm(), 'destructive-action');
         this.problem = paragraph('', 'error');
         const hint = evidenceHint(plan.evidence);
         const what = [release.version, release.channel, ...(release.variant ? [variantName(release)] : [])];
@@ -80,19 +79,6 @@ export class InstallPage extends BenchPage {
                 plan.steps.map((step, index) => infoRow(`${index + 1}. ${stepText(step)}`, stepHint(step))),
                 _(
                     'First the bench downloads and checks all files. You can cancel until it starts to write to the phone.',
-                ),
-            ),
-            group(
-                _('Are you sure?'),
-                [this.entry],
-                fmt(
-                    _(
-                        'The install erases your {phone}. To start it, type the codename of the phone: {codename}',
-                    ),
-                    {
-                        phone: modelName(model),
-                        codename: model.codename,
-                    },
                 ),
             ),
             this.problem,
@@ -136,8 +122,11 @@ export class InstallPage extends BenchPage {
         const problem = installProblem(this.plan, this.shell.phones.at(this.port));
         this.problem.set_visible(problem !== undefined);
         this.problem.set_label(problem ?? '');
-        const typed = this.entry.get_text().trim() === this.plan.model.codename;
-        this.go.set_sensitive(typed && problem === undefined);
+        this.go.set_sensitive(problem === undefined);
+    }
+
+    private confirm(): void {
+        this.question = ask(installQuestion(this.plan), this, () => this.start());
     }
 
     private start(): void {

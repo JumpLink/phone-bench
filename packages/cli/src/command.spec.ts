@@ -7,17 +7,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import yargs from 'yargs';
 
-import { BenchError, UsageError } from '@phone-bench/core';
+import { BenchError, UsageError, unlockQuestion } from '@phone-bench/core';
 
 import { linuxParams, runLinux } from '@phone-bench/host';
 
+import { requireYes } from './ask.js';
 import { COMMANDS } from './commands/index.js';
 import { linuxText } from './commands/linux.js';
 import { cmdBindPhone, unlockCheckGuard, unlockGuard } from './commands/xiaomi.js';
-import { McpServer } from './mcp/server.js';
+import { McpServer, serveLines } from './mcp/server.js';
 import { schema } from './mcp/tool.js';
 import type { Tool } from './mcp/tool.js';
 import { TOOLS } from './mcp/tools/index.js';
+
+/** What the MCP server writes. */
+interface Sent {
+    readonly id?: unknown;
+    readonly method?: string;
+}
 
 /** Parses a line without running the command; returns the arguments or the error. */
 async function parse(line: string[]): Promise<Record<string, unknown> | Error> {
@@ -131,17 +138,15 @@ export default async () => {
             }
         };
 
-        await it('needs a terminal and --erase-all-data unless it is a dry run', async () => {
+        await it('needs a terminal unless it is a dry run', async () => {
             const base = {
                 json: false,
                 saveSession: false,
-                eraseAllData: false,
                 newToken: false,
                 dryRun: false,
             };
             expect(refuses(() => unlockGuard(base, false)).includes('terminal')).toBe(true);
-            expect(refuses(() => unlockGuard(base, true)).includes('--erase-all-data')).toBe(true);
-            expect(refuses(() => unlockGuard({ ...base, eraseAllData: true }, true))).toBe('');
+            expect(refuses(() => unlockGuard(base, true))).toBe('');
             expect(refuses(() => unlockGuard({ ...base, dryRun: true }, false))).toBe('');
         });
 
@@ -156,6 +161,94 @@ export default async () => {
             for (const sub of ['status', 'unlock-check', 'unlock']) {
                 expect((await parse(['xiaomi', sub, '--password', 'x'])) instanceof Error).toBe(true);
             }
+        });
+    });
+
+    await describe('the question before something is erased', async () => {
+        const question = unlockQuestion('apollo');
+        const said = (answer: string | undefined, interactive = true): string => {
+            let shown = '';
+            try {
+                requireYes(question, (prompt) => ((shown = prompt), answer), interactive);
+                return `yes ${shown}`;
+            } catch (error) {
+                return String(error);
+            }
+        };
+
+        await it('names the phone and what is lost, and takes only a yes', async () => {
+            const yes = said('Ja');
+            for (const part of ['yes ', 'Mi 10T Pro', 'photos', 'cannot bring it back', '[y/N]']) {
+                expect(yes).toContain(part);
+            }
+            expect(said('y')).toContain('yes ');
+            for (const no of ['', 'n', 'nein', 'ERASE apollo', undefined]) {
+                expect(said(no)).toContain('nothing was changed');
+            }
+            expect(said('y', false)).toContain('at a terminal');
+        });
+
+        /** A client that can show a question and answers it with these lines. */
+        const talk = async (capabilities: object, ...replies: ((id: unknown) => object)[]) => {
+            const out: Sent[] = [];
+            const call = { name: 'wipe', arguments: {} };
+            const start = [
+                { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities } },
+                { id: 2, method: 'tools/call', params: call },
+            ];
+            const lines = start.map((one) => JSON.stringify(one));
+            const wipe: Tool = {
+                name: 'wipe',
+                description: 'd',
+                inputSchema: schema(),
+                readOnly: false,
+                handler: async (_args, ask) =>
+                    ask === undefined ? 'cannot ask' : (await ask(question)) ? 'wiped' : 'kept',
+            };
+            await serveLines(new McpServer([wipe], true), {
+                read: async () => {
+                    const asked = out.filter(({ method }) => method === 'elicitation/create').at(-1);
+                    const reply = asked === undefined ? undefined : replies.shift();
+                    return reply === undefined ? lines.shift() : JSON.stringify(reply(asked?.id));
+                },
+                write: (line) => void out.push(JSON.parse(line) as Sent),
+            });
+            return out;
+        };
+        const elicitation = { elicitation: {} };
+        const wiped = (out: Sent[]) => JSON.stringify(out.find(({ id }) => id === 2));
+
+        await it('goes to the person through the MCP client', async () => {
+            const out = await talk(elicitation, (id) => ({ id, result: { action: 'accept' } }));
+            expect(JSON.stringify(out[1])).toContain('Mi 10T Pro');
+            expect(wiped(out)).toContain('wiped');
+            expect(wiped(await talk(elicitation, (id) => ({ id, result: { action: 'decline' } })))).toContain(
+                'kept',
+            );
+        });
+
+        await it('is no yes when the client cannot ask, cancels or goes away', async () => {
+            expect(wiped(await talk({}))).toContain('cannot ask');
+            const silent = [
+                await talk(elicitation, (id) => ({ id, result: { action: 'cancel' } })),
+                await talk(elicitation, (id) => ({ id, error: { message: 'no screen' } })),
+                await talk(elicitation, () => ({
+                    method: 'notifications/cancelled',
+                    params: { requestId: 2 },
+                })),
+                await talk(elicitation),
+            ];
+            for (const out of silent) expect(wiped(out)).toContain('nothing was changed');
+        });
+
+        await it('lets other messages wait, and answers a ping', async () => {
+            const out = await talk(
+                elicitation,
+                () => ({ id: 7, method: 'tools/list' }),
+                () => ({ id: 8, method: 'ping' }),
+                (id) => ({ id, result: { action: 'accept' } }),
+            );
+            expect(out.slice(2).map(({ id }) => id)).toStrictEqual([8, 2, 7]);
         });
     });
 

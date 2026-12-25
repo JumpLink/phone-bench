@@ -87,6 +87,12 @@ export function guideFor(model: PhoneModel): DeviceProfile | undefined {
     return id === undefined ? undefined : findProfile(id);
 }
 
+/** Models with an unlock in the bench, and what their bootloader calls itself. */
+export const UNLOCKABLE: Readonly<Record<string, string>> = { apollon: 'apollo' };
+
+export const canUnlock = ({ codename }: PhoneModel, { unlocked }: PhoneFacts): boolean =>
+    unlocked === false && UNLOCKABLE[codename] !== undefined;
+
 /** Why the bench cannot plan an install for this phone, or undefined when it can. */
 export function phoneProblem(model: PhoneModel, phone: DetectedPhone | undefined): string | undefined {
     if (phone === undefined) return _('Connect this phone by USB to install a system on it.');

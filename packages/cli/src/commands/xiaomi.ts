@@ -30,8 +30,9 @@ import {
 } from '@phone-bench/host';
 import type { UnlockCheckRecord } from '@phone-bench/host';
 
-import { UsageError, _ } from '@phone-bench/core';
+import { UsageError, _, confirmationPhrase, unlockQuestion } from '@phone-bench/core';
 
+import { requireYes } from '../ask.js';
 import { command, emit, jsonOption } from '../command.js';
 import { EXIT } from '../exit.js';
 
@@ -50,7 +51,6 @@ export interface CheckOptions extends PhoneOptions {
 export interface UnlockFlags extends PhoneOptions {
     readonly zone?: string;
     readonly saveSession: boolean;
-    readonly eraseAllData: boolean;
     readonly newToken: boolean;
     readonly dryRun: boolean;
 }
@@ -91,13 +91,9 @@ export function unlockCheckGuard(options: CheckOptions, interactive: boolean = i
     }
 }
 
-/** The guards of `unlock`: a dry run is free, anything else needs a person and the flag. */
+/** The guard of `unlock`: a dry run is free, anything else needs a person. */
 export function unlockGuard(options: UnlockFlags, interactive: boolean = isInteractive()): void {
-    if (options.dryRun) return;
-    if (!interactive) throw new UsageError('unlock must be confirmed at a terminal');
-    if (!options.eraseAllData) {
-        throw new UsageError('unlock erases ALL data on the phone; repeat the command with --erase-all-data');
-    }
+    if (!options.dryRun && !interactive) throw new UsageError('unlock must be confirmed at a terminal');
 }
 
 async function cmdUnlockCheck(options: CheckOptions): Promise<number> {
@@ -148,13 +144,16 @@ function refusedText(product: string, record: Refused): string {
     return [line, record.hint, record.note].filter(Boolean).join('\n  ');
 }
 
-function askPhrase(serial: string, product: string): string {
-    console.log(
-        "The waiting period is over and the server sent this month's unlock token.\n" +
-            `Type exactly 'ERASE ${product}' to unlock ${product} (${serial}) now; this ERASES ALL DATA on it.\n` +
-            'With anything else nothing happens, and the token stays saved for `xiaomi unlock`.',
-    );
-    return readLine('> ').trim();
+/** The answer `unlockCheck` waits for; a no keeps the token. */
+function askPhrase(_serial: string, product: string): string {
+    console.error("The waiting period is over and the server sent this month's unlock token.");
+    try {
+        requireYes(unlockQuestion(product));
+    } catch (error) {
+        if (error instanceof UsageError) return '';
+        throw error;
+    }
+    return confirmationPhrase(product);
 }
 
 async function cmdUnlock(options: UnlockFlags): Promise<number> {
@@ -171,13 +170,8 @@ async function cmdUnlock(options: UnlockFlags): Promise<number> {
             return EXIT.ok;
         }
     } else {
-        const phrase = `ERASE ${found.product}`;
-        console.log(
-            `This unlocks the bootloader of ${found.product} (${found.serial}) and ERASES ALL DATA on it.\n` +
-                `Type exactly '${phrase}' to go on, anything else aborts.`,
-        );
-        confirm = readLine('> ').trim();
-        if (confirm !== phrase) throw new UsageError('not confirmed; nothing was changed');
+        requireYes(unlockQuestion(found.product));
+        confirm = confirmationPhrase(found.product);
         if (found.link === 'adb') console.error('Restarting the phone into fastboot…');
         await restartIntoFastboot(found);
         console.error('Asking the unlock server…');
@@ -361,11 +355,6 @@ const subcommands = [
         options: {
             ...phoneOptions,
             ...accountOptions,
-            'erase-all-data': {
-                type: 'boolean',
-                default: false,
-                describe: _('accept that the phone is erased'),
-            },
             'new-token': {
                 type: 'boolean',
                 default: false,

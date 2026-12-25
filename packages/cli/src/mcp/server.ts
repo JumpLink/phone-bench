@@ -10,8 +10,10 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GioUnix from 'gi://GioUnix';
 
+import { UsageError, questionText } from '@phone-bench/core';
+
 import { VERSION } from '../version.js';
-import type { Tool } from './tool.js';
+import type { AskPerson, Tool } from './tool.js';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -20,7 +22,13 @@ interface Message {
     readonly id?: Id;
     readonly method?: string;
     readonly params?: Record<string, unknown>;
+    /** In an answer to a question of ours. */
+    readonly result?: Record<string, unknown>;
+    readonly error?: { readonly message?: string };
 }
+
+/** Sends one request to the client and waits for its answer; undefined when it gives none. */
+export type AskClient = (method: string, params: object, during: Id) => Promise<Message | undefined>;
 
 function failure(id: Id, code: number, message: string) {
     return { jsonrpc: '2.0', id, error: { code, message } };
@@ -49,12 +57,38 @@ function argumentProblem(tool: Tool, args: Record<string, unknown>): string | un
 
 export class McpServer {
     readonly tools: readonly Tool[];
+    /** How the server reaches the client; without it no tool can ask. */
+    askClient: AskClient | undefined;
+    private clientShowsQuestions = false;
 
     constructor(tools: readonly Tool[], allowWrite: boolean) {
         this.tools = tools.filter((tool) => tool.readOnly || allowWrite);
     }
 
-    private async call(params: Record<string, unknown>) {
+    /** The question goes to the person through the client (`elicitation/create`), not to the agent. */
+    private person(during: Id): AskPerson | undefined {
+        const { askClient } = this;
+        if (askClient === undefined || !this.clientShowsQuestions) return undefined;
+        return async (question) => {
+            const reply = await askClient(
+                'elicitation/create',
+                {
+                    message: questionText(question),
+                    requestedSchema: { type: 'object', properties: {}, required: [] },
+                },
+                during,
+            );
+            const action = reply?.result?.action;
+            if (action === 'accept') return true;
+            if (action === 'decline') return false;
+            const why = reply?.error?.message;
+            throw new UsageError(
+                `the person did not answer${why === undefined ? '' : ` (${why})`}; nothing was changed`,
+            );
+        };
+    }
+
+    private async call(params: Record<string, unknown>, id: Id) {
         const tool = this.tools.find((candidate) => candidate.name === params.name);
         if (tool === undefined) return undefined;
         const answer = (text: string, isError = false) => ({
@@ -65,7 +99,7 @@ export class McpServer {
         const problem = argumentProblem(tool, args);
         if (problem !== undefined) return answer(`UsageError: ${problem}`, true);
         try {
-            return answer(JSON.stringify(await tool.handler(args)));
+            return answer(JSON.stringify(await tool.handler(args, this.person(id))));
         } catch (error) {
             const known = error instanceof Error;
             return answer(known ? `${error.name}: ${error.message}` : String(error), true);
@@ -80,6 +114,8 @@ export class McpServer {
         switch (method) {
             case 'initialize': {
                 const asked = String(params.protocolVersion);
+                const can = params.capabilities as { elicitation?: unknown } | undefined;
+                this.clientShowsQuestions = can?.elicitation !== undefined;
                 return answer({
                     protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
                     capabilities: { tools: {} },
@@ -101,7 +137,7 @@ export class McpServer {
                     })),
                 });
             case 'tools/call': {
-                const result = await this.call(params);
+                const result = await this.call(params, id);
                 return result === undefined
                     ? failure(id, -32602, `unknown tool ${String(params.name)}`)
                     : answer(result);
@@ -126,25 +162,78 @@ export class McpServer {
     }
 }
 
-/** Serves until stdin closes. One message is answered before the next is read. */
+/** Where the lines come from and go to; undefined is the end. */
+export interface Lines {
+    read(): Promise<string | undefined>;
+    write(line: string): void;
+}
+
+const parsed = (line: string): Message => {
+    try {
+        const message: unknown = JSON.parse(line);
+        return message !== null && typeof message === 'object' ? (message as Message) : {};
+    } catch {
+        return {};
+    }
+};
+
+/**
+ * Answers one message before it takes the next. While a tool waits for the
+ * person, the lines go on: a ping is answered, a cancel of that call ends the
+ * question, and everything else has to wait.
+ */
+export async function serveLines(server: McpServer, lines: Lines): Promise<void> {
+    const waiting: string[] = [];
+    let ended = false;
+    let count = 0;
+    const read = async (): Promise<string | undefined> => {
+        const line = ended ? undefined : await lines.read();
+        ended = line === undefined;
+        return line;
+    };
+    const reply = async (line: string): Promise<void> => {
+        const answer = await server.handleLine(line);
+        if (answer !== undefined) lines.write(JSON.stringify(answer));
+    };
+    server.askClient = async (method, params, during) => {
+        count += 1;
+        const id = `phone-bench-${count}`;
+        lines.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+        for (;;) {
+            const line = await read();
+            if (line === undefined) return undefined;
+            const message = parsed(line);
+            if (message.id === id && message.method === undefined) return message;
+            if (message.method === 'ping') await reply(line);
+            else if (message.method === 'notifications/cancelled' && message.params?.requestId === during) {
+                return undefined;
+            } else waiting.push(line);
+        }
+    };
+    for (;;) {
+        const line = waiting.shift() ?? (await read());
+        if (line === undefined) return;
+        if (line.trim() !== '') await reply(line);
+    }
+}
+
+/** Serves until stdin closes. */
 export async function serveStdio(server: McpServer): Promise<number> {
     console.log = (...parts: unknown[]) => console.error(...parts);
     const input = new Gio.DataInputStream({ base_stream: new GioUnix.InputStream({ fd: 0 }) });
     const output = new GioUnix.OutputStream({ fd: 1 });
-    for (;;) {
-        const line = await new Promise<string | null>((resolve, reject) => {
-            input.read_line_async(GLib.PRIORITY_DEFAULT, null, (_source, result) => {
-                try {
-                    resolve(input.read_line_finish_utf8(result)[0]);
-                } catch (error) {
-                    reject(error);
-                }
-            });
-        });
-        if (line === null) return 0;
-        if (line.trim() === '') continue;
-        const answer = await server.handleLine(line);
-        if (answer !== undefined)
-            output.write_all(new TextEncoder().encode(`${JSON.stringify(answer)}\n`), null);
-    }
+    await serveLines(server, {
+        read: () =>
+            new Promise((resolve, reject) => {
+                input.read_line_async(GLib.PRIORITY_DEFAULT, null, (_source, result) => {
+                    try {
+                        resolve(input.read_line_finish_utf8(result)[0] ?? undefined);
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
+            }),
+        write: (line) => void output.write_all(new TextEncoder().encode(`${line}\n`), null),
+    });
+    return 0;
 }

@@ -3,17 +3,19 @@
 import GObject from 'gi://GObject?version=2.0';
 import type Gtk from 'gi://Gtk?version=4.0';
 
-import { _, fmt } from '@phone-bench/core';
+import { _, fmt, unlockQuestion } from '@phone-bench/core';
 import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
 
-import { androidCanName, guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
+import { androidCanName, canUnlock, guideFor, linkName, phoneLine, phoneView } from '../phone-view.js';
 import type { Shell } from '../shell.js';
 import type { DetectedPhone } from '../systems-api.js';
 import { modelName, sentence } from '../text.js';
+import { ask } from '../widgets/ask.js';
 import { emptyState, group, infoRow, linkRow } from '../widgets/parts.js';
 import { BenchPage } from './bench-page.js';
 import { SearchPage } from './search-page.js';
 import { SystemsPage } from './systems-page.js';
+import { UnlockPage } from './unlock-page.js';
 
 export class PhonePage extends BenchPage {
     static {
@@ -60,7 +62,7 @@ export class PhonePage extends BenchPage {
                         modelName(view.model),
                         fmt(_('Codename {codename}'), { codename: view.model.codename }),
                     ),
-                    this.actions(view.model),
+                    this.actions(view.model, phone),
                     this.facts(phone.facts),
                 ];
             case 'blocked':
@@ -167,8 +169,21 @@ export class PhonePage extends BenchPage {
         );
     }
 
-    private actions(model: PhoneModel): Gtk.Widget {
+    private actions(model: PhoneModel, phone: DetectedPhone): Gtk.Widget {
         const rows = [this.systemsRow(model)];
+        if (canUnlock(model, phone.facts)) {
+            rows.unshift(
+                linkRow(
+                    _('Unlock the bootloader'),
+                    _('Needed before another system can be installed. Erases the phone.'),
+                    () =>
+                        void ask(unlockQuestion(model.codename), this, () =>
+                            this.shell.push(new UnlockPage(this.shell, phone)),
+                        ),
+                    'changes-allow-symbolic',
+                ),
+            );
+        }
         const profile = guideFor(model);
         if (profile !== undefined) {
             rows.push(
