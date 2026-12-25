@@ -73,6 +73,7 @@
 ../core/src/switch/rcm.ts
 ../core/src/switch/sd.ts
 ../core/src/systems-providers.samples.ts
+../core/src/systems/bootloader-message.ts
 ../core/src/systems/errors.ts
 ../core/src/systems/evidence.ts
 ../core/src/systems/index.ts

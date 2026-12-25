@@ -55,6 +55,8 @@ export interface PhoneFacts {
     readonly batteryOk?: boolean;
     /** The major Android version of the running system or firmware. */
     readonly androidVersion?: number;
+    /** The running system is the phone maker's own, so its version is also that of the firmware. */
+    readonly makerSystem?: boolean;
 }
 
 /** A phone model. `codename` is the Android one (`fajita`); the key of every table. */
@@ -116,7 +118,8 @@ export interface Release {
 
 /**
  * The partitions a plan may write. Never the bootloader, the modem, EFS,
- * persist or the partition table: a mistake there cannot be undone.
+ * persist or the partition table: a mistake there cannot be undone. The order for
+ * the recovery goes into `misc`, but a plan cannot name a file for it.
  */
 export const WRITABLE_PARTITIONS = [
     'boot',
@@ -140,12 +143,13 @@ export type InstallStep =
           /** `all` only where the project's own guide says so. */
           readonly slot?: 'active' | 'all';
       }
-    | { readonly kind: 'erase'; readonly partition: 'dtbo' | 'userdata' }
+    | { readonly kind: 'erase'; readonly partition: 'dtbo' | 'userdata' | 'metadata' }
     /** Starts an image once, without writing it. */
     | { readonly kind: 'boot'; readonly file: string }
-    | { readonly kind: 'reboot'; readonly to: 'bootloader' | 'recovery' | 'system' }
-    /** `adb sideload`; the phone waits in its recovery. */
-    | { readonly kind: 'sideload'; readonly file: string }
+    /** `sideload`: into the recovery, with the order to wait for a package (`bootloader-message.ts`). */
+    | { readonly kind: 'reboot'; readonly to: 'bootloader' | 'recovery' | 'sideload' | 'system' }
+    /** `adb sideload`; the phone waits in its recovery. `restarts`: it had the order, and starts the system itself. */
+    | { readonly kind: 'sideload'; readonly file: string; readonly restarts?: true }
     /**
      * Something only a person can do. `until` ends it by itself when the phone shows up there.
      * After `installScreen` the bench writes only to the install screen of this system, until the

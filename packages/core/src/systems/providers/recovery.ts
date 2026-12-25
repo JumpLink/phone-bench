@@ -84,12 +84,32 @@ function enterRecovery(entry: RecoveryEntry): InstallStep {
     };
 }
 
-function recoverySteps(recipe: RecoveryRecipe, system: string): readonly InstallStep[] {
+/** The phone runs the maker's own Android in the version the install needs. */
+const hasFirmware = ({ android }: RecoveryRecipe, { makerSystem, androidVersion }: PhoneFacts): boolean =>
+    android !== undefined && makerSystem === true && androidVersion === Number.parseInt(android, 10);
+
+/**
+ * From the new recovery to the installed system without a hand on the phone. "Format data" of the recovery
+ * is an erase of `userdata` and `metadata` too (install/wipe_data.cpp); the new system formats both again.
+ */
+const HANDS_FREE_STEPS: readonly InstallStep[] = [
+    { kind: 'erase', partition: 'userdata' },
+    { kind: 'erase', partition: 'metadata' },
+    { kind: 'reboot', to: 'sideload' },
+    { kind: 'sideload', file: 'package', restarts: true },
+];
+
+function recoverySteps(
+    recipe: RecoveryRecipe,
+    system: string,
+    facts: PhoneFacts,
+    handsFree: boolean,
+): readonly InstallStep[] {
     const { android, recovery, enter } = recipe;
     const before = imageRoles(recipe);
     return [
         // A wrong firmware can damage the phone, and the bootloader does not name the version.
-        ...(android === undefined
+        ...(android === undefined || hasFirmware(recipe, facts)
             ? []
             : [
                   {
@@ -106,6 +126,12 @@ function recoverySteps(recipe: RecoveryRecipe, system: string): readonly Install
         ...before.map((partition): InstallStep => ({ kind: 'flash', partition, file: partition })),
         ...(before.length === 0 ? [] : [{ kind: 'reboot' as const, to: 'bootloader' as const }]),
         { kind: 'flash', partition: recovery, file: 'recovery-image' },
+        ...(handsFree ? HANDS_FREE_STEPS : byHand(enter)),
+    ];
+}
+
+function byHand(enter: RecoveryEntry): readonly InstallStep[] {
+    return [
         enterRecovery(enter),
         {
             kind: 'person',
@@ -126,12 +152,17 @@ function recoverySteps(recipe: RecoveryRecipe, system: string): readonly Install
     ];
 }
 
-/** What LineageOS and /e/OS have in common; `sure` as in `packageWarnings`. */
+/**
+ * What LineageOS and /e/OS have in common; `sure` as in `packageWarnings`. `handsFree`: the codenames
+ * of phones without slots whose fstab marks `userdata` and `metadata` as `formattable`, and whose
+ * bootloader writes `misc`.
+ */
 export function recoveryProvider(
     phones: readonly RecoveryPhone[],
     system: string,
     sure: boolean,
     index: (model: PhoneModel) => string,
+    handsFree: readonly string[] = [],
 ) {
     const find = byCodename(phones);
     const recipeOf = (model: PhoneModel): RecoveryRecipe | undefined => find(model)?.recipe;
@@ -144,13 +175,14 @@ export function recoveryProvider(
             return manual === undefined ? [] : [manualNote(manual)];
         },
         sources: (model) => (recipeOf(model) === undefined ? [] : [{ url: index(model) }]),
-        steps: (model) => {
+        steps: (model, _release, facts) => {
             const recipe = recipeOf(model);
-            return recipe === undefined ? [] : recoverySteps(recipe, system);
+            if (recipe === undefined) return [];
+            return recoverySteps(recipe, system, facts, handsFree.includes(model.codename));
         },
         warnings: (model, _release, facts) => [
             ...modelWarnings(find(model), facts),
-            ...packageWarnings(recipeOf(model), sure),
+            ...packageWarnings(recipeOf(model), sure, hasGuideNumber(find(model), facts)),
             ...firmwareWarnings(recipeOf(model), facts),
         ],
         recipeOf,
@@ -158,27 +190,38 @@ export function recoveryProvider(
 }
 
 /** `sure`: the project says so of its own package, not only of the one it is built from. */
-function packageWarnings(recipe: RecoveryRecipe | undefined, sure: boolean): readonly string[] {
+function packageWarnings(
+    recipe: RecoveryRecipe | undefined,
+    sure: boolean,
+    checked: boolean,
+): readonly string[] {
     if (recipe?.shipsFirmware !== true) return [];
     return [
-        sure
-            ? _(
-                  'The package also writes modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
-              )
-            : _(
-                  'The package can also write modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
-              ),
+        checked
+            ? _('The package can also write modem and bootloader firmware. It is made for this model number.')
+            : sure
+              ? _(
+                    'The package also writes modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
+                )
+              : _(
+                    'The package can also write modem and bootloader firmware, made for exactly this model. Compare the model number with the guide first.',
+                ),
         _(
             'The phone must not lose power or the cable while the package is installed: it might never start again.',
         ),
     ];
 }
 
+/** The phone has shown a model number that its guide names. */
+function hasGuideNumber(phone: RecoveryPhone | undefined, facts: PhoneFacts): boolean {
+    const own = facts.model?.trim().toUpperCase();
+    return own !== undefined && phone?.models?.some((number) => number.toUpperCase() === own) === true;
+}
+
 /** One codename can stand for phones with different firmware; only the model number tells them apart. */
 function modelWarnings(phone: RecoveryPhone | undefined, facts: PhoneFacts): readonly string[] {
     if (phone?.recipe === undefined || phone.models === undefined) return [];
-    const own = facts.model?.trim().toUpperCase();
-    if (own !== undefined && phone.models.some((number) => number.toUpperCase() === own)) return [];
+    if (hasGuideNumber(phone, facts)) return [];
     return [
         fmt(
             _(

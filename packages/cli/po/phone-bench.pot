@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 08:45+0100\n"
+"POT-Creation-Date: 2026-12-25 08:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -158,7 +158,7 @@ msgstr ""
 msgid "the phone does not say its serial number"
 msgstr ""
 
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:275
+#: ../app/src/main.ts:36 ../host/src/systems/install.ts:281
 msgid "another phone is on the cable now; the bench does not write to it"
 msgstr ""
 
@@ -2115,110 +2115,120 @@ msgstr ""
 msgid "this install plan is not safe to run: {reason}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:27
+#: ../core/src/systems/plan.ts:29
 msgid "{file} does not come over https"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:29
+#: ../core/src/systems/plan.ts:31
 msgid "{file} has no valid checksum"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:38 ../core/src/systems/plan.ts:41
+#: ../core/src/systems/plan.ts:40 ../core/src/systems/plan.ts:43
 #: ../host/src/systems/unpack.ts:27
 msgid "{file} is not a plain file name"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:48
+#: ../core/src/systems/plan.ts:50
 msgid "two files have the same role"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:50
+#: ../core/src/systems/plan.ts:52
 msgid "it has no steps"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:54
+#: ../core/src/systems/plan.ts:56
 msgid "it writes the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:57
+#: ../core/src/systems/plan.ts:59
 msgid "it erases the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:60
+#: ../core/src/systems/plan.ts:62
 msgid "it has no file {file}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:94 ../host/src/systems/actions.ts:243
+#: ../core/src/systems/plan.ts:96 ../host/src/systems/actions.ts:243
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:101
+#: ../core/src/systems/plan.ts:103
 msgid "the release is for another phone or system"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:115
+#: ../core/src/systems/plan.ts:117
 msgid "Everything on the phone: apps, photos, messages and accounts."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:119
+#: ../core/src/systems/plan.ts:121
 msgid "Back up what you want to keep. The bench cannot bring it back."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:135
+#: ../core/src/systems/plan.ts:137
 msgid "an install erases the phone and must be confirmed with '{phrase}'"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:148
+#: ../core/src/systems/plan.ts:150
 msgid "the phone on the cable is not a {phone}; the bench does not write to it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:154
+#: ../core/src/systems/plan.ts:156
 msgid "the battery is too low; charge the phone first"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:159
+#: ../core/src/systems/plan.ts:161
 msgid ""
 "the bootloader is locked. Unlock it with the way the manufacturer offers, "
 "then try again."
 msgstr ""
 
-#: ../core/src/systems/plan.ts:166
+#: ../core/src/systems/plan.ts:168
 msgid ""
 "the phone does not say whether its bootloader is unlocked; the bench does "
 "not write to it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:179
+#: ../core/src/systems/plan.ts:181
 msgid ""
 "the phone runs from slot {now} now, and the plan was made for slot "
 "{planned}. Start its Android once, then make the plan again"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:190
+#: ../core/src/systems/plan.ts:192
 msgid "Write {file} to the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:195
+#: ../core/src/systems/plan.ts:197
 msgid "Erase the partition {partition}"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:197
+#: ../core/src/systems/plan.ts:199
 msgid "Start {file} once, without writing it"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:199
+#: ../core/src/systems/plan.ts:201
 msgid "Restart into the bootloader"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:200
+#: ../core/src/systems/plan.ts:202
 msgid "Restart into the recovery"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:201
+#: ../core/src/systems/plan.ts:204
+msgid "Restart into the recovery, which then waits for the system"
+msgstr ""
+
+#: ../core/src/systems/plan.ts:205
 msgid "Restart into the new system"
 msgstr ""
 
-#: ../core/src/systems/plan.ts:203
+#: ../core/src/systems/plan.ts:210
+msgid ""
+"Send {file} to the recovery. It installs the system and starts it; the first "
+"start can take 15 minutes."
+msgstr ""
+
+#: ../core/src/systems/plan.ts:212
 msgid "Send {file} to the recovery"
 msgstr ""
 
@@ -2343,7 +2353,7 @@ msgid ""
 "its page."
 msgstr ""
 
-#: ../core/src/systems/providers/lineageos.ts:54
+#: ../core/src/systems/providers/lineageos.ts:57
 msgid "Android without Google apps, updated for years after the maker stops."
 msgstr ""
 
@@ -2434,52 +2444,58 @@ msgstr ""
 msgid "Do not start the old system: it would replace the new recovery."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:100
+#: ../core/src/systems/providers/recovery.ts:120
 msgid ""
 "{system} needs the maker's own Android {version} as the last firmware on "
 "this phone. Check it, and stop here if it is another version or you do not "
 "know."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:114
+#: ../core/src/systems/providers/recovery.ts:140
 msgid ""
 "In the recovery select \"Factory reset\", then \"Format data / factory "
 "reset\" and confirm. Go back and select \"Apply update\", then \"Apply from "
 "ADB\"."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:123
+#: ../core/src/systems/providers/recovery.ts:149
 msgid ""
 "When the recovery reports success, go back to its main menu and select "
 "\"Reboot system now\". If it asks to restart into the recovery first, select "
 "No. The first start can take 15 minutes."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:166
+#: ../core/src/systems/providers/recovery.ts:201
+msgid ""
+"The package can also write modem and bootloader firmware. It is made for "
+"this model number."
+msgstr ""
+
+#: ../core/src/systems/providers/recovery.ts:204
 msgid ""
 "The package also writes modem and bootloader firmware, made for exactly this "
 "model. Compare the model number with the guide first."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:169
+#: ../core/src/systems/providers/recovery.ts:207
 msgid ""
 "The package can also write modem and bootloader firmware, made for exactly "
 "this model. Compare the model number with the guide first."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:172
+#: ../core/src/systems/providers/recovery.ts:210
 msgid ""
 "The phone must not lose power or the cable while the package is installed: "
 "it might never start again."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:185
+#: ../core/src/systems/providers/recovery.ts:228
 msgid ""
 "The guide is for the model numbers {models}. Compare yours in the settings "
 "under \"About phone\", and do not install when it is another one."
 msgstr ""
 
-#: ../core/src/systems/providers/recovery.ts:198
+#: ../core/src/systems/providers/recovery.ts:241
 msgid ""
 "The phone runs Android {found}, but this install needs the firmware of "
 "Android {needed}."
@@ -3589,7 +3605,7 @@ msgstr ""
 msgid "unknown model"
 msgstr ""
 
-#: ../host/src/systems/actions.ts:87 ../host/src/systems/install.ts:611
+#: ../host/src/systems/actions.ts:87 ../host/src/systems/install.ts:651
 msgid "there is no phone at the USB port {port}"
 msgstr ""
 
@@ -3700,109 +3716,118 @@ msgstr ""
 msgid "the transfer ended early"
 msgstr ""
 
-#: ../host/src/systems/install.ts:104
+#: ../host/src/systems/install.ts:107
 msgid "cancelled; nothing was written to the phone"
 msgstr ""
 
-#: ../host/src/systems/install.ts:262
+#: ../host/src/systems/install.ts:268
 msgid "the phone is no longer on the cable"
 msgstr ""
 
-#: ../host/src/systems/install.ts:283
+#: ../host/src/systems/install.ts:289
 msgid ""
 "the phone is not in the install screen of the new system; the bench does not "
 "write to it"
 msgstr ""
 
-#: ../host/src/systems/install.ts:290
+#: ../host/src/systems/install.ts:296
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
 msgstr ""
 
-#: ../host/src/systems/install.ts:300
+#: ../host/src/systems/install.ts:306
 msgid ""
 "The bootloader does not say which model this is, and its serial number or "
 "port does not prove that it is the phone from before. The bench cannot "
 "install on such a phone."
 msgstr ""
 
-#: ../host/src/systems/install.ts:313
+#: ../host/src/systems/install.ts:319
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, start the install again from here."
 msgstr ""
 
-#: ../host/src/systems/install.ts:379
+#: ../host/src/systems/install.ts:385
 msgid "the file {file} is missing"
 msgstr ""
 
-#: ../host/src/systems/install.ts:387
+#: ../host/src/systems/install.ts:393
 msgid "the phone is not in its bootloader"
 msgstr ""
 
-#: ../host/src/systems/install.ts:403
+#: ../host/src/systems/install.ts:409
 msgid "the phone refused the command"
 msgstr ""
 
-#: ../host/src/systems/install.ts:411
+#: ../host/src/systems/install.ts:417
 msgid "the phone did not restart"
 msgstr ""
 
-#: ../host/src/systems/install.ts:419
+#: ../host/src/systems/install.ts:427
 msgid "the phone does not take commands"
 msgstr ""
 
-#: ../host/src/systems/install.ts:434
+#: ../host/src/systems/install.ts:442
 msgid "the phone did not come back in its bootloader"
 msgstr ""
 
-#: ../host/src/systems/install.ts:440
+#: ../host/src/systems/install.ts:448
 msgid "the phone did not come back in its recovery"
 msgstr ""
 
-#: ../host/src/systems/install.ts:454
+#: ../host/src/systems/install.ts:462 ../host/src/systems/install.ts:488
 msgid "the phone came back into its bootloader instead of the system"
 msgstr ""
 
-#: ../host/src/systems/install.ts:464
+#: ../host/src/systems/install.ts:476
+msgid "the recovery did not finish; read its screen"
+msgstr ""
+
+#: ../host/src/systems/install.ts:489
+msgid ""
+"the phone is still in its recovery instead of the system; read its screen"
+msgstr ""
+
+#: ../host/src/systems/install.ts:498
 msgid ""
 "the recovery does not wait for a file. Choose \"Apply update\" and \"Apply "
 "from ADB\" on the phone."
 msgstr ""
 
-#: ../host/src/systems/install.ts:477
+#: ../host/src/systems/install.ts:511
 msgid "the recovery refused the file"
 msgstr ""
 
-#: ../host/src/systems/install.ts:482
+#: ../host/src/systems/install.ts:517
 msgid "the recovery reports status {status} for the install"
 msgstr ""
 
-#: ../host/src/systems/install.ts:488
+#: ../host/src/systems/install.ts:523
 msgid ""
 "Some recoveries end the transfer like this although the install worked, but "
 "the bench cannot see that. Read the screen of the phone: with \"status 0\" "
 "or without an error message, restart it into the system by hand."
 msgstr ""
 
-#: ../host/src/systems/install.ts:519
+#: ../host/src/systems/install.ts:554
 msgid "the install screen of the new system did not appear"
 msgstr ""
 
-#: ../host/src/systems/install.ts:526
+#: ../host/src/systems/install.ts:561
 msgid "the phone did not show up in this mode: {mode}"
 msgstr ""
 
-#: ../host/src/systems/install.ts:603
+#: ../host/src/systems/install.ts:643
 msgid "this install needs a person who confirms a step; run it at a terminal"
 msgstr ""
 
-#: ../host/src/systems/install.ts:607 ../host/src/systems/phones.ts:308
+#: ../host/src/systems/install.ts:647 ../host/src/systems/phones.ts:310
 msgid "another run uses the phone: {holder}"
 msgstr ""
 
-#: ../host/src/systems/install.ts:618
+#: ../host/src/systems/install.ts:658
 msgid ""
 "the plan was made for a phone in its bootloader, and the phone is not there "
 "now; make the plan again"
@@ -3856,13 +3881,13 @@ msgstr ""
 msgid "the phone does not answer adb"
 msgstr ""
 
-#: ../host/src/systems/phones.ts:261
+#: ../host/src/systems/phones.ts:263
 msgid ""
 "USB debugging is off. Turn it on in the developer options, or start the "
 "phone into its bootloader."
 msgstr ""
 
-#: ../host/src/systems/phones.ts:317
+#: ../host/src/systems/phones.ts:319
 msgid "adb does not work on this computer"
 msgstr ""
 

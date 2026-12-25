@@ -71,6 +71,7 @@ class FakePhone {
     androidLock = '0';
     recoveryLog = '';
     sideload: ProgramResult = answer('Total xfer: 1.00x');
+    afterSideload: () => void = () => this.plug('recovery');
     /** What a restart does; it returns the new link, or undefined for a phone that stays away. */
     onReboot: (to: string) => Link | undefined = (to) =>
         to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
@@ -198,7 +199,7 @@ class FakePhone {
         this.log.push([verb, ...rest].join(' ').replace(/ \/.*\//, ' '));
         if (verb === 'reboot') return this.reboot(rest[0] ?? 'system');
         if (verb === 'sideload') {
-            this.plug('recovery');
+            this.afterSideload();
             return this.sideload;
         }
         return answer('', 'unknown', 1);
@@ -1338,6 +1339,41 @@ const installs = async () => {
                     const { record } = await install(plan([send]));
                     expect(record.result).toBe(wanted);
                     if (result === LOST && log === '') expect(record.error).toContain('cannot see');
+                });
+            }
+        });
+
+        await it('without a hand on the phone ends in the system, not in the recovery', async () => {
+            const steps: InstallStep[] = [
+                flashBoot,
+                { kind: 'erase', partition: 'metadata' },
+                { kind: 'reboot', to: 'sideload' },
+                { ...send, restarts: true },
+            ];
+            const cases: [ProgramResult, Link | undefined, string][] = [
+                [answer('Total xfer: 1.00x'), 'usb', ''],
+                [LOST, 'usb', ''],
+                // A new system without a USB mode is not on the bus.
+                [LOST, undefined, ''],
+                [LOST, 'fastboot', 'bootloader instead'],
+                [LOST, 'recovery', 'still in its recovery'],
+                [LOST, 'sideload', 'still in its recovery'],
+                [answer('', 'adb: sideload connection failed: closed', 1), 'usb', 'closed'],
+            ];
+            for (const [result, after, problem] of cases) {
+                await onBench(async ({ phone, plan, install }) => {
+                    phone.onReboot = () => 'sideload';
+                    phone.sideload = result;
+                    phone.afterSideload = () => (after === undefined ? phone.unplug() : phone.plug(after));
+                    const { record } = await install(plan(steps));
+                    expect(phone.log.slice(1)).toStrictEqual([
+                        'erase metadata',
+                        'flash misc order.img',
+                        'reboot',
+                        'sideload 0-boot.img',
+                    ]);
+                    expect(record.result).toBe(problem === '' ? 'done' : 'failed');
+                    if (problem !== '') expect(record.error).toContain(problem);
                 });
             }
         });

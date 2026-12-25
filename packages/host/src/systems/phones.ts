@@ -240,6 +240,8 @@ async function readAdb(
             currentSlot: slot,
             slotCount: slot === undefined ? undefined : 2,
             androidVersion: numberOf(props.get('ro.build.version.release')),
+            // Xiaomi's MIUI and HyperOS both set it. For other makers the bench has no such sign yet.
+            makerSystem: props.has('ro.miui.ui.version.name') ? true : undefined,
         }),
     };
 }

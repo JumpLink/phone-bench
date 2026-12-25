@@ -8,7 +8,7 @@
 // costs milliseconds, and somebody may have plugged in another phone.
 
 import GLib from 'gi://GLib';
-import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
@@ -27,6 +27,7 @@ import {
     requireConfirmation,
     requireReady,
     requireSlot,
+    sideloadOrder,
     stepText,
 } from '@phone-bench/core';
 import type {
@@ -66,6 +67,8 @@ const LIMITS = {
     person: 20 * MINUTE,
     /** How long a phone is watched for falling back into its bootloader. */
     fallback: 20 * SECOND,
+    /** The same after a recovery that restarts by itself: it has to finish and to come back first. */
+    recoveryFallback: 90 * SECOND,
     poll: SECOND,
 } as const;
 
@@ -118,6 +121,9 @@ const LOST_RECOVERY = /failed to read command: (?:Success|No error|Undefined err
 
 /** What AOSP recoveries write into their log after `Apply update from ADB`. */
 const SIDELOAD_RESULT = /Install from ADB completed with status (\d+)/g;
+
+/** The path of the order for the recovery; no file of a release can have this role. */
+const ORDER = '/order';
 
 class InstallRun {
     /** The socket under both its names: a USB 3 phone changes the bus with its mode. */
@@ -367,7 +373,7 @@ class InstallRun {
                 await this.reboot(step.to);
                 return;
             case 'sideload':
-                await this.sideload(this.path(step.file));
+                await this.sideload(this.path(step.file), step.restarts === true);
                 return;
             case 'person':
                 await this.person(step, index);
@@ -412,13 +418,15 @@ class InstallRun {
         );
     }
 
-    private async reboot(to: 'bootloader' | 'recovery' | 'system'): Promise<void> {
+    private async reboot(to: 'bootloader' | 'recovery' | 'sideload' | 'system'): Promise<void> {
+        // Not `reboot recovery`: some bootloaders write that into the same place and lose the order.
+        if (to === 'sideload') await this.fastbootWrite(['flash', 'misc', this.path(ORDER)]);
         const phone = (await this.wait(
             LIMITS.bootloader,
             (seen) => seen !== undefined && seen.facts.link !== 'usb' && seen.problem === undefined,
             _('the phone does not take commands'),
         )) as SeenPhone;
-        const target = to === 'system' ? [] : [to];
+        const target = to === 'system' || to === 'sideload' ? [] : [to];
         const options = { timeoutMs: LIMITS.command, ownSession: true };
         const result = BOOTLOADER.includes(phone.facts.link)
             ? await this.context.run(['fastboot', '-s', phone.target, 'reboot', ...target], options)
@@ -433,9 +441,9 @@ class InstallRun {
                 LIMITS.bootloader,
                 _('the phone did not come back in its bootloader'),
             );
-        } else if (to === 'recovery') {
+        } else if (to === 'recovery' || to === 'sideload') {
             await this.waitForLink(
-                RECOVERY,
+                to === 'sideload' ? ['sideload'] : RECOVERY,
                 LIMITS.recovery,
                 _('the phone did not come back in its recovery'),
             );
@@ -456,7 +464,33 @@ class InstallRun {
         }
     }
 
-    private async sideload(path: string): Promise<void> {
+    /**
+     * A recovery with an order restarts after a failure too, and its log is out of reach. So what counts
+     * is that the phone does not end up in the bootloader or a recovery. The new system does not speak adb.
+     */
+    private async watchRecovery(sent: SeenPhone): Promise<void> {
+        const { clock } = this.context;
+        await this.wait(
+            LIMITS.recovery,
+            (phone) => phone?.facts.link !== 'sideload' || phone.address !== sent.address,
+            _('the recovery did not finish; read its screen'),
+        );
+        const end = clock.now() + LIMITS.recoveryFallback;
+        let last: SeenPhone | undefined;
+        while (clock.now() < end) {
+            await clock.sleep(LIMITS.poll);
+            last = await this.look();
+            if (last !== undefined && BOOTLOADER.includes(last.facts.link)) break;
+        }
+        if (last === undefined || last.facts.link === 'usb') return;
+        throw new InstallError(
+            BOOTLOADER.includes(last.facts.link)
+                ? _('the phone came back into its bootloader instead of the system')
+                : _('the phone is still in its recovery instead of the system; read its screen'),
+        );
+    }
+
+    private async sideload(path: string, restarts: boolean): Promise<void> {
         const phone = await this.waitForLink(
             ['sideload'],
             LIMITS.recovery,
@@ -476,6 +510,7 @@ class InstallRun {
         if (!result.ok && !LOST_RECOVERY.test(words)) {
             throw new InstallError(words || _('the recovery refused the file'));
         }
+        if (restarts) return this.watchRecovery(phone);
         const status = await this.sideloadStatus();
         if (status !== undefined && status !== 0) {
             throw new InstallError(
@@ -575,6 +610,11 @@ async function prepareFiles(
         const output = join(directory, `${index}.img`);
         await unpackFile(context, file, paths.get(file.role) as string, output);
         paths.set(file.role, output);
+    }
+    if (plan.steps.some((step) => step.kind === 'reboot' && step.to === 'sideload')) {
+        const order = join(directory, 'order.img');
+        writeFileSync(order, sideloadOrder());
+        paths.set(ORDER, order);
     }
     checkCancelled();
     return paths;
