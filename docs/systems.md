@@ -111,6 +111,10 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   maker: a hint, no promise. `system-hardware` makes the page anew from a stored capture, so an old capture gains
   from a newer table. The table is `core/src/porting/data/mainline.ts`, made by `core/dev/mainline-chips.py` from
   an unpacked source of Linux.
+- **Compare two.** `system-compare` shows what a system took from the maker: how many files of `vendor`, `odm` and
+  so on are the same, changed or only in one, by purpose. `--area firmware` or `--path camera` names the files. The
+  bench reads ext4, EROFS and tar itself (`core/src/porting/files`), without a mount and without root. An EROFS with
+  larger clusters, LZMA or Zstandard gives only names and sizes; such files count as `unread`.
 - **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a
   driver that no other phone has.
 - **A chip without a driver** is often a part of another variant. The device tree lists all variants, so
@@ -122,7 +126,7 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
 
 Tried on the Mi 10T Pro with LineageOS, with root and without it. The system of a maker may let a shell read less.
 
-Still to do: compare two captures, open a `payload.bin`, and capture
+Still to do: open a `payload.bin`, and capture
 a phone that runs Linux over SSH.
 
 ## A run on this computer

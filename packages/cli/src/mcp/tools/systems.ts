@@ -1,6 +1,12 @@
 // The systems a phone can get. An install is a job; system_job follows it.
 
-import { FEEDBACK_CHECKS, PHONE_MODELS, installConfirmation, installQuestion } from '@phone-bench/core';
+import {
+    DRIVER_AREAS,
+    FEEDBACK_CHECKS,
+    PHONE_MODELS,
+    installConfirmation,
+    installQuestion,
+} from '@phone-bench/core';
 import {
     OUTCOMES,
     choosePlan,
@@ -12,6 +18,7 @@ import {
     systemBackup,
     systemCapture,
     systemCaptureRelease,
+    systemCompare,
     systemHardware,
     systemJobsRoot,
     systemOffers,
@@ -98,6 +105,25 @@ export const systemTools: readonly Tool[] = [
         }),
         readOnly: true,
         handler: async (args) => systemHardware(realSystems(), { capture: optionalText(args.capture) }),
+    },
+    {
+        name: 'system_compare',
+        description:
+            'What differs between the drivers of two stored captures, for example the system of the maker (system_capture with from) and LineageOS: images, and for vendor, odm and so on how many files are the same, changed, or only in one, by purpose. Give area or path to get the names of the files. Files are compared by content; "unread" means the same size and a content the bench cannot read. Only reads files of this computer; takes some seconds.',
+        inputSchema: schema({
+            first: { type: 'string', description: 'capture_id; default the two newest of one phone' },
+            second: { type: 'string', description: 'capture_id of the other one' },
+            area: { type: 'string', enum: DRIVER_AREAS },
+            path: { type: 'string', description: 'a part of the path, such as firmware/ or camera' },
+        }),
+        readOnly: true,
+        handler: async (args) =>
+            systemCompare(realSystems(), {
+                first: optionalText(args.first),
+                second: optionalText(args.second),
+                area: optionalText(args.area),
+                path: optionalText(args.path),
+            }),
     },
     {
         name: 'system_offers',

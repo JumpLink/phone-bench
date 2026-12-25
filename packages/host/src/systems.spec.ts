@@ -4,6 +4,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
+import { execFileSync } from 'node:child_process';
 import {
     existsSync,
     mkdirSync,
@@ -41,6 +42,7 @@ import {
     runPlan,
     systemBackup,
     systemCapture,
+    systemCompare,
     systemHardware,
     systemOffers,
     systemPhones,
@@ -1899,6 +1901,66 @@ const backups = async () => {
                     said = (error as Error).message;
                 }
                 expect(said).toContain(id);
+            });
+        });
+
+        await it('of drivers is compared with another one of the same phone', async () => {
+            await onBench(async ({ root, system }) => {
+                expect(await failure(systemCompare(system(), {}))).toContain('no two captures');
+                const store = (id: string, boot: string, files: Record<string, string>): void => {
+                    const path = join(root, 'captures', id);
+                    const tree = join(root, `tree-${id}`);
+                    mkdirSync(path, { recursive: true, mode: 0o700 });
+                    for (const [name, words] of Object.entries(files)) {
+                        mkdirSync(join(tree, name, '..'), { recursive: true });
+                        writeFileSync(join(tree, name), words);
+                    }
+                    execFileSync('tar', ['-cf', join(path, 'driver-files.tar'), '-C', tree, 'vendor']);
+                    writeFileSync(join(path, 'boot.img'), boot);
+                    const capture = {
+                        codename: 'fajita',
+                        system: id,
+                        createdAt: id,
+                        images: [{ partition: 'boot', kind: 'start', bytes: boot.length, sha256: boot }],
+                        files: { name: 'driver-files.tar' },
+                        facts: [],
+                    };
+                    writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                };
+                store('2026-1', 'kernel', {
+                    'vendor/firmware/a.mbn': 'one',
+                    'vendor/lib/b.so': 'old',
+                    'vendor/c': 'c',
+                });
+                store('2026-2', 'kernel\0\0', {
+                    'vendor/firmware/a.mbn': 'one',
+                    'vendor/lib/b.so': 'new',
+                    'vendor/d.ko': 'd',
+                });
+                const record = await systemCompare(system(), {});
+                expect([record.first.capture_id, record.second.capture_id]).toStrictEqual([
+                    '2026-1',
+                    '2026-2',
+                ]);
+                expect(record.images).toStrictEqual([{ partition: 'boot', result: 'same' }]);
+                expect(record.missing).toStrictEqual([]);
+                expect(record.drivers).toStrictEqual([
+                    {
+                        partition: 'vendor',
+                        same: 1,
+                        areas: {
+                            libraries: { changed: 1 },
+                            other: { 'only first': 1 },
+                            'kernel modules': { 'only second': 1 },
+                        },
+                        files: [],
+                    },
+                ]);
+                const some = await systemCompare(system(), { area: 'libraries' });
+                expect(some.drivers[0]?.files.map(({ path }) => path)).toStrictEqual(['lib/b.so']);
+                expect(
+                    await failure(systemCompare(system(), { first: '2026-1', second: '2026-1' })),
+                ).toContain('not the same');
             });
         });
 
