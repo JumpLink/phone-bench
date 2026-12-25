@@ -1,0 +1,107 @@
+# Systems: which one a phone can get, and how it gets there
+
+Status: active, 2026-12-24.
+
+The bench finds the phone on the cable, looks up which mobile systems support that model, and either
+installs one itself or opens the project's own installer. Most of this was written without the
+phones: until somebody reports a run, the bench says **Not tested yet**.
+
+## The parts
+
+| Part | Where | Does |
+|---|---|---|
+| types | `core/src/systems/types.ts` | facts, models, releases, steps, plans, records |
+| providers | `core/src/systems/providers/<system>.ts` | one system: its phones, its published index, its steps |
+| engine | `match.ts`, `plan.ts`, `evidence.ts`, `report.ts` in `core/src/systems/` | pure rules, tested without a phone |
+| host | `host/src/systems/` (`api.ts` is the interface) | reads the phone, downloads, checks, writes |
+| frontends | CLI `system-*`, MCP `system_*`, the app | show it and ask |
+
+## Rules
+
+1. **Only an exact match is written to.** The phone is read again after every restart, before the
+   next write. Chip names (`sdm845`) name no model. A phone whose bootloader names only its chip, or a
+   name two makers use (`apollo`), keeps the model it had before the restart if **all** of this holds:
+   - in this run, before the first write, its own system or recovery named the model over adb;
+   - the serial is the same, no placeholder, and no other device on the bus has it;
+   - it is on the same port;
+   - no name it gives now is unknown or belongs only to another model.
+
+   Without that history it stays blocked, and so does a phone with another serial in its bootloader.
+   The install screen a system starts from the images of this run (`installScreen`) has its own serial
+   and names; there the port, an exact match before the first write and no name of another model decide.
+   The rules are `matchAgain` in `match.ts`.
+   A step with `until: 'installScreen'` holds back every write until that screen answers: the
+   bootloader speaks fastboot too, and `userdata` must not go there.
+2. **The bench unlocks nothing.** It reads the lock state. A locked phone gets the words of the
+   manufacturer's way, never a command.
+3. **The bench writes only the partitions in `WRITABLE_PARTITIONS`.** No bootloader, modem, EFS, persist
+   or partition table. An official package may write the firmware it ships; a project whose install needs
+   more than that stays `guided`.
+4. **Every file has a checksum or a signature, over https.** Keys are pinned in `keys.ts`. All
+   files are downloaded and checked before the first write.
+5. **An install needs its own confirmation**, `INSTALL <system> ON <codename> AT <port> <plan id>`, which only
+   the plan prints.
+6. **A run that writes is never cut off.** Cancelling works until the first write.
+7. **Untested stays untested** until a public report says otherwise. A new provider or a changed
+   recipe comes with the source of each step in a comment.
+8. **Nothing is sent by itself.** The report is shown in full; the person sends it from the browser.
+
+## A run on this computer
+
+- **Finding phones.** sysfs says which device has an adb or a fastboot interface, so `adb` runs only
+  when there is one. The bench ends an adb server it started itself, unless some device is leased.
+  Two phones with the same serial are addressed by their port.
+- **One socket, two names.** A USB 3 port is on two buses. The run follows the phone to the `peer`
+  port, where its bootloader may show up.
+- **Leases.** A run holds the lease of the codename and one of the port (`usb-1-2_3`). While the
+  second is held, `system-phones` lists the phone but asks it nothing.
+- **Before each write** the phone is read again: port, serial, model, lock state, battery. Another
+  serial ends the run.
+- **The start.** The steps of a provider begin in the bootloader. For a phone that runs its system or
+  recovery the plan has the restart as a step of its own. The person only starts Android with USB
+  debugging allowed, which is also where the bench recognises the phone.
+- **Restarts** count when the phone left the bus and came back with a new address: 90 s for the
+  bootloader, 5 min for the recovery, 20 min for a person. After the restart into the system the
+  bench watches 20 s for a fall back into the bootloader. It cannot see whether the system starts.
+- **Sideload.** adb often loses the recovery at 47% although the install worked. That counts as done
+  only when the log of the recovery says status 0. Else the step fails and tells the person to read
+  the screen.
+- **Before the first write** a refusal or a cancel throws and leaves no record. Later every failure
+  is in the record. Until then the bench also refuses a phone that runs from another slot than the plan
+  was made for, and one whose serial number changed with the restart into the bootloader: that may be a
+  second phone of the same model. Whoever has the right one starts the install from the bootloader.
+- **Steps for a person** end with "done" or with "it did not work" (`stop` at the terminal and in
+  `system_continue`). Ctrl+D and a closed terminal never count as "done".
+- **Model numbers.** One codename can stand for phones with different firmware. The plan names the model
+  numbers of the guide unless the phone has shown one of them.
+
+## Tested list
+
+`core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The
+report ends with a JSON line that has the fields of an entry.
+
+## Adding a system
+
+1. Write the provider and register it in `providers/index.ts`.
+2. Name the phones by their Android codename; put the project's other names into `aliases`.
+3. Take the steps from the project's guide and name it in the comment.
+4. Add a test with a cut-down copy of the real index.
+
+The phones of LineageOS, /e/OS and Ubuntu Touch are generated: `packages/core/dev/systems-phones.py`
+says what it reads. It gives a phone a recipe only when it knows every field of the source.
+
+## What rule 3 means for sideloading
+
+A package installed from the recovery writes by itself. It may write the modem and bootloader firmware it
+ships when all of this is true:
+
+- the project gives this package to every user of the phone, to be sideloaded;
+- the bench checks its SHA-256, and the recovery its signature;
+- the plan asks for the Android version the project requires, when it names one, and warns that the package
+  writes firmware for exactly this model and must not be interrupted.
+
+LineageOS marks these phones with `ships_fw`. Guided stay the phones whose guide copies firmware between
+the slots (`ab_copy_partitions`), and everything that changes the partition table, such as most VibeOS
+images.
+
+[Installers of other projects](reference-projects.md) lists what we compared this with.

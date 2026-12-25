@@ -112,13 +112,13 @@ export async function zipEntries(read: RangeReader, total: number): Promise<ZipE
     return (await centralEntries(read, total)).map((entry) => ({ name: entry.name, size: entry.size }));
 }
 
-/**
- * Reads one member of a ZIP archive.
- *
- * The member's name is matched exactly, and the bytes are checked against
- * the CRC-32 and the size the central directory holds.
- */
-export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
+/** Where the packed bytes of a member are. */
+interface MemberPlace {
+    readonly entry: CentralEntry;
+    readonly start: number;
+}
+
+async function findMember(read: RangeReader, total: number, member: string): Promise<MemberPlace> {
     const entry = (await centralEntries(read, total)).find((candidate) => candidate.name === member);
     if (entry === undefined) {
         throw new ArchiveError(`the archive has no entry ${member}`);
@@ -132,8 +132,33 @@ export async function zipMember(read: RangeReader, total: number, member: string
     }
     const localNameLength = localView.getUint16(26, true);
     const localExtraLength = localView.getUint16(28, true);
-    const start = entry.headerOffset + 30 + localNameLength + localExtraLength;
+    return { entry, start: entry.headerOffset + 30 + localNameLength + localExtraLength };
+}
 
+/** What a caller needs to stream a member out of an archive on disk. */
+export async function locateZipMember(
+    read: RangeReader,
+    total: number,
+    member: string,
+): Promise<{ readonly start: number; readonly size: number; readonly deflated: boolean }> {
+    const { entry, start } = await findMember(read, total, member);
+    if ([entry.size, entry.packedSize, entry.headerOffset].includes(0xffffffff)) {
+        throw new ArchiveError(`the ZIP entry ${member} is larger than 4 GB`);
+    }
+    if (entry.method !== 0 && entry.method !== 8) {
+        throw new ArchiveError(`the ZIP entry ${member} uses compression method ${entry.method}`);
+    }
+    return { start, size: entry.size, deflated: entry.method === 8 };
+}
+
+/**
+ * Reads one member of a ZIP archive.
+ *
+ * The member's name is matched exactly, and the bytes are checked against
+ * the CRC-32 and the size the central directory holds.
+ */
+export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
+    const { entry, start } = await findMember(read, total, member);
     const packed = await read(start, start + entry.packedSize - 1);
     let data: Uint8Array;
     if (entry.method === 8) {

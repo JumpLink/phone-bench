@@ -2,7 +2,9 @@
 # Extract translatable strings and compile the catalogues.
 #
 #   dev/i18n.sh extract    refresh po/phone-bench.pot and merge it into every po/*.po
-#   dev/i18n.sh compile    build dist/locale/<lang>/LC_MESSAGES/phone-bench.mo
+#   dev/i18n.sh compile [dir]
+#                          build <dir>/locale/<lang>/LC_MESSAGES/phone-bench.mo (default: dist;
+#                          the app builds it next to its own bundle)
 #
 # Sources live in src and in the core, host and app packages, which raise most messages.
 set -euo pipefail
@@ -38,7 +40,7 @@ extract)
 compile)
     while read -r lang; do
         [ -n "$lang" ] || continue
-        out="dist/locale/$lang/LC_MESSAGES"
+        out="${2:-dist}/locale/$lang/LC_MESSAGES"
         mkdir -p "$out"
         # `--check` refuses a msgstr whose format specifiers differ from its msgid.
         msgfmt --check --output-file="$out/$DOMAIN.mo" "po/$lang.po"
@@ -46,7 +48,7 @@ compile)
     done < po/LINGUAS
     ;;
 *)
-    printf 'usage: %s <extract|compile>\n' "$0" >&2
+    printf 'usage: %s <extract|compile [dir]>\n' "$0" >&2
     exit 2
     ;;
 esac

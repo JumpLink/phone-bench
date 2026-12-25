@@ -1,0 +1,154 @@
+// The systems a phone can get. An install is a job; system_job follows it.
+
+import { FEEDBACK_CHECKS, PHONE_MODELS } from '@phone-bench/core';
+import {
+    OUTCOMES,
+    choosePlan,
+    continueSystemJob,
+    jobStatus,
+    planRecord,
+    realSystems,
+    startSystemInstall,
+    systemJobsRoot,
+    systemOffers,
+    systemPhones,
+    systemReport,
+} from '@phone-bench/host';
+import type { PlanRequest } from '@phone-bench/host';
+
+import { optionalText, schema } from '../tool.js';
+import type { Tool } from '../tool.js';
+
+const PORT = {
+    type: 'string',
+    description: 'USB port of the phone from system_phones; needed when several are attached',
+};
+const RELEASE = {
+    system: { type: 'string', description: 'the system id from system_offers, e.g. lineageos' },
+    port: PORT,
+    version: { type: 'string', description: 'a version from system_offers; default the first release' },
+    channel: { type: 'string', description: 'a channel from system_offers' },
+    variant: { type: 'string', description: 'a variant from system_offers' },
+};
+const CHECKS = { type: 'array', items: { type: 'string', enum: FEEDBACK_CHECKS } };
+
+const planRequest = (args: Record<string, unknown>): PlanRequest => ({
+    system: String(args.system),
+    port: optionalText(args.port),
+    version: optionalText(args.version),
+    channel: optionalText(args.channel),
+    variant: optionalText(args.variant),
+});
+const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
+
+export const systemTools: readonly Tool[] = [
+    {
+        name: 'system_phones',
+        description:
+            'List the phones on the cable with their USB port, model, mode, lock state and what stands in the way (USB debugging not allowed, no permission). Only reads. match "exact" is the only one an install accepts.',
+        inputSchema: schema(),
+        readOnly: true,
+        handler: () => systemPhones(realSystems()),
+    },
+    {
+        name: 'system_offers',
+        description:
+            'List the mobile operating systems for the phone on the cable, or for a codename. Each has its evidence in words (tested or not: tell the person), its releases, and support: "automatic" can be installed with system_install, "guided" only the way of the project at its url. problems names lists that could not be read.',
+        inputSchema: schema({
+            codename: {
+                type: 'string',
+                description: 'Android codename, e.g. fajita; default the phone on the cable',
+            },
+            port: PORT,
+            refresh: { type: 'boolean', description: 'fetch the lists again; else a copy up to an hour old' },
+        }),
+        readOnly: true,
+        handler: (args) =>
+            systemOffers(realSystems(), PHONE_MODELS, {
+                codename: optionalText(args.codename),
+                port: optionalText(args.port),
+                refresh: args.refresh === true,
+            }),
+    },
+    {
+        name: 'system_plan',
+        description:
+            'The complete plan of an install on the phone on the cable: steps, what is erased, warnings, evidence and the confirm text. Only reads. Show all of it to the person.',
+        inputSchema: schema(RELEASE, ['system']),
+        readOnly: true,
+        handler: async (args) => planRecord(await choosePlan(realSystems(), planRequest(args))),
+    },
+    {
+        name: 'system_install',
+        description:
+            'ERASES EVERYTHING ON THE PHONE and installs a system, as a background job (follow it with system_job). Run it with dry_run first and show the person the plan and warnings: the real run needs the confirm text from it, and the consent of the person. Downloads and checks all files before the first write. Only an exactly known phone with an unlocked bootloader is written to; there is no way to unlock one here. The job may wait for the person to press buttons; its progress says so.',
+        inputSchema: schema(
+            {
+                ...RELEASE,
+                dry_run: { type: 'boolean', description: 'return the plan and the confirm text only' },
+                confirm: {
+                    type: 'string',
+                    description:
+                        'required unless dry_run: the confirm text a dry run or system_plan returned',
+                },
+            },
+            ['system'],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: (args) =>
+            startSystemInstall(realSystems(), {
+                ...planRequest(args),
+                confirm: optionalText(args.confirm),
+                dry_run: args.dry_run === true,
+            }),
+    },
+    {
+        name: 'system_job',
+        description:
+            'The state and progress of a system_install job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
+        inputSchema: schema({ job: { type: 'string', description: 'the job id' } }),
+        readOnly: true,
+        handler: ({ job }) => jobStatus(systemJobsRoot(), optionalText(job)),
+    },
+    {
+        name: 'system_continue',
+        description:
+            'Tell a system_install job that the person has done the step it waits at ("Your turn … step N; say when it is done" in its progress). Only after the person said so. With stop the install ends there: use it when the person says that the phone is not as the step says, or that the step did not work.',
+        inputSchema: schema(
+            {
+                job: { type: 'string', description: 'the job id' },
+                step: { type: 'integer', description: 'the number of the step the person did' },
+                stop: { type: 'boolean', description: 'end the install at this step' },
+            },
+            ['job', 'step'],
+        ),
+        readOnly: false,
+        handler: ({ job, step, stop }) =>
+            continueSystemJob(String(job), Number(step), systemJobsRoot(), stop === true),
+    },
+    {
+        name: 'system_report',
+        description:
+            'Write the report of an install, without serial numbers, addresses or paths. Sends nothing: it returns the text and a url that opens a new public GitHub issue with it. Show the person the text; only they send it. The outcome is what the person saw on the phone.',
+        inputSchema: schema(
+            {
+                record: { type: 'string', description: 'the record_id of the install; default the newest' },
+                outcome: { type: 'string', enum: OUTCOMES },
+                comment: { type: 'string', description: "the person's own words" },
+                works: { ...CHECKS, description: 'what the person tested and works' },
+                broken: { ...CHECKS, description: 'what the person tested and does not work' },
+            },
+            ['outcome'],
+        ),
+        readOnly: true,
+        handler: (args) =>
+            systemReport(realSystems(), {
+                record: optionalText(args.record),
+                outcome: String(args.outcome),
+                comment: optionalText(args.comment),
+                works: list(args.works),
+                broken: list(args.broken),
+            }),
+    },
+];

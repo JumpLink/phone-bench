@@ -1,0 +1,75 @@
+// What the frontends need from the machine to offer and install a system.
+//
+// The CLI, the MCP tools and the app all use this one interface. The app's
+// tests and its demo mode pass a fake one.
+
+import type {
+    InstallPlan,
+    InstallRecord,
+    Match,
+    Offer,
+    PhoneFacts,
+    PhoneModel,
+    Release,
+    SystemId,
+} from '@phone-bench/core';
+
+/** A phone on the cable. */
+export interface DetectedPhone {
+    /** The sysfs port, e.g. `1-2.3`; it stays the same while the phone restarts. */
+    readonly port: string;
+    readonly facts: PhoneFacts;
+    readonly match: Match;
+    /** What stands in the way, for a person: no permission, USB debugging not allowed yet. */
+    readonly problem?: string;
+}
+
+export interface OfferList {
+    readonly offers: readonly Offer[];
+    /** Indexes that could not be read. The other offers are still good. */
+    readonly problems: readonly { readonly system: SystemId; readonly error: string }[];
+}
+
+export type InstallEvent =
+    | { readonly kind: 'download'; readonly file: string; readonly received: number; readonly total?: number }
+    | { readonly kind: 'verify' | 'unpack'; readonly file: string }
+    /** Everything is downloaded and checked; the first write comes next. */
+    | { readonly kind: 'ready' }
+    | { readonly kind: 'step'; readonly index: number; readonly text: string }
+    /** The person has to act. The run goes on when the phone shows up, or with `continue`. */
+    | { readonly kind: 'person'; readonly index: number; readonly text: string; readonly waits: boolean }
+    | { readonly kind: 'step-done'; readonly index: number };
+
+export interface InstallOptions {
+    /** The port of the phone. */
+    readonly port: string;
+    /** `installConfirmation(plan)`, given by the person. */
+    readonly confirm?: string;
+    readonly onEvent?: (event: InstallEvent) => void;
+    /** Resolves when the person says that a step without `until` is done. */
+    readonly personDone?: (index: number) => Promise<void>;
+    /** Asked before the first write only: a run that writes is never cut off. */
+    readonly cancelled?: () => boolean;
+}
+
+/** A record on this computer, with what must stay out of a report. */
+export interface StoredRecord {
+    readonly id: string;
+    readonly record: InstallRecord;
+    /** The serial and the like, for `reportText`. */
+    readonly secrets: readonly string[];
+}
+
+export interface SystemsBackend {
+    phones(): Promise<readonly DetectedPhone[]>;
+    /** With `refresh` the indexes are fetched again; else a copy younger than an hour is good. */
+    offers(model: PhoneModel, refresh?: boolean): Promise<OfferList>;
+    plan(model: PhoneModel, release: Release, facts: PhoneFacts): InstallPlan;
+    /**
+     * Downloads, checks and writes. Holds the lease of the phone. A failed step
+     * ends the run and is in the record; only a refusal before the first write throws.
+     */
+    install(plan: InstallPlan, options: InstallOptions): Promise<StoredRecord>;
+    /** The newest first. */
+    records(): readonly StoredRecord[];
+}

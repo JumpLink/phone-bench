@@ -1,5 +1,15 @@
 import { run } from '@gjsify/unit';
 
+import testSuiteFeedback from './feedback.spec.js';
+import testSuiteInstallRun from './install-run.spec.js';
+import testSuitePhoneView from './phone-view.spec.js';
+import testSuitePhoneWatcher from './phone-watcher.spec.js';
 import testSuiteRequest from './request.spec.js';
 
-run({ testSuiteRequest });
+run({
+    testSuiteFeedback,
+    testSuiteInstallRun,
+    testSuitePhoneView,
+    testSuitePhoneWatcher,
+    testSuiteRequest,
+});

@@ -1,0 +1,1441 @@
+// Finding a phone's systems and installing one: with a fake phone behind fake
+// fastboot and adb programs, a sysfs made of files and a real server on loopback.
+
+import { describe, expect, it } from '@gjsify/unit';
+import GLib from 'gi://GLib';
+import Soup from 'gi://Soup?version=3.0';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    readdirSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { installConfirmation, planInstall } from '@phone-bench/core';
+import type {
+    Check,
+    ImageFile,
+    InstallPlan,
+    InstallStep,
+    PhoneFacts,
+    PhoneModel,
+    PinnedKeyData,
+    Release,
+    SystemProvider,
+} from '@phone-bench/core';
+
+import { httpStream } from './http.js';
+import { finishJob } from './jobs.js';
+import type { JobSpec } from './jobs.js';
+import { runProgram, runProgramAsync } from './program.js';
+import type { ProgramResult } from './program.js';
+import { listUsb, peerPort } from './sysfs-usb.js';
+import { choosePlan, runPlan, systemOffers, systemPhones, systemReport } from './systems/actions.js';
+import type { PlanRecord } from './systems/actions.js';
+import { parseAdbDevices } from './systems/adb.js';
+import type { InstallEvent, InstallOptions } from './systems/api.js';
+import { realSystems } from './systems/backend.js';
+import { SPARE_BYTES, checksumFor } from './systems/download.js';
+import { sha256Text } from './systems/files.js';
+import { continueSystemJob, startSystemInstall, systemWorker } from './systems/job.js';
+import type { SystemsSeams } from './systems/seams.js';
+
+const SERIAL = 'FAKE00SERIAL1';
+const ORIGIN = 'https://example.org';
+
+const fajita: PhoneModel = { codename: 'fajita', vendor: 'OnePlus', name: '6T', aliases: ['OnePlus6T'] };
+const enchilada: PhoneModel = { codename: 'enchilada', vendor: 'OnePlus', name: '6', aliases: [] };
+
+const answer = (stdout = '', stderr = '', status = 0): ProgramResult => ({
+    ok: status === 0,
+    status,
+    stdout,
+    stderr,
+});
+
+type Link = PhoneFacts['link'];
+
+/** One phone in one socket, as sysfs, fastboot and adb show it. */
+class FakePhone {
+    link: Link = 'fastboot';
+    serial = SERIAL;
+    codename = 'fajita';
+    vars: Record<string, string> = { unlocked: 'yes', 'battery-soc-ok': 'yes', 'current-slot': 'a' };
+    adbState = '';
+    androidLock = '0';
+    recoveryLog = '';
+    sideload: ProgramResult = answer('Total xfer: 1.00x');
+    /** What a restart does; it returns the new link, or undefined for a phone that stays away. */
+    onReboot: (to: string) => Link | undefined = (to) =>
+        to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
+    /** The bootloader never answers. */
+    silent = false;
+    readonly log: string[] = [];
+    private address = 1;
+    private back: { at: number; link: Link } | undefined;
+
+    constructor(
+        readonly sysfs: string,
+        public port = '1-2',
+        private readonly now: () => number = () => 0,
+    ) {}
+
+    plug(link: Link = this.link): void {
+        this.unplug();
+        this.link = link;
+        this.address += 1;
+        const write = (directory: string, files: Record<string, string>): void => {
+            mkdirSync(join(this.sysfs, directory), { recursive: true });
+            for (const [name, text] of Object.entries(files)) {
+                writeFileSync(join(this.sysfs, directory, name), `${text}\n`);
+            }
+        };
+        write(this.port, {
+            idVendor: '18d1',
+            idProduct: 'd00d',
+            busnum: this.port.split('-')[0] as string,
+            devnum: String(this.address),
+            serial: this.serial,
+            product: 'Android',
+        });
+        if (link === 'usb') write(`${this.port}:1.0`, { interface: 'MTP' });
+        else {
+            write(`${this.port}:1.0`, {
+                bInterfaceClass: 'ff',
+                bInterfaceSubClass: '42',
+                bInterfaceProtocol: link.startsWith('fastboot') ? '03' : '01',
+            });
+        }
+    }
+
+    unplug(): void {
+        for (const name of [this.port, `${this.port}:1.0`]) {
+            rmSync(join(this.sysfs, name), { recursive: true, force: true });
+        }
+    }
+
+    /** Brings a restarting phone back when its time has come. */
+    tick(): void {
+        if (this.back !== undefined && this.now() >= this.back.at) {
+            const { link } = this.back;
+            this.back = undefined;
+            this.plug(link);
+        }
+    }
+
+    private reboot(to: string): ProgramResult {
+        const link = this.onReboot(to);
+        this.unplug();
+        if (link !== undefined) this.back = { at: this.now() + 12_000, link };
+        return answer();
+    }
+
+    get attached(): boolean {
+        return existsSync(join(this.sysfs, this.port));
+    }
+
+    fastboot(args: readonly string[]): ProgramResult {
+        if (args[0] === '--version') return answer('fastboot version 37.0.3-1\nInstalled as x');
+        if (args[0] === 'devices') {
+            return answer(
+                this.attached && this.link.startsWith('fastboot')
+                    ? `${this.serial.padEnd(22)} fastboot usb:${this.port}\n`
+                    : '',
+            );
+        }
+        if (args[0] !== '-s' || ![this.serial, `usb:${this.port}`].includes(args[1] ?? '')) {
+            return answer('', '< waiting for device >', -1);
+        }
+        const [verb, name = ''] = args.slice(2);
+        if (verb === 'getvar') {
+            if (this.silent) return answer('', 'timed out', -1);
+            const value = name === 'product' ? this.codename : this.vars[name];
+            return value === undefined
+                ? answer('', `getvar:${name} FAILED (remote: 'unknown variable')`, 1)
+                : answer('', `${name}: ${value}\nFinished. Total time: 0.001s`);
+        }
+        this.log.push(
+            args
+                .slice(2)
+                .map((word) => word.replace(/.*\/(?=[^/]*$)/, ''))
+                .join(' '),
+        );
+        if (verb === 'reboot') return this.reboot(name || 'system');
+        if (verb === 'boot') return this.reboot('recovery');
+        return answer('', 'OKAY');
+    }
+
+    adb(args: readonly string[]): ProgramResult {
+        if (args[0] === 'version') return answer('Android Debug Bridge version 1.0.41\nVersion 37.0.0-1\n');
+        if (args[0] === 'kill-server') {
+            this.log.push('kill-server');
+            return answer();
+        }
+        if (args[0] === 'devices') {
+            const state = this.adbState || (this.link === 'adb' ? 'device' : this.link);
+            const on = this.attached && ['adb', 'recovery', 'sideload'].includes(this.link);
+            return answer(
+                `List of devices attached\n${
+                    on
+                        ? `${this.serial} ${state} usb:${this.port} device:${this.codename} transport_id:1\n`
+                        : ''
+                }`,
+            );
+        }
+        const [verb, ...rest] = args.slice(2);
+        if (verb === 'shell' && rest[0] === 'getprop') {
+            return answer(
+                `[ro.product.device]: [${this.codename}]\n[ro.product.model]: [ONEPLUS A6013]\n[ro.build.version.release]: [11]\n[ro.boot.flash.locked]: [${this.androidLock}]\n[ro.boot.slot_suffix]: [_b]\n`,
+            );
+        }
+        if (verb === 'shell') return answer(this.recoveryLog);
+        this.log.push([verb, ...rest].join(' ').replace(/ \/.*\//, ' '));
+        if (verb === 'reboot') return this.reboot(rest[0] ?? 'system');
+        if (verb === 'sideload') {
+            this.plug('recovery');
+            return this.sideload;
+        }
+        return answer('', 'unknown', 1);
+    }
+}
+
+type Served = Uint8Array | string | ((message: Soup.ServerMessage) => void);
+
+/** Serves files on loopback; `https://example.org` stands for it. */
+class FakeSite {
+    readonly requests: string[] = [];
+    readonly files = new Map<string, Served>();
+    private readonly server = new Soup.Server({});
+    private readonly base: string;
+
+    constructor() {
+        this.server.add_handler(null, (_server, message, path) => {
+            const range = message.get_request_headers().get_one('Range');
+            this.requests.push(range === null ? path : `${path} ${range}`);
+            const file = this.files.get(path);
+            if (file === undefined) message.set_status(404, null);
+            else if (typeof file === 'function') file(message);
+            else {
+                // Soup cuts the body itself when the request has a range.
+                message.set_status(200, null);
+                message
+                    .get_response_body()
+                    .append(typeof file === 'string' ? new TextEncoder().encode(file) : file);
+            }
+        });
+        this.server.listen_local(0, Soup.ServerListenOptions.IPV4_ONLY);
+        this.base = `http://127.0.0.1:${this.server.get_uris()[0]?.get_port()}`;
+    }
+
+    readonly http: typeof httpStream = (url, headers) => httpStream(url.replace(ORIGIN, this.base), headers);
+
+    close(): void {
+        this.server.disconnect();
+    }
+}
+
+const BOOT = 'the boot image';
+const USERDATA = 'the data '.repeat(200_000);
+
+const image = (role: string, body: string, extra: Partial<ImageFile> = {}): ImageFile => ({
+    role,
+    name: `${role}.img`,
+    url: `${ORIGIN}/${role}.img`,
+    size: body.length,
+    check: { kind: 'sha256', sha256: sha256Text(body) },
+    ...extra,
+});
+const releaseOf = (files: readonly ImageFile[]): Release => ({
+    system: 'mobian',
+    codename: 'fajita',
+    version: '2026.12',
+    channel: 'stable',
+    date: '2026-12-01',
+    files,
+});
+const FILES = [image('boot', BOOT), image('userdata', USERDATA)];
+
+const flashBoot: InstallStep = { kind: 'flash', partition: 'boot', file: 'boot', slot: 'all' };
+const flashData: InstallStep = { kind: 'flash', partition: 'userdata', file: 'userdata' };
+const toBootloader: InstallStep = { kind: 'reboot', to: 'bootloader' };
+const toSystem: InstallStep = { kind: 'reboot', to: 'system' };
+
+const provider = (
+    steps: readonly InstallStep[],
+    files: readonly ImageFile[] = FILES,
+    extra: Partial<SystemProvider> = {},
+): SystemProvider => ({
+    info: {
+        id: 'mobian',
+        name: 'Mobian',
+        family: 'linux',
+        summary: () => 'Debian for phones',
+        homepage: ORIGIN,
+        guide: `${ORIGIN}/guide`,
+    },
+    supports: ({ codename }) => codename === 'fajita',
+    support: () => 'automatic',
+    url: () => `${ORIGIN}/fajita`,
+    notes: () => [],
+    sources: () => [{ url: `${ORIGIN}/index` }],
+    releases: () => [releaseOf(files)],
+    steps: () => steps,
+    ...extra,
+});
+
+interface Bench {
+    readonly root: string;
+    readonly phone: FakePhone;
+    readonly site: FakeSite;
+    readonly leases: string[];
+    readonly events: InstallEvent[];
+    readonly seams: Partial<SystemsSeams>;
+    system(more?: Partial<SystemsSeams>): ReturnType<typeof realSystems>;
+    plan(steps: readonly InstallStep[], files?: readonly ImageFile[]): InstallPlan;
+    install(
+        plan: InstallPlan,
+        options?: Partial<InstallOptions>,
+        more?: Partial<SystemsSeams>,
+    ): ReturnType<ReturnType<typeof realSystems>['install']>;
+}
+
+async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
+    const root = mkdtempSync(join(tmpdir(), 'phone-bench-systems-'));
+    const sysfs = join(root, 'sysfs');
+    mkdirSync(sysfs);
+    const site = new FakeSite();
+    let time = 0;
+    const phone = new FakePhone(sysfs, '1-2', () => time);
+    phone.plug();
+    site.files.set('/index', 'index');
+    site.files.set('/boot.img', BOOT);
+    site.files.set('/userdata.img', USERDATA);
+    const leases: string[] = [];
+    const events: InstallEvent[] = [];
+    const seams: Partial<SystemsSeams> = {
+        run: async (argv, options) => {
+            const [program, ...args] = argv;
+            if (program === 'fastboot') return phone.fastboot(args);
+            if (program === 'adb') return phone.adb(args);
+            return runProgramAsync(argv, options);
+        },
+        http: site.http,
+        clock: {
+            now: () => time,
+            sleep: async (ms) => {
+                time += ms;
+                phone.tick();
+            },
+        },
+        sysfsRoot: sysfs,
+        models: [fajita, enchilada],
+        providers: [],
+        keys: {},
+        cacheRoot: join(root, 'cache'),
+        recordsRoot: join(root, 'records'),
+        freeBytes: () => 1e12,
+        lease: async (id, _purpose, job) => {
+            leases.push(id);
+            return job();
+        },
+        leaseHolder: () => null,
+        anyLeaseHeld: () => false,
+        adbServerRunning: async () => true,
+    };
+    const system = (more: Partial<SystemsSeams> = {}) => realSystems({ ...seams, ...more });
+    try {
+        await work({
+            root,
+            phone,
+            site,
+            leases,
+            events,
+            seams,
+            system,
+            plan: (steps, files = FILES) =>
+                planInstall(provider(steps, files), fajita, releaseOf(files), {
+                    link: 'fastboot',
+                    names: ['fajita'],
+                }),
+            install: (plan, options = {}, more = {}) =>
+                system(more).install(plan, {
+                    port: '1-2',
+                    confirm: installConfirmation(plan, '1-2'),
+                    onEvent: (event) => void events.push(event),
+                    ...options,
+                }),
+        });
+    } finally {
+        site.close();
+        rmSync(root, { recursive: true, force: true });
+    }
+}
+
+/** The plan for a phone that runs Android when the install begins. */
+const fromAndroid = (): InstallPlan =>
+    planInstall(provider([flashBoot, flashData]), fajita, releaseOf(FILES), {
+        link: 'adb',
+        names: ['fajita'],
+    });
+
+/** Makes port 1-2 one of USB 3 whose other name is 2-2. */
+function usb3Port(sysfs: string): string {
+    mkdirSync(join(sysfs, '1-2', 'port'));
+    const link = join(sysfs, '1-2', 'port', 'peer');
+    symlinkSync('../../../usb2/2-0:1.0/usb2-port2', link);
+    return link;
+}
+
+/** The message a promise fails with; empty when it does not. */
+async function failure(promise: Promise<unknown>): Promise<string> {
+    try {
+        await promise;
+        return '';
+    } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+    }
+}
+
+/** The files of a directory made by a shell script; the script gets it as its working directory. */
+function made(directory: string, script: string): (name: string) => Uint8Array {
+    mkdirSync(directory, { recursive: true });
+    const result = runProgram(['sh', '-ec', script], { cwd: directory, timeoutMs: 60_000 });
+    if (!result.ok) throw new Error(result.stderr);
+    return (name) => new Uint8Array(readFileSync(join(directory, name)));
+}
+
+const sha256Of = (bytes: Uint8Array): string => {
+    const sum = new GLib.Checksum(GLib.ChecksumType.SHA256);
+    sum.update(bytes);
+    return sum.get_string();
+};
+
+const detection = async () => {
+    await describe('the phones on the cable', async () => {
+        await it('are read over fastboot', async () => {
+            await onBench(async ({ phone, system }) => {
+                phone.vars['slot-count'] = '2';
+                const [one, ...rest] = await system().phones();
+                expect(rest.length).toBe(0);
+                expect(one?.port).toBe('1-2');
+                expect(one?.match.kind).toBe('exact');
+                expect(one?.facts).toStrictEqual({
+                    link: 'fastboot',
+                    serial: SERIAL,
+                    names: ['fajita', 'Android'],
+                    unlocked: true,
+                    currentSlot: 'a',
+                    slotCount: 2,
+                    batteryOk: true,
+                });
+                phone.vars = { securestate: 'flashing_locked', 'is-userspace': 'yes' };
+                const [locked] = await system().phones();
+                expect([locked?.facts.unlocked, locked?.facts.link]).toStrictEqual([false, 'fastbootd']);
+                phone.vars = { unlocked: 'maybe' };
+                expect((await system().phones())[0]?.facts.unlocked).toBe(undefined);
+                phone.vars = { 'denial-install': 'yes' };
+                const [screen] = await system().phones();
+                expect((screen?.facts as { installScreen?: string } | undefined)?.installScreen).toBe(
+                    'denial',
+                );
+            });
+        });
+
+        await it('are read over adb, and say what a person has to do', async () => {
+            await onBench(async ({ phone, system }) => {
+                phone.plug('adb');
+                const [one] = await system().phones();
+                expect(one?.facts).toStrictEqual({
+                    link: 'adb',
+                    serial: SERIAL,
+                    names: ['fajita', 'Android'],
+                    model: 'ONEPLUS A6013',
+                    unlocked: true,
+                    currentSlot: 'b',
+                    slotCount: 2,
+                    androidVersion: 11,
+                });
+                phone.adbState = 'unauthorized';
+                expect((await system().phones())[0]?.problem).toContain('allow USB debugging');
+                phone.adbState = 'no permissions (user in plugdev group; are your udev rules wrong?)';
+                expect((await system().phones())[0]?.problem).toContain('udev');
+                phone.adbState = '';
+                phone.plug('sideload');
+                const [waiting] = await system().phones();
+                expect([waiting?.facts.link, waiting?.match.kind]).toStrictEqual(['sideload', 'exact']);
+                phone.plug('usb');
+                expect((await system().phones())[0]?.problem).toContain('USB debugging is off');
+            });
+        });
+
+        await it('do not wait for one that is silent, nor ask it twice', async () => {
+            await onBench(async ({ phone, seams, system }) => {
+                const other = new FakePhone(phone.sysfs, '1-3');
+                other.serial = 'OTHER0002';
+                other.codename = 'enchilada';
+                other.plug();
+                phone.silent = true;
+                let asked = 0;
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    if (argv[1] === 'devices') {
+                        return answer(
+                            phone.fastboot(['devices']).stdout + other.fastboot(['devices']).stdout,
+                        );
+                    }
+                    if (argv[2] === other.serial) return other.fastboot(argv.slice(1));
+                    if (argv[3] === 'getvar') asked += 1;
+                    return seams.run!(argv, options);
+                };
+                const phones = await system({ run }).phones();
+                expect(phones.map(({ match }) => match.kind)).toStrictEqual(['unknown', 'exact']);
+                expect(phones[0]?.problem).toContain('does not answer');
+                expect(asked).toBe(1);
+            });
+        });
+
+        await it('are addressed by port when their serials are the same', async () => {
+            await onBench(async ({ phone, seams, system }) => {
+                new FakePhone(phone.sysfs, '1-3').plug();
+                const targets = new Set<string>();
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    if (argv[1] === '-s') targets.add(argv[2] as string);
+                    return seams.run!(argv, options);
+                };
+                await system({ run }).phones();
+                expect([...targets].includes(SERIAL)).toBe(false);
+                expect(targets.has('usb:1-2')).toBe(true);
+                // A serial that is itself an address of another port.
+                phone.serial = 'usb:1-3';
+                phone.plug();
+                targets.clear();
+                await system({ run }).phones();
+                expect([...targets].sort()).toStrictEqual([SERIAL, 'usb:1-2']);
+            });
+        });
+
+        await it('are not asked while another run holds them', async () => {
+            await onBench(async ({ phone, system }) => {
+                const leaseHolder = (id: string) => (id === 'usb-1-2' ? 'session=1' : null);
+                phone.silent = true;
+                const [one] = await system({ leaseHolder }).phones();
+                expect(one?.problem).toContain('session=1');
+            });
+        });
+
+        await it('leave no adb server behind, and never end one that is not ours', async () => {
+            await onBench(async ({ phone, system }) => {
+                const adbServerRunning = async () => false;
+                await system({ adbServerRunning }).phones();
+                expect(phone.log).toStrictEqual([]);
+                phone.plug('adb');
+                await system().phones();
+                expect(phone.log).toStrictEqual([]);
+                await system({ adbServerRunning, anyLeaseHeld: () => true }).phones();
+                expect(phone.log).toStrictEqual([]);
+                await system({ adbServerRunning }).phones();
+                expect(phone.log).toStrictEqual(['kill-server']);
+            });
+        });
+
+        await it('in EDL are listed by their mode, without facts', async () => {
+            await onBench(async ({ phone, system }) => {
+                phone.unplug();
+                const path = join(phone.sysfs, '1-4');
+                mkdirSync(path);
+                const files = {
+                    idVendor: '05c6',
+                    idProduct: '9008',
+                    busnum: '1',
+                    devnum: '9',
+                    product: 'QUSB',
+                };
+                for (const [name, text] of Object.entries(files)) writeFileSync(join(path, name), text);
+                const { phones } = await systemPhones(system());
+                expect(phones[0]?.problem).toContain('EDL');
+                expect([phones[0]?.link, phones[0]?.names]).toStrictEqual(['usb', []]);
+            });
+        });
+
+        await it('keep their socket when a USB 3 port changes the bus', async () => {
+            await onBench(async ({ phone }) => {
+                const link = usb3Port(phone.sysfs);
+                expect(peerPort('1-2', phone.sysfs)).toBe('2-2');
+                rmSync(link);
+                symlinkSync('../../2-1/2-1:1.0/2-1-port4', link);
+                expect(peerPort('1-2', phone.sysfs)).toBe('2-1.4');
+                expect(peerPort('1-9', phone.sysfs)).toBe(undefined);
+                expect(listUsb(phone.sysfs).length).toBe(1);
+            });
+        });
+    });
+
+    await it('reads the lines of adb devices', async () => {
+        const text =
+            '* daemon started successfully\nList of devices attached\n???????????? no permissions (missing udev rules? user is in the plugdev group); see [http://x] usb:1-4.2 transport_id:3\nABC offline usb:3-1\n';
+        expect(parseAdbDevices(text)).toStrictEqual([
+            { serial: '????????????', state: 'no permissions', port: '1-4.2' },
+            { serial: 'ABC', state: 'offline', port: '3-1' },
+        ]);
+    });
+};
+
+const GPG_SCRIPT = `
+export GNUPGHOME="$PWD/home"; mkdir -m 700 home
+gpg --batch --quiet --passphrase '' --quick-gen-key 'Test <test@example.org>' ed25519 sign never
+gpg --batch --armor --export > key.asc
+gpg --batch --with-colons --list-keys | awk -F: '$1=="fpr"{print $10; exit}' > fpr
+printf 'signed text\\n' > doc
+gpg --batch --clearsign --output doc.asc doc
+gpgconf --kill all
+`;
+
+const offers = async () => {
+    await describe('the offers', async () => {
+        await it('are cached for an hour, and a failed index is a problem entry', async () => {
+            await onBench(async ({ site, system }) => {
+                const broken = provider([flashBoot], FILES, {
+                    info: { ...provider([]).info, id: 'nura', name: 'Nura' },
+                    sources: () => [{ url: `${ORIGIN}/gone` }],
+                });
+                const backend = system({ providers: [provider([flashBoot]), broken] });
+                const list = await backend.offers(fajita);
+                expect(list.offers.map((offer) => offer.system.id)).toStrictEqual(['mobian']);
+                expect(list.problems[0]?.system).toBe('nura');
+                expect(list.problems[0]?.error).toContain('404');
+                await backend.offers(fajita);
+                expect(site.requests.filter((path) => path === '/index').length).toBe(1);
+                // The missing one may be back.
+                expect(site.requests.filter((path) => path === '/gone').length).toBe(2);
+                await backend.offers(fajita, true);
+                expect(site.requests.filter((path) => path === '/index').length).toBe(2);
+            });
+        });
+
+        await it('take a missing optional index for "nothing here"', async () => {
+            await onBench(async ({ system }) => {
+                const seen: number[] = [];
+                const quiet = provider([flashBoot], FILES, {
+                    sources: () => [{ url: `${ORIGIN}/gone`, optional: true }],
+                    releases: (_model, bodies) => {
+                        seen.push(bodies.size);
+                        return [];
+                    },
+                });
+                const list = await system({ providers: [quiet] }).offers(fajita);
+                expect([list.problems.length, list.offers[0]?.support, seen[0]]).toStrictEqual([
+                    0,
+                    'guided',
+                    0,
+                ]);
+            });
+        });
+
+        await it('never follow a redirect to http', async () => {
+            await onBench(async ({ site, system }) => {
+                site.files.set('/index', (message) => {
+                    message.get_response_headers().append('Location', 'http://example.org/other');
+                    message.set_status(302, null);
+                });
+                const list = await system({ providers: [provider([flashBoot])] }).offers(fajita);
+                expect(list.problems[0]?.error).toContain('not https');
+            });
+        });
+
+        await it('show the evidence in words', async () => {
+            await onBench(async ({ system }) => {
+                const backend = system({ providers: [provider([flashBoot])] });
+                const record = await systemOffers(backend, [fajita], { codename: 'OnePlus 6T' });
+                expect(record.offers[0]?.evidence.name).toBe('Not tested yet');
+                expect(record.offers[0]?.evidence.hint).toContain('nobody has reported');
+                expect(await failure(systemOffers(backend, [fajita], { codename: 'x' }))).toContain('x');
+            });
+        });
+    });
+
+    await describe('a signed index', async () => {
+        await it('reaches the provider only with the pinned key, and only its signed part', async () => {
+            await onBench(async ({ root, site, system }) => {
+                const file = made(join(root, 'gpg'), GPG_SCRIPT);
+                const text = (name: string) => new TextDecoder().decode(file(name));
+                const key: PinnedKeyData = {
+                    kind: 'pgp',
+                    identity: text('fpr').trim(),
+                    key: text('key.asc'),
+                    source: ORIGIN,
+                };
+                let seen = '';
+                const signed = provider([flashBoot], FILES, {
+                    sources: () => [{ url: `${ORIGIN}/index`, clearsigned: 'test' }],
+                    releases: (_model, bodies) => {
+                        seen = bodies.get(`${ORIGIN}/index`) ?? '';
+                        return [];
+                    },
+                });
+                const ask = async (document: string, pinned: PinnedKeyData) => {
+                    seen = '';
+                    site.files.set('/index', document);
+                    const backend = system({ providers: [signed], keys: { test: pinned } });
+                    return (await backend.offers(fajita, true)).problems.length;
+                };
+                expect(await ask(`before\n${text('doc.asc')}after\n`, key)).toBe(0);
+                expect(seen).toBe('signed text\n');
+                expect(await ask(text('doc.asc').replace('signed text', 'other text'), key)).toBe(1);
+                expect(await ask('no signature', key)).toBe(1);
+                // A second block, unsigned by the pinned key, must not ride along.
+                const block = text('doc.asc');
+                const forged = block.replace('signed text', 'forged text');
+                expect(await ask(`${block}\n${forged}`, key)).toBe(1);
+                expect(await ask(`${block}\n${block}`, key)).toBe(1);
+                expect(await ask(text('doc.asc'), { ...key, identity: 'A'.repeat(40) })).toBe(1);
+                expect(seen).toBe('');
+            });
+        });
+    });
+};
+
+const downloads = async () => {
+    await describe('the files of an install', async () => {
+        await it('are refused with a wrong checksum before any write', async () => {
+            await onBench(async ({ phone, site, root, plan, install }) => {
+                site.files.set('/userdata.img', `${USERDATA}x`);
+                expect(await failure(install(plan([flashBoot, flashData])))).toContain('checksum');
+                expect(phone.log).toStrictEqual([]);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(existsSync(join(root, 'records'))).toBe(false);
+            });
+        });
+
+        await it('go on where a transfer stopped, and are used again by their hash', async () => {
+            await onBench(async ({ site, plan, install }) => {
+                let broken = true;
+                const good = new TextEncoder().encode(USERDATA);
+                site.files.set('/userdata.img', (message) => {
+                    message.set_status(200, null);
+                    const body = message.get_response_body();
+                    if (broken) {
+                        broken = false;
+                        // Promises more than it sends: a connection that broke.
+                        message.get_response_headers().set_encoding(Soup.Encoding.CONTENT_LENGTH);
+                        message.get_response_headers().set_content_length(good.length);
+                        body.append(good.slice(0, 700_000));
+                        body.complete();
+                        message.connect('wrote-chunk', () => message.get_socket()?.shutdown(true, true));
+                        return;
+                    }
+                    body.append(good);
+                });
+                expect((await install(plan([flashData]))).record.result).toBe('done');
+                const asked = site.requests.filter((path) => path.startsWith('/userdata'));
+                expect(asked.length).toBe(2);
+                expect(/^\/userdata\.img bytes=\d+-$/.test(asked[1] ?? '')).toBe(true);
+                site.requests.length = 0;
+                expect((await install(plan([flashData]))).record.result).toBe('done');
+                expect(site.requests).toStrictEqual([]);
+            });
+        });
+
+        await it('start over when the resumed part does not fit', async () => {
+            await onBench(async ({ root, site, plan, install }) => {
+                const parts = join(root, 'cache', 'parts');
+                mkdirSync(parts, { recursive: true });
+                const [boot] = FILES;
+                const hash = sha256Text(BOOT);
+                writeFileSync(join(parts, sha256Text(`${boot?.url}\n${hash}`)), 'junk');
+                expect((await install(plan([flashBoot], [boot!]))).record.result).toBe('done');
+                expect(site.requests).toStrictEqual(['/boot.img bytes=4-', '/boot.img']);
+            });
+        });
+
+        await it('never share a half-written file with another run', async () => {
+            await onBench(async ({ root, plan, install }) => {
+                const parts = join(root, 'cache', 'parts');
+                mkdirSync(parts, { recursive: true });
+                const [boot] = FILES;
+                const key = sha256Text(`${boot?.url}\n${sha256Text(BOOT)}`);
+                // Process 1 always runs: its part is in use.
+                const foreign = join(parts, `${key}.1.other-run`);
+                writeFileSync(foreign, 'half');
+                expect((await install(plan([flashBoot], [boot!]))).record.result).toBe('done');
+                expect(readFileSync(foreign, 'utf8')).toBe('half');
+                expect(readdirSync(parts).length).toBe(1);
+            });
+        });
+
+        await it('need enough free disk space', async () => {
+            await onBench(async ({ phone, site, plan, install }) => {
+                const text = await failure(install(plan([flashData]), {}, { freeBytes: () => 1000 }));
+                expect(text).toContain('disk space');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('keep the cache below its limit', async () => {
+            await onBench(async ({ root, plan, install }) => {
+                await install(plan([flashData], [FILES[1]!]));
+                await install(plan([flashBoot], [FILES[0]!]), {}, { cacheLimitBytes: 1000 });
+                expect(readdirSync(join(root, 'cache', 'files'))).toStrictEqual([sha256Text(BOOT)]);
+            });
+        });
+
+        await it('are unpacked from xz, zstd, zip and tar.xz', async () => {
+            await onBench(async ({ root, phone, seams, site, plan, install }) => {
+                const file = made(
+                    join(root, 'pack'),
+                    `mkdir d; printf 'packed image' > d/i.img; printf other > other
+                     xz -k -c d/i.img > a.xz; zstd -q -c d/i.img > a.zst; tar cJf a.tar.xz d other
+                     python3 -I -c "import zipfile as z
+a=z.ZipFile('a.zip','w',z.ZIP_DEFLATED); a.write('d/i.img'); a.writestr('../evil','evil')
+a.write('other','other',z.ZIP_STORED); a.close()"`,
+                );
+                const packed = (name: string, unpack: ImageFile['unpack']): ImageFile => {
+                    site.files.set(`/${name}`, file(name));
+                    const check: Check = { kind: 'sha256', sha256: sha256Of(file(name)) };
+                    return { role: 'boot', name, url: `${ORIGIN}/${name}`, check, unpack };
+                };
+                const flashed: string[] = [];
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    if (argv.includes('flash')) flashed.push(readFileSync(argv.at(-1) as string, 'utf8'));
+                    return seams.run!(argv, options);
+                };
+                const good = [
+                    packed('a.xz', { kind: 'xz' }),
+                    packed('a.zst', { kind: 'zstd' }),
+                    packed('a.zip', { kind: 'zip', member: 'd/i.img' }),
+                    packed('a.zip', { kind: 'zip', member: 'other' }),
+                    packed('a.tar.xz', { kind: 'tar.xz', member: 'd/i.img' }),
+                ];
+                for (const one of good) await install(plan([flashBoot], [one]), {}, { run });
+                const text = 'packed image';
+                expect(flashed).toStrictEqual([text, text, text, 'other', text]);
+
+                phone.log.length = 0;
+                for (const member of ['nope', 'd']) {
+                    const missing = packed('a.tar.xz', { kind: 'tar.xz', member });
+                    expect(await failure(install(plan([flashBoot], [missing])))).toContain('unpacked');
+                }
+                // The plan refuses it; a plan that got past that is refused here.
+                const fine = plan([flashBoot], [packed('a.zip', { kind: 'zip', member: 'other' })]);
+                const evil = packed('a.zip', { kind: 'zip', member: '../evil' });
+                const forged = { ...fine, release: { ...fine.release, files: [evil] } };
+                expect(await failure(install(forged))).toContain('not a plain file name');
+                expect(phone.log).toStrictEqual([]);
+                expect(existsSync(join(root, 'cache', 'work', 'evil'))).toBe(false);
+            });
+        });
+
+        await it('are not unpacked onto a disk they would fill', async () => {
+            await onBench(async ({ root, site, seams, plan, install }) => {
+                const file = made(
+                    join(root, 'pack'),
+                    `head -c 5000000 /dev/zero > i.img; xz -k -c i.img > a.xz; zstd -q i.img -o a.zst
+                     tar cJf a.tar.xz i.img`,
+                );
+                // Enough for the small files, not for what is in them.
+                const freeBytes = () => SPARE_BYTES + 1_000_000;
+                const kinds: [string, ImageFile['unpack']][] = [
+                    ['a.xz', { kind: 'xz' }],
+                    ['a.zst', { kind: 'zstd' }],
+                    ['a.tar.xz', { kind: 'tar.xz', member: 'i.img' }],
+                ];
+                for (const [name, unpack] of kinds) {
+                    site.files.set(`/${name}`, file(name));
+                    const check: Check = { kind: 'sha256', sha256: sha256Of(file(name)) };
+                    const packed = { role: 'boot', name, url: `${ORIGIN}/${name}`, check, unpack };
+                    const run = install(plan([flashBoot], [packed]), {}, { ...seams, freeBytes });
+                    expect(await failure(run)).toContain('free disk space');
+                }
+            });
+        });
+
+        await it('name no path of this computer when they cannot be unpacked', async () => {
+            await onBench(async ({ root, site, plan, install }) => {
+                site.files.set('/a.xz', 'not xz');
+                const check: Check = { kind: 'sha256', sha256: sha256Text('not xz') };
+                const broken: ImageFile = {
+                    role: 'boot',
+                    name: 'a.xz',
+                    url: `${ORIGIN}/a.xz`,
+                    check,
+                    unpack: { kind: 'xz' },
+                };
+                const text = await failure(install(plan([flashBoot], [broken])));
+                expect(text).toContain('a.xz');
+                expect(text.includes(root)).toBe(false);
+            });
+        });
+
+        await it('are checked against signatures of pinned keys', async () => {
+            await onBench(async ({ root, phone, site, plan, install }) => {
+                const file = made(
+                    join(root, 'keys'),
+                    `printf 'signed text\\n' > doc; ssh-keygen -q -t ed25519 -N '' -C '' -f ssh
+                     ssh-keygen -q -Y sign -f ssh -n file < doc > doc.ssh
+                     sha256sum doc > SUMS; ssh-keygen -q -Y sign -f ssh -n file < SUMS > SUMS.ssh`,
+                );
+                for (const name of ['doc', 'doc.ssh', 'SUMS', 'SUMS.ssh'])
+                    site.files.set(`/${name}`, file(name));
+                const keys = {
+                    ssh: {
+                        kind: 'ssh' as const,
+                        identity: 'release@example.org',
+                        key: new TextDecoder().decode(file('ssh.pub')),
+                        source: ORIGIN,
+                    },
+                };
+                const signature = (url: string, namespace = 'file') =>
+                    ({ kind: 'ssh', url: `${ORIGIN}/${url}`, key: 'ssh', namespace }) as const;
+                const doc = (check: Check): ImageFile => ({
+                    role: 'boot',
+                    name: 'doc',
+                    url: `${ORIGIN}/doc`,
+                    check,
+                });
+                const good: Check[] = [
+                    { kind: 'signature', signature: signature('doc.ssh') },
+                    { kind: 'sha256-file', url: `${ORIGIN}/SUMS`, signature: signature('SUMS.ssh') },
+                ];
+                for (const check of good) {
+                    const { record } = await install(plan([flashBoot], [doc(check)]), {}, { keys });
+                    expect(record.result).toBe('done');
+                }
+                phone.log.length = 0;
+                const bad: Check[] = [
+                    { kind: 'signature', signature: signature('SUMS.ssh') },
+                    { kind: 'signature', signature: signature('doc.ssh', 'other') },
+                    { kind: 'sha256-file', url: `${ORIGIN}/SUMS`, signature: signature('doc.ssh') },
+                ];
+                for (const check of bad) {
+                    const text = await failure(install(plan([flashBoot], [doc(check)]), {}, { keys }));
+                    expect(text).toContain('does not fit the pinned key');
+                }
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+    });
+
+    await it('reads the usual checksum files, and no unclear one', async () => {
+        const [a, b] = ['a'.repeat(64), 'b'.repeat(64)];
+        expect(checksumFor(`${b}  other.img\n${a} *./boot.img\n`, ['boot.img'])).toBe(a);
+        expect(checksumFor(`SHA256 (boot.img) = ${a}\n`, ['boot.img'])).toBe(a);
+        expect(checksumFor(`${a}\n`, ['boot.img'])).toBe(a);
+        expect(checksumFor(`${a}  boot.img\n${b}  boot.img\n`, ['boot.img'])).toBe(undefined);
+        expect(checksumFor(`${b}  other.img\n`, ['boot.img'])).toBe(undefined);
+    });
+};
+
+const installs = async () => {
+    await describe('an install', async () => {
+        await it('runs its steps on the leased phone and leaves a record', async () => {
+            await onBench(async ({ phone, leases, events, plan, install, system }) => {
+                const { record, id } = await install(
+                    plan([
+                        { kind: 'erase', partition: 'dtbo' },
+                        flashBoot,
+                        toBootloader,
+                        flashData,
+                        toSystem,
+                    ]),
+                );
+                expect(phone.log).toStrictEqual([
+                    'erase dtbo',
+                    '--slot=all flash boot 0-boot.img',
+                    'reboot bootloader',
+                    'flash userdata 1-userdata.img',
+                    'reboot',
+                ]);
+                expect(record.result).toBe('done');
+                expect(record.tools.fastboot).toBe('37.0.3-1');
+                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
+                const order = events.map(({ kind }) => kind);
+                expect(order.indexOf('ready') < order.indexOf('step')).toBe(true);
+                expect(order.lastIndexOf('download') < order.indexOf('ready')).toBe(true);
+                expect(system().records()[0]?.id).toBe(id);
+            });
+        });
+
+        await it('needs its own confirmation', async () => {
+            await onBench(async ({ phone, site, plan, install }) => {
+                expect(await failure(install(plan([flashBoot]), { confirm: 'yes' }))).toContain('INSTALL');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('refuses a locked phone, an unknown lock state and a low battery', async () => {
+            await onBench(async ({ phone, site, plan, install }) => {
+                const cases: [Record<string, string>, string][] = [
+                    [{ unlocked: 'no' }, 'locked'],
+                    [{}, 'does not say'],
+                    [{ unlocked: 'yes', 'battery-soc-ok': 'no' }, 'battery'],
+                ];
+                for (const [vars, words] of cases) {
+                    phone.vars = vars;
+                    expect(await failure(install(plan([flashBoot])))).toContain(words);
+                }
+                phone.codename = 'enchilada';
+                expect(await failure(install(plan([flashBoot])))).toContain('not a OnePlus 6T');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await it('refuses a phone whose Android calls it locked before it downloads or restarts', async () => {
+            await onBench(async ({ phone, site, plan, install, system }) => {
+                phone.plug('adb');
+                phone.androidLock = '1';
+                expect(await failure(install(plan([toBootloader, flashBoot])))).toContain('locked');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+                const backend = system({ providers: [provider([flashBoot])] });
+                expect((await choosePlan(backend, { system: 'mobian' })).blocked).toContain('locked');
+                phone.androidLock = '0';
+                expect((await choosePlan(backend, { system: 'mobian' })).blocked).toBe(undefined);
+            });
+        });
+
+        await it('refuses a locked phone that showed it only in the bootloader', async () => {
+            await onBench(async ({ phone, root, plan, install }) => {
+                phone.plug('adb');
+                phone.vars.unlocked = 'no';
+                expect(await failure(install(plan([toBootloader, flashBoot])))).toContain('locked');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+                expect(existsSync(join(root, 'records'))).toBe(false);
+            });
+        });
+
+        await it('stops before the next write when another phone comes back', async () => {
+            for (const swap of [{ codename: 'enchilada' }, { serial: 'OTHER0002' }]) {
+                await onBench(async ({ phone, plan, install }) => {
+                    phone.onReboot = () => {
+                        // The old one is unplugged under its own name first.
+                        phone.unplug();
+                        Object.assign(phone, swap);
+                        return 'fastboot';
+                    };
+                    const { record } = await install(plan([flashBoot, toBootloader, flashData]));
+                    expect(phone.log).toStrictEqual([
+                        '--slot=all flash boot 0-boot.img',
+                        'reboot bootloader',
+                    ]);
+                    expect(record.result).toBe('failed');
+                    expect(record.steps.at(-1)?.result === 'done').toBe(false);
+                    expect(record.error?.includes('nothing was written')).toBe(false);
+                });
+            }
+        });
+
+        await it('refuses a phone of the same model that was swapped in during the download', async () => {
+            await onBench(async ({ phone, plan, install }) => {
+                const onEvent = (event: InstallEvent): void => {
+                    if (event.kind === 'ready') {
+                        phone.unplug();
+                        phone.serial = 'OTHER0002';
+                        phone.plug();
+                    }
+                };
+                const text = await failure(install(plan([flashBoot]), { onEvent }));
+                expect(text).toContain('another phone');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('refuses a phone of the same model that was swapped in during the restart', async () => {
+            await onBench(async ({ phone, install }) => {
+                phone.plug('adb');
+                phone.onReboot = () => {
+                    phone.unplug();
+                    phone.serial = 'OTHER0002';
+                    return 'fastboot';
+                };
+                expect(await failure(install(fromAndroid()))).toContain('may be another phone');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('refuses a phone that changed its slot since the plan was made', async () => {
+            await onBench(async ({ phone, install }) => {
+                phone.plug('adb');
+                const text = await failure(install({ ...fromAndroid(), slot: 'b' }));
+                expect(text).toContain('slot a now');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('sees a run that holds the other name of a USB 3 port', async () => {
+            await onBench(async ({ phone, root, plan, install, system }) => {
+                usb3Port(join(root, 'sysfs'));
+                const leaseHolder = (id: string) => (id === 'usb-2-2' ? 'session=1' : null);
+                expect(await failure(install(plan([flashBoot]), {}, { leaseHolder }))).toContain('session=1');
+                expect((await system({ leaseHolder }).phones())[0]?.problem).toContain('session=1');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('takes a phone that names only its chip over the restart it does itself', async () => {
+            await onBench(async ({ phone, plan, install, system }) => {
+                const begin = (): InstallPlan => {
+                    phone.codename = 'fajita';
+                    phone.plug('adb');
+                    return fromAndroid();
+                };
+                phone.onReboot = () => {
+                    phone.codename = 'sdm845';
+                    return 'fastboot';
+                };
+                const { record } = await install(begin());
+                expect(record.result).toBe('done');
+                expect(phone.log).toStrictEqual([
+                    'reboot bootloader',
+                    '--slot=all flash boot 0-boot.img',
+                    'flash userdata 1-userdata.img',
+                ]);
+
+                // The same phone, but the person starts from the bootloader.
+                phone.log.length = 0;
+                const blocked = await failure(install(plan([flashBoot])));
+                expect(blocked).toContain('allow USB debugging');
+                const { phones } = await systemPhones(system());
+                expect(phones[0]?.problem).toContain('by itself');
+
+                // Another serial after the restart.
+                phone.onReboot = () => {
+                    phone.unplug();
+                    phone.codename = 'sdm845';
+                    phone.serial = 'OTHER0002';
+                    return 'fastboot';
+                };
+                const text = await failure(install(begin()));
+                expect(text).toContain('does not prove');
+                expect(phone.log).toStrictEqual(['reboot bootloader']);
+            });
+        });
+
+        await it('refuses a plan for the bootloader when the phone runs Android', async () => {
+            await onBench(async ({ phone, site, plan, install }) => {
+                phone.plug('adb');
+                expect(await failure(install(plan([flashBoot])))).toContain('make the plan again');
+                expect([phone.log.length, site.requests.length]).toStrictEqual([0, 0]);
+            });
+        });
+
+        await describe('with an install screen', async () => {
+            const until: InstallStep = { kind: 'person', text: () => 'Wait', until: 'installScreen' };
+            const screenPlan = (steps: readonly InstallStep[]) => {
+                const release: Release = { ...releaseOf(FILES), system: 'denial' };
+                const own = provider([], FILES, { info: { ...provider([]).info, id: 'denial' } });
+                return planInstall({ ...own, steps: () => steps }, fajita, release, {
+                    link: 'fastboot',
+                    names: ['fajita'],
+                });
+            };
+            const showScreen = (phone: FakePhone) => {
+                phone.unplug();
+                phone.serial = '6.18.2-denial';
+                phone.codename = 'OnePlus Technology 6T';
+                phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
+            };
+
+            await it('does not take the screen for the bootloader', async () => {
+                await onBench(async ({ phone, install }) => {
+                    phone.vars = { 'denial-install': 'yes', 'current-slot': 'a' };
+                    expect(await failure(install(screenPlan([flashBoot])))).toContain('instead of its boot');
+                    expect(phone.log).toStrictEqual([]);
+                });
+            });
+            await it('goes on in the screen that its own images started', async () => {
+                await onBench(async ({ phone, install }) => {
+                    let screens = 0;
+                    phone.onReboot = () => {
+                        screens += 1;
+                        if (screens > 1) return undefined;
+                        showScreen(phone);
+                        return 'fastboot';
+                    };
+                    const steps = [flashBoot, toSystem, until, flashData, toSystem];
+                    const { record, secrets } = await install(screenPlan(steps));
+                    expect(record.error).toBe(undefined);
+                    expect(phone.log.at(-2)).toBe('flash userdata 1-userdata.img');
+                    expect(secrets).toStrictEqual([SERIAL]);
+                });
+            });
+
+            await it('writes nothing more when the phone is in its bootloader instead', async () => {
+                await onBench(async ({ phone, install }) => {
+                    const { record } = await install(screenPlan([flashBoot, until, flashData]));
+                    expect(record.failedStep).toBe(2);
+                    expect(record.error).toContain('install screen');
+                    expect(phone.log.some((line) => line.includes('userdata'))).toBe(false);
+                });
+            });
+
+            await it('stops when the phone leaves the screen before the write', async () => {
+                await onBench(async ({ phone, install }) => {
+                    const { vars, serial, codename } = phone;
+                    phone.onReboot = () => {
+                        showScreen(phone);
+                        return 'fastboot';
+                    };
+                    const leave: InstallStep = { kind: 'person', text: () => 'Leave' };
+                    const personDone = () => {
+                        phone.unplug();
+                        Object.assign(phone, { vars, serial, codename });
+                        phone.plug('fastboot');
+                        return Promise.resolve();
+                    };
+                    const steps = [flashBoot, toSystem, until, leave, flashData];
+                    const { record } = await install(screenPlan(steps), { personDone });
+                    expect(record.failedStep).toBe(5);
+                    expect(record.error).toContain('not in the install screen');
+                    expect(phone.log.some((line) => line.includes('userdata'))).toBe(false);
+                });
+            });
+        });
+
+        await it('fails when the phone does not come back', async () => {
+            await onBench(async ({ phone, plan, install }) => {
+                phone.onReboot = () => undefined;
+                const { record } = await install(plan([flashBoot, toBootloader, flashData]));
+                expect(record.failedStep).toBe(2);
+                expect(record.error).toContain('did not come back');
+                expect(record.steps.map(({ result }) => result)).toStrictEqual(['done', 'failed', 'skipped']);
+            });
+        });
+
+        await it('sees a phone that falls back into its bootloader', async () => {
+            await onBench(async ({ phone, plan, install }) => {
+                phone.onReboot = () => 'fastboot';
+                const { record } = await install(plan([flashBoot, toSystem]));
+                expect(record.error).toContain('instead of the system');
+            });
+        });
+
+        await it('writes nothing when it is cancelled before the first write, and goes on after it', async () => {
+            await onBench(async ({ phone, root, events, plan, install }) => {
+                const steps = plan([toBootloader, flashBoot, flashData]);
+                const at = (kind: InstallEvent['kind'], index?: number) => () =>
+                    events.some(
+                        (event) => event.kind === kind && (event as { index?: number }).index === index,
+                    );
+                for (const cancelled of [at('download'), at('ready'), at('step', 0), at('step', 1)]) {
+                    events.length = 0;
+                    expect(await failure(install(steps, { cancelled }))).toContain('cancelled');
+                }
+                expect(phone.log.some((line) => line.includes('flash'))).toBe(false);
+                expect(existsSync(join(root, 'records'))).toBe(false);
+                events.length = 0;
+                phone.plug('fastboot');
+                const { record } = await install(steps, { cancelled: at('step-done', 1) });
+                expect(record.result).toBe('done');
+            });
+        });
+
+        await it('puts no serial into its record or report', async () => {
+            await onBench(async ({ phone, seams, plan, install, system }) => {
+                const run: SystemsSeams['run'] = async (argv, options) =>
+                    argv.includes('flash')
+                        ? answer('', `FAILED on ${SERIAL} (remote: 'no') /home/anna/x`, 1)
+                        : seams.run!(argv, options);
+                const stored = await install(plan([flashBoot]), {}, { run });
+                expect(JSON.stringify(stored.record).includes(SERIAL)).toBe(false);
+                expect(stored.record.error).toContain("remote: 'no'");
+                const report = systemReport(system(), {
+                    outcome: 'failed',
+                    comment: `my ${SERIAL}`,
+                    works: ['touch'],
+                });
+                expect(`${report.text}${decodeURIComponent(report.url)}`.includes(SERIAL)).toBe(false);
+                expect(report.text.includes('anna')).toBe(false);
+                expect(report.text).toContain('| touch | yes |');
+                expect(() => systemReport(system(), { outcome: 'great' })).toThrow();
+                expect(() => systemReport(system(), { outcome: 'failed', works: ['x'] })).toThrow();
+                expect(phone.log.length).toBe(0);
+            });
+        });
+    });
+
+    await describe('a step for a person', async () => {
+        const toRecovery: InstallStep = {
+            kind: 'person',
+            text: () => 'Open the recovery',
+            until: 'recovery',
+        };
+        const read: InstallStep = { kind: 'person', text: () => 'Read the screen' };
+
+        await it('ends when the phone shows up, or when the person says so', async () => {
+            await onBench(async ({ phone, events, plan, install }) => {
+                const done: number[] = [];
+                const { record } = await install(plan([toRecovery, read]), {
+                    onEvent: (event) => {
+                        if (event.kind === 'person' && event.waits) phone.plug('recovery');
+                        events.push(event);
+                    },
+                    personDone: async (index) => void done.push(index),
+                });
+                expect([record.result, done]).toStrictEqual(['done', [1]]);
+                const waits = events.flatMap((event) => (event.kind === 'person' ? [event.waits] : []));
+                expect(waits).toStrictEqual([true, false]);
+            });
+        });
+
+        await it('can say that a step did not work: nothing is recorded before the first write', async () => {
+            await onBench(async ({ root, phone, plan, install }) => {
+                const personDone = async () => {
+                    throw new Error('the screen says something else');
+                };
+                expect(await failure(install(plan([read, flashBoot]), { personDone }))).toContain('else');
+                expect([phone.log.length, existsSync(join(root, 'records'))]).toStrictEqual([0, false]);
+                const { record } = await install(plan([flashBoot, read]), { personDone });
+                expect([record.result, record.failedStep]).toStrictEqual(['failed', 2]);
+                expect(record.error).toContain('else');
+            });
+        });
+
+        await it('is refused before the download when nobody can answer', async () => {
+            await onBench(async ({ site, plan, install }) => {
+                expect(await failure(install(plan([flashBoot, read])))).toContain('person');
+                expect(site.requests.length).toBe(0);
+            });
+        });
+
+        await it('has a limit, and a cancel ends it', async () => {
+            await onBench(async ({ seams, plan, install }) => {
+                const { now, sleep } = seams.clock!;
+                const clock = { now, sleep: (ms: number) => sleep(ms * 60) };
+                const { record } = await install(plan([toRecovery]), {}, { clock });
+                expect(record.error).toContain('did not show up');
+                let polls = 0;
+                const cancelled = () => (polls += 1) > 20;
+                const never = () => new Promise<void>(() => undefined);
+                expect(await failure(install(plan([read]), { cancelled, personDone: never }))).toContain(
+                    'cancelled',
+                );
+            });
+        });
+    });
+
+    await describe('a sideload', async () => {
+        const send: InstallStep = { kind: 'sideload', file: 'boot' };
+        const LOST = answer('serving: 47%', 'adb: failed to read command: Success', 1);
+        const ended = (status: number) => `Install from ADB completed with status ${status}.\n`;
+
+        await it('is done only when that can be seen', async () => {
+            const cases: [ProgramResult, string, 'done' | 'failed'][] = [
+                [answer('Total xfer: 1.00x'), '', 'done'],
+                [answer('Total xfer: 1.00x'), ended(1), 'failed'],
+                [LOST, '', 'failed'],
+                [LOST, ended(0), 'done'],
+                [LOST, ended(1), 'failed'],
+                [answer('', 'adb: sideload connection failed: closed', 1), ended(0), 'failed'],
+            ];
+            for (const [result, log, wanted] of cases) {
+                await onBench(async ({ phone, plan, install }) => {
+                    phone.plug('sideload');
+                    phone.sideload = result;
+                    phone.recoveryLog = log;
+                    const { record } = await install(plan([send]));
+                    expect(record.result).toBe(wanted);
+                    if (result === LOST && log === '') expect(record.error).toContain('cannot see');
+                });
+            }
+        });
+
+        await it('does not take the result of an earlier file for its own', async () => {
+            await onBench(async ({ phone, plan, install }) => {
+                phone.plug('sideload');
+                phone.sideload = LOST;
+                phone.recoveryLog = ended(0);
+                const again: InstallStep = { kind: 'person', text: () => 'Again', until: 'sideload' };
+                const { record } = await install(plan([send, again, send]), {
+                    onEvent: (event) => {
+                        if (event.kind === 'person') phone.plug('sideload');
+                    },
+                });
+                expect(record.failedStep).toBe(3);
+            });
+        });
+    });
+
+    await describe('an install job', async () => {
+        await it('needs the confirm text, waits for the person and ends with the record', async () => {
+            await onBench(async ({ root, phone, seams, system }) => {
+                const read: InstallStep = { kind: 'person', text: () => 'Read the screen' };
+                const backend = system({ providers: [provider([flashBoot, read])] });
+                const jobs = join(root, 'jobs');
+                const start = (more: object) =>
+                    startSystemInstall(backend, { system: 'mobian', ...more }, jobs, () => 1);
+                const plan = (await start({ dry_run: true })) as PlanRecord;
+                expect(plan.warnings.length > 0 && plan.confirm.startsWith('INSTALL mobian ON fajita')).toBe(
+                    true,
+                );
+                expect(await failure(start({}))).toContain('INSTALL');
+                expect(existsSync(jobs)).toBe(false);
+                const { job } = (await start({ confirm: plan.confirm })) as { job: string };
+                const log: string[] = [];
+                const clock = {
+                    now: seams.clock!.now,
+                    sleep: async () => {
+                        expect(() => continueSystemJob(job, 1, jobs)).toThrow();
+                        continueSystemJob(job, 2, jobs);
+                    },
+                };
+                const directory = join(jobs, job);
+                const status = await finishJob(directory, (spec: JobSpec) =>
+                    systemWorker(spec, directory, backend, (line) => void log.push(line), clock),
+                );
+                expect(status.state).toBe('done');
+                expect(phone.log.length).toBe(1);
+                expect(log.some((line) => line.startsWith('Your turn: Read the screen'))).toBe(true);
+                expect(log.includes('Downloading boot.img: 100%')).toBe(true);
+            });
+        });
+
+        await it('ends when the person says that the step did not work', async () => {
+            await onBench(async ({ root, phone, seams, system }) => {
+                const read: InstallStep = { kind: 'person', text: () => 'Read the screen' };
+                const backend = system({ providers: [provider([read, flashBoot])] });
+                const jobs = join(root, 'jobs');
+                const start = (more: object) =>
+                    startSystemInstall(backend, { system: 'mobian', ...more }, jobs, () => 1);
+                const { confirm } = (await start({ dry_run: true })) as PlanRecord;
+                const { job } = (await start({ confirm })) as { job: string };
+                const clock = {
+                    now: seams.clock!.now,
+                    sleep: async () => {
+                        expect(continueSystemJob(job, 1, jobs, true)).toStrictEqual({
+                            job,
+                            step: 1,
+                            continued: false,
+                        });
+                    },
+                };
+                const directory = join(jobs, job);
+                const status = await finishJob(directory, (spec: JobSpec) =>
+                    systemWorker(spec, directory, backend, () => undefined, clock),
+                );
+                expect(status.state).toBe('failed');
+                expect(JSON.stringify(status)).toContain('ended the install here');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('says that nobody saw the system start', async () => {
+            await onBench(async ({ plan, system }) => {
+                const chosen = { plan: plan([flashBoot]), port: '1-2' };
+                const record = await runPlan(system(), chosen, {
+                    confirm: installConfirmation(chosen.plan, '1-2'),
+                });
+                expect(record.next).toContain('cannot see whether the system starts');
+            });
+        });
+    });
+};
+
+export default async () => {
+    await detection();
+    await offers();
+    await downloads();
+    await installs();
+};

@@ -1,0 +1,31 @@
+// The one implementation of `SystemsBackend` that touches real phones.
+
+import { InstallError, _, findProvider, fmt, planInstall } from '@phone-bench/core';
+
+import type { SystemsBackend } from './api.js';
+import { installSystem } from './install.js';
+import { listOffers } from './offers.js';
+import { listPhones } from './phones.js';
+import { listRecords } from './records.js';
+import { systemsContext } from './seams.js';
+import type { SystemsSeams } from './seams.js';
+
+/** The systems of the bench on this computer. A test replaces the seams. */
+export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
+    const context = systemsContext(seams);
+    return {
+        phones: () => listPhones(context),
+        offers: (model, refresh) => listOffers(context, model, refresh),
+        plan: (model, release, facts) => {
+            const provider = findProvider(context.providers, release.system);
+            if (provider === undefined) {
+                throw new InstallError(
+                    fmt(_('the bench does not know the system {system}'), { system: release.system }),
+                );
+            }
+            return planInstall(provider, model, release, facts);
+        },
+        install: (plan, options) => installSystem(context, plan, options),
+        records: () => listRecords(context),
+    };
+}
