@@ -14,7 +14,7 @@ const SHA256 = /^[0-9a-f]{64}$/;
 const broken = (reason: string): InstallError =>
     new InstallError(fmt(_('this install plan is not safe to run: {reason}'), { reason }));
 
-const ERASABLE: readonly string[] = ['dtbo', 'userdata', 'metadata'];
+const ERASABLE: readonly string[] = ['boot', 'dtbo', 'userdata', 'metadata'];
 
 const isHttps = (url: string): boolean => /^https:\/\/[^\s/]+\/\S*$/.test(url);
 

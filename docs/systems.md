@@ -54,6 +54,19 @@ The first one is tested: LineageOS 24.0 on the Xiaomi Mi 10T Pro.
 firmware of the modem, the bootloader and the other chips. It expects those of one version of the maker, and
 that version came onto the phone with the maker's own Android. Nothing of the old system itself is used.
 
+## The way back to the maker's system
+
+`miui` installs the MIUI of Xiaomi again (`providers/miui.ts`; so far the global one of the Mi 10T Pro). Nobody
+has to keep the old system: Xiaomi serves the archive, and the bench downloads it when somebody wants to go back.
+We do not pass it on.
+
+- **Only what another system replaced is written**: the start images, `super`, `cust` and `userdata`. Xiaomi's own
+  script also writes the bootloader and the modem. Those are still on the phone, and rule 3 stays.
+- **`boot` is erased first and written last**, as in that script. A run that breaks off ends in the bootloader.
+- **Xiaomi gives no checksum**, so the bench pins the SHA-256 of an archive somebody looked into. The MD5 in its
+  file name fits too. `data/miui.ts` says how to add one.
+- **The bench never locks a bootloader.** A phone locked with a system of another region does not start.
+
 ## The backup of what exists only once
 
 Some partitions hold data that no image brings back: the radio data with the IMEI, the calibration of the

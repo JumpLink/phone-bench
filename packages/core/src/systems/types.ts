@@ -21,7 +21,8 @@ export type SystemId =
     | 'ubuntu-touch'
     | 'iode-os'
     | 'sailfish-os'
-    | 'droidian';
+    | 'droidian'
+    | 'miui';
 
 export interface SystemInfo {
     readonly id: SystemId;
@@ -104,7 +105,9 @@ export interface ImageFile {
     /** What must happen before it can be flashed. `member` is the file inside a zip or tar. */
     readonly unpack?:
         | { readonly kind: 'xz' | 'zstd' }
-        | { readonly kind: 'zip' | 'tar.xz'; readonly member: string };
+        | { readonly kind: 'zip' | 'tar.xz'; readonly member: string }
+        /** gzip notes no size above 4 GB, so the release has to know that of the member. */
+        | { readonly kind: 'tar.gz'; readonly member: string; readonly bytes: number };
 }
 
 export interface Release {
@@ -132,8 +135,12 @@ export const WRITABLE_PARTITIONS = [
     'vendor_kernel_boot',
     'dtbo',
     'vbmeta',
+    'vbmeta_system',
     'recovery',
     'system',
+    // The container of the system partitions, and what the maker adds for a region: only whole, from the maker.
+    'super',
+    'cust',
     'userdata',
 ] as const;
 export type Partition = (typeof WRITABLE_PARTITIONS)[number];
@@ -147,7 +154,7 @@ export type InstallStep =
           /** `all` only where the project's own guide says so. */
           readonly slot?: 'active' | 'all';
       }
-    | { readonly kind: 'erase'; readonly partition: 'dtbo' | 'userdata' | 'metadata' }
+    | { readonly kind: 'erase'; readonly partition: 'boot' | 'dtbo' | 'userdata' | 'metadata' }
     /** Starts an image once, without writing it. */
     | { readonly kind: 'boot'; readonly file: string }
     /** `sideload`: into the recovery, with the order to wait for a package (`bootloader-message.ts`). */

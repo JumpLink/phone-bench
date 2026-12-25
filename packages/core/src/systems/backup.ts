@@ -27,7 +27,7 @@ const UNIQUE: readonly (readonly [UniqueKind, RegExp])[] = [
     ['calibration', /^(persist|persist_?(bak|backup)|sns)$/],
     [
         'identity',
-        /^(devinfo|secdata|storsec|proinfo|miscdata|oeminfo|oem_misc1|ocdt|cdt|param|utags|utagsbackup|hw|cid|ta|ltalabel)$/,
+        /^(devinfo|secdata|proinfo|miscdata|oeminfo|oem_misc1|ocdt|cdt|param|utags|utagsbackup|hw|cid|ta|ltalabel)$/,
     ],
 ];
 

@@ -877,12 +877,12 @@ const downloads = async () => {
             });
         });
 
-        await it('are unpacked from xz, zstd, zip and tar.xz', async () => {
+        await it('are unpacked from xz, zstd, zip, tar.xz and tar.gz', async () => {
             await onBench(async ({ root, phone, seams, site, plan, install }) => {
                 const file = made(
                     join(root, 'pack'),
                     `mkdir d; printf 'packed image' > d/i.img; printf other > other
-                     xz -k -c d/i.img > a.xz; zstd -q -c d/i.img > a.zst; tar cJf a.tar.xz d other
+                     xz -k -c d/i.img > a.xz; zstd -q -c d/i.img > a.zst; tar cJf a.tar.xz d other; tar czf a.tgz d other
                      python3 -I -c "import zipfile as z
 a=z.ZipFile('a.zip','w',z.ZIP_DEFLATED); a.write('d/i.img'); a.writestr('../evil','evil')
 a.write('other','other',z.ZIP_STORED); a.close()"`,
@@ -903,16 +903,19 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
                     packed('a.zip', { kind: 'zip', member: 'd/i.img' }),
                     packed('a.zip', { kind: 'zip', member: 'other' }),
                     packed('a.tar.xz', { kind: 'tar.xz', member: 'd/i.img' }),
+                    packed('a.tgz', { kind: 'tar.gz', member: 'd/i.img', bytes: 12 }),
                 ];
                 for (const one of good) await install(plan([flashBoot], [one]), {}, { run });
                 const text = 'packed image';
-                expect(flashed).toStrictEqual([text, text, text, 'other', text]);
+                expect(flashed).toStrictEqual([text, text, text, 'other', text, text]);
 
                 phone.log.length = 0;
                 for (const member of ['nope', 'd']) {
                     const missing = packed('a.tar.xz', { kind: 'tar.xz', member });
                     expect(await failure(install(plan([flashBoot], [missing])))).toContain('unpacked');
                 }
+                const short = packed('a.tgz', { kind: 'tar.gz', member: 'd/i.img', bytes: 13 });
+                expect(await failure(install(plan([flashBoot], [short])))).toContain('damaged');
                 // The plan refuses it; a plan that got past that is refused here.
                 const fine = plan([flashBoot], [packed('a.zip', { kind: 'zip', member: 'other' })]);
                 const evil = packed('a.zip', { kind: 'zip', member: '../evil' });
@@ -923,12 +926,54 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
             });
         });
 
+        await it('of one tar.gz are unpacked in one pass, and only plain files', async () => {
+            await onBench(async ({ root, phone, seams, site, plan, install }) => {
+                const file = made(
+                    join(root, 'pack'),
+                    `mkdir d; printf one > d/boot.img; printf second > d/data.img; ln -s /etc/hostname d/link.img
+                     tar czf a.tgz d`,
+                );
+                site.files.set('/a.tgz', file('a.tgz'));
+                const check: Check = { kind: 'sha256', sha256: sha256Of(file('a.tgz')) };
+                const member = (role: string, name: string, bytes: number): ImageFile => ({
+                    role,
+                    name: 'a.tgz',
+                    url: `${ORIGIN}/a.tgz`,
+                    check,
+                    unpack: { kind: 'tar.gz', member: `d/${name}.img`, bytes },
+                });
+                const flashed: string[] = [];
+                let passes = 0;
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    if (argv[0] === 'tar') passes += 1;
+                    if (argv.includes('flash')) flashed.push(readFileSync(argv.at(-1) as string, 'utf8'));
+                    return seams.run!(argv, options);
+                };
+                const both = [member('boot', 'boot', 3), member('userdata', 'data', 6)];
+                await install(plan([flashBoot, flashData], both), {}, { run });
+                expect([flashed, passes]).toStrictEqual([['one', 'second'], 1]);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+
+                phone.log.length = 0;
+                for (const [name, bytes, words] of [
+                    ['link', 13, 'damaged'],
+                    ['boot', 4, 'damaged'],
+                    ['nope', 1, 'unpacked'],
+                ] as const) {
+                    const text = await failure(install(plan([flashBoot], [member('boot', name, bytes)])));
+                    expect(text).toContain(words);
+                    expect(text.includes(root)).toBe(false);
+                }
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
         await it('are not unpacked onto a disk they would fill', async () => {
             await onBench(async ({ root, site, seams, plan, install }) => {
                 const file = made(
                     join(root, 'pack'),
                     `head -c 5000000 /dev/zero > i.img; xz -k -c i.img > a.xz; zstd -q i.img -o a.zst
-                     tar cJf a.tar.xz i.img`,
+                     tar cJf a.tar.xz i.img; tar czf a.tgz i.img`,
                 );
                 // Enough for the small files, not for what is in them.
                 const freeBytes = () => SPARE_BYTES + 1_000_000;
@@ -936,6 +981,7 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
                     ['a.xz', { kind: 'xz' }],
                     ['a.zst', { kind: 'zstd' }],
                     ['a.tar.xz', { kind: 'tar.xz', member: 'i.img' }],
+                    ['a.tgz', { kind: 'tar.gz', member: 'i.img', bytes: 5_000_000 }],
                 ];
                 for (const [name, unpack] of kinds) {
                     site.files.set(`/${name}`, file(name));
