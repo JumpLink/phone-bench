@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 08:24+0100\n"
+"POT-Creation-Date: 2026-12-25 08:45+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -157,7 +157,16 @@ msgstr "Lass die Tasten los, prüfe das Kabel und versuche es erneut."
 msgid "the person at the phone says that this step did not work"
 msgstr "laut der Person am Telefon hat dieser Schritt nicht geklappt"
 
-#: ../app/src/main.ts:73
+#: ../app/src/main.ts:27
+msgid "the phone does not say its serial number"
+msgstr "das Telefon nennt seine Seriennummer nicht"
+
+#: ../app/src/main.ts:36 ../host/src/systems/install.ts:275
+msgid "another phone is on the cable now; the bench does not write to it"
+msgstr ""
+"jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
+
+#: ../app/src/main.ts:79
 msgid ""
 "Shows which mode a phone or console is in, which keys lead to another one, "
 "and which systems a phone can get."
@@ -165,12 +174,12 @@ msgstr ""
 "Zeigt, in welchem Modus ein Telefon oder eine Konsole ist, welche Tasten in "
 "einen anderen führen und welche Systeme es für ein Telefon gibt."
 
-#: ../app/src/main.ts:112 ../app/src/pages/run-view.ts:175
+#: ../app/src/main.ts:118 ../app/src/pages/run-view.ts:175
 #: ../app/src/window.ts:200
 msgid "Your hands are needed"
 msgstr "Deine Hände werden gebraucht"
 
-#: ../app/src/main.ts:113
+#: ../app/src/main.ts:119
 msgid "Open the key guide for {device}."
 msgstr "Öffne die Tastenanleitung für {device}."
 
@@ -603,47 +612,48 @@ msgstr ""
 "In diesem Zustand nennen viele Telefone nur ihren Chip. Android kennt das "
 "Modell."
 
-#: ../app/src/pages/phone-page.ts:177 ../app/src/pages/unlock-page.ts:20
+#: ../app/src/pages/phone-page.ts:178 ../app/src/pages/unlock-page.ts:20
 msgid "Unlock the bootloader"
 msgstr "Bootloader entsperren"
 
-#: ../app/src/pages/phone-page.ts:178
+#: ../app/src/pages/phone-page.ts:179
 msgid "Needed before another system can be installed. Erases the phone."
-msgstr "Nötig, bevor ein anderes System installiert werden kann. Löscht das Telefon."
+msgstr ""
+"Nötig, bevor ein anderes System installiert werden kann. Löscht das Telefon."
 
-#: ../app/src/pages/phone-page.ts:191
+#: ../app/src/pages/phone-page.ts:192
 msgid "Key guide"
 msgstr "Tastenhilfe"
 
-#: ../app/src/pages/phone-page.ts:192
+#: ../app/src/pages/phone-page.ts:193
 msgid "Which keys to hold for the bootloader and the recovery"
 msgstr "Welche Tasten du für den Bootloader und das Recovery gedrückt hältst"
 
-#: ../app/src/pages/phone-page.ts:203
+#: ../app/src/pages/phone-page.ts:204
 msgid "Systems for this phone"
 msgstr "Systeme für dieses Telefon"
 
-#: ../app/src/pages/phone-page.ts:204
+#: ../app/src/pages/phone-page.ts:205
 msgid "What it can run, and who has tested it"
 msgstr "Was darauf laufen kann und wer es getestet hat"
 
-#: ../app/src/pages/phone-page.ts:212
+#: ../app/src/pages/phone-page.ts:213
 msgid "Find your phone in the list"
 msgstr "Finde dein Telefon in der Liste"
 
-#: ../app/src/pages/phone-page.ts:213
+#: ../app/src/pages/phone-page.ts:214
 msgid "See what a known phone could get"
 msgstr "Sieh nach, was es für ein bekanntes Telefon gibt"
 
-#: ../app/src/pages/phone-page.ts:225
+#: ../app/src/pages/phone-page.ts:226
 msgid "State"
 msgstr "Zustand"
 
-#: ../app/src/pages/phone-page.ts:227
+#: ../app/src/pages/phone-page.ts:228
 msgid "Bootloader"
 msgstr "Bootloader"
 
-#: ../app/src/pages/phone-page.ts:230
+#: ../app/src/pages/phone-page.ts:231
 msgid ""
 "The phone does not say here whether it is unlocked. The bench asks before it "
 "writes."
@@ -651,11 +661,11 @@ msgstr ""
 "Das Telefon sagt hier nicht, ob er entsperrt ist. Die Werkbank fragt nach, "
 "bevor sie schreibt."
 
-#: ../app/src/pages/phone-page.ts:233
+#: ../app/src/pages/phone-page.ts:234
 msgid "Unlocked: another system can be installed."
 msgstr "Entsperrt: Ein anderes System kann installiert werden."
 
-#: ../app/src/pages/phone-page.ts:235
+#: ../app/src/pages/phone-page.ts:236
 msgid ""
 "Locked: unlock it with the way the manufacturer offers before you install a "
 "system. That erases the phone."
@@ -663,19 +673,19 @@ msgstr ""
 "Gesperrt: Entsperre ihn auf dem Weg, den der Hersteller anbietet, bevor du "
 "ein System installierst. Das löscht das Telefon."
 
-#: ../app/src/pages/phone-page.ts:239
+#: ../app/src/pages/phone-page.ts:240
 msgid "Android version"
 msgstr "Android-Version"
 
-#: ../app/src/pages/phone-page.ts:241
+#: ../app/src/pages/phone-page.ts:242
 msgid "Battery"
 msgstr "Akku"
 
-#: ../app/src/pages/phone-page.ts:241
+#: ../app/src/pages/phone-page.ts:242
 msgid "Too low for an install. Charge the phone first."
 msgstr "Zu leer für eine Installation. Lade das Telefon zuerst auf."
 
-#: ../app/src/pages/phone-page.ts:243
+#: ../app/src/pages/phone-page.ts:244
 msgid "This phone"
 msgstr "Dieses Telefon"
 
@@ -1049,7 +1059,9 @@ msgstr "Das Telefon wird entsperrt …"
 msgid ""
 "This takes up to two minutes, and the phone restarts. Leave it on the cable "
 "and do not touch it."
-msgstr "Das dauert bis zu zwei Minuten, und das Telefon startet neu. Lass es am Kabel und fass es nicht an."
+msgstr ""
+"Das dauert bis zu zwei Minuten, und das Telefon startet neu. Lass es am "
+"Kabel und fass es nicht an."
 
 #: ../app/src/pages/unlock-page.ts:49
 msgid "The phone accepted the unlock"
@@ -1772,38 +1784,53 @@ msgid "Erase the {phone} and install {system} {version}?"
 msgstr "{phone} löschen und {system} {version} installieren?"
 
 #: ../core/src/questions.ts:27
+msgid "This is about the phone at USB port {port}."
+msgstr "Es geht um das Telefon an USB-Port {port}."
+
+#: ../core/src/questions.ts:28
 msgid "This will be erased: {what}"
 msgstr "Das wird gelöscht: {what}"
 
-#: ../core/src/questions.ts:29
+#: ../core/src/questions.ts:30
 msgid "Leave the phone on the cable until the end."
 msgstr "Lass das Telefon bis zum Ende am Kabel."
 
-#: ../core/src/questions.ts:31
+#: ../core/src/questions.ts:32
 msgid "Erase and install"
 msgstr "Löschen und installieren"
 
-#: ../core/src/questions.ts:42
+#: ../core/src/questions.ts:43
 msgid "Erase the {phone} and unlock its bootloader?"
 msgstr "{phone} löschen und den Bootloader entsperren?"
 
-#: ../core/src/questions.ts:44
-msgid "Everything on the phone is erased: apps, photos, messages and accounts."
-msgstr "Alles auf dem Telefon wird gelöscht: Apps, Fotos, Nachrichten und Konten."
-
 #: ../core/src/questions.ts:45
-msgid "The bench cannot bring it back. Back up what you want to keep."
-msgstr "Die Werkbank kann es nicht zurückholen. Sichere vorher, was du behalten willst."
+msgid "This is about the phone with the serial number {serial}."
+msgstr "Es geht um das Telefon mit der Seriennummer {serial}."
 
 #: ../core/src/questions.ts:46
-msgid "Whoever holds the unlocked phone can put another system on it."
-msgstr "Wer das entsperrte Telefon in der Hand hat, kann ein anderes System aufspielen."
+msgid "Everything on the phone is erased: apps, photos, messages and accounts."
+msgstr ""
+"Alles auf dem Telefon wird gelöscht: Apps, Fotos, Nachrichten und Konten."
 
 #: ../core/src/questions.ts:47
-msgid "Banking and payment apps may refuse to run, and the warranty may end."
-msgstr "Banking- und Bezahl-Apps laufen vielleicht nicht mehr, und die Garantie kann erlöschen."
+msgid "The bench cannot bring it back. Back up what you want to keep."
+msgstr ""
+"Die Werkbank kann es nicht zurückholen. Sichere vorher, was du behalten "
+"willst."
+
+#: ../core/src/questions.ts:48
+msgid "Whoever holds the unlocked phone can put another system on it."
+msgstr ""
+"Wer das entsperrte Telefon in der Hand hat, kann ein anderes System "
+"aufspielen."
 
 #: ../core/src/questions.ts:49
+msgid "Banking and payment apps may refuse to run, and the warranty may end."
+msgstr ""
+"Banking- und Bezahl-Apps laufen vielleicht nicht mehr, und die Garantie kann "
+"erlöschen."
+
+#: ../core/src/questions.ts:51
 msgid "Erase and unlock"
 msgstr "Löschen und entsperren"
 
@@ -4122,11 +4149,6 @@ msgstr "abgebrochen; auf das Telefon wurde nichts geschrieben"
 msgid "the phone is no longer on the cable"
 msgstr "das Telefon ist nicht mehr am Kabel"
 
-#: ../host/src/systems/install.ts:275
-msgid "another phone is on the cable now; the bench does not write to it"
-msgstr ""
-"jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
-
 #: ../host/src/systems/install.ts:283
 msgid ""
 "the phone is not in the install screen of the new system; the bench does not "
@@ -4378,15 +4400,15 @@ msgstr "{path} ist belegt"
 msgid "cannot open {path}: {error}"
 msgstr "{path} kann nicht geöffnet werden: {error}"
 
-#: src/ask.ts:15
+#: src/ask.ts:17
 msgid "this needs the yes of a person; run it at a terminal"
 msgstr "das braucht das Ja einer Person; führe es an einem Terminal aus"
 
-#: src/ask.ts:16
+#: src/ask.ts:18
 msgid "[y/N]"
 msgstr "[j/N]"
 
-#: src/ask.ts:20
+#: src/ask.ts:37
 msgid "the answer was no; nothing was changed"
 msgstr "die Antwort war Nein; es wurde nichts geändert"
 

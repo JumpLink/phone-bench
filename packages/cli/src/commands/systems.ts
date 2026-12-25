@@ -145,7 +145,7 @@ function confirmation(chosen: ChosenPlan, given: string | undefined): string {
     const { steps } = planRecord(chosen);
     console.error([_('Steps:'), ...steps.map((step, index) => `  ${index + 1}. ${step}`), ''].join('\n'));
     if (chosen.blocked !== undefined) throw new InstallError(chosen.blocked);
-    requireYes(installQuestion(chosen.plan));
+    requireYes(installQuestion(chosen.plan, chosen.port));
     return installConfirmation(chosen.plan, chosen.port);
 }
 

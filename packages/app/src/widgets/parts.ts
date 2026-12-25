@@ -147,10 +147,38 @@ export function loading(text: string): Gtk.Widget {
     return page;
 }
 
-export function emptyState(iconName: string, title: string, description: string): Adw.StatusPage {
-    const page = new Adw.StatusPage({ iconName, title: escaped(title), description: escaped(description) });
-    page.add_css_class('compact');
-    return page;
+/**
+ * A picture with a title and a sentence, alone on a page or on top of a column.
+ *
+ * It is no `Adw.StatusPage`: that one scrolls by itself, so in a column it
+ * asks for too little height and hides its own title.
+ */
+export function emptyState(iconName: string, title: string, description: string): Gtk.Box {
+    const box = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 12,
+        valign: Gtk.Align.CENTER,
+        marginTop: 24,
+        marginBottom: 12,
+        marginStart: 12,
+        marginEnd: 12,
+    });
+    const picture = new Gtk.Image({
+        iconName,
+        pixelSize: 96,
+        accessibleRole: Gtk.AccessibleRole.PRESENTATION,
+    });
+    picture.add_css_class('dim-label');
+    box.append(picture);
+    const line = (label: string, style: string): void => {
+        if (label === '') return;
+        const text = new Gtk.Label({ label, wrap: true, justify: Gtk.Justification.CENTER });
+        text.add_css_class(style);
+        box.append(text);
+    };
+    line(title, 'title-2');
+    line(description, 'body');
+    return box;
 }
 
 /** Text in a frame that the person can select but not change. */

@@ -7,7 +7,7 @@ import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 
-import { PHONE_MODELS, PROVIDERS, _, fmt } from '@phone-bench/core';
+import { InstallError, PHONE_MODELS, PROVIDERS, _, fmt } from '@phone-bench/core';
 import { SYSFS_USB, listUsb, portLease, realSystems, unlockByCall, withLease } from '@phone-bench/host';
 
 import { BusWatcher } from './bus-watcher.js';
@@ -23,13 +23,19 @@ import { MainWindow } from './window.js';
 
 /** Holds the port, so that the page of the phone does not talk to it meanwhile. */
 function unlockPhone({ port, facts, match }: DetectedPhone): Promise<UnlockResult> {
+    // Without it the call would take whatever phone is there.
+    if (facts.serial === undefined) throw new InstallError(_('the phone does not say its serial number'));
     const call = {
         serial: facts.serial,
         ...(match.kind === 'exact' && { product: UNLOCKABLE[match.model.codename] }),
     };
     return withLease(portLease(port), 'phone-bench app: unlock', async () => {
-        const { confirm } = await unlockByCall(call);
-        const record = await unlockByCall({ ...call, confirm: String(confirm) });
+        const plan = await unlockByCall(call);
+        const here = listUsb(SYSFS_USB).some(({ name, serial }) => name === port && serial === facts.serial);
+        if (plan.serial !== facts.serial || !here) {
+            throw new InstallError(_('another phone is on the cable now; the bench does not write to it'));
+        }
+        const record = await unlockByCall({ ...call, confirm: String(plan.confirm) });
         const text = [record.next, record.description, record.hint, record.note].filter(Boolean).join(' ');
         return { unlocked: record.unlocked === true, text };
     });

@@ -14,7 +14,7 @@ import {
     unlockCheck,
 } from '@phone-bench/host';
 
-import { notConfirmed } from '../../ask.js';
+import { consent } from '../../ask.js';
 import { optionalText as text, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
 
@@ -83,12 +83,12 @@ export const xiaomiTools: readonly Tool[] = [
                 zone: text(args.zone),
                 newToken: args.again === true,
             };
-            const confirm = text(args.confirm);
-            if (confirm !== undefined) return unlockByCall({ ...call, confirm });
             const plan = await unlockByCall(call);
-            if (ask === undefined) return plan;
-            if (!(await ask(unlockQuestion(String(plan.product))))) throw notConfirmed();
-            return unlockByCall({ ...call, confirm: String(plan.confirm) });
+            const confirm = await consent(ask, text(args.confirm), {
+                question: unlockQuestion(String(plan.product), String(plan.serial)),
+                confirm: String(plan.confirm),
+            });
+            return confirm === undefined ? plan : unlockByCall({ ...call, confirm });
         },
     },
     {

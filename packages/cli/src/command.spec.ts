@@ -11,7 +11,7 @@ import { BenchError, UsageError, unlockQuestion } from '@phone-bench/core';
 
 import { linuxParams, runLinux } from '@phone-bench/host';
 
-import { requireYes } from './ask.js';
+import { consent, requireYes } from './ask.js';
 import { COMMANDS } from './commands/index.js';
 import { linuxText } from './commands/linux.js';
 import { cmdBindPhone, unlockCheckGuard, unlockGuard } from './commands/xiaomi.js';
@@ -165,7 +165,7 @@ export default async () => {
     });
 
     await describe('the question before something is erased', async () => {
-        const question = unlockQuestion('apollo');
+        const question = unlockQuestion('apollo', 'FAKE0001');
         const said = (answer: string | undefined, interactive = true): string => {
             let shown = '';
             try {
@@ -178,7 +178,14 @@ export default async () => {
 
         await it('names the phone and what is lost, and takes only a yes', async () => {
             const yes = said('Ja');
-            for (const part of ['yes ', 'Mi 10T Pro', 'photos', 'cannot bring it back', '[y/N]']) {
+            for (const part of [
+                'yes ',
+                'Mi 10T Pro',
+                'FAKE0001',
+                'photos',
+                'cannot bring it back',
+                '[y/N]',
+            ]) {
                 expect(yes).toContain(part);
             }
             expect(said('y')).toContain('yes ');
@@ -239,6 +246,23 @@ export default async () => {
                 await talk(elicitation),
             ];
             for (const out of silent) expect(wiped(out)).toContain('nothing was changed');
+        });
+
+        await it('goes before any confirm text of the agent', async () => {
+            const plan = { question, confirm: 'the text of the plan' };
+            let asked = 0;
+            const says = (yes: boolean) => async () => ((asked += 1), yes);
+            expect(await consent(says(true), 'from the agent', plan)).toBe('the text of the plan');
+            let text = '';
+            try {
+                await consent(says(false), 'the text of the plan', plan);
+            } catch (error) {
+                text = String(error);
+            }
+            expect([asked, text.includes('nothing was changed')]).toStrictEqual([2, true]);
+            // Without a client that can ask, the agent has to do it.
+            expect(await consent(undefined, 'from the agent', plan)).toBe('from the agent');
+            expect(await consent(undefined, undefined, plan)).toBe(undefined);
         });
 
         await it('lets other messages wait, and answers a ping', async () => {

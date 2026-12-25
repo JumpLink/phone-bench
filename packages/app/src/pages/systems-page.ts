@@ -62,7 +62,7 @@ export class SystemsPage extends BenchPage {
                 _('The systems could not be read'),
                 errorText(error),
             );
-            page.set_child(pill(_('Try again'), () => void this.load(true)));
+            page.append(pill(_('Try again'), () => void this.load(true)));
             this.view.set_content(page);
         } finally {
             if (load === this.loads) this.again.set_sensitive(true);

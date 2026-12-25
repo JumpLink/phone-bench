@@ -126,7 +126,7 @@ export class InstallPage extends BenchPage {
     }
 
     private confirm(): void {
-        this.question = ask(installQuestion(this.plan), this, () => this.start());
+        this.question = ask(installQuestion(this.plan, this.port), this, () => this.start());
     }
 
     private start(): void {

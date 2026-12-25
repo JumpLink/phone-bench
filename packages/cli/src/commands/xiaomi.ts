@@ -145,10 +145,10 @@ function refusedText(product: string, record: Refused): string {
 }
 
 /** The answer `unlockCheck` waits for; a no keeps the token. */
-function askPhrase(_serial: string, product: string): string {
+function askPhrase(serial: string, product: string): string {
     console.error("The waiting period is over and the server sent this month's unlock token.");
     try {
-        requireYes(unlockQuestion(product));
+        requireYes(unlockQuestion(product, serial));
     } catch (error) {
         if (error instanceof UsageError) return '';
         throw error;
@@ -170,7 +170,7 @@ async function cmdUnlock(options: UnlockFlags): Promise<number> {
             return EXIT.ok;
         }
     } else {
-        requireYes(unlockQuestion(found.product));
+        requireYes(unlockQuestion(found.product, found.serial));
         confirm = confirmationPhrase(found.product);
         if (found.link === 'adb') console.error('Restarting the phone into fastboot…');
         await restartIntoFastboot(found);
