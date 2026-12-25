@@ -9,7 +9,7 @@
 // The cases are the ones of tools/phone-bench/test_xiaomi.py, kept in the
 // same order where the subject is the same.
 
-import { describe, expect, it } from '@gjsify/unit';
+import { beforeEach, describe, expect, it } from '@gjsify/unit';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -229,10 +229,10 @@ function fakePhone(options: { unlocked?: string; fail?: readonly string[] } = {}
     writes(): string[][];
     stagedPath?: string;
     stagedBytes?: Uint8Array;
-    state: { unlocked?: string };
+    state: { unlocked: string; token: string };
 } {
     const calls: string[][] = [];
-    const state = { unlocked: options.unlocked ?? 'no' };
+    const state = { unlocked: options.unlocked ?? 'no', token: '0x1AB:cd' };
     const fail = options.fail ?? [];
     const phone: ReturnType<typeof fakePhone> = {
         fastboot: (args) => {
@@ -250,7 +250,7 @@ function fakePhone(options: { unlocked?: string; fail?: readonly string[] } = {}
                 const values: Record<string, string> = {
                     unlocked: state.unlocked,
                     secure: 'yes',
-                    token: '0x1AB:cd',
+                    token: state.token,
                 };
                 return completed('', `${name}: ${values[name]}\nFinished.`);
             }
@@ -306,6 +306,9 @@ class FakeApi implements UnlockApiLike {
 }
 
 /** A context with a fake phone, a fake login and a fake API. */
+/** Where the flow tests keep a token; never in the directory of the person. */
+const tokenFile = join(mkdtempSync(join(tmpdir(), 'phone-bench-token-')), 'token.json');
+
 function flowContext(
     phone: ReturnType<typeof fakePhone>,
     overrides: Partial<DeviceContext> = {},
@@ -319,6 +322,7 @@ function flowContext(
         unlockApi: FakeApi,
         region: async () => 'DE',
         lease: () => ({ release: () => undefined }),
+        unlockTokenPath: () => tokenFile,
         ...overrides,
     };
 }
@@ -614,6 +618,80 @@ export default async () => {
     });
 
     await describe('the unlock flows', async () => {
+        beforeEach(async () => {
+            rmSync(tokenFile, { force: true });
+            FakeApi.answer = { code: 20036, descEN: 'Please unlock 55 hours later' };
+        });
+
+        const unlockFails = async (phone: ReturnType<typeof fakePhone>, options = {}): Promise<string> => {
+            try {
+                await unlock({ confirm: 'ERASE apollo', ...options }, flowContext(phone));
+                return '';
+            } catch (error) {
+                return (error as Error).message;
+            }
+        };
+
+        await it('keeps the token when the phone refuses it, and uses it again without the server', async () => {
+            const fail = ['oem'];
+            const phone = fakePhone({ fail });
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            const text = await unlockFails(phone);
+            expect(text.includes('The token is saved') && !text.includes('00ff10')).toBe(true);
+            expect(statSync(tokenFile).mode & 0o777).toBe(0o600);
+
+            fail.length = 0;
+            FakeApi.calls = [];
+            FakeApi.answer = { code: 20030, descEN: 'only once a month' };
+            const record = await unlock({ confirm: 'ERASE apollo' }, flowContext(phone));
+            expect([record.unlocked, record.saved_token]).toStrictEqual([true, true]);
+            expect(FakeApi.calls).toStrictEqual([]);
+            expect(Array.from(phone.stagedBytes ?? [])).toStrictEqual([0x00, 0xff, 0x10]);
+
+            // It goes only when the phone itself says so.
+            expect(existsSync(tokenFile)).toBe(true);
+            phone.state.unlocked = 'yes';
+            phoneStatus(undefined, undefined, phone.fastboot, () => tokenFile);
+            expect(existsSync(tokenFile)).toBe(false);
+        });
+
+        await it('keeps an answer it cannot read', async () => {
+            FakeApi.answer = { code: 0, encryptData: 'not hex' };
+            expect(await unlockFails(fakePhone())).toContain('The token is saved');
+            expect(readFileSync(tokenFile, 'utf-8')).toContain('not hex');
+        });
+
+        await it('does not use a token of an earlier start, and says so', async () => {
+            const phone = fakePhone({ fail: ['oem'] });
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            await unlockFails(phone);
+            const writes = phone.writes().length;
+            phone.state.token = '0x2CD:ef';
+            FakeApi.answer = { code: 20030, descEN: 'only once a month' };
+            const record = await unlock({ confirm: 'ERASE apollo' }, flowContext(phone));
+            expect(record.unlocked).toBe(false);
+            expect(String(record.note)).toContain('does not fit');
+            expect([phone.writes().length, existsSync(tokenFile)]).toStrictEqual([writes, true]);
+        });
+
+        await it('asks the server for another token only on request', async () => {
+            const phone = fakePhone({ fail: ['oem'] });
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            await unlockFails(phone);
+            FakeApi.answer = { code: 0, encryptData: 'aa' };
+            await unlockFails(phone);
+            expect(Array.from(phone.stagedBytes ?? [])).toStrictEqual([0x00, 0xff, 0x10]);
+            await unlockFails(phone, { newToken: true });
+            expect(Array.from(phone.stagedBytes ?? [])).toStrictEqual([0xaa]);
+        });
+
+        await it('unlocks also when the token cannot be saved', async () => {
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            const unlockTokenPath = () => '/proc/nowhere/token.json';
+            const context = flowContext(fakePhone(), { unlockTokenPath });
+            expect((await unlock({ confirm: 'ERASE apollo' }, context)).unlocked).toBe(true);
+        });
+
         await it('reads the status of the apollo and only reads', async () => {
             const phone = fakePhone();
             const record = phoneStatus(undefined, undefined, phone.fastboot);
@@ -662,13 +740,14 @@ export default async () => {
             expect(FakeApi.calls).toStrictEqual([]);
         });
 
-        await it('discards the token when the wait is over and no one confirms', async () => {
+        await it('keeps the token when the wait is over and no one confirms', async () => {
             const phone = fakePhone();
             FakeApi.answer = { code: 0, encryptData: 'deadbeef' };
             const record = await unlockCheck({ acceptTokenBurn: true }, flowContext(phone));
             expect(record.state).toBe('ready');
             expect(JSON.stringify(record).includes('deadbeef')).toBe(false);
             expect(phone.writes()).toStrictEqual([]);
+            expect(readFileSync(tokenFile, 'utf-8')).toContain('deadbeef');
         });
 
         await it('unlocks only with the exact phrase', async () => {

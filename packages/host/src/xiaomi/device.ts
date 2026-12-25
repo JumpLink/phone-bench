@@ -10,8 +10,8 @@
 // THE RULES THAT DO NOT BEND (tools/phone-bench/PORTING-NOTES.md):
 // credentials never come from an argument and are never logged; the only
 // write to the phone is `stage` + `oem unlock` after the exact phrase
-// `ERASE <product>`; `unlock-check` without a terminal needs `--yes` and
-// throws the token away; no MCP tool may unlock.
+// `ERASE <product>`; `unlock-check` without a terminal needs `--yes` and only
+// keeps the token it may get; no MCP tool may unlock.
 
 import GLib from 'gi://GLib';
 import { writeSync } from 'node:fs';
@@ -73,6 +73,7 @@ import {
     sessionPath,
     deleteSession,
 } from './session.js';
+import { dropUnlockToken, loadUnlockToken, saveUnlockToken, unlockTokenPath } from './unlock-token.js';
 import { isInteractive, readLine, readSecret } from '../terminal.js';
 
 /** The environment variable with the account name. */
@@ -100,6 +101,7 @@ export interface DeviceContext {
         service: ServiceSession;
     }>;
     readonly region: typeof accountRegion;
+    readonly unlockTokenPath: () => string;
     readonly unlockApi: new (
         zone: string,
         service: ServiceSession,
@@ -115,6 +117,7 @@ export function defaultContext(): DeviceContext {
         lease: deviceLease,
         obtainService,
         region: accountRegion,
+        unlockTokenPath,
         unlockApi: UnlockApi,
     };
 }
@@ -380,27 +383,66 @@ function answerDescription(answer: Record<string, unknown>): string {
     return '';
 }
 
-/** Asks the unlock server; the answer may carry the token. */
+/** What the server says about this phone, now or in an answer that was kept. */
+interface ServerAnswer {
+    readonly answer: Record<string, unknown>;
+    /** Unknown for a kept answer. */
+    readonly zone?: string;
+    readonly clear: Record<string, unknown>;
+    /** Whether the token of this answer is in the file. */
+    readonly kept: boolean;
+    readonly note?: string;
+}
+
+/**
+ * Asks the unlock server, or takes the token it sent before.
+ *
+ * An answer with a token goes into its file first of all: there is one a month.
+ */
 async function askServer(
     context: DeviceContext,
-    serial: string,
-    product: string,
-    zone: string | undefined,
-    allowPrompt: boolean,
-    saveSessionFlag: boolean,
+    { serial, product }: { readonly serial: string; readonly product: string },
+    options: Pick<UnlockOptions, 'zone' | 'allowPrompt' | 'saveSession' | 'newToken'>,
     withClear = false,
-): Promise<{ zone: string; clear: Record<string, unknown>; answer: Record<string, unknown> }> {
+): Promise<ServerAnswer> {
+    const path = context.unlockTokenPath();
+    const deviceToken = readDeviceToken(context.fastboot, serial);
+    const before = loadUnlockToken(serial, product, path);
+    if (before?.deviceToken === deviceToken && options.newToken !== true) {
+        return { answer: before.answer, clear: {}, kept: true };
+    }
     const { session, service } = await context.obtainService(
-        allowPrompt,
-        saveSessionFlag,
+        options.allowPrompt ?? false,
+        options.saveSession ?? false,
         context.httpFactory,
     );
-    const resolved = await resolveZone(session, zone, context.httpFactory, context.region);
-    const api = new context.unlockApi(resolved, service, context.httpFactory);
+    const zone = await resolveZone(session, options.zone, context.httpFactory, context.region);
+    const api = new context.unlockApi(zone, service, context.httpFactory);
     const clear = withClear ? await api.deviceClear(product) : {};
-    const answer = await api.ahaUnlock(product, readDeviceToken(context.fastboot, serial));
-    return { zone: resolved, clear, answer };
+    const answer = await api.ahaUnlock(product, deviceToken);
+    const carries = typeof answer.encryptData === 'string' && answer.encryptData !== '';
+    if (!carries && interpret(answer).state !== 'ready') {
+        const stale = before !== undefined && before.deviceToken !== deviceToken;
+        return { answer, zone, clear, kept: false, ...(stale && { note: STALE_TOKEN }) };
+    }
+    let kept = false;
+    try {
+        saveUnlockToken({ serial, product, deviceToken, answer }, path);
+        kept = true;
+    } catch {
+        // A full disk must not cost the token: it can still be used right now.
+    }
+    return { answer, zone, clear, kept };
 }
+
+const STALE_TOKEN =
+    'A token from before is still saved, but the bootloader names itself differently since the phone ' +
+    'restarted, so it does not fit any more.';
+
+const TRY_AGAIN =
+    'The token is saved. Leave the phone in fastboot, do not restart it, and run `xiaomi unlock` again: ' +
+    'that uses the saved token and does not ask the server. If the phone refuses it every time, ' +
+    '`--new-token` asks the server for another one.';
 
 /** The server's signed token, or an error that never contains it. */
 function unlockBlob(answer: Record<string, unknown>): Uint8Array {
@@ -422,13 +464,29 @@ function parseHex(text: string): Uint8Array {
     return out;
 }
 
-/** Stages the token and unlocks; the record never carries the token. */
-function unlocked(fastboot: Fastboot, serial: string, blob: Uint8Array): Record<string, unknown> {
-    stageAndUnlock(fastboot, serial, blob);
+/**
+ * Stages the token and unlocks; neither the record nor an error carries the token.
+ *
+ * The file with it stays until the phone itself says that it is unlocked.
+ */
+function unlocked(
+    { fastboot, unlockTokenPath: path }: DeviceContext,
+    { serial, product }: { readonly serial: string; readonly product: string },
+    { answer, kept }: ServerAnswer,
+): Record<string, unknown> {
+    try {
+        stageAndUnlock(fastboot, serial, unlockBlob(answer));
+    } catch (error) {
+        if (!kept || !(error instanceof XiaomiError)) throw error;
+        throw new XiaomiDeviceError(`${error.message}. ${TRY_AGAIN}`);
+    }
+    if (truthy(getvar(fastboot, serial, 'unlocked')) === true) dropUnlockToken(serial, product, path());
     return {
         unlocked: true,
         erases_user_data: true,
-        next: 'the phone erased its data; reboot it from fastboot by hand when ready',
+        next:
+            'the phone erased its data; reboot it from fastboot by hand when ready. ' +
+            '`xiaomi status` in fastboot shows whether it is really unlocked',
     };
 }
 
@@ -449,7 +507,8 @@ export interface UnlockCheckOptions {
 export interface UnlockCheckRecord extends UnlockResult {
     readonly serial: string;
     readonly product: string;
-    readonly zone: string;
+    /** Absent when the answer was one that was kept. */
+    readonly zone?: string;
     readonly unlocked?: boolean;
     readonly erases_user_data?: boolean;
     readonly next?: string;
@@ -459,9 +518,9 @@ export interface UnlockCheckRecord extends UnlockResult {
 /**
  * Asks the server how many hours are left. Never stages on its own.
  *
- * When the wait is over the answer is this month's token. With `confirm`
- * the caller is asked for `ERASE <product>` and the token is used at once;
- * without it the token is dropped, so the caller has to accept that.
+ * When the wait is over the answer is this month's token, and it is kept.
+ * With `confirm` the caller is asked for `ERASE <product>` and the token is
+ * used at once; without it `unlock` can use it until the phone restarts.
  */
 export async function unlockCheck(
     options: UnlockCheckOptions = {},
@@ -470,7 +529,7 @@ export async function unlockCheck(
     if (options.acceptTokenBurn !== true) {
         throw new XiaomiDeviceError(
             "unlock-check needs accept_token_burn: if the waiting period is over, the server's answer is " +
-                "this month's unlock token and the check discards it",
+                "this month's unlock token, which may work only until the phone restarts",
         );
     }
     const seams = withContext(context);
@@ -480,6 +539,7 @@ export async function unlockCheck(
         options.product ?? DEFAULT_PRODUCT,
     );
     if (truthy(getvar(seams.fastboot, serial, 'unlocked')) === true) {
+        dropUnlockToken(serial, product, seams.unlockTokenPath());
         throw new XiaomiDeviceError('the bootloader is already unlocked');
     }
     const lease =
@@ -487,32 +547,27 @@ export async function unlockCheck(
             ? seams.lease(LEASE_ID, `phone-bench xiaomi unlock-check ${product}`)
             : undefined;
     try {
-        const { zone, answer } = await askServer(
-            seams,
+        const found = await askServer(seams, { serial, product }, options);
+        const { zone, answer, note } = found;
+        const record: UnlockCheckRecord = {
             serial,
             product,
-            options.zone,
-            options.allowPrompt ?? false,
-            options.saveSession ?? false,
-        );
-        const result = interpret(answer);
-        const record: UnlockCheckRecord = { serial, product, zone, ...result };
-        if (result.state !== 'ready') return record;
-        if (
-            options.confirm !== undefined &&
-            options.confirm(serial, product) === confirmationPhrase(product)
-        ) {
-            return {
-                ...record,
-                ...unlocked(seams.fastboot, serial, unlockBlob(answer)),
-            } as UnlockCheckRecord;
+            ...(zone !== undefined && { zone }),
+            ...interpret(answer),
+            ...(note !== undefined && { note }),
+        };
+        if (record.state !== 'ready') return record;
+        if (options.confirm?.(serial, product) === confirmationPhrase(product)) {
+            return { ...record, ...unlocked(seams, { serial, product }, found) } as UnlockCheckRecord;
         }
         return {
             ...record,
             unlocked: false,
-            note:
-                'the waiting period is over; the token this call received was discarded unused. ' +
-                'Run `xiaomi unlock` now, in this boot of the phone.',
+            note: found.kept
+                ? 'the waiting period is over and the token is saved. Run `xiaomi unlock` now, before the ' +
+                  'phone restarts.'
+                : 'the waiting period is over, but the token could not be saved. Run `xiaomi unlock` now, ' +
+                  'before the phone restarts.',
         };
     } finally {
         lease?.release();
@@ -528,6 +583,8 @@ export interface UnlockOptions {
     readonly allowPrompt?: boolean;
     readonly saveSession?: boolean;
     readonly dryRun?: boolean;
+    /** Ask the server although a token for this start of the phone is saved. */
+    readonly newToken?: boolean;
 }
 
 /**
@@ -547,6 +604,7 @@ export async function unlock(
         options.product ?? DEFAULT_PRODUCT,
     );
     if (truthy(getvar(seams.fastboot, serial, 'unlocked')) === true) {
+        dropUnlockToken(serial, product, seams.unlockTokenPath());
         throw new XiaomiDeviceError('the bootloader is already unlocked');
     }
     const plan = {
@@ -564,27 +622,31 @@ export async function unlock(
     }
     const lease = seams.lease(LEASE_ID, `phone-bench xiaomi unlock ${product}`);
     try {
-        const { zone, clear, answer } = await askServer(
-            seams,
-            serial,
-            product,
-            options.zone,
-            options.allowPrompt ?? false,
-            options.saveSession ?? false,
-            true,
-        );
+        const found = await askServer(seams, { serial, product }, options, true);
+        const { zone, clear, answer, note } = found;
         const result = interpret(answer);
-        if (result.state !== 'ready') return { ...plan, zone, unlocked: false, ...result };
-        const done = unlocked(seams.fastboot, serial, unlockBlob(answer));
-        return { ...plan, zone, ...done, server_notice: answerDescription(clear) || clear.notice };
+        const base = { ...plan, ...(zone !== undefined ? { zone } : { saved_token: true }) };
+        if (result.state !== 'ready') {
+            return { ...base, unlocked: false, ...result, ...(note !== undefined && { note }) };
+        }
+        const done = unlocked(seams, { serial, product }, found);
+        return { ...base, ...done, server_notice: answerDescription(clear) || clear.notice };
     } finally {
         lease.release();
     }
 }
 
 /** Reads the phone (fastboot only). */
-export function status(serial?: string, product?: string, fastboot: Fastboot = realFastboot): XiaomiStatus {
-    return phoneStatus(fastboot, serial, product);
+export function status(
+    serial?: string,
+    product?: string,
+    fastboot: Fastboot = realFastboot,
+    tokenPath: () => string = unlockTokenPath,
+): XiaomiStatus {
+    const found = phoneStatus(fastboot, serial, product);
+    // Its work is done, and it must not lie around.
+    if (found.unlocked === true) dropUnlockToken(found.serial, found.product, tokenPath());
+    return found;
 }
 
 /** The serials fastboot sees, for a message. */

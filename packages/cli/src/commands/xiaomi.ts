@@ -50,6 +50,7 @@ export interface UnlockFlags extends PhoneOptions {
     readonly zone?: string;
     readonly saveSession: boolean;
     readonly eraseAllData: boolean;
+    readonly newToken: boolean;
     readonly dryRun: boolean;
 }
 interface CodeOptions extends JsonOption {
@@ -103,8 +104,8 @@ async function cmdUnlockCheck(options: CheckOptions): Promise<number> {
     if (!options.yes) {
         console.log(
             "If the waiting period is already over, the server's answer is this month's unlock token; " +
-                'you are then asked whether to unlock at once, otherwise it is discarded and the real ' +
-                'unlock can fail until next month.',
+                'you are then asked whether to unlock at once. Otherwise it is saved for `xiaomi unlock`, ' +
+                'but it may work only until the phone restarts, and the next one can take until next month.',
         );
         const answer = readLine('Ask the server anyway? [y/N] ').trim().toLowerCase();
         if (!['y', 'yes', 'j', 'ja'].includes(answer)) return EXIT.readOnly;
@@ -134,16 +135,23 @@ function checkText(record: UnlockCheckRecord): string {
     return refusedText(record.product, record);
 }
 
-function refusedText(product: string, record: { code: unknown; description: string; hint?: string }): string {
+interface Refused {
+    readonly code: unknown;
+    readonly description: string;
+    readonly hint?: string;
+    readonly note?: string;
+}
+
+function refusedText(product: string, record: Refused): string {
     const line = `${product}: the server refused (code ${String(record.code)}): ${record.description}`;
-    return record.hint !== undefined && record.hint !== '' ? `${line}\n  ${record.hint}` : line;
+    return [line, record.hint, record.note].filter(Boolean).join('\n  ');
 }
 
 function askPhrase(serial: string, product: string): string {
     console.log(
         "The waiting period is over and the server sent this month's unlock token.\n" +
             `Type exactly 'ERASE ${product}' to unlock ${product} (${serial}) now; this ERASES ALL DATA on it.\n` +
-            'Anything else discards the token.',
+            'With anything else nothing happens, and the token stays saved for `xiaomi unlock`.',
     );
     return readLine('> ').trim();
 }
@@ -168,6 +176,7 @@ async function cmdUnlock(options: UnlockFlags): Promise<number> {
         allowPrompt: true,
         saveSession: options.saveSession,
         dryRun: options.dryRun,
+        newToken: options.newToken,
     });
     emit(record, options.json, unlockText);
     return record.unlocked === true || record.dry_run === true ? EXIT.ok : EXIT.readOnly;
@@ -184,10 +193,7 @@ function unlockText(record: Record<string, unknown>): string {
     if (record.state === 'waiting') {
         return `not unlocked: ${record.hours === null ? '?' : String(record.hours)} hours of the waiting period left`;
     }
-    return refusedText(
-        String(record.product),
-        record as { code: unknown; description: string; hint?: string },
-    );
+    return refusedText(String(record.product), record as unknown as Refused);
 }
 
 async function cmdLogin(options: CodeOptions): Promise<number> {
@@ -342,6 +348,11 @@ const subcommands = [
                 type: 'boolean',
                 default: false,
                 describe: _('accept that the phone is erased'),
+            },
+            'new-token': {
+                type: 'boolean',
+                default: false,
+                describe: _('ask the server again although a token is saved'),
             },
             'dry-run': { type: 'boolean', default: false, describe: _('print the plan and stop') },
         },

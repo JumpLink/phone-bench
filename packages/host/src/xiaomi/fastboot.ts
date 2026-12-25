@@ -110,9 +110,8 @@ export function readDeviceToken(fastboot: Fastboot, serial: string): string {
  * The only writes to the phone: stage the server's token file, then
  * `oem unlock`.
  *
- * The token file lives in a private temporary directory and is removed in
- * every case, also when the unlock fails: it is the account's signed
- * unlock token and must not stay on disk.
+ * The file for fastboot lives in a private temporary directory and is removed
+ * in every case. `unlock-token.ts` keeps the token itself for another try.
  */
 export function stageAndUnlock(fastboot: Fastboot, serial: string, blob: Uint8Array): void {
     const directory = mkdtempSync(join(tmpdir(), 'xiaomi-token-'));
