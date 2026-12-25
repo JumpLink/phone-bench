@@ -192,6 +192,7 @@
 ../host/src/xiaomi/http.ts
 ../host/src/xiaomi/index.ts
 ../host/src/xiaomi/keyring.ts
+../host/src/xiaomi/restart.ts
 ../host/src/xiaomi/session.ts
 ../host/src/xiaomi/unlock-token.ts
 ../host/src/zip.ts

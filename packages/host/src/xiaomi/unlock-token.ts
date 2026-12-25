@@ -6,7 +6,8 @@
 // our reading of it can be repaired later.
 //
 // It is good for one phone only, and only while the bootloader names the same
-// device token. The file is 0600 and goes away once the phone is seen unlocked.
+// device token. A Mi 10T Pro names another one after each start (seen
+// 2026-12-25). The file is 0600 and goes away once the phone is seen unlocked.
 
 import { join } from 'node:path';
 

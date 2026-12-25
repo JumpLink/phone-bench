@@ -42,6 +42,8 @@ import type { HttpLike, ServiceSession, XiaomiSession, PassportError } from './x
 import { loadSession, saveSession, sessionPath } from './xiaomi/index.js';
 import { loginSendCode, loginVerify, status as phoneStatus, unlock, unlockCheck } from './xiaomi/index.js';
 import type { DeviceContext, UnlockApiLike } from './xiaomi/index.js';
+import { locatePhone, restartIntoFastboot } from './xiaomi/restart.js';
+import { systemsContext } from './systems/seams.js';
 import type { Fastboot } from './fastboot.js';
 import { writePrivate } from './private-files.js';
 import type { ProgramResult } from './program.js';
@@ -323,6 +325,7 @@ function flowContext(
         region: async () => 'DE',
         lease: () => ({ release: () => undefined }),
         unlockTokenPath: () => tokenFile,
+        sleep: async () => undefined,
         ...overrides,
     };
 }
@@ -649,10 +652,75 @@ export default async () => {
             expect(Array.from(phone.stagedBytes ?? [])).toStrictEqual([0x00, 0xff, 0x10]);
 
             // It goes only when the phone itself says so.
+            expect(record.confirmed).toBe(false);
             expect(existsSync(tokenFile)).toBe(true);
             phone.state.unlocked = 'yes';
             phoneStatus(undefined, undefined, phone.fastboot, () => tokenFile);
             expect(existsSync(tokenFile)).toBe(false);
+        });
+
+        await it('starts the phone once it says itself that it is unlocked', async () => {
+            const phone = fakePhone();
+            FakeApi.answer = { code: 0, encryptData: '00ff10' };
+            let seconds = 0;
+            const sleep = async () => {
+                if ((seconds += 1) === 3) phone.state.unlocked = 'yes';
+            };
+            const record = await unlock({ confirm: 'ERASE apollo' }, flowContext(phone, { sleep }));
+            expect([record.unlocked, record.confirmed, seconds]).toStrictEqual([true, true, 3]);
+            expect(phone.writes().at(-1)?.slice(2)).toStrictEqual(['reboot']);
+            expect(existsSync(tokenFile)).toBe(false);
+        });
+
+        await it('finds the phone in Android too, and brings it into fastboot', async () => {
+            const phone = fakePhone();
+            const log: string[] = [];
+            let listed = '';
+            let state = 'device';
+            const fastboot: Fastboot = (args) =>
+                args[0] === 'devices' ? completed(listed) : phone.fastboot(args);
+            let time = 0;
+            const context = systemsContext({
+                run: async (argv) => {
+                    if (argv[1] === 'devices') {
+                        return completed(
+                            `List of devices attached\n0badc0de ${state} usb:1-2 device:apollo\n`,
+                        );
+                    }
+                    log.push(argv.join(' '));
+                    return completed();
+                },
+                clock: {
+                    now: () => time,
+                    sleep: async (ms) => {
+                        time += ms;
+                        if (time >= 12_000 && log.length > 0) listed = '0badc0de\tfastboot\n';
+                    },
+                },
+                lease: async (_id, _purpose, work) => work(),
+                adbServerRunning: async () => true,
+            });
+            const found = await locatePhone('apollo', undefined, fastboot, context);
+            expect(found).toStrictEqual({ serial: '0badc0de', product: 'apollo', link: 'adb' });
+            await restartIntoFastboot(found, fastboot, context);
+            expect(log).toStrictEqual(['adb -s 0badc0de reboot bootloader']);
+            expect(time).toBe(12_000);
+            expect((await locatePhone('apollo', undefined, fastboot, context)).link).toBe('fastboot');
+
+            listed = '';
+            for (const [product, now, words] of [
+                ['apollo', 'unauthorized', 'allow USB debugging'],
+                ['vili', 'device', 'no vili found'],
+            ] as const) {
+                state = now;
+                let text = '';
+                try {
+                    await locatePhone(product, undefined, fastboot, context);
+                } catch (error) {
+                    text = (error as Error).message;
+                }
+                expect(text).toContain(words);
+            }
         });
 
         await it('keeps an answer it cannot read', async () => {
@@ -670,7 +738,7 @@ export default async () => {
             FakeApi.answer = { code: 20030, descEN: 'only once a month' };
             const record = await unlock({ confirm: 'ERASE apollo' }, flowContext(phone));
             expect(record.unlocked).toBe(false);
-            expect(String(record.note)).toContain('does not fit');
+            expect(String(record.note)).toContain('was restarted since');
             expect([phone.writes().length, existsSync(tokenFile)]).toStrictEqual([writes, true]);
         });
 

@@ -13,7 +13,8 @@ import type { CommandModule } from 'yargs';
 import {
     bindPhoneSend,
     bindPhoneVerify,
-    findDevice,
+    DEFAULT_PRODUCT,
+    locatePhone,
     isInteractive,
     loginSendCode,
     loginStore,
@@ -21,7 +22,7 @@ import {
     logout,
     readLine,
     readSecret,
-    realFastboot,
+    restartIntoFastboot,
     status,
     statusRecord,
     unlock,
@@ -105,7 +106,7 @@ async function cmdUnlockCheck(options: CheckOptions): Promise<number> {
         console.log(
             "If the waiting period is already over, the server's answer is this month's unlock token; " +
                 'you are then asked whether to unlock at once. Otherwise it is saved for `xiaomi unlock`, ' +
-                'but it may work only until the phone restarts, and the next one can take until next month.',
+                'but it works only until the phone restarts, and the next one can take until next month.',
         );
         const answer = readLine('Ask the server anyway? [y/N] ').trim().toLowerCase();
         if (!['y', 'yes', 'j', 'ja'].includes(answer)) return EXIT.readOnly;
@@ -130,7 +131,7 @@ function checkText(record: UnlockCheckRecord): string {
     if (record.state === 'waiting') {
         return `${record.product}: ${record.hours === null ? '?' : record.hours} hours of the waiting period left`;
     }
-    if (record.unlocked === true) return `${record.product} is unlocked. ${record.next ?? ''}`;
+    if (record.unlocked === true) return unlockText(record as unknown as Record<string, unknown>);
     if (record.state === 'ready') return `${record.product}: waiting period over. ${record.note ?? ''}`;
     return refusedText(record.product, record);
 }
@@ -158,15 +159,28 @@ function askPhrase(serial: string, product: string): string {
 
 async function cmdUnlock(options: UnlockFlags): Promise<number> {
     unlockGuard(options);
-    const found = findDevice(realFastboot, options.serial, options.product);
+    const found = await locatePhone(options.product ?? DEFAULT_PRODUCT, options.serial);
     let confirm = '';
-    if (!options.dryRun) {
+    if (options.dryRun) {
+        if (found.link === 'adb') {
+            emit(
+                { dry_run: true, ...found, steps: ['restart into fastboot', 'unlock'] },
+                options.json,
+                unlockText,
+            );
+            return EXIT.ok;
+        }
+    } else {
         const phrase = `ERASE ${found.product}`;
         console.log(
             `This unlocks the bootloader of ${found.product} (${found.serial}) and ERASES ALL DATA on it.\n` +
                 `Type exactly '${phrase}' to go on, anything else aborts.`,
         );
         confirm = readLine('> ').trim();
+        if (confirm !== phrase) throw new UsageError('not confirmed; nothing was changed');
+        if (found.link === 'adb') console.error('Restarting the phone into fastboot…');
+        await restartIntoFastboot(found);
+        console.error('Asking the unlock server…');
     }
     const record = await unlock({
         serial: found.serial,
@@ -189,7 +203,10 @@ function unlockText(record: Record<string, unknown>): string {
             `${(record.steps as string[]).join(', ')}; erases user data`
         );
     }
-    if (record.unlocked === true) return `${String(record.product)} is unlocked. ${String(record.next)}`;
+    if (record.unlocked === true) {
+        const state = record.confirmed === true ? 'is unlocked' : 'took the token';
+        return `${String(record.product)} ${state}. ${String(record.next)}`;
+    }
     if (record.state === 'waiting') {
         return `not unlocked: ${record.hours === null ? '?' : String(record.hours)} hours of the waiting period left`;
     }
