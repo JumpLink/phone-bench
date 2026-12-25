@@ -41,7 +41,7 @@ import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
 import type { InstallEvent, InstallOptions } from './systems/api.js';
 import { realSystems } from './systems/backend.js';
-import { checksumFor } from './systems/download.js';
+import { SPARE_BYTES, checksumFor } from './systems/download.js';
 import { sha256Text } from './systems/files.js';
 import { continueSystemJob, startSystemInstall, systemWorker } from './systems/job.js';
 import type { SystemsSeams } from './systems/seams.js';
@@ -826,6 +826,30 @@ a.write('other','other',z.ZIP_STORED); a.close()"`,
                 expect(await failure(install(forged))).toContain('not a plain file name');
                 expect(phone.log).toStrictEqual([]);
                 expect(existsSync(join(root, 'cache', 'work', 'evil'))).toBe(false);
+            });
+        });
+
+        await it('are not unpacked onto a disk they would fill', async () => {
+            await onBench(async ({ root, site, seams, plan, install }) => {
+                const file = made(
+                    join(root, 'pack'),
+                    `head -c 5000000 /dev/zero > i.img; xz -k -c i.img > a.xz; zstd -q i.img -o a.zst
+                     tar cJf a.tar.xz i.img`,
+                );
+                // Enough for the small files, not for what is in them.
+                const freeBytes = () => SPARE_BYTES + 1_000_000;
+                const kinds: [string, ImageFile['unpack']][] = [
+                    ['a.xz', { kind: 'xz' }],
+                    ['a.zst', { kind: 'zstd' }],
+                    ['a.tar.xz', { kind: 'tar.xz', member: 'i.img' }],
+                ];
+                for (const [name, unpack] of kinds) {
+                    site.files.set(`/${name}`, file(name));
+                    const check: Check = { kind: 'sha256', sha256: sha256Of(file(name)) };
+                    const packed = { role: 'boot', name, url: `${ORIGIN}/${name}`, check, unpack };
+                    const run = install(plan([flashBoot], [packed]), {}, { ...seams, freeBytes });
+                    expect(await failure(run)).toContain('free disk space');
+                }
             });
         });
 

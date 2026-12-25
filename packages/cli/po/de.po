@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 07:46+0100\n"
+"POT-Creation-Date: 2026-12-25 07:54+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -2329,7 +2329,9 @@ msgstr ""
 msgid ""
 "the phone runs from slot {now} now, and the plan was made for slot "
 "{planned}. Start its Android once, then make the plan again"
-msgstr "das Telefon läuft jetzt von Slot {now}, der Plan ist aber für Slot {planned}. Starte sein Android einmal und erstelle den Plan dann neu"
+msgstr ""
+"das Telefon läuft jetzt von Slot {now}, der Plan ist aber für Slot "
+"{planned}. Starte sein Android einmal und erstelle den Plan dann neu"
 
 #: ../core/src/systems/plan.ts:190
 msgid "Write {file} to the partition {partition}"
@@ -2429,7 +2431,9 @@ msgstr ""
 msgid ""
 "The phone runs from slot a, and the install goes there. The project itself "
 "uses slot b, so slot a is less proven."
-msgstr "Das Telefon läuft von Slot a, und dorthin wird installiert. Das Projekt selbst nutzt Slot b, Slot a ist also weniger erprobt."
+msgstr ""
+"Das Telefon läuft von Slot a, und dorthin wird installiert. Das Projekt "
+"selbst nutzt Slot b, Slot a ist also weniger erprobt."
 
 #: ../core/src/systems/providers/denial.ts:197
 msgid ""
@@ -2694,7 +2698,10 @@ msgstr ""
 msgid ""
 "The guide is for the model numbers {models}. Compare yours in the settings "
 "under \"About phone\", and do not install when it is another one."
-msgstr "Die Anleitung gilt für die Modellnummern {models}. Vergleiche deine in den Einstellungen unter „Über das Telefon“ und installiere nicht, wenn es eine andere ist."
+msgstr ""
+"Die Anleitung gilt für die Modellnummern {models}. Vergleiche deine in den "
+"Einstellungen unter „Über das Telefon“ und installiere nicht, wenn es eine "
+"andere ist."
 
 #: ../core/src/systems/providers/recovery.ts:198
 msgid ""
@@ -4082,7 +4089,9 @@ msgstr ""
 msgid ""
 "the phone shows an install screen instead of its bootloader; the bench does "
 "not write to it"
-msgstr "das Telefon zeigt einen Installationsbildschirm statt seines Bootloaders; die Werkbank schreibt nicht darauf"
+msgstr ""
+"das Telefon zeigt einen Installationsbildschirm statt seines Bootloaders; "
+"die Werkbank schreibt nicht darauf"
 
 #: ../host/src/systems/install.ts:300
 msgid ""
@@ -4098,7 +4107,10 @@ msgstr ""
 msgid ""
 "the serial number in the bootloader is not the one Android had, so this may "
 "be another phone. If it is the right one, start the install again from here."
-msgstr "die Seriennummer im Bootloader ist eine andere als unter Android, es könnte also ein anderes Telefon sein. Ist es das richtige, dann starte die Installation von hier aus neu."
+msgstr ""
+"die Seriennummer im Bootloader ist eine andere als unter Android, es könnte "
+"also ein anderes Telefon sein. Ist es das richtige, dann starte die "
+"Installation von hier aus neu."
 
 #: ../host/src/systems/install.ts:379
 msgid "the file {file} is missing"
@@ -4284,15 +4296,15 @@ msgstr ""
 "die Signatur von {file} passt nicht zum hinterlegten Schlüssel {key}; die "
 "Datei wird nicht benutzt"
 
-#: ../host/src/systems/unpack.ts:74 ../host/src/systems/unpack.ts:81
+#: ../host/src/systems/unpack.ts:80 ../host/src/systems/unpack.ts:87
 msgid "the archive is damaged"
 msgstr "das Archiv ist beschädigt"
 
-#: ../host/src/systems/unpack.ts:128 ../host/src/systems/unpack.ts:138
+#: ../host/src/systems/unpack.ts:137 ../host/src/systems/unpack.ts:147
 msgid "{file} could not be unpacked: {error}"
 msgstr "{file} konnte nicht entpackt werden: {error}"
 
-#: ../host/src/systems/unpack.ts:138
+#: ../host/src/systems/unpack.ts:147
 msgid "it is empty"
 msgstr "es ist leer"
 
@@ -5214,7 +5226,9 @@ msgstr ""
 
 #: src/commands/systems.ts:191
 msgid "Press Enter when it is done, or type \"stop\" to end the install here: "
-msgstr "Drücke Enter, wenn es erledigt ist, oder tippe „stop“, um die Installation hier zu beenden: "
+msgstr ""
+"Drücke Enter, wenn es erledigt ist, oder tippe „stop“, um die Installation "
+"hier zu beenden: "
 
 #: src/commands/systems.ts:206
 msgid "USB port of the phone from system-phones, when several are attached"

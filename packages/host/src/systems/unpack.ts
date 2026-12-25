@@ -35,6 +35,12 @@ async function xzSize(context: SystemsContext, path: string): Promise<number> {
     return Number(totals?.split('\t')[4]) || 0;
 }
 
+/** What zstd notes about it; 0 when the file was made from a stream and does not say. */
+async function zstdSize(context: SystemsContext, path: string): Promise<number> {
+    const { stdout } = await context.run(['zstd', '--list', '--verbose', path], { timeoutMs: 60_000 });
+    return Number(/^Decompressed Size:.*\((\d+) B\)/m.exec(stdout)?.[1]) || 0;
+}
+
 async function unzip(
     context: SystemsContext,
     archive: string,
@@ -101,12 +107,15 @@ export async function unpackFile(
                 await run(['xz', '--decompress', '--stdout', '--format=xz', archive]);
                 break;
             case 'zstd':
+                requireSpace(context, await zstdSize(context, archive));
                 await run(['zstd', '--decompress', '--stdout', '--quiet', '--long=31', archive]);
                 break;
             case 'zip':
                 await unzip(context, archive, unpack.member, output);
                 break;
             case 'tar.xz':
+                // One member is never larger than the whole archive.
+                requireSpace(context, await xzSize(context, archive));
                 // Without --no-recursion a directory would come as all its files in one.
                 await run([
                     'tar',

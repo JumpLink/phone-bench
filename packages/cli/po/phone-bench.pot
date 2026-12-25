@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 07:46+0100\n"
+"POT-Creation-Date: 2026-12-25 07:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3832,15 +3832,15 @@ msgid ""
 "used"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:74 ../host/src/systems/unpack.ts:81
+#: ../host/src/systems/unpack.ts:80 ../host/src/systems/unpack.ts:87
 msgid "the archive is damaged"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:128 ../host/src/systems/unpack.ts:138
+#: ../host/src/systems/unpack.ts:137 ../host/src/systems/unpack.ts:147
 msgid "{file} could not be unpacked: {error}"
 msgstr ""
 
-#: ../host/src/systems/unpack.ts:138
+#: ../host/src/systems/unpack.ts:147
 msgid "it is empty"
 msgstr ""
 

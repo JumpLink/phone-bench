@@ -43,7 +43,7 @@ const RETRY_MS = 2_000;
 const PROGRESS_MS = 200;
 const PART_AGE_MS = 7 * 24 * 60 * 60_000;
 /** Room that stays free on the disk. */
-const SPARE_BYTES = 200 * 1024 * 1024;
+export const SPARE_BYTES = 200 * 1024 * 1024;
 
 export interface DownloadHooks {
     readonly onEvent: (event: InstallEvent) => void;
