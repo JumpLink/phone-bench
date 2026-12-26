@@ -17,6 +17,7 @@ import {
     planSharedPartition,
     readPartitionTable,
 } from '@phone-bench/core';
+import type { PhoneFacts } from '@phone-bench/core';
 
 import type { SharedPartitionState } from './api.js';
 import { withPhone, withRoot } from './partitions.js';
@@ -24,23 +25,32 @@ import { PhoneDisk, requireSamePlace } from './phone-disk.js';
 import { workDirectory } from './prepare.js';
 import type { SystemsContext } from './seams.js';
 
-/** See `SystemsBackend.sharedPartition`. */
-export const sharedPartition = (
+/** Reads the disk of a phone that gives root, as it runs now. */
+export const onDisk = <T>(
     context: SystemsContext,
     port: string,
-    bytes?: number,
-): Promise<SharedPartitionState> =>
-    withPhone(context, port, 'phone-bench system-shared-partition', (phone) =>
-        withRoot(context, phone, async (asRoot) => {
+    work: (disk: PhoneDisk, facts: PhoneFacts) => Promise<T>,
+): Promise<T> =>
+    withPhone(context, port, 'phone-bench system-shared-partition', (seen) =>
+        withRoot(context, seen, async (asRoot) => {
             const directory = workDirectory(context);
             try {
-                const file = join(directory, 'piece');
-                return await look(new PhoneDisk(context, phone.target, asRoot, file), bytes);
+                return await work(
+                    new PhoneDisk(context, seen.target, asRoot, join(directory, 'piece')),
+                    seen.facts,
+                );
             } finally {
                 rmSync(directory, { recursive: true, force: true });
             }
         }),
     );
+
+/** See `SystemsBackend.sharedPartition`. */
+export const sharedPartition = (
+    context: SystemsContext,
+    port: string,
+    bytes?: number,
+): Promise<SharedPartitionState> => onDisk(context, port, (disk) => look(disk, bytes));
 
 export const notExt4 = (): string =>
     _('the file system of Linux is not ext4, or it is encrypted; the bench can only make ext4 smaller');

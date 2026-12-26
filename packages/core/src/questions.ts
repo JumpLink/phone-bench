@@ -228,37 +228,51 @@ export function androidUpdateQuestion(plan: AndroidUpdatePlan): Question {
     };
 }
 
+/** What taking `shared` away does to the files and to Linux. */
+export const wayBackTexts = ({
+    linux,
+    linuxNow,
+    shared,
+    lost,
+    brokeOff,
+}: Pick<PartitionChangePlan, 'linux' | 'linuxNow' | 'shared' | 'lost' | 'brokeOff'>): readonly string[] => [
+    ...(brokeOff
+        ? [
+              _(
+                  'An earlier change of the partition table broke off. This ends it in the direction without "shared".',
+              ),
+          ]
+        : []),
+    ...(shared === undefined
+        ? []
+        : [
+              lost === undefined
+                  ? _('ALL FILES IN THE SHARED FOLDERS ARE LOST. Copy them somewhere else first.')
+                  : fmt(
+                        _(
+                            'ALL FILES IN THE SHARED FOLDERS ARE LOST, up to {size}. Copy them somewhere else first.',
+                        ),
+                        { size: partitionSizeText(lost) },
+                    ),
+          ]),
+    fmt(_('Linux gets the room back, from {now} to {after}.'), {
+        now: partitionSizeText(linuxNow.bytes),
+        after: partitionSizeText(linux.bytes),
+    }),
+];
+
 /** Before `shared` is made or taken away: the only place where the bench writes a partition table. */
 export function partitionQuestion(plan: PartitionChangePlan): Question {
-    const {
-        model,
-        port,
-        change,
-        linux,
-        linuxNow,
-        shared,
-        lost,
-        brokeOff,
-        recovery,
-        recoveryGiven,
-        backedUp,
-    } = plan;
+    const { model, port, change, linux, linuxNow, shared, recovery, recoveryGiven, backedUp } = plan;
     const make = change === 'make';
     const phone = `${model.vendor} ${model.name}`;
-    const sizes = { now: partitionSizeText(linuxNow.bytes), after: partitionSizeText(linux.bytes) };
     const own = [
         fmt(_('This is about the phone at USB port {port}.'), { port }),
-        ...(brokeOff
-            ? [
-                  _(
-                      'An earlier change of the partition table broke off. This ends it in the direction without "shared".',
-                  ),
-              ]
-            : []),
         ...(make
             ? [
                   fmt(_('Linux gets smaller, from {now} to {after}. It uses {used}.'), {
-                      ...sizes,
+                      now: partitionSizeText(linuxNow.bytes),
+                      after: partitionSizeText(linux.bytes),
                       used: partitionSizeText(linuxNow.used),
                   }),
                   fmt(_('The room behind it becomes the partition "shared" with {size}.'), {
@@ -268,23 +282,7 @@ export function partitionQuestion(plan: PartitionChangePlan): Question {
                       'THE SHARED FOLDERS ARE NOT ENCRYPTED, unlike the other files of Android: whoever holds the phone can read them, without its PIN.',
                   ),
               ]
-            : [
-                  ...(shared === undefined
-                      ? []
-                      : [
-                            lost === undefined
-                                ? _(
-                                      'ALL FILES IN THE SHARED FOLDERS ARE LOST. Copy them somewhere else first.',
-                                  )
-                                : fmt(
-                                      _(
-                                          'ALL FILES IN THE SHARED FOLDERS ARE LOST, up to {size}. Copy them somewhere else first.',
-                                      ),
-                                      { size: partitionSizeText(lost) },
-                                  ),
-                        ]),
-                  fmt(_('Linux gets the room back, from {now} to {after}.'), sizes),
-              ]),
+            : wayBackTexts(plan)),
         _(
             'LINUX CAN BE LOST when the phone loses its power while its file system changes. The bench has no backup of it: save the files you need first.',
         ),

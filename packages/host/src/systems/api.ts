@@ -212,6 +212,12 @@ export interface PartitionChangeRequest {
     readonly guid?: string | undefined;
 }
 
+/** What taking `shared` away would do. */
+export type PartitionWayBack = Pick<
+    PartitionChangePlan,
+    'linux' | 'linuxNow' | 'shared' | 'lost' | 'brokeOff'
+>;
+
 export interface PartitionChangeResult {
     /** Where the old and the new table are saved on this computer; missing when the table stayed. */
     readonly saved?: string;
@@ -303,6 +309,8 @@ export interface SystemsBackend {
     shareFolders(plan: SharedFoldersPlan, options: PackageOptions): Promise<SharedFoldersState>;
     /** Reads whether there is room for the partition `shared`; with `bytes` also what a cut would make. Needs root. */
     sharedPartition(port: string, bytes?: number): Promise<SharedPartitionState>;
+    /** Reads what taking that partition away would do. Throws when there is nothing to take back. Needs root. */
+    partitionWayBack(codename: string, port: string): Promise<PartitionWayBack>;
     /** Reads the phone for a change of that partition. Throws when it cannot be made. Changes nothing. */
     planPartitionChange(
         model: PhoneModel,

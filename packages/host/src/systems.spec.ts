@@ -90,6 +90,7 @@ import {
     systemSharedFoldersPlan,
     systemSharedPartition,
     systemPartitionPlan,
+    systemPartitionWayBack,
     systemChangePartition,
     systemCaptureLinux,
     systemPortState,
@@ -3702,9 +3703,15 @@ exit $code
                     'goes away again, and leaves the table and Linux as they were',
                     async () => {
                         await onStorage(
-                            async (_bench, { at, kernel, plan, change, ran, ends, size, note }) => {
+                            async (
+                                { phone, system },
+                                { at, kernel, plan, change, ran, ends, size, note },
+                            ) => {
                                 const before = ends();
+                                // It names no recovery image, and the bench of the test has none.
+                                const back = () => systemPartitionWayBack(system({ models: [apollon] }), {});
                                 expect(await failure(plan())).toContain('nothing to take back');
+                                expect(await failure(back())).toContain('nothing to take back');
                                 // A phone where a person made it by hand: the bench has no record of that.
                                 const sda = at('dev/block/sda');
                                 runProgram(['resize2fs', at('dev/block/sda35'), '6G']);
@@ -3731,6 +3738,22 @@ exit $code
                                 kernel();
                                 expect(ends() === before).toBe(false);
                                 expect(await failure(plan(make))).toContain('already');
+
+                                const made = ends();
+                                writeFileSync(at('sys/class/power_supply/battery/capacity'), '20');
+                                const shown = await back();
+                                expect([shown.linux.bytes, shown.linuxNow.bytes]).toStrictEqual([
+                                    8 * GIB,
+                                    6 * GIB,
+                                ]);
+                                expect([shown.shared?.bytes, shown.brokeOff]).toStrictEqual([2 * GIB, false]);
+                                expect(shown.consequences.join(' ')).toContain('ARE LOST');
+                                expect(shown.notes.join(' ')).toContain('nothing was changed');
+                                expect([ends(), ran]).toStrictEqual([made, []]);
+                                expect(phone.log.filter((line) => !/^(un)?root$/.test(line))).toStrictEqual(
+                                    [],
+                                );
+                                writeFileSync(at('sys/class/power_supply/battery/capacity'), '80');
 
                                 const undone = await change();
                                 expect(
@@ -3888,9 +3911,30 @@ exit $code
                 );
 
                 await it(
-                    'has a way back after a change that broke off between the two copies',
+                    'writes no header over entries that did not arrive',
                     async () => {
                         await onStorage(async (_bench, storage) => {
+                            const seeks: string[] = [];
+                            storage.early = (line) => {
+                                const seek = /^shell dd if=\/tmp.* seek=(\d+) /.exec(line)?.[1];
+                                if (seek === undefined) return undefined;
+                                seeks.push(seek);
+                                return seeks.length === 1 ? answer('', 'dd: I/O error', 1) : undefined;
+                            };
+                            await storage.change(make);
+                            // The entries twice, then their header, then the other copy.
+                            expect(seeks.length).toBe(5);
+                            expect(seeks[1]).toBe(seeks[0]);
+                            expect(new Set(seeks).size).toBe(4);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'has a way back after a change that broke off between the two copies',
+                    async () => {
+                        await onStorage(async ({ system }, storage) => {
                             const { change, plan, run, ends, size, note, table } = storage;
                             const before = ends();
                             let written = 0;
@@ -3908,6 +3952,9 @@ exit $code
                             storage.early = () => undefined;
                             const back = await plan();
                             expect([back.brokeOff, back.change]).toStrictEqual([true, 'undo']);
+                            const shown = await systemPartitionWayBack(system({ models: [apollon] }), {});
+                            expect([shown.brokeOff, shown.linux.bytes]).toStrictEqual([true, 8 * GIB]);
+                            expect(shown.consequences.join(' ')).toContain('broke off');
                             expect(questionText(partitionQuestion(back))).toContain('broke off');
                             await run(back);
                             expect([ends(), size('sda35'), note()]).toStrictEqual([

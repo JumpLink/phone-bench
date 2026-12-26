@@ -38,7 +38,13 @@ import type {
     PlannedPartition,
 } from '@phone-bench/core';
 
-import type { DetectedPhone, PackageOptions, PartitionChangeRequest, PartitionChangeResult } from './api.js';
+import type {
+    DetectedPhone,
+    PackageOptions,
+    PartitionChangeRequest,
+    PartitionChangeResult,
+    PartitionWayBack,
+} from './api.js';
 import { isBackedUp } from './backup.js';
 import { drainingPercent } from './computer.js';
 import { SPARE_BYTES } from './download.js';
@@ -53,7 +59,7 @@ import { workDirectory } from './prepare.js';
 import { lastWords } from './restart.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
-import { notExt4, sharedExists } from './shared-partition.js';
+import { notExt4, onDisk, sharedExists } from './shared-partition.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -290,6 +296,23 @@ async function draftUndo(context: SystemsContext, codename: string, disk: PhoneD
     };
 }
 
+/** See `SystemsBackend.partitionWayBack`. */
+export const partitionWayBack = (
+    context: SystemsContext,
+    codename: string,
+    port: string,
+): Promise<PartitionWayBack> =>
+    onDisk(context, port, async (disk) => {
+        const { linux, linuxNow, shared, lost, brokeOff } = await draftUndo(context, codename, disk);
+        return {
+            linux,
+            linuxNow,
+            ...(shared !== undefined && { shared }),
+            ...(lost !== undefined && { lost }),
+            brokeOff,
+        };
+    });
+
 /** See `SystemsBackend.planPartitionChange`. */
 export async function planPartitionChange(
     context: SystemsContext,
@@ -306,21 +329,13 @@ export async function planPartitionChange(
     const recoverySha256 = await withOpened(context, recovery, undefined, (_image, _directory, found) =>
         Promise.resolve(found),
     );
-    const draft = await withPhone(context, port, 'phone-bench system-shared-partition', (seen) =>
-        withRoot(context, seen, async (asRoot) => {
-            requireUnlocked(seen.facts);
-            const directory = workDirectory(context);
-            try {
-                const disk = new PhoneDisk(context, seen.target, asRoot, join(directory, 'piece'));
-                await requirePower(context, disk);
-                return bytes === undefined
-                    ? await draftUndo(context, model.codename, disk)
-                    : await draftMake(disk, bytes, guid);
-            } finally {
-                rmSync(directory, { recursive: true, force: true });
-            }
-        }),
-    );
+    const draft = await onDisk(context, port, async (disk, seen) => {
+        requireUnlocked(seen);
+        await requirePower(context, disk);
+        return bytes === undefined
+            ? await draftUndo(context, model.codename, disk)
+            : await draftMake(disk, bytes, guid);
+    });
     return {
         model,
         port,
@@ -515,6 +530,8 @@ class Changer {
                     `dd if=${copy} of=/dev/block/${place.disk} bs=${to.sectorSize} seek=${sector} conv=notrunc 2>/dev/null && sync && echo 3 > /proc/sys/vm/drop_caches`,
                 );
                 words = lastWords(answer);
+                // No header over entries that are not there.
+                if (!answer.ok) break;
             }
         }
         if (await holds()) return;

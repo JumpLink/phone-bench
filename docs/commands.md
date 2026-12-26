@@ -52,8 +52,8 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
 - `system-shared-partition` reads the partition table and the size of Linux, from Android with "Rooted debugging" or from an
   open recovery. It names the largest size that leaves Linux 4 GiB free; there is no default. `--size` and `--undo` write the
   partition table, only on models where a person has tried it, with 50 % battery and the recovery from the newest capture
-  or `--recovery FILE`. `--dry-run` with `--size` only shows the plan. When a run fails, read its error to the end before you
-  restart the phone.
+  or `--recovery FILE`. `--dry-run` with `--size` or `--undo` only shows the plan, without a recovery image;
+  look at that first. When a run fails, read its error to the end before you restart the phone.
 - `system-update-android` takes the zip of LineageOS for the phone, and `--sha256` with the checksum its project names.
   `--boot FILE` is only for an update that broke off: the error names the saved image.
 - `system-capture --ssh` logs in with your key and changes nothing. The first contact stores the host key of the phone

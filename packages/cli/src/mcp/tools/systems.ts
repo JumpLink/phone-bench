@@ -40,6 +40,7 @@ import {
     systemSharedFoldersPlan,
     systemSharedPartition,
     systemPartitionPlan,
+    systemPartitionWayBack,
     partitionPlanRecord,
     startPartitionChange,
     systemBackup,
@@ -373,17 +374,25 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_shared_partition',
         description:
-            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads; system_change_shared_partition makes it. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes; missing when the phone has that partition already) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
+            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads; system_change_shared_partition makes it. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes; missing when the phone has that partition already) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose. With undo instead what taking shared away would do: linux as it would be, linuxNow (its file system), lost (bytes of files in shared), and brokeOff when an earlier change of the table did not end.',
         inputSchema: schema({
             port: PORT,
             size: {
                 type: 'string',
                 description: 'How large shared should be, for example "20G" or "5000M".',
             },
+            undo: {
+                type: 'boolean',
+                description: 'Show what taking shared away would do. Not together with size.',
+            },
         }),
         readOnly: true,
         handler: (args) => {
             const size = optionalText(args.size);
+            if (args.undo === true) {
+                if (size !== undefined) throw new UsageError('undo goes without size');
+                return systemPartitionWayBack(realSystems(), { port: optionalText(args.port) });
+            }
             return systemSharedPartition(realSystems(), {
                 port: optionalText(args.port),
                 bytes: size === undefined ? undefined : partitionSize(size),

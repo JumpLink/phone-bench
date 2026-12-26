@@ -66,6 +66,7 @@ import {
     systemSharedFoldersPlan,
     systemSharedPartition,
     systemPartitionPlan,
+    systemPartitionWayBack,
     systemChangePartition,
     systemZip,
     systemZipPlan,
@@ -92,6 +93,7 @@ import type {
     SharedFoldersRecord,
     SharedPartitionRecord,
     PartitionRecord,
+    PartitionWayBackRecord,
     UpdateAndroidRecord,
     ZipRecord,
 } from '@phone-bench/host';
@@ -388,6 +390,9 @@ export const partitionText = ({ change, partitions, saved_table, notes }: Partit
             : [fmt(_('The old and the new partition table are saved in {path}'), { path: saved_table })]),
         ...notes,
     ].join('\n');
+
+export const wayBackText = ({ linux, consequences, notes }: PartitionWayBackRecord): string =>
+    [_('The plan:'), partitionRow(linux), '', ...consequences, ...notes].join('\n');
 
 export function sharedPartitionText({
     partitions,
@@ -1005,7 +1010,11 @@ export const systemCommands: readonly CommandModule[] = [
                 default: false,
                 describe: _('take it away with all its files and give the room back to Linux'),
             },
-            'dry-run': { type: 'boolean', default: false, describe: _('only show the plan for --size') },
+            'dry-run': {
+                type: 'boolean',
+                default: false,
+                describe: _('only show the plan for --size or --undo; needs no --recovery'),
+            },
             recovery: {
                 type: 'string',
                 describe: _(
@@ -1017,11 +1026,18 @@ export const systemCommands: readonly CommandModule[] = [
         run: async ({ json, port: at, size, undo, dryRun, recovery }) => {
             const backend = realSystems();
             const bytes = size === undefined ? undefined : partitionSize(size);
-            if (undo && (bytes !== undefined || dryRun)) {
-                throw new UsageError(_('--undo goes without --size and --dry-run'));
+            if (undo && bytes !== undefined) throw new UsageError(_('--undo goes without --size'));
+            const shows = dryRun || (!undo && bytes === undefined);
+            if (shows && recovery !== undefined) {
+                throw new UsageError(
+                    _('--recovery is only for a change: --size or --undo without --dry-run'),
+                );
             }
-            if (!undo && (bytes === undefined || dryRun)) {
-                if (recovery !== undefined) throw new UsageError(_('--recovery needs --size or --undo'));
+            if (undo && dryRun) {
+                emit(await systemPartitionWayBack(backend, { port: at }), json, wayBackText);
+                return;
+            }
+            if (shows) {
                 emit(await systemSharedPartition(backend, { port: at, bytes }), json, sharedPartitionText);
                 return;
             }

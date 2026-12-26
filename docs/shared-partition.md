@@ -82,6 +82,14 @@ On the Mi 10T Pro with the recovery of LineageOS 24.0, December 2026:
 - Its clock is wrong; without step 3 `resize2fs` refuses right after `e2fsck`.
 - It has to start again before it sees the new partition.
 
+Read from the same recovery, without a change:
+
+- All programs of the change are there: `e2fsck`, `resize2fs` and `mke2fs` (1.47.2), `setsid`, `pidof`, `sha256sum`, `dd`
+  and `tail`.
+- `setsid sh -c "…; echo $? > file"` from `adb shell` writes the status of the program.
+- The charge of the battery can be read. The clock says July 1970.
+- `linux` and `shared` are not mounted, and nothing is mapped on top of them.
+
 Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run it as a job in any case.
 
 ## What is built
@@ -89,7 +97,9 @@ Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run 
 1. `core/src/systems/partition-table.ts` reads, checks and changes a table, and says what to write in which order.
 2. `system-shared-partition` shows the table and the sizes. With `--size 20G` it makes the partition, with `--dry-run` too it
    only shows the plan. It shows both for any model, but writes only on one a person has tried: the Mi 10T Pro.
-3. `--undo` takes the partition away. Over MCP both are `system_change_shared_partition`.
+3. `--undo` takes the partition away. **Run `--undo --dry-run` first**: it shows how large Linux gets, what is lost and whether an
+   earlier change broke off. It changes nothing and needs no recovery image. Over MCP this is `system_shared_partition` with
+   `undo`, and both changes are `system_change_shared_partition`.
 4. The button in the app is missing.
 
 **Right before the table is written** the bench reads both ends of the disk again. It goes on only when every byte outside the

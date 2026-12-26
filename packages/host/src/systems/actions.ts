@@ -23,6 +23,7 @@ import {
     partitionTried,
     partitionConfirmation,
     partitionQuestion,
+    wayBackTexts,
     portState,
     recognitionHint,
     recoveryNote,
@@ -82,6 +83,7 @@ import type {
     AndroidUpdateRequest,
     SharedFoldersRequest,
     PartitionChangeRequest,
+    PartitionWayBack,
     SharedFoldersState,
     SharedPartitionState,
     StoredCapture,
@@ -869,6 +871,11 @@ export interface SharedPartitionRecord extends SharedPartitionState {
     readonly notes: readonly string[];
 }
 
+const untriedNote = (codename: string): readonly string[] =>
+    partitionTried(codename)
+        ? []
+        : [_('Nobody has made such a partition on this model yet, as far as the bench knows.')];
+
 /** Reads the partition table of a phone that gives root. Changes nothing. */
 export async function systemSharedPartition(
     backend: SystemsBackend,
@@ -891,11 +898,38 @@ export async function systemSharedPartition(
                       ),
                   ]
                 : []),
-            ...(partitionTried(codename)
-                ? []
-                : [_('Nobody has made such a partition on this model yet, as far as the bench knows.')]),
+            ...untriedNote(codename),
             _('This only shows how it is and would be; nothing was changed.'),
         ],
+    };
+}
+
+/** What taking the partition away would do. */
+export interface PartitionWayBackRecord extends PartitionWayBack {
+    /** Always false: `systemChangePartition` does it. */
+    readonly changed: false;
+    readonly port: string;
+    readonly codename: string;
+    readonly consequences: readonly string[];
+    readonly notes: readonly string[];
+}
+
+/** Reads the way back of a phone that gives root. Changes nothing, and needs no recovery image. */
+export async function systemPartitionWayBack(
+    backend: SystemsBackend,
+    request: { readonly port?: string | undefined },
+): Promise<PartitionWayBackRecord> {
+    const phone = await choosePhone(backend, request.port);
+    const { port } = phone;
+    const { codename } = modelOf(phone);
+    const back = await backend.partitionWayBack(codename, port);
+    return {
+        changed: false,
+        port,
+        codename,
+        ...back,
+        consequences: wayBackTexts(back),
+        notes: [...untriedNote(codename), _('This only shows how it is and would be; nothing was changed.')],
     };
 }
 
