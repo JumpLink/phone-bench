@@ -61,6 +61,17 @@ export {
     vbmetaFlags,
 } from './shared-folders.js';
 export type { SharedFolder, SharedFoldersPlan, SharingFacts } from './shared-folders.js';
+export { isOwnPartition, updateWrites } from './update-script.js';
+export type { UpdateWrites } from './update-script.js';
+export {
+    androidUpdateConfirmation,
+    requireAndroidUpdateConfirmation,
+    requireLinuxBoot,
+    requireNoOlder,
+    requireSecondAndroid,
+    systemOf,
+} from './update-android.js';
+export type { AndroidUpdatePlan } from './update-android.js';
 export { PHONE_MODELS, PROVIDERS } from './providers/index.js';
 export { PINNED_KEYS } from './keys.js';
 export type { PinnedKeyData } from './keys.js';

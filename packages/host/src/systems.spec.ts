@@ -17,13 +17,16 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import {
     ANDROID_FILES,
     DEFAULT_SHARED_FOLDERS,
     androidPackage,
+    androidUpdateConfirmation,
+    androidUpdateQuestion,
+    openBootImage,
     installConfirmation,
     packageConfirmation,
     packageQuestion,
@@ -66,6 +69,8 @@ import {
     systemPhones,
     systemReport,
     systemShareFolders,
+    systemUpdateAndroid,
+    systemUpdateAndroidPlan,
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemCaptureLinux,
@@ -88,6 +93,8 @@ import { sha256Text } from './systems/files.js';
 import {
     continueSystemJob,
     sharedFoldersWorker,
+    startUpdateAndroid,
+    updateAndroidWorker,
     startSharedFolders,
     startSystemInstall,
     startSystemZip,
@@ -159,6 +166,10 @@ class FakePhone {
     /** The directory that stands for `/tmp/phone-bench` of the phone. */
     memory = '';
     freeMemory = 4_000_000;
+    /** What the installer of a zip does to the partitions; the shell knows none of them. */
+    onInstaller: () => void = () => undefined;
+    /** Runs before the bench writes a partition; false loses the write. */
+    onWrite: (partition: string) => boolean = () => true;
     /** The directory that stands for the disk of the phone, with programs that mount without root. */
     disk = '';
     private address = 1;
@@ -375,9 +386,19 @@ class FakePhone {
             if (!this.adbIsRoot) return answer('', 'Permission denied', 1);
             if (verb === 'push') {
                 this.log.push('push');
-                writeFileSync(join(this.memory, 'package.zip'), readFileSync(rest[0] ?? ''));
+                writeFileSync(join(this.memory, basename(rest[1] ?? '')), readFileSync(rest[0] ?? ''));
                 return answer('1 file pushed');
             }
+            const [, at] = /^dd if=\/tmp\/phone-bench\/image of=\/dev\/block\/sda(\d+) /.exec(line) ?? [];
+            if (at !== undefined) {
+                const name = [...this.partitions.keys()][Number(at)] ?? '';
+                this.log.push(`write ${name}`);
+                if (this.onWrite(name)) {
+                    this.partitions.set(name, new Uint8Array(readFileSync(join(this.memory, 'image'))));
+                }
+                return answer();
+            }
+            if (line.includes('./update-binary')) this.onInstaller();
             return runProgram(['sh', '-c', line.replaceAll('/tmp/phone-bench', this.memory)]);
         }
         if (verb === 'shell') return answer(this.recoveryLog);
@@ -3523,6 +3544,292 @@ for last; do from=$to; to=$last; done
                     writeFileSync(join(root, 'script'), text);
                     expect(runProgram(['sh', '-n', join(root, 'script')]).stderr).toBe('');
                 }
+            });
+        });
+    });
+
+    /** A boot image of version 2 with a device tree, in a partition of `PARTITION` bytes. */
+    const PARTITION = 24 * 4096;
+    const bootImage = (commandLine: string, ramdisk: Uint8Array, version = 0): Uint8Array => {
+        const tree = new Uint8Array(56);
+        const words = new DataView(tree.buffer);
+        [0xd00dfeed, 56, 40, 56, 0, 17, 0, 0, 0, 0, 1, 0, 2, 9].forEach((value, at) =>
+            words.setUint32(at * 4, value),
+        );
+        const image = new Uint8Array(PARTITION);
+        const header = new DataView(image.buffer);
+        image.set(new TextEncoder().encode('ANDROID!'));
+        header.setUint32(36, 4096, true);
+        header.setUint32(40, 2, true);
+        header.setUint32(44, version, true);
+        image.set(new TextEncoder().encode(commandLine), 64);
+        const sum = new GLib.Checksum(GLib.ChecksumType.SHA1);
+        let page = 1;
+        for (const [field, part] of [
+            [8, new Uint8Array(100)],
+            [16, ramdisk],
+            [24, new Uint8Array()],
+            [1632, new Uint8Array()],
+            [1648, tree],
+        ] as const) {
+            header.setUint32(field, part.length, true);
+            image.set(part, page * 4096);
+            page += Math.ceil(part.length / 4096);
+            if (part.length > 0) sum.update(part);
+            const size = new Uint8Array(4);
+            new DataView(size.buffer).setUint32(0, part.length, true);
+            sum.update(size);
+        }
+        image.set(
+            (sum.get_string().match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16)),
+            576,
+        );
+        return image;
+    };
+    const ramdiskWith = (name: string): Uint8Array => {
+        const entry = (path: string): string => {
+            const fields = [1, 0o100644, 0, 0, 1, 0, 0, 0, 0, 0, 0, path.length + 1, 0];
+            const head = `070701${fields.map((one) => one.toString(16).padStart(8, '0')).join('')}${path}\0`;
+            return head.padEnd(Math.ceil(head.length / 4) * 4, '\0');
+        };
+        return new Uint8Array(gzipSync(new TextEncoder().encode(entry(name) + entry('TRAILER!!!'))));
+    };
+    const ANDROID = 'androidboot.hardware=qcom';
+    const DEC = 12;
+    const linuxBoot = bootImage('console=tty0', ramdiskWith('init'));
+    const oldBoot = bootImage(ANDROID, ramdiskWith('init'), DEC);
+    const newBoot = bootImage(`${ANDROID} new`, ramdiskWith('init'), DEC);
+    const theirRecovery = bootImage(ANDROID, ramdiskWith('system/bin/recovery'), DEC);
+    const dtboImage = (): Uint8Array => {
+        const dtbo = new Uint8Array(4096);
+        const table = new DataView(dtbo.buffer);
+        [0xd7b7ab1e, 120, 32, 32, 1, 32, 4096, 0, 56, 64].forEach((value, at) =>
+            table.setUint32(at * 4, value),
+        );
+        dtbo.set(newBoot.slice(3 * 4096, 3 * 4096 + 56), 64);
+        return dtbo;
+    };
+    const UPDATE = `ui_print("LineageOS");
+assert(update_dynamic_partitions(package_extract_file("dynamic_partitions_op_list")));
+block_image_update(map_partition("system"), package_extract_file("system.transfer.list"), "system.new.dat.br", "system.patch.dat") || abort("E1001");
+package_extract_file("boot.img", "/dev/block/bootdevice/by-name/boot");
+package_extract_file("recovery.img", "/dev/block/bootdevice/by-name/recovery");`;
+
+    interface Dual {
+        readonly rom: string;
+        /** A zip like `rom` with other members. */
+        romWith(name: string, more: Readonly<Record<string, string | Uint8Array>>): string;
+        partition(name: string): Uint8Array;
+        readonly saved: () => string[];
+    }
+    /** Linux in `boot`, Android in `recovery`, and a zip whose installer writes both. */
+    const onDual = (work: (bench: Bench, dual: Dual) => Promise<void>) =>
+        onOpen(async (bench, { recovery }) => {
+            const { root, phone } = bench;
+            const encode = (one: string | Uint8Array): Uint8Array =>
+                typeof one === 'string' ? new TextEncoder().encode(one) : one;
+            const romWith: Dual['romWith'] = (name, more) => {
+                const members = {
+                    [UPDATE_BINARY]: '# block_image_update\necho "ui_print done"\n',
+                    'META-INF/com/google/android/updater-script': UPDATE,
+                    'boot.img': newBoot,
+                    'dtbo.img': dtboImage(),
+                    'recovery.img': new Uint8Array(readFileSync(recovery)),
+                    ...more,
+                };
+                const path = join(root, `${name}.zip`);
+                writeFileSync(
+                    path,
+                    makeZip(new Map(Object.entries(members).map(([key, one]) => [key, encode(one)]))),
+                );
+                return path;
+            };
+            phone.partitions.set('boot', linuxBoot);
+            phone.partitions.set('modem', new Uint8Array(4096).fill(9));
+            phone.partitions.set('recovery', oldBoot);
+            phone.onInstaller = () => {
+                phone.log.push('installer');
+                phone.partitions.set('boot', newBoot);
+                phone.partitions.set('recovery', theirRecovery);
+            };
+            const saved = (): string[] => {
+                const directory = join(root, 'backups', 'start-images');
+                return existsSync(directory) ? readdirSync(directory) : [];
+            };
+            const partition = (name: string) => phone.partitions.get(name) ?? new Uint8Array();
+            await work(bench, { rom: romWith('lineage', {}), romWith, partition, saved });
+        });
+    const update = async (
+        { system }: Bench,
+        request: Parameters<typeof systemUpdateAndroidPlan>[1],
+        lines: string[] = [],
+    ) => {
+        const plan = await systemUpdateAndroidPlan(system(), request);
+        const confirm = androidUpdateConfirmation(plan);
+        return systemUpdateAndroid(system(), plan, { confirm }, (line) => void lines.push(line));
+    };
+    const sourceOf = (bytes: Uint8Array) => ({
+        bytes: bytes.length,
+        read: (at: number, length: number) => bytes.slice(at, at + length),
+    });
+
+    await describe('an update of the Android beside a Linux', async () => {
+        await it('ends with the Linux in boot and the new Android in recovery', async () => {
+            await onDual(async (bench, { rom, partition, saved }) => {
+                const { phone, root } = bench;
+                const lines: string[] = [];
+                const record = await update(bench, { file: rom }, lines);
+                expect(sha256Of(partition('boot'))).toBe(sha256Of(linuxBoot));
+                const made = openBootImage(sourceOf(partition('recovery')));
+                expect([made.commandLine, made.recoveryDtbo, made.avbFooter]).toStrictEqual([
+                    `${ANDROID} new`,
+                    true,
+                    true,
+                ]);
+                expect(record.writes).toStrictEqual(['super', 'boot', 'recovery']);
+                expect(record.lines).toStrictEqual(['done']);
+                expect(saved()).toStrictEqual([`fajita-boot-${sha256Of(linuxBoot).slice(0, 16)}.img`]);
+                expect(new Uint8Array(readFileSync(record.saved_boot))).toStrictEqual(linuxBoot);
+                expect(phone.log).toStrictEqual([
+                    'boot open-recovery.img',
+                    'root',
+                    'push',
+                    'installer',
+                    'push',
+                    'write boot',
+                    'push',
+                    'write recovery',
+                    'unroot',
+                    'reboot',
+                ]);
+                expect(lines).toHaveLength(5);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(existsSync(phone.memory)).toBe(false);
+            });
+        });
+
+        await it('that fails leaves both systems where they were', async () => {
+            await onDual(async (bench, { romWith, partition }) => {
+                const { phone } = bench;
+                const broken = romWith('broken', {
+                    [UPDATE_BINARY]: '# block_image_update\necho "ui_print E1001"\nexit 7\n',
+                });
+                const said = await failure(update(bench, { file: broken }));
+                for (const part of ['status 7', 'E1001', 'Linux is back', '--boot ', 'start-images']) {
+                    expect(said).toContain(part);
+                }
+                expect(sha256Of(partition('boot'))).toBe(sha256Of(linuxBoot));
+                expect(sha256Of(partition('recovery'))).toBe(sha256Of(oldBoot));
+                expect([phone.link, phone.log.includes('reboot')]).toStrictEqual(['recovery', false]);
+            });
+        });
+
+        await it('writes again what did not arrive', async () => {
+            await onDual(async (bench, { rom, partition }) => {
+                const { phone } = bench;
+                let lost = 1;
+                phone.onWrite = () => lost-- <= 0;
+                await update(bench, { file: rom });
+                expect(phone.log.filter((line) => line === 'write boot')).toHaveLength(2);
+                expect(sha256Of(partition('boot'))).toBe(sha256Of(linuxBoot));
+            });
+        });
+
+        await it('says how to go on when the Linux does not come back', async () => {
+            await onDual(async (bench, { rom, partition, saved }) => {
+                const { phone, root } = bench;
+                phone.onWrite = (name) => name !== 'boot';
+                const said = await failure(update(bench, { file: rom }));
+                expect(said).toContain('partition boot could not be written');
+                expect(said).toContain('Do not restart');
+                // The other system is safe all the same.
+                expect(openBootImage(sourceOf(partition('recovery'))).commandLine).toBe(`${ANDROID} new`);
+
+                phone.onWrite = () => true;
+                expect(await failure(update(bench, { file: rom }))).toContain('--boot');
+                expect(saved()).toHaveLength(1);
+                const boot = join(root, 'backups', 'start-images', saved()[0] ?? '');
+                await update(bench, { file: rom, boot });
+                expect(sha256Of(partition('boot'))).toBe(sha256Of(linuxBoot));
+            });
+        });
+
+        await it('is refused on a phone with another layout, with nothing changed', async () => {
+            const cases: [string, Record<string, Uint8Array>][] = [
+                ['holds a recovery', { recovery: theirRecovery }],
+                ['no Android starts', { recovery: linuxBoot }],
+                ['an Android starts from the boot', { boot: newBoot }],
+                ['older Android', { recovery: bootImage(ANDROID, ramdiskWith('init'), DEC + 1) }],
+                ['no image', { boot: new Uint8Array(PARTITION) }],
+                ['needs ', { recovery: oldBoot.slice(0, 5 * 4096) }],
+            ];
+            for (const [reason, partitions] of cases) {
+                await onDual(async (bench, { rom, saved }) => {
+                    for (const [name, bytes] of Object.entries(partitions)) {
+                        bench.phone.partitions.set(name, bytes);
+                    }
+                    expect(await failure(update(bench, { file: rom }))).toContain(reason);
+                    expect(bench.phone.log.includes('push')).toBe(false);
+                    if (partitions.boot !== undefined) expect(saved()).toStrictEqual([]);
+                });
+            }
+            await onDual(async (bench, { rom }) => {
+                bench.phone.partitions.delete('boot');
+                bench.phone.partitions.set('boot_a', linuxBoot);
+                expect(await failure(update(bench, { file: rom }))).toContain('no single boot');
+            });
+        });
+
+        await it('is refused before the question when the zip writes more, or nobody can say what', async () => {
+            await onDual(async (bench, { rom, romWith }) => {
+                const script = 'META-INF/com/google/android/updater-script';
+                const cases: [string, Record<string, string | Uint8Array>][] = [
+                    [
+                        'also writes modem, xbl',
+                        {
+                            [script]: `${UPDATE}
+package_extract_file("NON-HLOS.bin", "/dev/block/bootdevice/by-name/modem");
+package_extract_file("xbl.elf", "/dev/block/by-name/xbl");`,
+                        },
+                    ],
+                    ['run_program /tmp/flash.sh', { [script]: `${UPDATE}\nrun_program("/tmp/flash.sh");` }],
+                    ['no whole Android', { [script]: 'ui_print("nothing");' }],
+                    ['an installer of its own', { [UPDATE_BINARY]: '#!/sbin/sh\n# block_image_update\n' }],
+                    ['do not belong together', { 'dtbo.img': new Uint8Array(100) }],
+                ];
+                for (const [index, [reason, more]] of cases.entries()) {
+                    const said = await failure(update(bench, { file: romWith(`bad${index}`, more) }));
+                    if (index < 4) expect(said).toContain(reason);
+                    else expect(said.length > 0).toBe(true);
+                }
+                expect(await failure(update(bench, { file: rom, sha256: 'a'.repeat(64) }))).toContain(
+                    'checksum',
+                );
+                const boot = join(bench.root, 'android-boot.img');
+                writeFileSync(boot, newBoot);
+                expect(await failure(update(bench, { file: rom, boot }))).toContain('not a Linux');
+                expect(bench.phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('is one question, and a job that checks the files again', async () => {
+            await onDual(async ({ root, system }, { rom, romWith }) => {
+                const plan = await systemUpdateAndroidPlan(system(), { file: rom });
+                const text = questionText(androidUpdateQuestion(plan));
+                for (const part of ['super, boot, recovery', 'NOTHING VOUCHES', 'saves the start image']) {
+                    expect(text).toContain(part);
+                }
+                const confirm = androidUpdateConfirmation(plan);
+                expect(confirm).toContain(`WITH ${plan.sha256} UNCHECKED IMAGES ${plan.imagesSha256} IN `);
+                const jobs = join(root, 'jobs');
+                expect(await failure((async () => startUpdateAndroid(plan, 'yes', jobs))())).toContain(
+                    'UPDATE ANDROID',
+                );
+                const { job } = startUpdateAndroid(plan, confirm, jobs, () => 1);
+                const run = (spec: JobSpec) => updateAndroidWorker(spec, system(), () => undefined);
+                expect((await finishJob(join(jobs, job), run)).state).toBe('done');
+                writeFileSync(rom, readFileSync(romWith('swapped', { more: 'x' })));
+                expect((await finishJob(join(jobs, job), run)).state).toBe('failed');
             });
         });
     });

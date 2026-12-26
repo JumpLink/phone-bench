@@ -32,11 +32,9 @@ import { isBackedUp } from './backup.js';
 import { Sha256, sha256Of } from './files.js';
 import { requireUpdater, runPackage } from './open-recovery.js';
 import {
-    capturedRecovery,
     givenSha256,
-    holdsRecovery,
     inOpenRecovery,
-    isZip,
+    recoveryFor,
     requireBattery,
     requireFile,
     withOpened,
@@ -185,12 +183,7 @@ export async function planSharedFolders(
         }
         rom = { file, sha256, checked: wanted !== undefined, updaterSha256 };
     }
-    const recovery =
-        request.recovery !== undefined
-            ? requireFile(request.recovery)
-            : file !== undefined && isZip(file) && (await holdsRecovery(file))
-              ? file
-              : capturedRecovery(context, model.codename);
+    const recovery = await recoveryFor(context, model.codename, request.recovery, file);
     // Opened here already: no question that ends in a refusal.
     const recoverySha256 = await withOpened(context, recovery, undefined, (_image, _directory, found) =>
         Promise.resolve(found),

@@ -18,6 +18,8 @@ import {
     installQuestion,
     packageConfirmation,
     packageQuestion,
+    androidUpdateConfirmation,
+    androidUpdateQuestion,
     chosenFolders,
     folderNames,
     sharedFoldersConfirmation,
@@ -54,6 +56,8 @@ import {
     systemTryLog,
     systemTryPlan,
     systemShareFolders,
+    systemUpdateAndroid,
+    systemUpdateAndroidPlan,
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemZip,
@@ -79,6 +83,7 @@ import type {
     TryLogRecord,
     TryRecord,
     SharedFoldersRecord,
+    UpdateAndroidRecord,
     ZipRecord,
 } from '@phone-bench/host';
 
@@ -322,6 +327,14 @@ export function tryText(record: TryRecord): string {
 
 export const zipText = ({ file, lines, notes }: ZipRecord): string =>
     [...lines.map((line) => `  ${line}`), fmt(_('{file} is installed.'), { file }), ...notes].join('\n');
+
+export const updateAndroidText = ({ lines, file, saved_boot, notes }: UpdateAndroidRecord): string =>
+    [
+        ...lines.map((line) => `  ${line}`),
+        fmt(_('{file} is installed.'), { file }),
+        fmt(_('The start image of the Linux is saved: {path}'), { path: saved_boot }),
+        ...notes,
+    ].join('\n');
 
 const ANDROID_SIDE: Record<SharedFoldersRecord['android'], () => string> = {
     current: () => _('Android has the files of the bench for this.'),
@@ -911,6 +924,47 @@ export const systemCommands: readonly CommandModule[] = [
                 ),
             );
             emit(record, json, sharedFoldersText);
+        },
+    }),
+    command({
+        name: 'system-update-android <file>',
+        describe: _(
+            'update the Android of a phone with a Linux in boot and Android in recovery, and put the Linux back afterwards; asks first',
+        ),
+        positionals: {
+            file: { type: 'string', demandOption: true, describe: _('the zip of the new Android') },
+        },
+        options: {
+            port,
+            sha256: {
+                type: 'string',
+                describe: _('the SHA-256 its project names; without it nothing vouches for the file'),
+            },
+            recovery: {
+                type: 'string',
+                describe: _(
+                    'the recovery image of that Android; default the one in its zip, then the one in the newest capture of the phone',
+                ),
+            },
+            boot: {
+                type: 'string',
+                describe: _('the saved boot image of the Linux, only after an update that broke off'),
+            },
+            json: jsonOption(),
+        },
+        run: async ({ json, port: at, file, sha256, recovery, boot }) => {
+            const backend = realSystems();
+            const plan = await systemUpdateAndroidPlan(backend, { port: at, file, sha256, recovery, boot });
+            requireYes(androidUpdateQuestion(plan));
+            const record = await withInterrupt((cancelled) =>
+                systemUpdateAndroid(
+                    backend,
+                    plan,
+                    { confirm: androidUpdateConfirmation(plan), cancelled },
+                    (line) => console.error(line),
+                ),
+            );
+            emit(record, json, updateAndroidText);
         },
     }),
     command({
