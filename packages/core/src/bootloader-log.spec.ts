@@ -140,6 +140,11 @@ export default async () => {
                 '  Overlay total time: 27 ms',
                 '  Cmdline: androidboot.a=1',
             ]);
+            const long = `androidboot.a=${'1 '.repeat(118)}androidboot.fstab_suffix=`;
+            expect(bootloaderExtract([{ start: 0, text: `${long}\r\nRAM Partitions` }])).toStrictEqual([
+                `  ${long}`,
+                'The bootloader cuts long lines in its log, so the end of this one can be missing. The whole command line is in kernel.txt of a capture.',
+            ]);
             expect(bootloaderExtract([])).toStrictEqual([]);
             const blank = { bytes: 4096, read: (_at: number, length: number) => new Uint8Array(length) };
             expect(readBootloaderLogs(blank)).toStrictEqual([]);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 08:44+0100\n"
+"POT-Creation-Date: 2026-12-26 08:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1330,54 +1330,60 @@ msgid ""
 "look at the screen. Hold Power until the phone restarts into its system."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:150
+#: ../core/src/porting/bootloader-log.ts:152
 msgid ""
 "In start {number} (0 is the newest) the bootloader found no device tree it "
 "can use for the image in recovery: an image for recovery must bring its own "
 "dtbo (recovery_dtbo)."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:153
+#: ../core/src/porting/bootloader-log.ts:155
 msgid ""
 "In start {number} (0 is the newest) the bootloader found no device tree it "
 "can use for the image."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:167
+#: ../core/src/porting/bootloader-log.ts:169
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused an image: "
 "{reason}."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:170
+#: ../core/src/porting/bootloader-log.ts:172
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused the image for "
 "{partition}: {reason}."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:198
+#: ../core/src/porting/bootloader-log.ts:200
 msgid "At its newest start the bootloader started the recovery."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:199
+#: ../core/src/porting/bootloader-log.ts:201
 msgid "At its newest start the bootloader started the installed system."
 msgstr ""
 
-#: ../core/src/porting/bootloader-log.ts:200
+#: ../core/src/porting/bootloader-log.ts:202
 msgid "At its newest start the bootloader went into fastboot."
 msgstr ""
 
-#: ../core/src/porting/linux-facts.ts:246
+#: ../core/src/porting/bootloader-log.ts:217
 msgid ""
-"the device tree calls this phone \"{board}\", and the bench knows no model "
-"by that name. Name it with --codename."
+"The bootloader cuts long lines in its log, so the end of this one can be "
+"missing. The whole command line is in kernel.txt of a capture."
 msgstr ""
 
-#: ../core/src/porting/linux-facts.ts:253
+#: ../core/src/porting/linux-facts.ts:266
+msgid ""
+"the device tree calls this phone \"{board}\" and its model \"{model}\", and "
+"the bench knows no phone by that name. Name it with --codename."
+msgstr ""
+
+#: ../core/src/porting/linux-facts.ts:276
 msgid "{name} is no codename"
 msgstr ""
 
-#: ../core/src/porting/linux-facts.ts:259
+#: ../core/src/porting/linux-facts.ts:282
 msgid "the device tree says that this phone is a {found}, not a {given}"
 msgstr ""
 

@@ -222,11 +222,28 @@ export function describeRelease(facts: ReadonlyMap<string, string>): string {
 }
 
 /**
+ * The codenames in a model such as `Qualcomm Technologies, Inc. xiaomi apollo`: a name counts only right behind
+ * its maker.
+ */
+function namedInModel(model: string, models: readonly PhoneModel[]): string[] {
+    const parts = model.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = parts.slice(1).flatMap((name, before) => {
+        const maker = parts[before] ?? '';
+        const match = matchPhone({ names: [name], manufacturer: maker }, models);
+        return match.kind === 'exact' && match.model.vendor.toLowerCase() === maker
+            ? [match.model.codename]
+            : [];
+    });
+    return [...new Set(found)];
+}
+
+/**
  * The codename of the phone. The first name in its device tree is that of the board, `xiaomi,apollo`;
- * a model counts only when the maker is the same too. `given` is for a phone the bench cannot place.
+ * a model counts only when the maker is the same too. The overlay of a Qualcomm bootloader can put the name of its
+ * reference board there, `qcom,kona-mtp`; then the model still names the phone. `given` is for a phone the bench cannot place.
  */
 export function linuxCodename(
-    { compatible }: Pick<LinuxIdentity, 'compatible'>,
+    { compatible, model = '' }: Pick<LinuxIdentity, 'compatible'> & Partial<Pick<LinuxIdentity, 'model'>>,
     models: readonly PhoneModel[],
     given?: string,
 ): string {
@@ -234,18 +251,24 @@ export function linuxCodename(
     const [maker = '', name = ''] = board.split(',');
     const plain = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, '');
     const match = matchPhone({ names: [name], manufacturer: maker }, models);
+    const [inModel, ...others] = maker === 'qcom' ? namedInModel(model, models) : [];
     const found =
         match.kind === 'exact' && plain(match.model.vendor) === plain(maker)
             ? match.model.codename
-            : undefined;
+            : others.length === 0
+              ? inModel
+              : undefined;
     if (given === undefined) {
         if (found !== undefined) return found;
         throw new InstallError(
             fmt(
                 _(
-                    'the device tree calls this phone "{board}", and the bench knows no model by that name. Name it with --codename.',
+                    'the device tree calls this phone "{board}" and its model "{model}", and the bench knows no phone by that name. Name it with --codename.',
                 ),
-                { board: board.replace(/\p{Cc}/gu, '?') || '-' },
+                {
+                    board: board.replace(/\p{Cc}/gu, '?') || '-',
+                    model: model.replace(/\p{Cc}/gu, '?') || '-',
+                },
             ),
         );
     }

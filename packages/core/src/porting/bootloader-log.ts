@@ -110,6 +110,8 @@ const OVERLAY_TIME = /\boverlay\b.*\btime\b|\btime\b.*\boverlay\b/i;
 const MOST_LINES = 8;
 const LONGEST_LINE = 200;
 const LONGEST_COMMAND_LINE = 4000;
+/** The bootloader cuts its lines after 255 letters. Cleaning can make such a line some letters shorter. */
+const CUT_BY_BOOTLOADER = 235;
 
 const cut = (line: string, longest: number): string =>
     line.length > longest ? `${line.slice(0, longest)}…` : line;
@@ -209,5 +211,12 @@ export function bootloaderExtract(logs: readonly BootloaderLog[]): string[] {
         ...(way === undefined ? [] : [ways[way]()]),
         ...(overlay === undefined ? [] : [`  ${cut(overlay, LONGEST_LINE)}`]),
         ...(commandLine === undefined ? [] : [`  ${cut(commandLine, LONGEST_COMMAND_LINE)}`]),
+        ...(commandLine !== undefined && commandLine.length >= CUT_BY_BOOTLOADER
+            ? [
+                  _(
+                      'The bootloader cuts long lines in its log, so the end of this one can be missing. The whole command line is in kernel.txt of a capture.',
+                  ),
+              ]
+            : []),
     ];
 }
