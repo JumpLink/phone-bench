@@ -49,6 +49,8 @@ export class MainWindow extends Adw.ApplicationWindow {
     private readonly releases: readonly (() => void)[];
     private shown: string | undefined;
     private run: InstallRun | undefined;
+    /** Something other than an install writes to a phone. */
+    private writing = false;
 
     constructor(app: Adw.Application, bus: BusWatcher, bench: Bench, phones: PhoneWatcher) {
         super({ application: app });
@@ -59,6 +61,7 @@ export class MainWindow extends Adw.ApplicationWindow {
             push: (page) => this.push(page),
             pushGuide: (profile, combo) => this.push(this.guide(profile, combo)),
             install: (run) => this.install(run),
+            occupy: (reason, work) => this.occupy(reason, work),
             open: (url) => this.openUrl(url),
             toast: (text) => this._toasts.add_toast(new Adw.Toast({ title: text, useMarkup: false })),
         };
@@ -94,6 +97,10 @@ export class MainWindow extends Adw.ApplicationWindow {
     protected onCloseRequest(): boolean {
         if (this.run?.active === true) {
             void this.askToClose(this.run);
+            return true;
+        }
+        if (this.writing) {
+            void this.sayBusy(_('The bench is still working'));
             return true;
         }
         for (const release of this.releases) release();
@@ -140,16 +147,7 @@ export class MainWindow extends Adw.ApplicationWindow {
 
     private install(run: InstallRun): void {
         this.run = run;
-        const app = this.get_application();
-        const { phones } = this.shell;
-        const cookie =
-            app?.inhibit(
-                this,
-                Gtk.ApplicationInhibitFlags.LOGOUT | Gtk.ApplicationInhibitFlags.SUSPEND,
-                _('A system is being installed on a phone'),
-            ) ?? 0;
-        phones.pause();
-        this.lock(true);
+        const free = this.hold(_('A system is being installed on a phone'));
         let hands: number | undefined;
         const release = run.subscribe(({ person }) => {
             if (person?.index === hands) return;
@@ -158,9 +156,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         });
         void run.start().then(() => {
             release();
-            if (cookie !== 0) app?.uninhibit(cookie);
-            phones.resume();
-            this.lock(false);
+            free();
             const { phase } = run.state;
             if (phase === 'cancelled') return;
             this.notify_(
@@ -168,6 +164,32 @@ export class MainWindow extends Adw.ApplicationWindow {
                 modelName(run.plan.model),
             );
         });
+    }
+
+    /** Keeps the computer awake, the phones to the one that works, and the page open. Returns what ends it. */
+    private hold(reason: string): () => void {
+        const app = this.get_application();
+        const { phones } = this.shell;
+        const flags = Gtk.ApplicationInhibitFlags.LOGOUT | Gtk.ApplicationInhibitFlags.SUSPEND;
+        const cookie = app?.inhibit(this, flags, reason) ?? 0;
+        phones.pause();
+        this.lock(true);
+        return () => {
+            if (cookie !== 0) app?.uninhibit(cookie);
+            phones.resume();
+            this.lock(false);
+        };
+    }
+
+    private async occupy<T>(reason: string, work: () => Promise<T>): Promise<T> {
+        const free = this.hold(reason);
+        this.writing = true;
+        try {
+            return await work();
+        } finally {
+            this.writing = false;
+            free();
+        }
     }
 
     /** While an install runs nothing may lead away from its page. */
@@ -186,16 +208,20 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.get_application()?.send_notification('install', note);
     }
 
+    private async sayBusy(title: string): Promise<void> {
+        await errorDialog(
+            this,
+            title,
+            _(
+                'The bench is writing to the phone. If the window closes now, the phone is left half-written and may not start. You can close the window when this has ended.',
+            ),
+            _('Keep it open'),
+        );
+    }
+
     private async askToClose(run: InstallRun): Promise<void> {
         if (run.state.touched) {
-            await errorDialog(
-                this,
-                _('The install is still running'),
-                _(
-                    'The bench is writing to the phone. If the window closes now, the phone is left half-written and may not start. You can close the window when the install has ended.',
-                ),
-                _('Keep it open'),
-            );
+            await this.sayBusy(_('The install is still running'));
             return;
         }
         const stop = await confirmDialog(this, {

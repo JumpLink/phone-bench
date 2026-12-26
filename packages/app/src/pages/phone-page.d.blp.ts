@@ -30,6 +30,7 @@ export declare const InternalChildren: [
     'actions',
     'systems',
     'report',
+    'shared',
     'backup',
     'capture',
     'facts',
@@ -60,6 +61,7 @@ export interface Children {
     _actions: Adw.PreferencesGroup;
     _systems: GObject.Object;
     _report: GObject.Object;
+    _shared: GObject.Object;
     _backup: GObject.Object;
     _capture: GObject.Object;
     _facts: Adw.PreferencesGroup;

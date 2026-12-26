@@ -9,6 +9,8 @@ export type {
     InstallEvent,
     SystemInstallOptions as InstallOptions,
     OfferList,
+    PackageEvent,
+    SharedFoldersState,
     StoredBackup,
     StoredCapture,
     StoredRecord,

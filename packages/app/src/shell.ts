@@ -21,6 +21,11 @@ export interface Shell {
     pushGuide(profile: DeviceProfile, combo?: string): void;
     /** Starts the run and keeps the window, the computer and the phone together until it ends. */
     install(run: InstallRun): void;
+    /**
+     * Keeps the window, the computer and the phones together while something writes to a phone. `reason` is for
+     * the desktop, which shows it when the person logs out.
+     */
+    occupy<T>(reason: string, work: () => Promise<T>): Promise<T>;
     /** Opens a web page in the browser. */
     open(url: string): void;
     toast(text: string): void;

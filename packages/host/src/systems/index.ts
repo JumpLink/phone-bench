@@ -2,6 +2,8 @@ export type {
     DetectedPhone,
     InstallEvent,
     OfferList,
+    PackageEvent,
+    SharedFoldersState,
     StoredBackup,
     StoredCapture,
     StoredRecord,

@@ -22,6 +22,7 @@ import Template, { GTypeName, InternalChildren } from './phone-page.blp';
 import type { Children } from './phone-page.blp';
 import { backupPage, capturePage } from './save-page.js';
 import { SearchPage } from './search-page.js';
+import { SharedFoldersPage } from './shared-folders-page.js';
 import { SystemsPage } from './systems-page.js';
 import { UnlockPage } from './unlock-page.js';
 
@@ -34,6 +35,7 @@ export interface PhonePage extends Children {
     _head: EmptyState;
     _systems: LinkRow;
     _report: LinkRow;
+    _shared: LinkRow;
     _backup: LinkRow;
     _capture: LinkRow;
     _look: LinkRow;
@@ -67,6 +69,12 @@ export class PhonePage extends BenchPage {
 
     protected onReport(): void {
         if (this.lastRun !== undefined) this.shell.push(new FeedbackPage(this.shell, this.lastRun));
+    }
+
+    protected onShared(): void {
+        if (this.model !== undefined) {
+            this.shell.push(new SharedFoldersPage(this.shell, this.model, this.port));
+        }
     }
 
     protected onBackup(): void {
@@ -201,6 +209,8 @@ export class PhonePage extends BenchPage {
                 fmt(_('How is {system} doing?'), { system: systemName(bench, this.lastRun.record.system) }),
             );
         }
+        // A second system needs an unlocked bootloader.
+        this._shared.set_visible(facts.unlocked === true);
         const running = facts.link === 'adb' || facts.link === 'recovery';
         for (const row of [this._backup, this._capture]) row.set_visible(running);
         this._backup.set_subtitle(
