@@ -102,6 +102,13 @@ export default async () => {
             expect(partitionNamed(table, 'shared')).toBeUndefined();
         });
 
+        await it('gives names without anything a terminal would obey', async () => {
+            const { partitions } = readPartitionTable(
+                disk([[1, 'a\u001b[2J\u009b\u202e\nb', 256, 511], LINUX]),
+            );
+            expect(partitions.map(({ name }) => name)).toStrictEqual(['a?[2J???b', 'linux']);
+        });
+
         await it('is refused with any fault, and never repaired', async () => {
             const spoiled = (change: (ends: ReturnType<typeof disk>) => void): string => {
                 const ends = disk();

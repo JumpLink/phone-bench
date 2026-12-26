@@ -173,7 +173,8 @@ function partitionOf(entry: Uint8Array, number: number): TablePartition | undefi
     for (let at = 0; at < NAME_LETTERS; at += 1) {
         const letter = view.getUint16(56 + at * 2, true);
         if (letter === 0) break;
-        name += String.fromCharCode(letter);
+        // The phone decides what stands here, and it goes to a terminal: only plain letters pass.
+        name += letter >= 0x20 && letter < 0x7f ? String.fromCharCode(letter) : '?';
     }
     return {
         number,
