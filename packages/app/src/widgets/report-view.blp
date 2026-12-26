@@ -1,0 +1,23 @@
+using Gtk 4.0;
+
+template $PhoneBenchReportView: Box {
+  styles [
+    "card",
+    "notice",
+  ]
+
+  Label view {
+    label: bind template.text;
+    // The person reads the exact text: a hyphen at a line break would look like a part of it.
+    attributes: "0 -1 insert-hyphens false";
+    selectable: true;
+    wrap: true;
+    wrap-mode: word_char;
+    xalign: 0;
+    hexpand: true;
+
+    styles [
+      "monospace",
+    ]
+  }
+}

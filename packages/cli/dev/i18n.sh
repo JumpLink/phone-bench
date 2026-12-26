@@ -16,17 +16,21 @@ POT="po/$DOMAIN.pot"
 case "${1:-}" in
 extract)
     # Paths are relative to packages/cli, so the #: references stay stable for every checkout.
-    find src ../core/src ../host/src ../app/src -type f -name '*.ts' ! -name '*.spec.ts' | LC_ALL=C sort > po/POTFILES.in
-    xgettext \
-        --files-from=po/POTFILES.in \
-        --output="$POT" \
-        --from-code=UTF-8 \
-        --language=JavaScript \
-        --keyword=_ \
-        --keyword=_n:1,2 \
-        --add-comments=TRANSLATORS \
-        --package-name="$DOMAIN" \
+    find src ../core/src ../host/src ../app/src -type f \( -name '*.blp' -o -name '*.ts' ! -name '*.spec.ts' ! -name '*.d.blp.ts' \) |
+        LC_ALL=C sort > po/POTFILES.in
+    common=(
+        --files-from=-
+        --output="$POT"
+        --from-code=UTF-8
+        --keyword=_
+        --add-comments=TRANSLATORS
+        --package-name="$DOMAIN"
         --msgid-bugs-address='https://github.com/JumpLink/phone-bench/issues'
+    )
+    grep -v '\.blp$' po/POTFILES.in | xgettext "${common[@]}" --language=JavaScript --keyword=_n:1,2
+    # xgettext has no reader for Blueprint; the one for C finds the same strings.
+    grep '\.blp$' po/POTFILES.in |
+        xgettext "${common[@]}" --join-existing --language=C --keyword=C_:1c,2
     while read -r lang; do
         [ -n "$lang" ] || continue
         if [ -f "po/$lang.po" ]; then

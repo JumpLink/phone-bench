@@ -1,0 +1,59 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchRunButtons: Adw.Bin {
+  halign: center;
+
+  child: Adw.WrapBox {
+    child-spacing: 12;
+    line-spacing: 12;
+    align: 0.5;
+
+    $PhoneBenchPill cancel {
+      text: _("Cancel");
+      clicked => $onCancel();
+    }
+
+    $PhoneBenchPill keys {
+      text: _("Show the keys");
+      clicked => $onKeys();
+    }
+
+    $PhoneBenchPill stuck {
+      text: _("It did not work");
+      clicked => $onStuck();
+    }
+
+    $PhoneBenchPill ready {
+      text: _("I have done this");
+      clicked => $onReady();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    $PhoneBenchPill tell {
+      text: _("Say how it went");
+      clicked => $onReport();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    $PhoneBenchPill report {
+      text: _("Report the problem");
+      clicked => $onReport();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    $PhoneBenchPill again {
+      text: _("Try again");
+      clicked => $onAgain();
+    }
+  };
+}

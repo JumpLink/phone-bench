@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchKeysRow: Adw.ActionRow {
+  title: _("Key guide");
+  subtitle: _("Which keys to hold for the bootloader and the recovery");
+  use-markup: false;
+  activatable: true;
+
+  [prefix]
+  Image {
+    icon-name: "input-keyboard-symbolic";
+    accessible-role: presentation;
+  }
+
+  [suffix]
+  Image {
+    icon-name: "go-next-symbolic";
+    accessible-role: presentation;
+  }
+}

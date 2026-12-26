@@ -1,0 +1,50 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchRunsPage: $PhoneBenchPage {
+  title: _("Past installs");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      ScrolledWindow {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+
+          child: Box {
+            orientation: vertical;
+            spacing: 24;
+            margin-top: 12;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+
+            Adw.PreferencesGroup runs {
+              title: _("Installs from this computer");
+              description: _("Choose one to say how it went. A phone that has run for some days makes the best report.");
+            }
+          };
+        };
+      }
+
+      $PhoneBenchEmptyState none {
+        icon-name: "document-open-recent-symbolic";
+        title: _("No installs yet");
+        description: _("Every install from this computer shows up here, so that you can report it later.");
+      }
+
+      $PhoneBenchEmptyState unread {
+        icon-name: "dialog-error-symbolic";
+        title: _("The list could not be read");
+      }
+    };
+  };
+}

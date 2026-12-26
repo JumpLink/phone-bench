@@ -1,0 +1,35 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSavePage: $PhoneBenchPage {
+  can-pop: false;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      Adw.StatusPage working {
+        paintable: Adw.SpinnerPaintable {};
+        description: _("Leave it on the cable. When it asks about root access, allow it.");
+      }
+
+      $PhoneBenchEmptyState failed {
+        icon-name: "dialog-warning-symbolic";
+        title: _("Nothing was saved");
+      }
+
+      ScrolledWindow done {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp saved {
+          maximum-size: 600;
+        };
+      }
+    };
+  };
+}

@@ -1,0 +1,100 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchGuidePage: Adw.NavigationPage {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    [top]
+    Adw.Banner notice {}
+
+    content: ScrolledWindow {
+      hscrollbar-policy: never;
+
+      child: Adw.Clamp {
+        maximum-size: 560;
+
+        child: Box {
+          orientation: vertical;
+          spacing: 12;
+          margin-top: 12;
+          margin-bottom: 24;
+          margin-start: 12;
+          margin-end: 12;
+
+          $PhoneBenchDeviceDrawing drawing {}
+
+          Label typical {
+            label: _("This drawing is typical for the maker. On your phone the keys may sit a little elsewhere.");
+            wrap: true;
+            justify: center;
+
+            styles [
+              "dimmed",
+              "caption",
+            ]
+          }
+
+          Label heading {
+            wrap: true;
+            justify: center;
+
+            styles [
+              "title-2",
+            ]
+          }
+
+          // A status for screen readers: they say the next step at once, while the person looks at the device.
+          Label text {
+            wrap: true;
+            justify: center;
+            accessible-role: status;
+          }
+
+          Label count {
+            styles [
+              "title-1",
+              "numeric",
+            ]
+          }
+
+          Box {
+            spacing: 12;
+            halign: center;
+
+            Button cancel {
+              label: _("Cancel");
+              halign: center;
+              clicked => $showChoice();
+
+              styles [
+                "pill",
+              ]
+            }
+
+            Button primary {
+              halign: center;
+              clicked => $onPrimary();
+
+              styles [
+                "pill",
+                "suggested-action",
+              ]
+            }
+          }
+
+          Adw.PreferencesGroup combos {
+            title: _("Key combinations");
+
+            Adw.ActionRow unknown {
+              use-markup: false;
+              title: _("No combination known");
+              subtitle: _("The bench has no source for the keys of this phone. The guide of the system names them.");
+            }
+          }
+        };
+      };
+    };
+  };
+}

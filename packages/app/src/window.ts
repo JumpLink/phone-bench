@@ -21,7 +21,6 @@ import type { DeviceProfile, UsbMode } from '@phone-bench/core';
 import type { BusDevice } from '@phone-bench/host';
 
 import type { BusWatcher } from './bus-watcher.js';
-import { APP_NAME } from './constants.js';
 import { GuidePage } from './guide-page.js';
 import type { InstallRun } from './install-run.js';
 import { PhonePage } from './pages/phone-page.js';
@@ -33,37 +32,26 @@ import type { GuideRequest } from './request.js';
 import type { Shell, ShellPage } from './shell.js';
 import type { Bench, DetectedPhone } from './systems-api.js';
 import { errorText, modelName } from './text.js';
-import { emptyState, group, infoRow, linkRow } from './widgets/parts.js';
+import './widgets/empty-state.js';
+import { Rows, infoRow, linkRow } from './widgets/parts.js';
+import Template, { GTypeName, InternalChildren } from './window.blp';
+import type { Children } from './window.blp';
 
+export interface MainWindow extends Children {}
 export class MainWindow extends Adw.ApplicationWindow {
     static {
-        GObject.registerClass({ GTypeName: 'PhoneBenchWindow' }, this);
+        GObject.registerClass({ GTypeName, Template, InternalChildren }, this);
     }
 
     private readonly bus: BusWatcher;
     private readonly shell: Shell;
-    private readonly split = new Adw.NavigationSplitView({ minSidebarWidth: 260, maxSidebarWidth: 340 });
-    private readonly pages = new Adw.NavigationView();
-    private readonly detail = new Adw.NavigationPage({ title: APP_NAME, child: this.pages });
-    private readonly toasts = new Adw.ToastOverlay();
-    private readonly lists: Adw.PreferencesPage;
-    private readonly busy = new Adw.Banner({
-        title: _('An install is running. The list waits until it ends.'),
-    });
-    private readonly attached = new Adw.PreferencesGroup({ title: _('Connected') });
-    private rows: Gtk.Widget[] = [];
+    private readonly attached = new Rows(this._attached);
+    private readonly releases: readonly (() => void)[];
     private shown: string | undefined;
     private run: InstallRun | undefined;
 
     constructor(app: Adw.Application, bus: BusWatcher, bench: Bench, phones: PhoneWatcher) {
-        super({
-            application: app,
-            title: APP_NAME,
-            defaultWidth: 900,
-            defaultHeight: 680,
-            widthRequest: 360,
-            heightRequest: 420,
-        });
+        super({ application: app });
         this.bus = bus;
         this.shell = {
             bench,
@@ -72,72 +60,45 @@ export class MainWindow extends Adw.ApplicationWindow {
             pushGuide: (profile, combo) => this.push(this.guide(profile, combo)),
             install: (run) => this.install(run),
             open: (url) => this.openUrl(url),
-            toast: (text) => this.toasts.add_toast(new Adw.Toast({ title: text, useMarkup: false })),
+            toast: (text) => this._toasts.add_toast(new Adw.Toast({ title: text, useMarkup: false })),
         };
 
-        const guides = [
-            linkRow(
-                _('All phones'),
-                _('Find yours and see its keys'),
-                () => this.openPage(new SearchPage(this.shell, 'keys')),
-                'system-search-symbolic',
-            ),
-            ...PROFILES.map((profile) => linkRow(profile.name, '', () => this.openDevice(profile))),
-        ];
-        this.lists = new Adw.PreferencesPage();
-        this.lists.add(this.attached);
-        this.lists.add(
-            group(_('Systems'), [
-                linkRow(
-                    _('Find a phone'),
-                    _('What a phone could get, without a cable'),
-                    () => this.openPage(new SearchPage(this.shell)),
-                    'system-search-symbolic',
-                ),
-                linkRow(
-                    _('Past installs'),
-                    _('Say how one went'),
-                    () => this.openPage(new RunsPage(this.shell)),
-                    'document-open-recent-symbolic',
-                ),
-            ]),
-        );
-        this.lists.add(group(_('Key guides'), guides));
-        const sidebar = new Adw.ToolbarView({ content: this.lists });
-        sidebar.add_top_bar(new Adw.HeaderBar());
-        sidebar.add_top_bar(this.busy);
-        this.split.set_sidebar(new Adw.NavigationPage({ title: APP_NAME, child: sidebar }));
-        this.pages.add(this.emptyPage());
-        this.pages.connect('popped', (_view, page) => (page as ShellPage).release?.());
-        this.split.set_content(this.detail);
-        this.toasts.set_child(this.split);
-
-        const content = new Adw.ToolbarView({ content: this.toasts });
-        if (bench.demo) {
-            content.add_top_bar(
-                new Adw.Banner({ title: _('Demo: the phones and installs are not real.'), revealed: true }),
-            );
+        this._demo.set_visible(bench.demo);
+        for (const profile of PROFILES) {
+            this._guides.add(linkRow(profile.name, '', () => this.openDevice(profile)));
         }
-        this.set_content(content);
-
-        const narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 640sp'));
-        narrow.add_setter(this.split, 'collapsed', true as unknown as GObject.Value);
-        this.add_breakpoint(narrow);
-
-        const releases = [
+        this.releases = [
             bus.subscribe(() => this.showAttached()),
             phones.subscribe(() => this.showAttached()),
         ];
-        this.connect('close-request', () => {
-            if (this.run?.active === true) {
-                void this.askToClose(this.run);
-                return true;
-            }
-            for (const release of releases) release();
-            this.releasePages();
-            return false;
-        });
         this.showAttached();
+    }
+
+    protected onFindPhone(): void {
+        this.openPage(new SearchPage(this.shell));
+    }
+
+    protected onAllPhones(): void {
+        this.openPage(new SearchPage(this.shell, 'keys'));
+    }
+
+    protected onPastInstalls(): void {
+        this.openPage(new RunsPage(this.shell));
+    }
+
+    protected onPopped(_view: Adw.NavigationView, page: ShellPage): void {
+        page.release?.();
+    }
+
+    /** True keeps the window open. */
+    protected onCloseRequest(): boolean {
+        if (this.run?.active === true) {
+            void this.askToClose(this.run);
+            return true;
+        }
+        for (const release of this.releases) release();
+        this.releasePages();
+        return false;
     }
 
     /** Shows one device; with a request, its combination is ready to start. */
@@ -162,31 +123,19 @@ export class MainWindow extends Adw.ApplicationWindow {
             const focus = this.get_focus();
             if (focus === null || !focus.is_ancestor(page)) page.child_focus(Gtk.DirectionType.TAB_FORWARD);
         });
-        this.pages.push(page);
+        this._pages.push(page);
     }
 
     /** Replaces everything on the right. */
     private openPage(page: ShellPage): void {
         this.releasePages();
-        this.pages.replace([page]);
-        this.split.set_show_content(true);
+        this._pages.replace([page]);
+        this._split.set_show_content(true);
     }
 
     private releasePages(): void {
-        const stack = this.pages.get_navigation_stack();
+        const stack = this._pages.get_navigation_stack();
         for (let at = 0; at < stack.get_n_items(); at++) (stack.get_item(at) as ShellPage).release?.();
-    }
-
-    private emptyPage(): Adw.NavigationPage {
-        const page = emptyState(
-            'phone-symbolic',
-            _('Choose a phone or a device'),
-            _('Connect a phone to see which systems it can get, or open a key guide.'),
-        );
-        page.remove_css_class('compact');
-        const view = new Adw.ToolbarView({ content: page });
-        view.add_top_bar(new Adw.HeaderBar());
-        return new Adw.NavigationPage({ title: APP_NAME, child: view });
     }
 
     private install(run: InstallRun): void {
@@ -223,9 +172,9 @@ export class MainWindow extends Adw.ApplicationWindow {
 
     /** While an install runs nothing may lead away from its page. */
     private lock(locked: boolean): void {
-        this.lists.set_sensitive(!locked);
-        this.busy.set_revealed(locked);
-        this.detail.set_can_pop(!locked);
+        this._lists.set_sensitive(!locked);
+        this._busy.set_revealed(locked);
+        this._detail.set_can_pop(!locked);
     }
 
     /** Only when the person looks at something else. */
@@ -295,20 +244,19 @@ export class MainWindow extends Adw.ApplicationWindow {
         ]);
         if (signature === this.shown) return;
         this.shown = signature;
-        for (const row of this.rows) this.attached.remove(row);
-        this.rows = [
+        const rows: Gtk.Widget[] = [
             ...phones.map((phone) => this.phoneRow(phone)),
             ...others.map(({ device, mode }) => this.deviceRow(device, mode)),
         ];
         if (error !== undefined) {
-            this.rows.push(infoRow(_('The phones could not be read'), error, 'dialog-warning-symbolic'));
+            rows.push(infoRow(_('The phones could not be read'), error, 'dialog-warning-symbolic'));
         }
-        if (this.rows.length === 0) {
-            this.rows.push(
+        if (rows.length === 0) {
+            rows.push(
                 infoRow(_('No known device'), computer.cable ?? _('Connect a phone or a console by USB.')),
             );
         }
-        for (const row of this.rows) this.attached.add(row);
+        this.attached.show(rows);
     }
 
     private phoneRow(phone: DetectedPhone): Gtk.Widget {

@@ -1,0 +1,254 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchPhonePage: $PhoneBenchPage {
+  title: _("Phone");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      $PhoneBenchEmptyState gone {
+        icon-name: "phone-symbolic";
+        title: _("The phone is not connected");
+        description: _("Connect it again. If it restarts, wait until it shows up.");
+      }
+
+      ScrolledWindow here {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+
+          child: Box {
+            orientation: vertical;
+            spacing: 24;
+            margin-top: 12;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+
+            $PhoneBenchEmptyState head {}
+
+            // A phone the bench knows.
+            Adw.PreferencesGroup actions {
+              $PhoneBenchLinkRow systems {
+                title: _("Systems for this phone");
+                subtitle: _("What it can run, and who has tested it");
+                activated => $onSystems();
+
+                [prefix]
+                Image {
+                  icon-name: "folder-download-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              $PhoneBenchLinkRow report {
+                subtitle: _("Others want to know whether it works on this phone");
+                activated => $onReport();
+
+                [prefix]
+                Image {
+                  icon-name: "object-select-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              $PhoneBenchLinkRow backup {
+                title: _("Back up what exists only in this phone");
+                activated => $onBackup();
+
+                [prefix]
+                Image {
+                  icon-name: "drive-harddisk-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              $PhoneBenchLinkRow capture {
+                title: _("Save drivers and hardware data");
+                subtitle: _("For bringing another system to this phone; takes some minutes");
+                activated => $onCapture();
+
+                [prefix]
+                Image {
+                  icon-name: "application-x-firmware-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              $PhoneBenchKeysRow {
+                activated => $onKeys();
+              }
+            }
+
+            Adw.PreferencesGroup facts {
+              title: _("This phone");
+
+              Adw.ActionRow state {
+                use-markup: false;
+                title: _("State");
+              }
+
+              Adw.ActionRow bootloader {
+                use-markup: false;
+                title: _("Bootloader");
+              }
+
+              Adw.ActionRow android {
+                use-markup: false;
+                title: _("Android version");
+              }
+
+              Adw.ActionRow battery {
+                use-markup: false;
+                title: _("Battery");
+                subtitle: _("Too low for an install. Charge the phone first.");
+              }
+            }
+
+            // A phone that waits for the person.
+            Adw.PreferencesGroup help {
+              title: _("What to try");
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("Look at the screen of the phone");
+                subtitle: _("Unlock it. When it asks about USB debugging, allow it for this computer.");
+              }
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("No question on the screen?");
+                subtitle: _("Switch on USB debugging in the developer options of the phone, then unplug the cable and connect it again.");
+              }
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("No permission for the USB device?");
+                subtitle: _("Install the Android udev rules of your Linux distribution, then connect the phone again.");
+              }
+            }
+
+            // A phone whose names fit several models, or none.
+            Adw.PreferencesGroup models {
+              title: _("It could be");
+            }
+
+            Adw.PreferencesGroup says {
+              title: _("What the phone says");
+
+              Adw.ActionRow names {
+                use-markup: false;
+                title: _("Its names");
+              }
+            }
+
+            Adw.PreferencesGroup naming {
+              title: _("What to try");
+              description: _("In this state many phones name only their chip. Android knows the model.");
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("1. Start the Android that is on the phone");
+              }
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("2. Allow USB debugging");
+                subtitle: _("Switch it on in the developer options, then answer the question on the screen.");
+              }
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("3. Leave the phone on the cable");
+                subtitle: _("The bench reads the name from Android. For an install it restarts the phone by itself.");
+              }
+            }
+
+            Adw.PreferencesGroup nameless {
+              title: _("What to try");
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("Nothing more on this phone");
+                subtitle: _("The bench has already asked the running system, and nothing else knows the name better.");
+              }
+            }
+
+            Adw.PreferencesGroup meanwhile {
+              title: _("Meanwhile");
+
+              $PhoneBenchKeysRow {
+                activated => $onKeys();
+              }
+
+              $PhoneBenchLinkRow look {
+                title: _("Systems for this phone");
+                subtitle: _("What it can run, and who has tested it");
+                activated => $onSystems();
+
+                [prefix]
+                Image {
+                  icon-name: "folder-download-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              $PhoneBenchLinkRow search {
+                title: _("Find your phone in the list");
+                subtitle: _("See what a known phone could get");
+                activated => $onSearch();
+
+                [prefix]
+                Image {
+                  icon-name: "system-search-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+            }
+          };
+        };
+      }
+    };
+
+    // What starts something: always in reach at the lower edge, however long the page is.
+    [bottom]
+    Adw.Clamp thumb {
+      maximum-size: 600;
+
+      child: Box {
+        orientation: vertical;
+        spacing: 6;
+        margin-top: 6;
+        margin-bottom: 12;
+        margin-start: 12;
+        margin-end: 12;
+
+        $PhoneBenchPill choose {
+          text: _("Choose a system");
+          clicked => $onSystems();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+
+        $PhoneBenchPill unlock {
+          text: _("Unlock the bootloader");
+          clicked => $onUnlock();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      };
+    }
+  };
+}

@@ -2,29 +2,29 @@
 
 import Adw from 'gi://Adw?version=1';
 import GLib from 'gi://GLib?version=2.0';
-import Gtk from 'gi://Gtk?version=4.0';
-import Pango from 'gi://Pango?version=1.0';
+import GObject from 'gi://GObject?version=2.0';
+import type Gtk from 'gi://Gtk?version=4.0';
 
-import { _, findCombo, fmt, profileFor, stepText } from '@phone-bench/core';
+import { _, fmt, profileFor, stepText } from '@phone-bench/core';
 import type { SystemInfo } from '@phone-bench/core';
 
-import { canCancel, downloaded, isActive } from '../install-run.js';
+import { downloaded, isActive } from '../install-run.js';
 import type { InstallRun, RunState, StepPhase } from '../install-run.js';
 import type { Shell } from '../shell.js';
 import { modelName, sentence } from '../text.js';
 import { DeviceDrawing } from '../widgets/device-drawing.js';
-import {
-    column,
-    group,
-    icon,
-    infoRow,
-    keysRow,
-    pill,
-    pills,
-    reportView,
-    scrolled,
-} from '../widgets/parts.js';
-import { FeedbackPage } from './feedback-page.js';
+import { KeysRow } from '../widgets/keys-row.js';
+import { LinkRow } from '../widgets/link-row.js';
+import { icon, infoRow } from '../widgets/parts.js';
+import { ReportView } from '../widgets/report-view.js';
+import { RunButtons } from './run-buttons.js';
+import Template, { GTypeName, InternalChildren } from './run-view.blp';
+import type { Children } from './run-view.blp';
+
+GObject.type_ensure(DeviceDrawing.$gtype);
+GObject.type_ensure(KeysRow.$gtype);
+GObject.type_ensure(LinkRow.$gtype);
+GObject.type_ensure(ReportView.$gtype);
 
 const STEP_ICON: Readonly<Record<StepPhase, string>> = {
     waiting: 'content-loading-symbolic',
@@ -51,74 +51,59 @@ const CANCELLING = (): { title: string; text: string } => ({
     text: _('The bench stops as soon as it can. Nothing is written to the phone.'),
 });
 
-export class RunView {
-    readonly widget: Gtk.Widget;
+export interface RunView extends Children {
+    _drawing: DeviceDrawing;
+    _guide: LinkRow;
+    _keys: KeysRow;
+    _message: ReportView;
+}
+export class RunView extends Adw.Bin {
+    static {
+        GObject.registerClass({ GTypeName, Template, InternalChildren }, this);
+    }
+
     readonly release: () => void;
+    /** For the lower edge of the page. */
+    readonly buttons: RunButtons;
     private readonly shell: Shell;
     private readonly system: SystemInfo;
     private readonly run: InstallRun;
-    private readonly again: () => void;
-
-    private readonly title = new Gtk.Label({ wrap: true, justify: Gtk.Justification.CENTER });
-    /** Screen readers say a new text at once: the person may be looking at the phone. */
-    private readonly text = new Gtk.Label({
-        wrap: true,
-        justify: Gtk.Justification.CENTER,
-        accessibleRole: Gtk.AccessibleRole.STATUS,
-    });
-    private readonly bar = new Gtk.ProgressBar({
-        showText: true,
-        ellipsize: Pango.EllipsizeMode.MIDDLE,
-    });
-    private readonly spinner = new Adw.Spinner({
-        widthRequest: 32,
-        heightRequest: 32,
-        halign: Gtk.Align.CENTER,
-    });
-    /** The phone with the keys to hold, while a step needs them. */
-    private readonly drawing = new DeviceDrawing();
-    /** For the lower edge of the page. */
-    readonly buttons = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-    private readonly details = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 24 });
-    private readonly steps: { row: Adw.ActionRow; image: Gtk.Image }[] = [];
-    /** What the buttons are for: a rebuild on every event would take the focus away. */
+    private readonly steps: readonly { row: Adw.ActionRow; image: Gtk.Image }[];
+    /** What the buttons are for: only a change of it moves the focus. */
     private asked = '';
 
     constructor(shell: Shell, system: SystemInfo, run: InstallRun, again: () => void) {
+        super();
         this.shell = shell;
         this.system = system;
         this.run = run;
-        this.again = again;
-        this.title.add_css_class('title-2');
-        const rows = run.plan.steps.map((step, index) => {
+        this.buttons = new RunButtons(shell, run, again);
+        this.steps = run.plan.steps.map((step, index) => {
             const row = infoRow(`${index + 1}. ${stepText(step)}`);
             const image = icon(STEP_ICON.waiting);
             row.add_prefix(image);
-            this.steps.push({ row, image });
-            return row;
+            this._steps.add(row);
+            return { row, image };
         });
-        this.widget = scrolled(
-            column([
-                this.title,
-                this.text,
-                this.drawing,
-                this.spinner,
-                this.bar,
-                this.details,
-                group(_('Steps'), rows),
-            ]),
-        );
-        this.release = run.subscribe((state) => this.show(state));
-        this.show(run.state);
+        this.release = run.subscribe((state) => this.showState(state));
+        this.showState(run.state);
     }
 
     /** The button that started the run is gone; the focus goes to the first one here. */
     focus(): void {
         // The person may have the key guide open on top.
-        if (this.widget.get_mapped()) this.buttons.child_focus(Gtk.DirectionType.TAB_FORWARD);
+        if (this.get_mapped()) this.buttons.focusFirst();
     }
 
-    private show(state: RunState): void {
+    protected onKeys(): void {
+        this.shell.pushGuide(profileFor(this.run.plan.model));
+    }
+
+    protected onGuide(): void {
+        this.shell.open(this.system.guide);
+    }
+
+    private showState(state: RunState): void {
         state.steps.forEach((phase, index) => {
             const step = this.steps[index];
             if (step === undefined) return;
@@ -126,51 +111,45 @@ export class RunView {
             step.row.set_subtitle(stepPhaseName(phase, !isActive(state)));
         });
         const { title, text } = this.words(state);
-        this.title.set_label(title);
-        if (this.text.get_label() !== text) this.text.set_label(text);
-        this.spinner.set_visible(state.phase === 'installing' && state.person?.asks !== true);
+        this._title.set_label(title);
+        if (this._text.get_label() !== text) this._text.set_label(text);
+        this._spinner.set_visible(state.phase === 'installing' && state.person?.asks !== true);
         this.showKeys(state);
         this.showBar(state);
         const asked = `${state.phase}/${state.cancelAsked}/${state.touched}/${state.person?.index ?? ''}`;
         if (asked === this.asked) return;
         this.asked = asked;
-        this.replace(this.buttons, this.buttonsFor(state));
-        this.replace(this.details, this.detailsFor(state));
+        this.buttons.showState(state);
+        this.showDetails(state);
         this.focus();
     }
 
     private showKeys({ person, phase }: RunState): void {
         const step = person === undefined ? undefined : this.run.plan.steps[person.index];
         const keys = phase === 'installing' && step?.kind === 'person' ? step.keys : undefined;
-        this.drawing.set_visible(keys !== undefined);
-        if (keys !== undefined) this.drawing.show_device(profileFor(this.run.plan.model), keys);
-    }
-
-    private replace(box: Gtk.Box, children: readonly Gtk.Widget[]): void {
-        for (let old = box.get_first_child(); old !== null; old = box.get_first_child()) box.remove(old);
-        for (const child of children) box.append(child);
-        box.set_visible(children.length > 0);
+        this._drawing.set_visible(keys !== undefined);
+        if (keys !== undefined) this._drawing.show_device(profileFor(this.run.plan.model), keys);
     }
 
     private showBar(state: RunState): void {
-        this.bar.set_visible(state.phase === 'preparing');
+        this._bar.set_visible(state.phase === 'preparing');
         const { activity } = state;
         const part = downloaded(this.run.plan, state);
-        if (part === undefined) this.bar.pulse();
-        else this.bar.set_fraction(part);
-        if (activity === undefined) this.bar.set_text(_('Starting'));
+        if (part === undefined) this._bar.pulse();
+        else this._bar.set_fraction(part);
+        if (activity === undefined) this._bar.set_text(_('Starting'));
         else if (activity.kind === 'verify') {
-            this.bar.set_text(fmt(_('Checking {file}'), { file: activity.file }));
+            this._bar.set_text(fmt(_('Checking {file}'), { file: activity.file }));
         } else if (activity.kind === 'unpack') {
-            this.bar.set_text(fmt(_('Unpacking {file}'), { file: activity.file }));
+            this._bar.set_text(fmt(_('Unpacking {file}'), { file: activity.file }));
         } else if (activity.kind === 'backup') {
-            this.bar.set_text(
+            this._bar.set_text(
                 fmt(_('Saving {partition}, which exists only in this phone'), { partition: activity.file }),
             );
         } else {
             const bytes = Object.values(state.received).reduce((sum, value) => sum + value, 0);
             const total = this.run.plan.downloadBytes;
-            this.bar.set_text(
+            this._bar.set_text(
                 total === undefined
                     ? fmt(_('{received} downloaded'), { received: GLib.format_size(bytes) })
                     : fmt(_('{received} of {total}'), {
@@ -246,142 +225,37 @@ export class RunView {
         }
     }
 
-    private buttonsFor(state: RunState): Gtk.Widget[] {
-        const { stored, person } = state;
-        const again = (style?: string): Gtk.Widget => pill(_('Try again'), this.again, style);
-        switch (state.phase) {
-            case 'preparing':
-                return canCancel(state) ? [this.cancelButton()] : [];
-            case 'installing': {
-                if (person === undefined) return canCancel(state) ? [this.cancelButton()] : [];
-                const buttons = canCancel(state) ? [this.cancelButton()] : [];
-                const keys = this.keysButton(person.index);
-                if (keys !== undefined) buttons.push(keys);
-                if (person.asks && !state.cancelAsked) {
-                    const says = (label: string, worked: boolean, style?: string): Gtk.Button => {
-                        const answer = (): void => {
-                            box.set_sensitive(false);
-                            this.run.personDone(person.index, worked);
-                        };
-                        return pill(label, answer, style);
-                    };
-                    if (state.touched) buttons.push(says(_('It did not work'), false));
-                    buttons.push(says(_('I have done this'), true, 'suggested-action'));
-                }
-                if (buttons.length === 0) return [];
-                const box = pills(...buttons);
-                return [box];
-            }
-            case 'done':
-                return stored === undefined ? [] : [this.feedbackButton(state, _('Say how it went'))];
-            case 'failed':
-                return [
-                    pills(
-                        ...(stored === undefined
-                            ? []
-                            : [this.feedbackButton(state, _('Report the problem'))]),
-                        again(),
-                    ),
-                ];
-            case 'lost':
-            case 'refused':
-                return [again('suggested-action')];
-            case 'cancelled':
-                return [again()];
-        }
-    }
-
-    private readonly cancelButton = (): Gtk.Widget => pill(_('Cancel'), () => this.run.cancel());
-
-    private feedbackButton({ stored }: RunState, label: string): Gtk.Widget {
-        return pill(
-            label,
-            () => {
-                if (stored !== undefined) this.shell.push(new FeedbackPage(this.shell, stored));
-            },
-            'suggested-action',
-        );
-    }
-
-    /** The key guide, when it knows how to get where this step wants the phone. */
-    private keysButton(index: number): Gtk.Widget | undefined {
-        const step = this.run.plan.steps[index];
-        if (step?.kind !== 'person' || step.until === undefined) return undefined;
-        const { until } = step;
-        const profile = profileFor(this.run.plan.model);
-        if (findCombo(profile, until) === undefined) return undefined;
-        return pill(_('Show the keys'), () => this.shell.pushGuide(profile, until));
-    }
-
-    private detailsFor(state: RunState): Gtk.Widget[] {
+    private showDetails(state: RunState): void {
         const { phase, error, touched } = state;
         const broke = phase === 'failed' || phase === 'lost';
-        const next: Gtk.Widget[] = [];
-        if (phase === 'done') {
-            next.push(
-                infoRow(
-                    _('It does not start?'),
-                    _(
-                        'Wait ten minutes. If nothing changes, hold the keys for the bootloader and install again.',
-                    ),
-                ),
-                infoRow(
-                    _('Help the next person'),
-                    _('Say how it went, so that others know whether this system works on this phone.'),
-                ),
-            );
-        } else if (broke) {
-            next.push(
-                ...(touched
-                    ? [
-                          infoRow(
-                              _('The phone does not start?'),
-                              // A package that came over sideload can bring a bootloader of its own.
-                              this.sentPackage(state)
-                                  ? _('Hold the keys for the bootloader, or for the recovery.')
-                                  : _(
-                                        'Hold the keys for the bootloader. The bench did not touch it, so it still works.',
-                                    ),
-                          ),
-                          infoRow(
-                              _('Try again'),
-                              _(
-                                  'Use another cable or USB port if the connection broke. A phone that is still running needs no keys: the bench restarts it.',
-                              ),
-                          ),
-                      ]
-                    : [infoRow(_('Try again'), _('Check the cable and the message below first.'))]),
-                keysRow(() => this.shell.pushGuide(profileFor(this.run.plan.model))),
-                this.guideRow(),
-            );
-        }
-        const parts: Gtk.Widget[] = [];
-        if (next.length > 0) parts.push(group(_('What to do next'), next));
-        if (error !== undefined) {
-            if (phase === 'refused') parts.push(group(_('Why'), [infoRow(sentence(error))]));
-            else {
-                const message = reportView(_('Message of the failure'));
-                message.show(error);
-                parts.push(group(_('What went wrong'), [message.widget]));
-            }
-        }
-        return parts;
+        const refused = phase === 'refused' && error !== undefined;
+        for (const row of [this._slow, this._tell]) row.set_visible(phase === 'done');
+        this._dead.set_visible(broke && touched);
+        for (const row of [this._retry, this._keys, this._guide]) row.set_visible(broke);
+        this._dead.set_subtitle(
+            // A package that came over sideload can bring a bootloader of its own.
+            this.sentPackage(state)
+                ? _('Hold the keys for the bootloader, or for the recovery.')
+                : _('Hold the keys for the bootloader. The bench did not touch it, so it still works.'),
+        );
+        this._retry.set_subtitle(
+            touched
+                ? _(
+                      'Use another cable or USB port if the connection broke. A phone that is still running needs no keys: the bench restarts it.',
+                  )
+                : _('Check the cable and the message below first.'),
+        );
+        this._next.set_visible(phase === 'done' || broke);
+        this._why.set_visible(refused);
+        if (refused) this._reason.set_title(sentence(error));
+        this._wrong.set_visible(!refused && error !== undefined);
+        this._message.text = error ?? '';
+        this._details.set_visible(phase === 'done' || broke || error !== undefined);
     }
 
     private sentPackage({ steps }: RunState): boolean {
         return this.run.plan.steps.some(
             ({ kind }, index) => kind === 'sideload' && steps[index] !== 'waiting',
         );
-    }
-
-    private guideRow(): Gtk.Widget {
-        const row = infoRow(
-            _('Still stuck?'),
-            _('The install guide of the project knows the usual problems.'),
-        );
-        row.set_activatable(true);
-        row.add_suffix(icon('adw-external-link-symbolic'));
-        row.connect('activated', () => this.shell.open(this.system.guide));
-        return row;
     }
 }

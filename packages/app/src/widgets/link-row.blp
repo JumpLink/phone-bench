@@ -1,0 +1,13 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchLinkRow: Adw.ActionRow {
+  use-markup: false;
+  activatable: true;
+
+  [suffix]
+  Image {
+    icon-name: bind template.end-icon;
+    accessible-role: presentation;
+  }
+}
