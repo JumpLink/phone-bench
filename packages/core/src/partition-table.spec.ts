@@ -8,6 +8,7 @@ import {
     partitionBytes,
     partitionNamed,
     partitionSize,
+    partitionSizeText,
     planSharedPartition,
     readExt4,
     readPartitionTable,
@@ -213,6 +214,20 @@ export default async () => {
             );
             const larger = { ...facts(5 * GIB), linux: { blockSize: 4096, bytes: 25 * GIB, used: GIB } };
             expect(failure(() => linuxRoom(larger))).toContain('larger than its partition');
+        });
+
+        await it('is shown in a unit that says something', async () => {
+            const sizes = [30 * GIB, 1.5 * GIB, GIB - 2 ** 20, 2 ** 20, 1.5 * 2 ** 20, 512 * 1024, 4096, 512];
+            expect(sizes.map(partitionSizeText)).toStrictEqual([
+                '30.0 GiB',
+                '1.5 GiB',
+                '1023 MiB',
+                '1 MiB',
+                '1.5 MiB',
+                '512 KiB',
+                '4 KiB',
+                '1 KiB',
+            ]);
         });
 
         await it('is named in whole GiB or MiB', async () => {

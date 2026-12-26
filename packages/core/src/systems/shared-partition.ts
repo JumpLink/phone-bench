@@ -30,7 +30,12 @@ export function partitionSize(given: string): number {
     throw new UsageError(_('give the size as a whole number with G or M, for example 20G, and at least 1G'));
 }
 
-export const gibText = (bytes: number): string => `${(bytes / GIB).toFixed(1)} GiB`;
+/** The size of a partition in the largest unit that does not make it 0. */
+export function partitionSizeText(bytes: number): string {
+    if (bytes >= GIB) return `${(bytes / GIB).toFixed(1)} GiB`;
+    if (bytes >= MIB) return `${Number((bytes / MIB).toFixed(1))} MiB`;
+    return `${Math.ceil(bytes / 1024)} KiB`;
+}
 
 /** What an ext4 file system says about itself. */
 export interface Ext4Facts {
@@ -136,8 +141,8 @@ export function planSharedPartition(facts: RoomFacts, bytes: number, guid: strin
             largestShared === 0
                 ? _('Linux has no room to give: it has to keep what it uses and some free space.')
                 : fmt(_('Linux can give {largest} at the most, not {wanted}'), {
-                      largest: gibText(largestShared),
-                      wanted: gibText(bytes),
+                      largest: partitionSizeText(largestShared),
+                      wanted: partitionSizeText(bytes),
                   }),
         );
     }

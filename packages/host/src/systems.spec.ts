@@ -173,6 +173,8 @@ class FakePhone {
     readonly partitions = new Map<string, Uint8Array>();
     /** Runs after a partition was read. */
     afterRead: (partition: string) => void = () => undefined;
+    /** An answer that comes before all others, by the words behind `-s <serial>`. */
+    adbSays: (line: string) => ProgramResult | undefined = () => undefined;
     private adbIsRoot = false;
     /** The image that was started from memory last. */
     booted = new Uint8Array();
@@ -353,6 +355,8 @@ class FakePhone {
     }
 
     adb(args: readonly string[], output?: string): ProgramResult {
+        const early = this.adbSays(args.slice(2).join(' '));
+        if (early !== undefined) return early;
         if (args[0] === 'version') return answer('Android Debug Bridge version 1.0.41\nVersion 37.0.0-1\n');
         if (args[0] === 'kill-server') {
             this.log.push('kill-server');
@@ -3360,6 +3364,61 @@ exit $code
             await work(bench, says);
         });
 
+    await describe('root on a phone', async () => {
+        const show = async (says: (line: string, times: number) => ProgramResult | undefined) => {
+            const asked = new Map<string, number>();
+            let error = '';
+            await onShared(async ({ system, phone }) => {
+                phone.plug('adb');
+                phone.root = 'adb';
+                phone.adbSays = (line) => {
+                    const times = (asked.get(line) ?? 0) + 1;
+                    asked.set(line, times);
+                    return says(line, times);
+                };
+                error = await failure(systemSharedFolders(system(), {}));
+            });
+            return { error, asked: (line: string): number => asked.get(line) ?? 0 };
+        };
+        const away = (text: string) => answer('', text, 1);
+
+        await it('is asked for again while the phone is away for a moment', async () => {
+            for (const text of [
+                "adb: device 'x' not found",
+                'adb: device offline',
+                'error: closed',
+                'adb: no devices/emulators found',
+            ]) {
+                const short = await show((line, times) =>
+                    (line === 'shell id -u' || line === 'root') && times < 4 ? away(text) : undefined,
+                );
+                expect([short.error, short.asked('root')]).toStrictEqual(['', 4]);
+            }
+            const silent = await show((line, times) =>
+                line === 'shell id -u' && times < 3 ? answer('', '', times === 1 ? -1 : 0) : undefined,
+            );
+            expect(silent.error).toBe('');
+        });
+
+        await it('is given up at once after a refusal, and in the end without an answer', async () => {
+            for (const text of [
+                'adbd cannot run as root in production builds\n',
+                'ADB Root access is disabled by system setting - enable in Settings -> System -> Developer options\n',
+            ]) {
+                const refused = await show((line) => (line === 'root' ? answer(text) : undefined));
+                expect(refused.error).toContain('Rooted debugging');
+                expect([refused.asked('root'), refused.asked('shell id -u')]).toStrictEqual([1, 1]);
+            }
+            const gone = await show((line) =>
+                line.startsWith('shell id') ? away('error: closed') : undefined,
+            );
+            expect(gone.error).toContain('does not answer');
+            expect(gone.asked('shell id -u') > 10 && gone.asked('shell id -u') < 100).toBe(true);
+            const never = await show((line) => (line === 'root' ? away('error: closed') : undefined));
+            expect(never.error).toContain('Rooted debugging');
+        });
+    });
+
     if (hasAllPrograms(['sfdisk', 'mkfs.ext4', 'resize2fs'])) {
         await describe('the partition for the shared folders', async () => {
             await it('is planned from the table of the phone, which stays as it is', async () => {
@@ -3393,7 +3452,12 @@ exit $code
                 await onLinuxDisk(async ({ system, phone }, says) => {
                     const show = (bytes?: number) => systemSharedPartition(system(), { bytes });
                     says({ shared: 'shared yes\n' });
-                    expect((await show()).problems.join()).toContain('already');
+                    const there = await show();
+                    expect(there.problems.join()).toContain('already');
+                    expect([there.room?.bytes, there.room?.largestShared]).toStrictEqual([
+                        12 * GIB,
+                        undefined,
+                    ]);
                     expect(await failure(show(GIB))).toContain('already');
                     says({ superblock: new Uint8Array(4096) });
                     const encrypted = await show();

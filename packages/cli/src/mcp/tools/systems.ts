@@ -368,7 +368,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_shared_partition',
         description:
-            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads, and the bench cannot make the partition yet. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
+            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads, and the bench cannot make the partition yet. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes; missing when the phone has that partition already) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
         inputSchema: schema({
             port: PORT,
             size: {
