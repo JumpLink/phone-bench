@@ -32,6 +32,7 @@ import { isBackedUp } from './backup.js';
 import { Sha256, sha256Of } from './files.js';
 import { requireUpdater, runPackage } from './open-recovery.js';
 import {
+    checkedSha256,
     givenSha256,
     inOpenRecovery,
     recoveryFor,
@@ -175,12 +176,7 @@ export async function planSharedFolders(
     if (file !== undefined) {
         await requireUpdater(file, basename(file));
         const updaterSha256 = bytesHash(await updaterOf(file));
-        const sha256 = await sha256Of(file);
-        if (wanted !== undefined && wanted !== sha256) {
-            throw new InstallError(
-                fmt(_('the checksum of {file} is wrong; the file is not used'), { file: basename(file) }),
-            );
-        }
+        const sha256 = await checkedSha256(file, wanted);
         rom = { file, sha256, checked: wanted !== undefined, updaterSha256 };
     }
     const recovery = await recoveryFor(context, model.codename, request.recovery, file);

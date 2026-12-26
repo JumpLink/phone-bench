@@ -10,6 +10,7 @@ import {
     SHARED_PARTITION,
     _,
     fmt,
+    noPartition,
     partitionBytes,
     partitionNamed,
     plainRows,
@@ -69,7 +70,7 @@ function parsePlace(name: string, stdout: string): Place {
     const [device = '', disk = ''] = [said.get('device'), said.get('disk')];
     const sectorSize = number('sector');
     if (![device, disk].every((word) => /^[a-z][a-z0-9]*$/.test(word)) || number('number') === 0) {
-        throw new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name }));
+        throw noPartition(name);
     }
     if (sectorSize !== 512 && sectorSize !== 4096) {
         throw new InstallError(_('the phone does not say how its storage is divided'));

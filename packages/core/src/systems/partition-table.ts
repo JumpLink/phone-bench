@@ -9,7 +9,7 @@
 import { concatBytes } from '../xiaomi/digest.js';
 import { crc32 } from '../crc32.js';
 import { _, fmt } from '../i18n.js';
-import { InstallError } from './errors.js';
+import { InstallError, noPartition } from './errors.js';
 
 /** The first and the last bytes of a disk: each holds one copy of the table. */
 export interface DiskEnds {
@@ -298,7 +298,7 @@ export function cutPartition(ends: DiskEnds, { from, name, guid, bytes }: Cut): 
     }
     const old = partitionNamed(table, from);
     if (old === undefined) {
-        throw new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name: from }));
+        throw noPartition(from);
     }
     const first = (Math.floor(((old.last + 1) * sectorSize - bytes) / MIB) * MIB) / sectorSize;
     if (!(bytes > 0) || first <= old.first) {
@@ -339,7 +339,7 @@ export function joinPartitions(ends: DiskEnds, into: string, away: string): Join
     const [kept, gone] = [into, away].map((name) => {
         const found = partitionNamed(table, name);
         if (found !== undefined) return found;
-        throw new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name }));
+        throw noPartition(name);
     }) as [TablePartition, TablePartition];
     if (gone.first !== kept.last + 1) {
         throw new InstallError(

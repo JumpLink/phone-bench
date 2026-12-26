@@ -5,7 +5,7 @@
 
 import { UsageError } from '../errors.js';
 import { _, fmt } from '../i18n.js';
-import { InstallError } from './errors.js';
+import { InstallError, noPartition, requireExactly } from './errors.js';
 import { cutPartition, joinPartitions, partitionBytes, partitionNamed } from './partition-table.js';
 import type { DiskEnds, PartitionTable } from './partition-table.js';
 import type { PhoneModel } from './types.js';
@@ -104,10 +104,11 @@ export interface LinuxRoom {
 function linuxIn(table: PartitionTable): { readonly number: number; readonly bytes: number } {
     const partition = partitionNamed(table, LINUX_PARTITION);
     if (partition !== undefined) return { number: partition.number, bytes: partitionBytes(table, partition) };
-    throw new InstallError(
-        fmt(_('the phone has no partition with the name "{name}"'), { name: LINUX_PARTITION }),
-    );
+    throw noPartition(LINUX_PARTITION);
 }
+
+export const noRoom = (): string =>
+    _('Linux has no room to give: it has to keep what it uses and some free space.');
 
 /** How much of its partition Linux can give. */
 export function linuxRoom({ table, linux, minimum }: Omit<RoomFacts, 'ends'>): LinuxRoom {
@@ -164,7 +165,7 @@ export function planSharedPartition(facts: RoomFacts, bytes: number, guid: strin
     if (bytes > largestShared) {
         throw new InstallError(
             largestShared === 0
-                ? _('Linux has no room to give: it has to keep what it uses and some free space.')
+                ? noRoom()
                 : fmt(_('Linux can give {largest} at the most, not {wanted}'), {
                       largest: partitionSizeText(largestShared),
                       wanted: partitionSizeText(bytes),
@@ -239,10 +240,5 @@ export const partitionConfirmation = (plan: PartitionChangePlan): string =>
         `IN ${plan.recoverySha256} ON ${plan.model.codename} AT ${plan.port}`,
     ].join(' ');
 
-export function requirePartitionConfirmation(plan: PartitionChangePlan, given: string | undefined): void {
-    const confirmation = partitionConfirmation(plan);
-    if (given === confirmation) return;
-    throw new UsageError(
-        fmt(_('this changes the phone; confirm it with exactly: {confirmation}'), { confirmation }),
-    );
-}
+export const requirePartitionConfirmation = (plan: PartitionChangePlan, given: string | undefined): void =>
+    requireExactly(partitionConfirmation(plan), given);

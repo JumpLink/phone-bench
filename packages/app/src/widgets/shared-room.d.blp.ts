@@ -21,7 +21,7 @@ export declare const GTypeName: 'PhoneBenchSharedRoom';
  * which is the property that matters. `status/open-todos/blueprint.md` carries the
  * upstream half.
  */
-export declare const InternalChildren: ['rest', 'size', 'amount', 'slide', 'scale', 'linux', 'rom', 'find'];
+export declare const InternalChildren: ['rest', 'size', 'amount', 'slide', 'linux', 'rom', 'find'];
 
 /** The `_`-prefixed members GJS installs for them. Merge it into the class interface. */
 export interface Children {
@@ -29,7 +29,6 @@ export interface Children {
     _size: Adw.SpinRow;
     _amount: Gtk.Adjustment;
     _slide: Adw.PreferencesRow;
-    _scale: Gtk.Scale;
     _linux: Adw.ActionRow;
     _rom: Adw.ActionRow;
     _find: Gtk.Button;

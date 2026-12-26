@@ -26,6 +26,7 @@ import {
     sharedFoldersQuestion,
     partitionSizeText,
     partitionConfirmation,
+    noRoom,
     partitionQuestion,
     partitionSize,
     SHARED_FOLDERS,
@@ -415,9 +416,7 @@ export function sharedPartitionText({
                       ? []
                       : [
                             room.largestShared === 0
-                                ? _(
-                                      'Linux has no room to give: it has to keep what it uses and some free space.',
-                                  )
+                                ? noRoom()
                                 : fmt(
                                       _(
                                           'The shared folders can get up to {largest}: --size 20G makes room for them, with --dry-run it only shows the plan.',

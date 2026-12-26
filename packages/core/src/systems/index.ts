@@ -2,7 +2,7 @@ export * from './types.js';
 export { backupGaps, holds, uniqueKind } from './backup.js';
 export type { BackupPart, PhoneBackup, UniqueKind } from './backup.js';
 export { sideloadOrder } from './bootloader-message.js';
-export { InstallError, PartitionChangeFailed } from './errors.js';
+export { InstallError, PartitionChangeFailed, noPartition } from './errors.js';
 export type { PartitionChangeState } from './errors.js';
 export type { IndexBodies, IndexSource, SystemProvider } from './provider.js';
 export { evidenceFor, evidenceHint, evidenceName } from './evidence.js';
@@ -74,6 +74,7 @@ export {
     SHARED_PARTITION,
     partitionSizeText,
     linuxRoom,
+    noRoom,
     partitionSize,
     partitionTried,
     partitionConfirmation,
@@ -100,7 +101,6 @@ export {
     VBMETA_HEAD,
     chosenFolders,
     folderList,
-    folderName,
     folderNames,
     readFolderList,
     requireSharedFoldersConfirmation,
@@ -118,7 +118,6 @@ export {
     requireLinuxBoot,
     requireNoOlder,
     requireSecondAndroid,
-    systemOf,
 } from './update-android.js';
 export type { AndroidUpdatePlan } from './update-android.js';
 export { PHONE_MODELS, PROVIDERS } from './providers/index.js';

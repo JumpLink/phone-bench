@@ -5,7 +5,7 @@
 // at any time, and the phone does not restart before both were read back.
 
 import GLib from 'gi://GLib';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -16,6 +16,7 @@ import {
     UsageError,
     _,
     fmt,
+    noPartition,
     partitionBytes,
     partitionNamed,
     planSharedPartition,
@@ -54,10 +55,9 @@ import { Sha256 } from './files.js';
 import { DIRECTORY } from './open-recovery.js';
 import { inOpenRecovery, recoveryFor, withOpened } from './opened.js';
 import type { OpenedWork } from './opened.js';
-import { stampId, withPhone, withRoot } from './partitions.js';
+import { stampId, withRoot } from './partitions.js';
 import { PhoneDisk, requireSamePlace } from './phone-disk.js';
 import type { Place } from './phone-disk.js';
-import { workDirectory } from './prepare.js';
 import { lastWords } from './restart.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
@@ -87,7 +87,7 @@ const endsSha256 = (ends: DiskEnds, table: PartitionTable): string =>
 
 // ---- The saved tables
 
-/** A change of the table, as it lies on this computer: `whole` has no `shared`, `cut` has one. */
+/** A change of the table, as it lies on this computer beside both ends of the disk, old and new. */
 interface SavedTables {
     readonly codename: string;
     readonly createdAt: string;
@@ -124,21 +124,23 @@ function saveTables(context: SystemsContext, { model, change, from, to }: Partit
     return path;
 }
 
-/** Without one this computer never wrote a table on any phone. */
-const hasSavedTables = (context: SystemsContext): boolean =>
-    existsSync(savedRoot(context)) && readdirSync(savedRoot(context)).some((id) => !id.endsWith('.partial'));
+/** The newest first. Empty when this computer never wrote a table on any phone. */
+const savedTables = (context: SystemsContext): string[] =>
+    existsSync(savedRoot(context))
+        ? readdirSync(savedRoot(context))
+              .filter((id) => !id.endsWith('.partial'))
+              .sort()
+              .reverse()
+        : [];
 
 /**
  * The table without `shared` for a phone where a change broke off between the two copies: one end holds what a
  * saved change had there before or after. Undefined when no saved change knows this disk.
  */
 function brokenOff(context: SystemsContext, codename: string, now: DiskEnds): DiskEnds | undefined {
-    const root = savedRoot(context);
-    if (!existsSync(root)) return undefined;
-    for (const id of readdirSync(root).sort().reverse()) {
-        if (id.endsWith('.partial')) continue;
+    for (const id of savedTables(context)) {
         try {
-            const path = join(root, id);
+            const path = join(savedRoot(context), id);
             const saved = JSON.parse(readFileSync(join(path, RECORD), 'utf8')) as SavedTables;
             const read = (name: string): DiskEnds => ({
                 sectorSize: saved.sectorSize,
@@ -207,9 +209,7 @@ type Draft = Pick<
 
 const planned = (table: PartitionTable, name: string): PlannedPartition => {
     const found = partitionNamed(table, name);
-    if (found === undefined) {
-        throw new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name }));
-    }
+    if (found === undefined) throw noPartition(name);
     const { number, first, last } = found;
     return { number, name, first, last, bytes: partitionBytes(table, found) };
 };
@@ -239,7 +239,7 @@ async function draftMake(disk: PhoneDisk, bytes: number, guid: string): Promise<
     };
 }
 
-/** The table on the phone, or undefined when it has a fault. */
+/** The table on the phone, or what is wrong with it. */
 function tableOrFault(ends: DiskEnds): PartitionTable | InstallError {
     try {
         return readPartitionTable(ends);
@@ -325,7 +325,7 @@ export async function brokenPartition(
     codename: string,
     port: string,
 ): Promise<PartitionWayBack | undefined> {
-    if (!hasSavedTables(context)) return undefined;
+    if (savedTables(context).length === 0) return undefined;
     const sound = await onDisk(context, port, async (disk) => {
         const ends = await disk.ends(await disk.place(LINUX_PARTITION));
         return !(tableOrFault(ends) instanceof InstallError);

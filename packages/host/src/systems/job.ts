@@ -43,13 +43,7 @@ import {
     systemZipPlan,
 } from './actions.js';
 import type { PlanRequest } from './actions.js';
-import type {
-    AndroidUpdateRequest,
-    PackageRequest,
-    PartitionChangeRequest,
-    SharedFoldersRequest,
-    SystemsBackend,
-} from './api.js';
+import type { SystemsBackend } from './api.js';
 import type { Clock } from './seams.js';
 import { realClock } from './seams.js';
 
@@ -98,6 +92,24 @@ export async function startSystemInstall(
     return startJob(root, `system-${system}`, spec, spawn);
 }
 
+/** The work of a job that makes its plan again and then does it, when the confirmation still fits. */
+const plannedWorker =
+    <Request, Plan>(
+        planOf: (backend: SystemsBackend, request: Request) => Promise<Plan>,
+        run: (
+            backend: SystemsBackend,
+            plan: Plan,
+            options: { readonly confirm: string },
+            say: (line: string) => void,
+        ) => Promise<object>,
+    ) =>
+    async (spec: JobSpec, backend: SystemsBackend, say: (line: string) => void): Promise<JobStatus> => {
+        const { confirm, ...request } = spec as unknown as Request & { readonly confirm: string };
+        // The rest has all a request has, without its confirmation.
+        const plan = await planOf(backend, request as unknown as Request);
+        return { state: 'done', record: await run(backend, plan, { confirm }, say) };
+    };
+
 /** Starts the install of a package as a job. */
 export function startSystemZip(
     plan: PackagePlan,
@@ -113,18 +125,7 @@ export function startSystemZip(
 }
 
 /** The work of that job. It checks both files again: the confirmation names what is in them. */
-export async function zipWorker(
-    spec: JobSpec,
-    backend: SystemsBackend,
-    say: (line: string) => void,
-): Promise<JobStatus> {
-    const { confirm, ...request } = spec as unknown as PackageRequest & {
-        readonly port: string;
-        readonly confirm: string;
-    };
-    const plan = await systemZipPlan(backend, request);
-    return { state: 'done', record: await systemZip(backend, plan, { confirm }, say) };
-}
+export const zipWorker = plannedWorker(systemZipPlan, systemZip);
 
 /** Starts the change of the shared folders as a job. */
 export function startSharedFolders(
@@ -148,18 +149,7 @@ export function startSharedFolders(
 }
 
 /** The work of that job. Like `zipWorker` it checks the files again. */
-export async function sharedFoldersWorker(
-    spec: JobSpec,
-    backend: SystemsBackend,
-    say: (line: string) => void,
-): Promise<JobStatus> {
-    const { confirm, ...request } = spec as unknown as SharedFoldersRequest & {
-        readonly port: string;
-        readonly confirm: string;
-    };
-    const plan = await systemSharedFoldersPlan(backend, request);
-    return { state: 'done', record: await systemShareFolders(backend, plan, { confirm }, say) };
-}
+export const sharedFoldersWorker = plannedWorker(systemSharedFoldersPlan, systemShareFolders);
 
 /** Starts the change of the partition for those folders as a job. */
 export function startPartitionChange(
@@ -183,18 +173,7 @@ export function startPartitionChange(
 }
 
 /** The work of that job. It reads the phone again: another table there makes another confirmation. */
-export async function sharedPartitionWorker(
-    spec: JobSpec,
-    backend: SystemsBackend,
-    say: (line: string) => void,
-): Promise<JobStatus> {
-    const { confirm, ...request } = spec as unknown as PartitionChangeRequest & {
-        readonly port: string;
-        readonly confirm: string;
-    };
-    const plan = await systemPartitionPlan(backend, request);
-    return { state: 'done', record: await systemChangePartition(backend, plan, { confirm }, say) };
-}
+export const sharedPartitionWorker = plannedWorker(systemPartitionPlan, systemChangePartition);
 
 /** Starts the update of the second Android as a job. */
 export function startUpdateAndroid(
@@ -219,18 +198,7 @@ export function startUpdateAndroid(
 }
 
 /** The work of that job. Like `zipWorker` it checks the files again. */
-export async function updateAndroidWorker(
-    spec: JobSpec,
-    backend: SystemsBackend,
-    say: (line: string) => void,
-): Promise<JobStatus> {
-    const { confirm, ...request } = spec as unknown as AndroidUpdateRequest & {
-        readonly port: string;
-        readonly confirm: string;
-    };
-    const plan = await systemUpdateAndroidPlan(backend, request);
-    return { state: 'done', record: await systemUpdateAndroid(backend, plan, { confirm }, say) };
-}
+export const updateAndroidWorker = plannedWorker(systemUpdateAndroidPlan, systemUpdateAndroid);
 
 const readNumber = (path: string): number | undefined =>
     existsSync(path) ? Number(readFileSync(path, 'utf8')) : undefined;

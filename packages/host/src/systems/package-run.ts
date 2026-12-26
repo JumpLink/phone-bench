@@ -9,7 +9,6 @@ import {
     UPDATER_SCRIPT,
     _,
     eraseLines,
-    fmt,
     requirePackageConfirmation,
     requireUnlocked,
 } from '@phone-bench/core';
@@ -18,9 +17,9 @@ import type { PackagePlan, PhoneModel } from '@phone-bench/core';
 import { zipEntries, zipMember } from '../zip.js';
 import type { DetectedPhone, PackageOptions, PackageRequest, PackageResult } from './api.js';
 import { isBackedUp } from './backup.js';
-import { sha256Of } from './files.js';
 import { requireUpdater, runPackage } from './open-recovery.js';
 import {
+    checkedSha256,
     capturedRecovery,
     givenSha256,
     inOpenRecovery,
@@ -65,12 +64,7 @@ export async function planPackage(
         request.recovery === undefined
             ? capturedRecovery(context, model.codename)
             : requireFile(request.recovery);
-    const sha256 = await sha256Of(file);
-    if (wanted !== undefined && wanted !== sha256) {
-        throw new InstallError(
-            fmt(_('the checksum of {file} is wrong; the file is not used'), { file: basename(file) }),
-        );
-    }
+    const sha256 = await checkedSha256(file, wanted);
     // Opened here already: no question that ends in a refusal.
     const recoverySha256 = await withOpened(context, recovery, undefined, (_image, _directory, found) =>
         Promise.resolve(found),
