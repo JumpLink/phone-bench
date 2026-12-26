@@ -2877,6 +2877,9 @@ const openedRecoveries = async () => {
                 // A yes for a checked file is none for the same file unchecked.
                 const checked = await systemZipPlan(system(), { file, recovery, sha256 });
                 expect(packageConfirmation(checked) === packageConfirmation(plan)).toBe(false);
+                // The whole checksums: a job has nothing else to compare its files with.
+                expect(packageConfirmation(plan)).toContain(`RUN ${sha256} UNCHECKED IN `);
+                expect(packageConfirmation(plan)).toContain(`IN ${plan.recoverySha256} ON `);
                 expect(phone.log).toStrictEqual([]);
             });
         });
@@ -2891,6 +2894,11 @@ const openedRecoveries = async () => {
                 const bare = join(root, 'bare.zip');
                 writeFileSync(bare, zipOf(root, 'bare', { 'payload.bin': 'x' }));
                 expect(await refused({ file: bare })).toContain('no installer');
+                const script = 'META-INF/com/google/android/updater-script';
+                const twice = zip('twice', INSTALLER, { [script]: 'a', [script.replace(/t$/, 'X')]: 'b' });
+                const bytes = readFileSync(twice).toString('latin1').replaceAll('scripX', 'script');
+                writeFileSync(twice, Buffer.from(bytes, 'latin1'));
+                expect(await refused({ file: twice })).toContain('two installers');
                 const closed = join(root, 'closed.img');
                 writeFileSync(closed, new Uint8Array(8192));
                 expect(await refused({ recovery: closed })).toContain('no boot image');
@@ -2912,6 +2920,11 @@ const openedRecoveries = async () => {
                 );
                 expect(seven).toContain('status 7');
                 expect(seven).toContain('no space on <removed>');
+                const steering = await said(
+                    'steering',
+                    '#!/bin/sh\nprintf "bad \\033[2Jnews\\n" >&2\nexit 1\n',
+                );
+                expect(steering).toContain('bad  [2Jnews');
                 expect(await said('killed', '#!/bin/sh\nkill -9 $PPID\n')).toContain(
                     'did not come to its end',
                 );

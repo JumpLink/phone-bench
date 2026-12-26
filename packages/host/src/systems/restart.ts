@@ -8,6 +8,7 @@ import {
     _,
     fmt,
     matchAgain,
+    plainRows,
     rememberPhone,
     requireModel,
     requireUnlocked,
@@ -46,8 +47,7 @@ export interface Followed {
 
 /** What a program said last. */
 export function lastWords({ stderr, stdout }: ProgramResult): string {
-    const rows = `${stdout}\n${stderr}`.split(/[\r\n]+/).filter((row) => row.trim() !== '');
-    return rows.slice(-6).join('\n');
+    return plainRows(`${stdout}\n${stderr}`).slice(-6).join('\n');
 }
 
 /** The socket under both its names: a USB 3 phone changes the bus with its mode. */

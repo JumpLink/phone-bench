@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 07:43+0100\n"
+"POT-Creation-Date: 2026-12-26 08:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2540,18 +2540,18 @@ msgid ""
 "restarts it into the bootloader by itself."
 msgstr ""
 
-#: ../core/src/systems/package.ts:47
+#: ../core/src/systems/package.ts:51
 msgid "the file can erase the phone, so it must be confirmed with '{phrase}'"
 msgstr ""
 
-#: ../core/src/systems/package.ts:109
+#: ../core/src/systems/package.ts:108
 msgid ""
 "The bench ran the package itself in the recovery it had opened. The recovery "
 "did not check the signature of the package; the bench had checked the file "
 "before."
 msgstr ""
 
-#: ../core/src/systems/package.ts:112
+#: ../core/src/systems/package.ts:111
 msgid ""
 "The steps in the recovery were left to a person. The recovery checks the "
 "signature of the package then."
@@ -4473,7 +4473,7 @@ msgid "the phone is not in its bootloader"
 msgstr ""
 
 #: ../host/src/systems/install.ts:465 ../host/src/systems/install.ts:515
-#: ../host/src/systems/open-recovery.ts:100
+#: ../host/src/systems/open-recovery.ts:109
 msgid "the phone did not come back in its recovery"
 msgstr ""
 
@@ -4496,7 +4496,7 @@ msgid ""
 "from ADB\" on the phone."
 msgstr ""
 
-#: ../host/src/systems/install.ts:542 ../host/src/systems/open-recovery.ts:151
+#: ../host/src/systems/install.ts:542 ../host/src/systems/open-recovery.ts:160
 msgid "the recovery refused the file"
 msgstr ""
 
@@ -4606,31 +4606,35 @@ msgstr ""
 msgid "the phone does not answer like a Linux system"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:80
+#: ../host/src/systems/open-recovery.ts:84
+msgid "{file} holds two installers under one name; the file is not used"
+msgstr ""
+
+#: ../host/src/systems/open-recovery.ts:89
 msgid "{file} brings no installer of its own; only the recovery can install it"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:103
+#: ../host/src/systems/open-recovery.ts:112
 msgid "the phone came back into its bootloader instead of the recovery"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:107
+#: ../host/src/systems/open-recovery.ts:116
 msgid "the recovery started, but it gives this computer no root"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:121
+#: ../host/src/systems/open-recovery.ts:130
 msgid "the recovery has not enough memory for this file"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:156
+#: ../host/src/systems/open-recovery.ts:165
 msgid "the file on the phone is not the one that was checked; nothing was run"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:167
+#: ../host/src/systems/open-recovery.ts:176
 msgid "the installer of the file did not come to its end"
 msgstr ""
 
-#: ../host/src/systems/open-recovery.ts:170
+#: ../host/src/systems/open-recovery.ts:179
 msgid ""
 "the installer of the file ended with status {status}; the phone stays in its "
 "recovery"

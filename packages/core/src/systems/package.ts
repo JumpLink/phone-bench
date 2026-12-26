@@ -6,6 +6,7 @@
 
 import { UsageError } from '../errors.js';
 import { _, fmt } from '../i18n.js';
+import { plainRows } from './report.js';
 import type { PhoneModel } from './types.js';
 
 export const UPDATER = 'META-INF/com/google/android/update-binary';
@@ -30,7 +31,10 @@ export interface PackagePlan {
     readonly stay: boolean;
 }
 
-/** It names the content of both files: a new one needs a new yes. */
+/**
+ * It names the whole content of both files: a new one needs a new yes. A job checks its plan against it, and
+ * nobody types it, so it is not shortened.
+ */
 export const packageConfirmation = ({
     model,
     port,
@@ -39,7 +43,7 @@ export const packageConfirmation = ({
     recoverySha256,
     stay,
 }: PackagePlan): string =>
-    `RUN ${sha256.slice(0, 10)}${checked ? '' : ' UNCHECKED'} IN ${recoverySha256.slice(0, 10)} ON ${model.codename} AT ${port}${stay ? ' AND STAY' : ''}`;
+    `RUN ${sha256}${checked ? '' : ' UNCHECKED'} IN ${recoverySha256} ON ${model.codename} AT ${port}${stay ? ' AND STAY' : ''}`;
 
 export function requirePackageConfirmation(plan: PackagePlan, given: string | undefined): void {
     if (given === packageConfirmation(plan)) return;
@@ -83,7 +87,7 @@ export interface UpdaterAnswer {
 const COMMANDS = /^(?:set_progress|progress|clear_display|enable_reboot|retry_update|log)\b/;
 
 export function readUpdater(stdout: string): UpdaterAnswer {
-    const rows = stdout.split(/[\r\n]+/).filter((row) => row.trim() !== '');
+    const rows = plainRows(stdout);
     // Only the last line counts: the installer can write the same words.
     const last = rows.at(-1) ?? '';
     const status = last.startsWith(END) ? Number.parseInt(last.slice(END.length), 10) : Number.NaN;
@@ -92,12 +96,7 @@ export function readUpdater(stdout: string): UpdaterAnswer {
         ...(ended && { status }),
         lines: (ended ? rows.slice(0, -1) : rows)
             .filter((row) => !COMMANDS.test(row))
-            .map((row) =>
-                row
-                    .replace(/^ui_print ?/, '')
-                    .replace(/\p{Cc}/gu, ' ')
-                    .trimEnd(),
-            )
+            .map((row) => row.replace(/^ui_print ?/, ''))
             .filter((row) => row !== ''),
     };
 }

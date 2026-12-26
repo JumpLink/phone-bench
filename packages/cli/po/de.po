@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 07:43+0100\n"
+"POT-Creation-Date: 2026-12-26 08:15+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -2815,13 +2815,13 @@ msgstr ""
 "dem Telefon und erlaube USB-Debugging: Dort erkennt die Werkbank das Telefon "
 "und startet es selbst in den Bootloader neu."
 
-#: ../core/src/systems/package.ts:47
+#: ../core/src/systems/package.ts:51
 msgid "the file can erase the phone, so it must be confirmed with '{phrase}'"
 msgstr ""
 "die Datei kann das Telefon löschen, deshalb muss sie mit '{phrase}' "
 "bestätigt werden"
 
-#: ../core/src/systems/package.ts:109
+#: ../core/src/systems/package.ts:108
 msgid ""
 "The bench ran the package itself in the recovery it had opened. The recovery "
 "did not check the signature of the package; the bench had checked the file "
@@ -2831,7 +2831,7 @@ msgstr ""
 "geöffnet hatte. Das Recovery hat die Signatur des Pakets nicht geprüft; die "
 "Werkbank hatte die Datei vorher geprüft."
 
-#: ../core/src/systems/package.ts:112
+#: ../core/src/systems/package.ts:111
 msgid ""
 "The steps in the recovery were left to a person. The recovery checks the "
 "signature of the package then."
@@ -5077,7 +5077,7 @@ msgid "the phone is not in its bootloader"
 msgstr "das Telefon ist nicht in seinem Bootloader"
 
 #: ../host/src/systems/install.ts:465 ../host/src/systems/install.ts:515
-#: ../host/src/systems/open-recovery.ts:100
+#: ../host/src/systems/open-recovery.ts:109
 msgid "the phone did not come back in its recovery"
 msgstr "das Telefon kam nicht in seinem Recovery zurück"
 
@@ -5104,7 +5104,7 @@ msgstr ""
 "das Recovery wartet nicht auf eine Datei. Wähle am Telefon „Apply update“ "
 "und „Apply from ADB“."
 
-#: ../host/src/systems/install.ts:542 ../host/src/systems/open-recovery.ts:151
+#: ../host/src/systems/install.ts:542 ../host/src/systems/open-recovery.ts:160
 msgid "the recovery refused the file"
 msgstr "das Recovery hat die Datei abgelehnt"
 
@@ -5232,34 +5232,40 @@ msgstr "ssh erreicht das Telefon nicht: {reason}"
 msgid "the phone does not answer like a Linux system"
 msgstr "das Telefon antwortet nicht wie ein Linux-System"
 
-#: ../host/src/systems/open-recovery.ts:80
+#: ../host/src/systems/open-recovery.ts:84
+msgid "{file} holds two installers under one name; the file is not used"
+msgstr ""
+"{file} enthält zwei Installationsprogramme unter einem Namen; die Datei wird "
+"nicht benutzt"
+
+#: ../host/src/systems/open-recovery.ts:89
 msgid "{file} brings no installer of its own; only the recovery can install it"
 msgstr ""
 "{file} bringt kein eigenes Installationsprogramm mit; nur das Recovery kann "
 "es installieren"
 
-#: ../host/src/systems/open-recovery.ts:103
+#: ../host/src/systems/open-recovery.ts:112
 msgid "the phone came back into its bootloader instead of the recovery"
 msgstr "das Telefon kam in seinen Bootloader zurück statt in das Recovery"
 
-#: ../host/src/systems/open-recovery.ts:107
+#: ../host/src/systems/open-recovery.ts:116
 msgid "the recovery started, but it gives this computer no root"
 msgstr "das Recovery ist gestartet, gibt diesem Rechner aber keine Root-Rechte"
 
-#: ../host/src/systems/open-recovery.ts:121
+#: ../host/src/systems/open-recovery.ts:130
 msgid "the recovery has not enough memory for this file"
 msgstr "das Recovery hat nicht genug Arbeitsspeicher für diese Datei"
 
-#: ../host/src/systems/open-recovery.ts:156
+#: ../host/src/systems/open-recovery.ts:165
 msgid "the file on the phone is not the one that was checked; nothing was run"
 msgstr ""
 "die Datei auf dem Telefon ist nicht die geprüfte; nichts wurde ausgeführt"
 
-#: ../host/src/systems/open-recovery.ts:167
+#: ../host/src/systems/open-recovery.ts:176
 msgid "the installer of the file did not come to its end"
 msgstr "das Installationsprogramm der Datei kam nicht bis zum Ende"
 
-#: ../host/src/systems/open-recovery.ts:170
+#: ../host/src/systems/open-recovery.ts:179
 msgid ""
 "the installer of the file ended with status {status}; the phone stays in its "
 "recovery"

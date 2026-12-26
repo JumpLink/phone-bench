@@ -11,9 +11,11 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import {
     InstallError,
     UPDATER,
+    UPDATER_SCRIPT,
     _,
     fmt,
     openRecoveryImage,
+    plainRows,
     readUpdater,
     updaterCommand,
 } from '@phone-bench/core';
@@ -75,7 +77,14 @@ export function makeOpenRecovery(
 /** Refuses a package only the recovery itself can install: the ones for phones with slots bring no program. */
 export async function requireUpdater(archive: string, name: string): Promise<void> {
     const entries = await zipEntries(archiveReader(archive), statSync(archive).size);
-    if (entries.filter((entry) => entry.name === UPDATER).length === 1) return;
+    const count = (wanted: string): number => entries.filter((entry) => entry.name === wanted).length;
+    // Two files of one name: the one the bench reads and the one that runs could differ.
+    if (count(UPDATER) > 1 || count(UPDATER_SCRIPT) > 1) {
+        throw new InstallError(
+            fmt(_('{file} holds two installers under one name; the file is not used'), { file: name }),
+        );
+    }
+    if (count(UPDATER) === 1) return;
     throw new InstallError(
         fmt(_('{file} brings no installer of its own; only the recovery can install it'), { file: name }),
     );
@@ -160,7 +169,7 @@ export function runPackage(
             const answer = await shell(updaterCommand(DIRECTORY, PACKAGE), WRITE_MS);
             const { status, lines } = readUpdater(answer.stdout);
             if (status === 0) return lines;
-            const words = [...lines, ...answer.stderr.split(/[\r\n]+/)].filter((line) => line.trim() !== '');
+            const words = [...lines, ...plainRows(answer.stderr)];
             throw new InstallError(
                 [
                     status === undefined

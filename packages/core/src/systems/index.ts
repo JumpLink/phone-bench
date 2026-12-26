@@ -38,6 +38,7 @@ export {
     MAX_URL_LENGTH,
     REPORT_REPOSITORY,
     cleanText,
+    plainRows,
     reportText,
     reportTitle,
     reportUrl,

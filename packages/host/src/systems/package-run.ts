@@ -67,7 +67,7 @@ async function erasesOf(file: string): Promise<string[]> {
     const texts: string[] = [];
     for (const { name, size } of await zipEntries(read, total)) {
         if ((name !== UPDATER && name !== UPDATER_SCRIPT) || size > LARGEST_SCRIPT) continue;
-        const text = new TextDecoder().decode(await zipMember(read, total, name));
+        const text = new TextDecoder().decode(await zipMember(read, total, name, LARGEST_SCRIPT));
         if (name === UPDATER_SCRIPT || text.startsWith('#!')) texts.push(text);
     }
     return eraseLines(texts.join('\n'));

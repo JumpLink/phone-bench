@@ -53,6 +53,24 @@ export default async () => {
             expect(new TextDecoder().decode(member)).toEqual(text);
         });
 
+        await it('stops at the size the archive names, and at the largest the caller takes', async () => {
+            const said = async (archive: Uint8Array, largest?: number): Promise<string> => {
+                try {
+                    const read = async (start: number, end: number) => archive.slice(start, end + 1);
+                    await zipMember(read, archive.length, 'a', largest);
+                    return '';
+                } catch (error) {
+                    return error instanceof ArchiveError ? error.message : 'another error';
+                }
+            };
+            const archive = buildZip({ a: 'A'.repeat(100_000) }, { deflate: true });
+            expect(await said(archive, 100_000)).toBe('');
+            expect(await said(archive, 99_999)).toContain('larger than 99999 bytes');
+            // The directory entry lies before its name and the 22 bytes at the end.
+            new DataView(archive.buffer).setUint32(archive.length - 22 - 47 + 24, 10, true);
+            expect(await said(archive)).toContain('larger than the archive says');
+        });
+
         await it('refuses an archive that holds no such member', async () => {
             const archive = buildZip({ 'other.txt': 'x' });
             let refused = false;

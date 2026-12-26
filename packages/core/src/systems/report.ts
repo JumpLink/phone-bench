@@ -58,6 +58,13 @@ export function cleanText(text: string, secrets: readonly string[] = []): string
     return clean;
 }
 
+/** The rows of what a phone or a program said, without the characters that could steer a terminal. */
+export const plainRows = (text: string): string[] =>
+    text
+        .split(/[\r\n]+/)
+        .map((row) => row.replace(/\p{Cc}/gu, ' ').trimEnd())
+        .filter((row) => row !== '');
+
 const RESULT = { true: 'yes', false: 'no' } as const;
 
 /** The title of the issue. English, like the whole report: other people read it. */
