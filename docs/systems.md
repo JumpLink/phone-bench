@@ -172,7 +172,9 @@ Tried on the Mi 10T Pro with LineageOS, with root and without it. The system of 
   that wait, often the kernel's log.
 - **The SSH is that of the other Linux commands**: a key and no password, no forwarding, a `known_hosts` of the bench. A
   host the bench does not know is refused over MCP.
-- **The codename** comes from the device tree (`xiaomi,apollo` is the `apollon`). The bench does not guess: a board it
+- **The codename** comes from the device tree (`xiaomi,apollo` is the `apollon`). Where the overlay of a Qualcomm
+  bootloader put the name of a reference board there (`qcom,kona-mtp`), it comes from `model`, when that names the maker
+  and the phone. The bench does not guess: a board it
   does not know needs `--codename`.
 - **Names are private too.** Besides what is taken out of a capture of Android, the names of the users and the host, IP
   addresses, UUIDs and the names of USB devices go before a file is stored. A name that is also a common word or a

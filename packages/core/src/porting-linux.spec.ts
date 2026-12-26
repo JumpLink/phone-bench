@@ -157,6 +157,26 @@ export default async () => {
             expect(name('acme,thing', '../x')).toContain('no codename');
             expect(name('oneplus,fajita', 'enchilada')).toContain('is a fajita');
         });
+
+        await it('comes from the model when the overlay of the bootloader took the place of the board', async () => {
+            const name = (model: string, board = 'qcom,kona-mtp', given?: string): string => {
+                try {
+                    const compatible = [board, 'qcom,kona', 'qcom,mtp'];
+                    return linuxCodename({ compatible, model }, PHONE_MODELS, given);
+                } catch (error) {
+                    return (error as Error).message;
+                }
+            };
+            const real = 'Qualcomm Technologies, Inc. xiaomi apollo';
+            expect(name(real)).toBe('apollon');
+            expect(name(real, 'qcom,kona-mtp', 'fajita')).toContain('is a apollon');
+            // Without its maker a name is a guess, and so are two of them.
+            expect(name('Qualcomm Technologies, Inc. apollo')).toContain('--codename');
+            expect(name('xiaomi apollo oneplus fajita')).toContain('--codename');
+            expect(name('Qualcomm Technologies, Inc. acme thing')).toContain('acme thing');
+            // A board that names another maker is not overruled.
+            expect(name(real, 'acme,thing')).toContain('--codename');
+        });
     });
 
     await describe('what Linux says about itself', async () => {

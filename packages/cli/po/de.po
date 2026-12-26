@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 08:44+0100\n"
+"POT-Creation-Date: 2026-12-26 08:56+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -1480,7 +1480,7 @@ msgstr ""
 "vielleicht hängt es: Sieh auf den Bildschirm. Halte die Ein/Aus-Taste "
 "gedrückt, bis das Telefon in sein System neu startet."
 
-#: ../core/src/porting/bootloader-log.ts:150
+#: ../core/src/porting/bootloader-log.ts:152
 msgid ""
 "In start {number} (0 is the newest) the bootloader found no device tree it "
 "can use for the image in recovery: an image for recovery must bring its own "
@@ -1490,7 +1490,7 @@ msgstr ""
 "recovery keinen brauchbaren Gerätebaum gefunden: Ein Abbild für recovery "
 "muss sein eigenes dtbo mitbringen (recovery_dtbo)."
 
-#: ../core/src/porting/bootloader-log.ts:153
+#: ../core/src/porting/bootloader-log.ts:155
 msgid ""
 "In start {number} (0 is the newest) the bootloader found no device tree it "
 "can use for the image."
@@ -1498,7 +1498,7 @@ msgstr ""
 "Beim Start {number} (0 ist der neueste) hat der Bootloader für das Abbild "
 "keinen brauchbaren Gerätebaum gefunden."
 
-#: ../core/src/porting/bootloader-log.ts:167
+#: ../core/src/porting/bootloader-log.ts:169
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused an image: "
 "{reason}."
@@ -1506,7 +1506,7 @@ msgstr ""
 "Beim Start {number} (0 ist der neueste) hat der Bootloader ein Abbild "
 "abgelehnt: {reason}."
 
-#: ../core/src/porting/bootloader-log.ts:170
+#: ../core/src/porting/bootloader-log.ts:172
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused the image for "
 "{partition}: {reason}."
@@ -1514,32 +1514,41 @@ msgstr ""
 "Beim Start {number} (0 ist der neueste) hat der Bootloader das Abbild für "
 "{partition} abgelehnt: {reason}."
 
-#: ../core/src/porting/bootloader-log.ts:198
+#: ../core/src/porting/bootloader-log.ts:200
 msgid "At its newest start the bootloader started the recovery."
 msgstr "Beim neuesten Start hat der Bootloader das Recovery gestartet."
 
-#: ../core/src/porting/bootloader-log.ts:199
+#: ../core/src/porting/bootloader-log.ts:201
 msgid "At its newest start the bootloader started the installed system."
 msgstr ""
 "Beim neuesten Start hat der Bootloader das installierte System gestartet."
 
-#: ../core/src/porting/bootloader-log.ts:200
+#: ../core/src/porting/bootloader-log.ts:202
 msgid "At its newest start the bootloader went into fastboot."
 msgstr "Beim neuesten Start ist der Bootloader in Fastboot gegangen."
 
-#: ../core/src/porting/linux-facts.ts:246
+#: ../core/src/porting/bootloader-log.ts:217
 msgid ""
-"the device tree calls this phone \"{board}\", and the bench knows no model "
-"by that name. Name it with --codename."
+"The bootloader cuts long lines in its log, so the end of this one can be "
+"missing. The whole command line is in kernel.txt of a capture."
 msgstr ""
-"der Gerätebaum nennt dieses Telefon „{board}“, und die Werkbank kennt kein "
-"Modell mit diesem Namen. Nenne es mit --codename."
+"Der Bootloader schneidet lange Zeilen in seinem Protokoll ab, deshalb kann "
+"hier das Ende fehlen. Die ganze Kommandozeile steht in kernel.txt eines "
+"Captures."
 
-#: ../core/src/porting/linux-facts.ts:253
+#: ../core/src/porting/linux-facts.ts:266
+msgid ""
+"the device tree calls this phone \"{board}\" and its model \"{model}\", and "
+"the bench knows no phone by that name. Name it with --codename."
+msgstr ""
+"der Gerätebaum nennt dieses Telefon „{board}“ und sein Modell „{model}“, und "
+"die Werkbank kennt kein Telefon mit diesem Namen. Nenne es mit --codename."
+
+#: ../core/src/porting/linux-facts.ts:276
 msgid "{name} is no codename"
 msgstr "{name} ist kein Codename"
 
-#: ../core/src/porting/linux-facts.ts:259
+#: ../core/src/porting/linux-facts.ts:282
 msgid "the device tree says that this phone is a {found}, not a {given}"
 msgstr "laut Gerätebaum ist dieses Telefon ein {found}, kein {given}"
 
@@ -7093,6 +7102,13 @@ msgid "Connect a phone to see which systems it can get, or open a key guide."
 msgstr ""
 "Verbinde ein Telefon, um zu sehen, welche Systeme es dafür gibt, oder öffne "
 "eine Tastenhilfe."
+
+#~ msgid ""
+#~ "the device tree calls this phone \"{board}\", and the bench knows no "
+#~ "model by that name. Name it with --codename."
+#~ msgstr ""
+#~ "der Gerätebaum nennt dieses Telefon „{board}“, und die Werkbank kennt "
+#~ "kein Modell mit diesem Namen. Nenne es mit --codename."
 
 #~ msgid ""
 #~ "When its Android runs again, system-try --log fetches the kept log of the "
