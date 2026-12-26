@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@gjsify/unit';
 
-import { bootloaderExtract, bootloaderRefusal, cleanBootloaderLog, readBootloaderLogs } from './index.js';
+import { bootloaderExtract, bootloaderRefusal, cleanBootloaderLogs, readBootloaderLogs } from './index.js';
 
 const REFUSED = [
     'Booting Into Recovery Mode',
@@ -12,23 +12,25 @@ const REFUSED = [
 export default async () => {
     await describe('the log of a bootloader', async () => {
         await it('loses everything that names the phone, wherever it stands', async () => {
-            const clean = cleanBootloaderLog(
+            const [clean = ''] = cleanBootloaderLogs(
                 [
-                    'Serial Number: ab12cd34',
-                    'serialno = "zz98yy76"',
-                    'CPU ID: 0x00c0ffee12',
-                    'token: QUJD+1/x9 77f0e1',
-                    'fastboot token VQEB1234567',
-                    'Cmdline: quiet androidboot.serialno=ab12cd34 androidboot.cpuid=0xdeadbe01 androidboot.token=t0k3nval androidboot.dtbo_idx=3',
-                    'again AB12CD34, c0ffee12, DEADBE01, t0k3nval, 77f0e1, VQEB1234567',
-                    'a long line ends in the middle of ab12',
-                    'cd34 and goes on',
-                    `Cmdline: ${'quiet '.repeat(20)}androidboot.chipid=0x5e`,
-                    'cret99 rest',
-                    'and 5ecret99',
-                    'the bench knows KNO',
-                    'WN001',
-                ].join('\r\n'),
+                    [
+                        'Serial Number: ab12cd34',
+                        'serialno = "zz98yy76"',
+                        'CPU ID: 0x00c0ffee12',
+                        'token: QUJD+1/x9 77f0e1',
+                        'fastboot token VQEB1234567',
+                        'Cmdline: quiet androidboot.serialno=ab12cd34 androidboot.cpuid=0xdeadbe01 androidboot.token=t0k3nval androidboot.dtbo_idx=3',
+                        'again AB12CD34, c0ffee12, DEADBE01, t0k3nval, 77f0e1, VQEB1234567',
+                        'a long line ends in the middle of ab12',
+                        'cd34 and goes on',
+                        `Cmdline: ${'quiet '.repeat(20)}androidboot.chipid=0x5e`,
+                        'cret99 rest',
+                        'and 5ecret99',
+                        'the bench knows KNO',
+                        'WN001',
+                    ].join('\r\n'),
+                ],
                 ['KNOWN001'],
             );
             const flat = clean.toLowerCase().replace(/[\r\n]+/g, '');
@@ -51,9 +53,19 @@ export default async () => {
             }
         });
 
+        await it('loses a value in every log when one of them names it', async () => {
+            expect(cleanBootloaderLogs(['cpuid=0xc0ffee12', 'soc C0FFEE12 up'])).toStrictEqual([
+                'cpuid=<removed>',
+                'soc <removed> up',
+            ]);
+            // More values than any phone has: no log is better than one that keeps some.
+            const many = Array.from({ length: 1100 }, (_none, at) => `serialno=abc${100_000 + at}`);
+            expect(() => cleanBootloaderLogs([many.join('\n')])).toThrow();
+        });
+
         await it('keeps the lines that explain a start', async () => {
             const text = [REFUSED, 'console=ttyMSM0 msm_geni_serial.con_enabled=1 quiet'].join('\n');
-            expect(cleanBootloaderLog(text)).toBe(text);
+            expect(cleanBootloaderLogs([text])).toStrictEqual([text]);
         });
 
         await it('says in one sentence why an image was refused', async () => {

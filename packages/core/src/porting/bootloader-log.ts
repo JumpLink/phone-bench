@@ -7,7 +7,7 @@
 import { _, fmt } from '../i18n.js';
 import { cleanKeptLog } from './boot-try.js';
 import { isFat, readFat } from './files/fat.js';
-import { joined } from './files/image.js';
+import { damaged, joined } from './files/image.js';
 import type { ImageSource } from './files/image.js';
 
 export const BOOTLOADER_LOG_PARTITION = 'logfs';
@@ -42,7 +42,7 @@ const SENTENCE = new RegExp(
     'gi',
 );
 const SHORTEST_VALUE = 6;
-const MOST_VALUES = 200;
+const MOST_VALUES = 1000;
 /** Only a long line, such as the command line, is broken; a short one ends where its value ends. */
 const WRAPPED = /([^\r\n]{100})[\r\n]+/g;
 
@@ -61,38 +61,43 @@ function ownValues(text: string): string[] {
 const anywhere = (value: string): string =>
     [...value].map((letter) => letter.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&')).join('[\\r\\n]*');
 
-/** A log without what names this one phone, also where a value stands without its name. */
-export function cleanBootloaderLog(text: string, secrets: readonly string[] = []): string {
+/**
+ * The logs of one phone without what names it, also where a value stands without its name. A value that one log
+ * names goes out of all of them.
+ */
+export function cleanBootloaderLogs(texts: readonly string[], secrets: readonly string[] = []): string[] {
     const values = [
         ...new Set([
             ...secrets.filter(({ length }) => length >= 4),
-            ...ownValues(text),
-            ...ownValues(text.replace(WRAPPED, '$1')),
+            ...texts.flatMap((text) => [...ownValues(text), ...ownValues(text.replace(WRAPPED, '$1'))]),
         ]),
-    ]
-        .slice(0, MOST_VALUES)
-        .sort((a, b) => b.length - a.length);
-    const clean =
-        values.length === 0
-            ? text
-            : text.replace(new RegExp(values.map(anywhere).join('|'), 'gi'), '<removed>');
-    return cleanKeptLog(clean.replace(SETTING, '$1<removed>').replace(SENTENCE, '$1<removed>'), secrets);
+    ].sort((a, b) => b.length - a.length);
+    // To leave some of them in would be worse than to have no log.
+    if (values.length > MOST_VALUES) throw damaged();
+    const pattern = values.length === 0 ? undefined : new RegExp(values.map(anywhere).join('|'), 'gi');
+    return texts.map((text) => {
+        const clean = pattern === undefined ? text : text.replace(pattern, '<removed>');
+        return cleanKeptLog(clean.replace(SETTING, '$1<removed>').replace(SENTENCE, '$1<removed>'), secrets);
+    });
 }
 
 /** The logs in the image of the partition, the newest first. None when it holds no FAT or no logs. */
 export function readBootloaderLogs(image: ImageSource, secrets: readonly string[] = []): BootloaderLog[] {
     if (!isFat(image)) return [];
-    return readFat(image)
+    const logs = readFat(image)
         .flatMap(({ path, bytes, content }): BootloaderLog[] => {
             const start = LOG_NAME.exec(path)?.[1];
             if (start === undefined || content === undefined || bytes > LARGEST_LOG) return [];
             // The bootloader makes the file larger than what it writes into it.
             const text = new TextDecoder().decode(joined(content(), bytes)).replace(/\0+/g, '');
-            return text.trim() === ''
-                ? []
-                : [{ start: Number(start), text: cleanBootloaderLog(text, secrets) }];
+            return text.trim() === '' ? [] : [{ start: Number(start), text }];
         })
         .sort((a, b) => a.start - b.start);
+    const clean = cleanBootloaderLogs(
+        logs.map(({ text }) => text),
+        secrets,
+    );
+    return logs.map(({ start }, index) => ({ start, text: clean[index] ?? '' }));
 }
 
 const AVB_ERROR = /avb_\w+\.c\b.*?\bERROR:\s*(?:(\w+):\s*)?(?:Error verifying vbmeta image:\s*)?(.+)$/i;

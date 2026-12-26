@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 08:12+0100\n"
+"POT-Creation-Date: 2026-12-26 08:41+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -1466,7 +1466,7 @@ msgstr ""
 "vielleicht hängt es: Sieh auf den Bildschirm. Halte die Ein/Aus-Taste "
 "gedrückt, bis das Telefon in sein System neu startet."
 
-#: ../core/src/porting/bootloader-log.ts:135
+#: ../core/src/porting/bootloader-log.ts:140
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused an image: "
 "{reason}."
@@ -1474,7 +1474,7 @@ msgstr ""
 "Beim Start {number} (0 ist der neueste) hat der Bootloader ein Abbild "
 "abgelehnt: {reason}."
 
-#: ../core/src/porting/bootloader-log.ts:138
+#: ../core/src/porting/bootloader-log.ts:143
 msgid ""
 "In start {number} (0 is the newest) the bootloader refused the image for "
 "{partition}: {reason}."
@@ -1482,16 +1482,16 @@ msgstr ""
 "Beim Start {number} (0 ist der neueste) hat der Bootloader das Abbild für "
 "{partition} abgelehnt: {reason}."
 
-#: ../core/src/porting/bootloader-log.ts:169
+#: ../core/src/porting/bootloader-log.ts:174
 msgid "At its newest start the bootloader started the recovery."
 msgstr "Beim neuesten Start hat der Bootloader das Recovery gestartet."
 
-#: ../core/src/porting/bootloader-log.ts:170
+#: ../core/src/porting/bootloader-log.ts:175
 msgid "At its newest start the bootloader started the installed system."
 msgstr ""
 "Beim neuesten Start hat der Bootloader das installierte System gestartet."
 
-#: ../core/src/porting/bootloader-log.ts:171
+#: ../core/src/porting/bootloader-log.ts:176
 msgid "At its newest start the bootloader went into fastboot."
 msgstr "Beim neuesten Start ist der Bootloader in Fastboot gegangen."
 

@@ -32,7 +32,7 @@ export {
     bootloaderLogFile,
     bootloaderLogStart,
     bootloaderRefusal,
-    cleanBootloaderLog,
+    cleanBootloaderLogs,
     readBootloaderLogs,
 } from './bootloader-log.js';
 export type { BootloaderLog } from './bootloader-log.js';
