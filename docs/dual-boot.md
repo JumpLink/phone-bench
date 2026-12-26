@@ -1,6 +1,8 @@
 # Android and Linux on one phone
 
-An idea, nothing of it is built. The question: can the bench put an Android and a Linux such as Atoll on the same
+No install of the bench sets this up yet. For a phone that has both systems there are the
+[shared folders](systems.md#folders-two-systems-share) and the
+[update of the second Android](systems.md#an-update-of-the-second-android). The question: can the bench put an Android and a Linux such as Atoll on the same
 phone?
 
 **Yes, on phones with two slots and mainline Linux. The OnePlus 6 and 6T are the ones to start with.** A phone with one
@@ -44,6 +46,19 @@ records say; we have not tried it. No Linux in our list supports the Mi 10T Pro 
    fastboot, because the storage's boot unit has to change too. Only `set_active` of the bootloader did both.
 4. **Both share** the modem's and the sensors' data (`persist`, `modemst`). Neither system may format them.
 5. **Android encrypts its data**, so Linux cannot read the photos there. A shared folder needs a partition of its own.
+
+## The folders at the install of a second system
+
+The choice of the shared folders belongs on the page of the plan, before the one question, because the sizes and the
+folders are decided in the same moment:
+
+1. **How much room** Linux and the shared folders get. The rest stays with Android.
+2. **The folders**, with the switches of the page "Shared folders" and its two notes.
+3. **One question** that names all of it: Android loses its data, because its encrypted partition is made anew and
+   smaller.
+
+`linux` and `shared` are then cut in one change of the partition table, so nothing has to be shrunk later. Without a
+folder there is no partition `shared`.
 
 ## Steps
 

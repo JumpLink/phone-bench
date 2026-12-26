@@ -303,8 +303,10 @@ folders both show as their own.
 - **It refuses**, before it changes anything: no partition `shared`; a `vbmeta` that still checks the system (flags other
   than 3); a kernel without `sdcardfs`, which shows the files to the apps with the right owner; an Android that is no
   userdebug build and would not run the scripts. The builds of LineageOS are userdebug.
-- **Tried on one phone model**: the files and their install by hand on the Mi 10T Pro with LineageOS 24. The command
-  itself has run on a simulated phone only.
+- **Tried on one phone model**: the files, their install by a script and the reading of the state on the Mi 10T Pro with
+  LineageOS 24; a photo taken in Android shows up in Linux. The change by the command itself has run on a simulated phone
+  only.
+- **In the app** the row "Shared folders" of an unlocked phone leads to the same choice.
 
 ## An update of the second Android
 

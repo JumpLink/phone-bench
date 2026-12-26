@@ -43,10 +43,21 @@ part of the templates in `pages/`). A page has one such step, and together they 
 | phone | Unlock the bootloader, when the bench can; else Choose a system |
 | system | Continue, or the installer or page of the project |
 | plan | Erase the phone and install; the reason stands above it when it cannot start |
+| shared folders | Change the folders; the reason stands above it when it cannot start |
 | run | Cancel, or what the person at the phone has to confirm; at the end Say how it went |
 
 The report keeps its button below the text: the person should have read it. A phone that is back on the cable
 after an install has a row that leads to the report.
+
+## Shared folders
+
+An unlocked phone that runs has the row "Shared folders", for a phone with Linux and Android. The page has a switch for
+each folder and says that these folders are not encrypted. It reads the present choice first; when that fails, the
+switches show the default and the change still works, because it reads the phone again in the recovery it opens. While
+the bench writes, the page has no way back and the window does not close.
+
+The choice is not a step of an install yet: no install of the bench keeps the system that is there. Where it would go
+stands in [Android and Linux on one phone](dual-boot.md#the-folders-at-the-install-of-a-second-system).
 
 ## Fetch again
 

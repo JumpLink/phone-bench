@@ -29,6 +29,8 @@
 ../app/src/pages/saved.ts
 ../app/src/pages/search-page.blp
 ../app/src/pages/search-page.ts
+../app/src/pages/shared-folders-page.blp
+../app/src/pages/shared-folders-page.ts
 ../app/src/pages/systems-page.blp
 ../app/src/pages/systems-page.ts
 ../app/src/pages/unlock-page.blp
@@ -40,6 +42,7 @@
 ../app/src/priel.ts
 ../app/src/release-choice.ts
 ../app/src/request.ts
+../app/src/shared-view.ts
 ../app/src/shell.ts
 ../app/src/systems-api.ts
 ../app/src/text.ts
