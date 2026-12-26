@@ -176,6 +176,8 @@
 ../core/src/systems/providers/vibeos.ts
 ../core/src/systems/registry.ts
 ../core/src/systems/report.ts
+../core/src/systems/shared-android.ts
+../core/src/systems/shared-folders.ts
 ../core/src/systems/tested.ts
 ../core/src/systems/types.ts
 ../core/src/webcam.ts
@@ -268,6 +270,7 @@
 ../host/src/systems/linux-capture.ts
 ../host/src/systems/offers.ts
 ../host/src/systems/open-recovery.ts
+../host/src/systems/opened.ts
 ../host/src/systems/package-run.ts
 ../host/src/systems/partitions.ts
 ../host/src/systems/phones.ts
@@ -275,6 +278,7 @@
 ../host/src/systems/records.ts
 ../host/src/systems/restart.ts
 ../host/src/systems/seams.ts
+../host/src/systems/shared-folders.ts
 ../host/src/systems/signatures.ts
 ../host/src/systems/unpack.ts
 ../host/src/systems/update-package.ts

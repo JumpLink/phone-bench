@@ -18,6 +18,11 @@ import {
     installQuestion,
     packageConfirmation,
     packageQuestion,
+    chosenFolders,
+    folderNames,
+    sharedFoldersConfirmation,
+    sharedFoldersQuestion,
+    SHARED_FOLDERS,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -48,6 +53,9 @@ import {
     systemTry,
     systemTryLog,
     systemTryPlan,
+    systemShareFolders,
+    systemSharedFolders,
+    systemSharedFoldersPlan,
     systemZip,
     systemZipPlan,
     TRY_SECONDS,
@@ -70,6 +78,7 @@ import type {
     RunRecord,
     TryLogRecord,
     TryRecord,
+    SharedFoldersRecord,
     ZipRecord,
 } from '@phone-bench/host';
 
@@ -313,6 +322,35 @@ export function tryText(record: TryRecord): string {
 
 export const zipText = ({ file, lines, notes }: ZipRecord): string =>
     [...lines.map((line) => `  ${line}`), fmt(_('{file} is installed.'), { file }), ...notes].join('\n');
+
+const ANDROID_SIDE: Record<SharedFoldersRecord['android'], () => string> = {
+    current: () => _('Android has the files of the bench for this.'),
+    other: () => _('Android has other files for this than this bench brings: --rom renews them.'),
+    none: () => _('Android does not have the files of the bench for this: --rom installs them.'),
+    unknown: () => '',
+};
+
+export const sharedFoldersText = ({
+    partition,
+    folders,
+    android,
+    problems,
+    notes,
+}: SharedFoldersRecord): string =>
+    [
+        ...(partition
+            ? [
+                  folders.length === 0
+                      ? _('The two systems share no folders.')
+                      : fmt(_('The two systems share: {names}'), { names: folderNames(folders) }),
+                  ANDROID_SIDE[android](),
+              ]
+            : []),
+        ...problems,
+        ...notes,
+    ]
+        .filter((line) => line !== '')
+        .join('\n');
 
 const evidenceText = ({ name, hint }: EvidenceRecord): string => `${name}. ${hint}`;
 
@@ -811,6 +849,68 @@ export const systemCommands: readonly CommandModule[] = [
                 ),
             );
             emit(record, json, zipText);
+        },
+    }),
+    command({
+        name: 'system-shared-folders',
+        describe: _(
+            'show or choose the folders that the two systems of a phone share, for example Linux and Android; a change asks first',
+        ),
+        options: {
+            port,
+            folders: {
+                type: 'string',
+                describe: fmt(
+                    _(
+                        'the new choice, with commas between them: {names}; or none. Without it nothing changes',
+                    ),
+                    { names: SHARED_FOLDERS.join(',') },
+                ),
+            },
+            rom: {
+                type: 'string',
+                describe: _(
+                    'the zip of the installed Android: also installs or renews what Android needs to share the folders',
+                ),
+            },
+            sha256: {
+                type: 'string',
+                describe: _('the SHA-256 its project names; without it nothing vouches for the file'),
+            },
+            recovery: {
+                type: 'string',
+                describe: _(
+                    'the recovery image of that Android; default the one in its zip, then the one in the newest capture of the phone',
+                ),
+            },
+            json: jsonOption(),
+        },
+        run: async ({ json, port: at, folders, rom, sha256, recovery }) => {
+            const backend = realSystems();
+            if (folders === undefined) {
+                if ((rom ?? sha256 ?? recovery) !== undefined) {
+                    throw new UsageError(_('name the folders with --folders too'));
+                }
+                emit(await systemSharedFolders(backend, { port: at }), json, sharedFoldersText);
+                return;
+            }
+            const plan = await systemSharedFoldersPlan(backend, {
+                port: at,
+                folders: chosenFolders(folders),
+                rom,
+                sha256,
+                recovery,
+            });
+            requireYes(sharedFoldersQuestion(plan));
+            const record = await withInterrupt((cancelled) =>
+                systemShareFolders(
+                    backend,
+                    plan,
+                    { confirm: sharedFoldersConfirmation(plan), cancelled },
+                    (line) => console.error(line),
+                ),
+            );
+            emit(record, json, sharedFoldersText);
         },
     }),
     command({

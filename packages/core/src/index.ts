@@ -192,5 +192,12 @@ export * from './systems/index.js';
 
 // What a port to a new phone needs: drivers, firmware and the hardware of the phone.
 export * from './porting/index.js';
-export { installQuestion, packageQuestion, questionText, tryQuestion, unlockQuestion } from './questions.js';
+export {
+    installQuestion,
+    packageQuestion,
+    sharedFoldersQuestion,
+    questionText,
+    tryQuestion,
+    unlockQuestion,
+} from './questions.js';
 export type { Question } from './questions.js';

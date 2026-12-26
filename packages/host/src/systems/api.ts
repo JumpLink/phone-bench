@@ -17,6 +17,8 @@ import type {
     PhoneFacts,
     PhoneModel,
     Release,
+    SharedFolder,
+    SharedFoldersPlan,
     SystemId,
     TryPlan,
     UsbEvent,
@@ -143,6 +145,30 @@ export interface PackageResult {
     readonly lines: readonly string[];
 }
 
+/** What a phone says about the folders its two systems share. */
+export interface SharedFoldersState {
+    /** The phone has the partition for them. */
+    readonly partition: boolean;
+    readonly folders: readonly SharedFolder[];
+    /**
+     * The files of the bench in Android: `other` are older or changed ones. `unknown` when another system
+     * than Android answers.
+     */
+    readonly android: 'current' | 'other' | 'none' | 'unknown';
+    /** What is in the way. */
+    readonly problems: readonly string[];
+}
+
+export interface SharedFoldersRequest {
+    readonly folders: readonly SharedFolder[];
+    /** The zip of the installed Android; without it only the choice is written. */
+    readonly rom?: string | undefined;
+    /** What the project of that zip says its SHA-256 is. */
+    readonly sha256?: string | undefined;
+    /** The recovery image of that Android; default the one in `rom`, then the one in the newest capture. */
+    readonly recovery?: string | undefined;
+}
+
 /** A try or a fetched log on this computer. Without `path` there was nothing to keep. */
 export interface StoredTry<T extends BootTry | FetchedLog> {
     readonly id: string;
@@ -193,6 +219,16 @@ export interface SystemsBackend {
     planPackage(model: PhoneModel, phone: DetectedPhone, request: PackageRequest): Promise<PackagePlan>;
     /** Starts the opened recovery from memory and runs the package in it as root. Throws when it fails. */
     installPackage(plan: PackagePlan, options: PackageOptions): Promise<PackageResult>;
+    /** Reads which folders the two systems of a phone share. Needs root. */
+    sharedFolders(port: string): Promise<SharedFoldersState>;
+    /** Checks the files for a new choice. Throws when they do not fit. Does not touch the phone. */
+    planSharedFolders(
+        model: PhoneModel,
+        phone: DetectedPhone,
+        request: SharedFoldersRequest,
+    ): Promise<SharedFoldersPlan>;
+    /** Writes the choice and, with a zip, the Android side, in the opened recovery. Throws when it fails. */
+    shareFolders(plan: SharedFoldersPlan, options: PackageOptions): Promise<SharedFoldersState>;
     /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
     keptLog(port: string): Promise<StoredTry<FetchedLog>>;
     /** The newest first. */

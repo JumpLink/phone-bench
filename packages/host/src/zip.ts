@@ -11,7 +11,7 @@
 // deflate stream returns what it has instead of failing, so the end of the
 // stream has to be checked separately — the CRC alone would not catch it.
 
-import { BenchError } from '@phone-bench/core';
+import { BenchError, concatBytes } from '@phone-bench/core';
 import { inflateRawSync } from 'node:zlib';
 
 /** The reader a ZIP is read with: an inclusive byte range of the archive. */
@@ -194,6 +194,51 @@ function inflate(packed: Uint8Array, { name, size }: CentralEntry): Uint8Array {
         if ((error as { code?: unknown }).code !== 'ERR_BUFFER_TOO_LARGE') throw error;
         throw new ArchiveError(`the ZIP entry ${name} is larger than the archive says`);
     }
+}
+
+/** Writes an archive with the members as they are, not packed. For small ones: all of it is in memory. */
+export function makeZip(members: ReadonlyMap<string, Uint8Array>): Uint8Array {
+    const parts: Uint8Array[] = [];
+    const directory: Uint8Array[] = [];
+    let at = 0;
+    for (const [name, data] of members) {
+        const label = new TextEncoder().encode(name);
+        const crc = crc32(data);
+        const header = (signature: number, length: number, fields: number): Uint8Array => {
+            const bytes = new Uint8Array(length + label.length);
+            const view = new DataView(bytes.buffer);
+            view.setUint32(0, signature, true);
+            // Version 1.0 on both sides, no flags, method "stored", 1980-01-01.
+            view.setUint16(fields, 10, true);
+            view.setUint16(fields + 8, (1 << 5) | 1, true);
+            view.setUint32(fields + 10, crc, true);
+            view.setUint32(fields + 14, data.length, true);
+            view.setUint32(fields + 18, data.length, true);
+            view.setUint16(fields + 22, label.length, true);
+            bytes.set(label, length);
+            return bytes;
+        };
+        const entry = header(CENTRAL_SIGNATURE, 46, 6);
+        const view = new DataView(entry.buffer);
+        view.setUint16(4, 10, true);
+        view.setUint32(42, at, true);
+        directory.push(entry);
+        const local = header(LOCAL_SIGNATURE, 30, 4);
+        parts.push(local, data);
+        at += local.length + data.length;
+    }
+    const end = new Uint8Array(22);
+    const view = new DataView(end.buffer);
+    view.setUint32(0, EOCD_SIGNATURE, true);
+    view.setUint16(8, directory.length, true);
+    view.setUint16(10, directory.length, true);
+    view.setUint32(
+        12,
+        directory.reduce((sum, { length }) => sum + length, 0),
+        true,
+    );
+    view.setUint32(16, at, true);
+    return concatBytes(...parts, ...directory, end);
 }
 
 /** The CRC-32 of a byte array, as the ZIP holds it. */

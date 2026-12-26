@@ -82,6 +82,11 @@ export default async () => {
             ).toBe(true);
             expect(await parses(['system-zip'])).toBe(false);
             expect(await parses(['system-zip', 'my.zip', '--yes'])).toBe(false);
+            expect(await parses(['system-shared-folders'])).toBe(true);
+            expect(
+                await parses(['system-shared-folders', '--folders', 'music,videos', '--rom', 'l.zip']),
+            ).toBe(true);
+            expect(await parses(['system-shared-folders', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
         });
@@ -247,12 +252,14 @@ export default async () => {
                 'system_boot_for_recovery',
                 'system_try',
                 'system_zip',
+                'system_share_folders',
                 'system_install',
                 'system_continue',
             ]);
             expect(names((tool) => tool.destructive === true)).toStrictEqual([
                 'system_try',
                 'system_zip',
+                'system_share_folders',
                 'system_install',
             ]);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
@@ -261,6 +268,7 @@ export default async () => {
                 'system_port_state',
                 'system_compare',
                 'system_boot_check',
+                'system_shared_folders',
                 'system_offers',
                 'system_plan',
                 'system_job',
@@ -268,6 +276,7 @@ export default async () => {
             ]);
             expect(typeof WORKERS.system).toBe('function');
             expect(typeof WORKERS['system-zip']).toBe('function');
+            expect(typeof WORKERS['system-shared-folders']).toBe('function');
         });
 
         await it('start an image or fetch a log, not both and not neither', async () => {

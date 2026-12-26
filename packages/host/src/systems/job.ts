@@ -14,20 +14,31 @@ import {
     fmt,
     requireConfirmation,
     requirePackageConfirmation,
+    requireSharedFoldersConfirmation,
 } from '@phone-bench/core';
-import type { PackagePlan } from '@phone-bench/core';
+import type { PackagePlan, SharedFoldersPlan } from '@phone-bench/core';
 
 import { jobStatus, startJob } from '../jobs.js';
 import type { JobRecord, JobSpec, JobStatus, SpawnWorker } from '../jobs.js';
 import { cacheDir, removeFile } from '../private-files.js';
-import { choosePlan, eventLines, planRecord, runPlan, systemZip, systemZipPlan } from './actions.js';
+import {
+    choosePlan,
+    eventLines,
+    planRecord,
+    runPlan,
+    systemShareFolders,
+    systemSharedFoldersPlan,
+    systemZip,
+    systemZipPlan,
+} from './actions.js';
 import type { PlanRequest } from './actions.js';
-import type { PackageRequest, SystemsBackend } from './api.js';
+import type { PackageRequest, SharedFoldersRequest, SystemsBackend } from './api.js';
 import type { Clock } from './seams.js';
 import { realClock } from './seams.js';
 
 export const SYSTEM_WORKER = 'system';
 export const ZIP_WORKER = 'system-zip';
+export const SHARED_FOLDERS_WORKER = 'system-shared-folders';
 
 /** One install at a time: a person can follow only one phone. */
 export const systemJobsRoot = (): string => join(cacheDir(), 'system-jobs');
@@ -94,6 +105,41 @@ export async function zipWorker(
     };
     const plan = await systemZipPlan(backend, request);
     return { state: 'done', record: await systemZip(backend, plan, { confirm }, say) };
+}
+
+/** Starts the change of the shared folders as a job. */
+export function startSharedFolders(
+    plan: SharedFoldersPlan,
+    confirm: string,
+    root: string = systemJobsRoot(),
+    spawn?: SpawnWorker,
+): JobRecord {
+    // Refused before the job starts, so the caller hears it at once.
+    requireSharedFoldersConfirmation(plan, confirm);
+    const { port, folders, rom, recovery } = plan;
+    const spec = {
+        worker: SHARED_FOLDERS_WORKER,
+        port,
+        folders,
+        recovery,
+        confirm,
+        ...(rom !== undefined && { rom: rom.file, ...(rom.checked && { sha256: rom.sha256 }) }),
+    };
+    return startJob(root, 'system-shared-folders', spec, spawn);
+}
+
+/** The work of that job. Like `zipWorker` it checks the files again. */
+export async function sharedFoldersWorker(
+    spec: JobSpec,
+    backend: SystemsBackend,
+    say: (line: string) => void,
+): Promise<JobStatus> {
+    const { confirm, ...request } = spec as unknown as SharedFoldersRequest & {
+        readonly port: string;
+        readonly confirm: string;
+    };
+    const plan = await systemSharedFoldersPlan(backend, request);
+    return { state: 'done', record: await systemShareFolders(backend, plan, { confirm }, say) };
 }
 
 const readNumber = (path: string): number | undefined =>

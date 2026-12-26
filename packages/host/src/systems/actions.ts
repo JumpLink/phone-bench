@@ -16,6 +16,8 @@ import {
     matchPhone,
     packageConfirmation,
     packageQuestion,
+    sharedFoldersConfirmation,
+    sharedFoldersQuestion,
     portState,
     recognitionHint,
     recoveryNote,
@@ -42,6 +44,8 @@ import type {
     InstallRecord,
     Offer,
     PackagePlan,
+    SharedFolder,
+    SharedFoldersPlan,
     PhoneModel,
     PortReport,
     Release,
@@ -67,6 +71,8 @@ import type {
     PackageEvent,
     PackageOptions,
     PackageRequest,
+    SharedFoldersRequest,
+    SharedFoldersState,
     StoredCapture,
     StoredTry,
     SystemsBackend,
@@ -733,6 +739,93 @@ export async function systemZip(
             plan.stay
                 ? _('The phone is in its recovery, which stays open for this computer until it restarts.')
                 : _('The bench cannot see whether the system starts: look at the phone.'),
+        ],
+    };
+}
+
+/** Which folders the two systems of the phone on the cable share. */
+export interface SharedFoldersRecord extends SharedFoldersState {
+    /** True when this run changed the phone. */
+    readonly changed: boolean;
+    readonly port: string;
+    readonly codename: string;
+    readonly notes: readonly string[];
+}
+
+/** Reads the choice from a phone that gives root. */
+export async function systemSharedFolders(
+    backend: SystemsBackend,
+    request: { readonly port?: string | undefined },
+): Promise<SharedFoldersRecord> {
+    const phone = await choosePhone(backend, request.port);
+    const { port } = phone;
+    const state = await backend.sharedFolders(port);
+    return { changed: false, port, codename: modelOf(phone).codename, ...state, notes: [] };
+}
+
+/** Checks a new choice and its files. Does not touch the phone. */
+export async function systemSharedFoldersPlan(
+    backend: SystemsBackend,
+    { port, ...request }: SharedFoldersRequest & { readonly port?: string | undefined },
+): Promise<SharedFoldersPlan> {
+    const phone = await choosePhone(backend, port);
+    return backend.planSharedFolders(modelOf(phone), phone, request);
+}
+
+/** The answer for a client that cannot show the question. */
+export interface SharedFoldersPlanRecord {
+    readonly dry_run: true;
+    readonly port: string;
+    readonly codename: string;
+    readonly folders: readonly SharedFolder[];
+    /** The run also installs or renews the files in Android's system. */
+    readonly android_side: boolean;
+    readonly question: string;
+    readonly consequences: readonly string[];
+    /** What the real run needs after the yes. */
+    readonly confirm: string;
+}
+
+export function sharedFoldersPlanRecord(plan: SharedFoldersPlan): SharedFoldersPlanRecord {
+    const { title, consequences } = sharedFoldersQuestion(plan);
+    return {
+        dry_run: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        folders: plan.folders,
+        android_side: plan.rom !== undefined,
+        question: title,
+        consequences,
+        confirm: sharedFoldersConfirmation(plan),
+    };
+}
+
+/** Writes the choice the person has agreed to. */
+export async function systemShareFolders(
+    backend: SystemsBackend,
+    plan: SharedFoldersPlan,
+    options: Omit<PackageOptions, 'onEvent'>,
+    say?: (line: string) => void,
+): Promise<SharedFoldersRecord> {
+    const state = await backend.shareFolders(plan, {
+        ...options,
+        onEvent: (event) =>
+            say?.(event.kind === 'run' ? _('Changing the shared folders') : packageEventText(event)),
+    });
+    return {
+        changed: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        ...state,
+        notes: [
+            _('Each of the two systems reads the choice when it starts the next time.'),
+            ...(plan.rom === undefined
+                ? [
+                      _(
+                          'Only the choice was written. Whether Android has the files of the bench shows when it runs with "Rooted debugging".',
+                      ),
+                  ]
+                : []),
         ],
     };
 }

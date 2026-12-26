@@ -6,7 +6,8 @@
 import { _, fmt } from './i18n.js';
 import type { TryPlan } from './porting/index.js';
 import { PHONE_MODELS, PROVIDERS, findProvider } from './systems/index.js';
-import type { InstallPlan, PackagePlan } from './systems/index.js';
+import { SHARED_FOLDERS, folderNames } from './systems/index.js';
+import type { InstallPlan, PackagePlan, SharedFoldersPlan } from './systems/index.js';
 
 export interface Question {
     readonly title: string;
@@ -109,6 +110,79 @@ export function packageQuestion(plan: PackagePlan): Question {
             _('Leave the phone on the cable until the end.'),
         ],
         yes: _('Install the file'),
+    };
+}
+
+export function sharedFoldersQuestion(plan: SharedFoldersPlan): Question {
+    const { model, port, folders, rom, recovery, recoveryGiven, backedUp } = plan;
+    const left = SHARED_FOLDERS.filter((name) => !folders.includes(name));
+    const file = fileName(rom?.file ?? '');
+    return {
+        title: fmt(_('Change the folders the two systems of the {phone} share?'), {
+            phone: `${model.vendor} ${model.name}`,
+        }),
+        consequences: [
+            fmt(_('This is about the phone at USB port {port}.'), { port }),
+            _(
+                'The phone starts its recovery from memory, open for this computer only. Nobody has to touch the phone.',
+            ),
+            ...(folders.length > 0
+                ? [
+                      fmt(_('Both systems share: {names}'), { names: folderNames(folders) }),
+                      _(
+                          'THE SHARED FOLDERS ARE NOT ENCRYPTED, unlike the other files of Android: whoever holds the phone can read them, without its PIN.',
+                      ),
+                      _(
+                          'What lies in these folders now moves to the shared partition when each system starts the next time. Nothing is overwritten.',
+                      ),
+                  ]
+                : []),
+            ...(left.length > 0
+                ? [
+                      fmt(_('Not shared: {names}'), { names: folderNames(left) }),
+                      _(
+                          'If one of them was shared before, its files stay on the shared partition. The two systems only stop showing them.',
+                      ),
+                  ]
+                : []),
+            ...(rom === undefined
+                ? [
+                      _(
+                          "Only the choice is written. If Android does not have the bench's files for this yet, it shares nothing; the bench installs them with the zip of the installed Android.",
+                      ),
+                  ]
+                : [
+                      _(
+                          'The bench puts five small files into the system partition of Android, or renews them. LineageOS keeps them in an update. This Android then also clears the note that would make every restart come back to it.',
+                      ),
+                      rom.checked
+                          ? fmt(
+                                _(
+                                    'The installer inside {file} does that with full rights. The file has the checksum you gave.',
+                                ),
+                                { file },
+                            )
+                          : fmt(
+                                _(
+                                    'The installer inside {file} does that with full rights. NOTHING VOUCHES FOR THIS FILE: you gave no checksum.',
+                                ),
+                                { file },
+                            ),
+                  ]),
+            ...(recoveryGiven
+                ? [
+                      fmt(
+                          _(
+                              'The recovery you gave, {file}, starts on the phone with full rights. NOTHING VOUCHES FOR IT: it can change or erase everything.',
+                          ),
+                          { file: fileName(recovery) },
+                      ),
+                  ]
+                : []),
+            ...(backedUp || (rom === undefined && !recoveryGiven) ? [] : [noBackup()]),
+            _('Afterwards the phone restarts. Leave it on the cable until the end.'),
+        ],
+        yes: _('Change the folders'),
     };
 }
 

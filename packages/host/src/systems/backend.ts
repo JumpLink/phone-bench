@@ -15,6 +15,7 @@ import { listOffers } from './offers.js';
 import { installPackage, planPackage } from './package-run.js';
 import { listPhones } from './phones.js';
 import { listRecords } from './records.js';
+import { planSharedFolders, shareFolders, sharedFolders } from './shared-folders.js';
 import { systemsContext } from './seams.js';
 import type { SystemsSeams } from './seams.js';
 
@@ -48,6 +49,9 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
         tryBoot: (plan, options) => tryBoot(context, plan, options),
         planPackage: (model, phone, request) => planPackage(context, model, phone, request),
         installPackage: (plan, options) => installPackage(context, plan, options),
+        sharedFolders: (port) => sharedFolders(context, port),
+        planSharedFolders: (model, phone, request) => planSharedFolders(context, model, phone, request),
+        shareFolders: (plan, options) => shareFolders(context, plan, options),
         keptLog: (port) => keptLog(context, port),
         captures: () => listCaptures(context),
         records: () => listRecords(context),

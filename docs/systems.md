@@ -281,6 +281,31 @@ install uses the same one for its steps in the recovery.
   image version 2). The same steps in the bench have run against a fake phone only, and no install with steps by hand has
   used them on a phone yet.
 
+## Folders two systems share
+
+A phone can hold Linux in `boot` and Android in `recovery`, each with its own data. `system-shared-folders` chooses the
+folders both show as their own.
+
+- **The contract** between the two systems is an ext4 partition with the GPT name `shared` on the disk of the phone. Its
+  file `shared-folders` (owner 1023:1023, mode 0644) has one name per line: `pictures` (with the folder of the camera),
+  `videos`, `music`, `downloads`, `documents`. Each system reads only this file, at its start. The Linux side is in Atoll.
+- **The partition is not encrypted**, the data of Android is. So `documents` is a choice and not the default, and the
+  question says it.
+- **A folder that is taken out** keeps its files on the partition. Nothing moves back.
+- **The Android side** is five files in its system partition (`core/src/systems/shared-android.ts`): the start file and
+  script for the folders, the same for a note in `misc` that would otherwise send every restart after "Restart to
+  recovery" back to this Android, and a script by which LineageOS keeps all of them in an update.
+- **The way there** is the opened recovery from above. The system partition lies inside `super`, and the
+  `update-binary` of the installed Android knows how to map it; that is why the bench asks for its zip. It installs all
+  files or none.
+- **Only root reaches the partition itself** in Android (`/mnt/phone-bench`). Apps get at the files through the media
+  storage, which asks for its permission.
+- **It refuses**, before it changes anything: no partition `shared`; a `vbmeta` that still checks the system (flags other
+  than 3); a kernel without `sdcardfs`, which shows the files to the apps with the right owner; an Android that is no
+  userdebug build and would not run the scripts. The builds of LineageOS are userdebug.
+- **Tried on one phone model**: the files and their install by hand on the Mi 10T Pro with LineageOS 24. The command
+  itself has run on a simulated phone only.
+
 ## Tested list
 
 `core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The
