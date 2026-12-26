@@ -17,28 +17,31 @@ checks than steps.
    computer, with the size and the use of the Linux file system. Without root the bench refuses here and says how to
    get it; it does not restart a phone to be able to ask. After the yes it starts the opened recovery from memory.
 2. **One question**: how large Linux is now and will be, how large `shared` will be, that the shared folders are not
-   encrypted, and that Linux can be lost when the cable or the power fails in step 4.
-3. **Check Linux**: `e2fsck -f`. Any error it cannot repair ends the run; nothing has changed then but the repair.
-4. **Make the file system smaller**: `resize2fs` to the new size, then `e2fsck -f` again. The partition still has its old
+   encrypted, and that Linux can be lost when the power fails in step 5. It recommends a backup of Linux first.
+3. **Set the clock of the phone** from the computer (`date @SECONDS`). The recovery's own clock is wrong, and `resize2fs`
+   compares two times: a check that seems older than the last mount counts for nothing, and it asks for `e2fsck` again.
+4. **Check Linux**: `e2fsck -f`. Any error it cannot repair ends the run; nothing has changed then but the repair.
+5. **Make the file system smaller**: `resize2fs` to the new size, then `e2fsck -f` again. The partition still has its old
    size, so Linux starts as before.
-5. **Write the table.** `linux` keeps its number, first sector, type, name and its own GUID and only ends earlier; `shared`
-   is new behind it. The bench writes the copy at the end of the disk first, reads it back, then the one at the start.
-6. **Start the recovery again**, so that the kernel reads the new table. The bench compares the partitions it sees with the plan.
-7. **Make the file system** in `shared` with the options both kernels can read:
+6. **Write the table.** `linux` keeps its number, first sector, type, name and its own GUID and only ends earlier; `shared`
+   is new behind it. The bench writes the copy at the end of the disk first, reads it back, then the one at the start, and reads both
+   back once more before anything restarts.
+7. **Start the recovery again**, so that the kernel reads the new table. The bench compares the partitions it sees with the plan.
+8. **Make the file system** in `shared` with the options both kernels can read:
    `mkfs.ext4 -L shared -m 0 -O ^orphan_file,^metadata_csum_seed -E root_owner=1023:1023`.
    Right before this it checks that the partition is the new one, by its GUID and first sector.
-8. **The folders** follow with `system-shared-folders`, a run and a question of their own.
+9. **The folders** follow with `system-shared-folders`, a run and a question of their own.
 
 ## Who changes the table
 
-The recovery we looked at has `e2fsck`, `resize2fs` and `mke2fs`, but no `sgdisk`. Two ways:
+The recovery we looked at has `e2fsck`, `resize2fs` and `mke2fs`, but no `sgdisk`. There were two ways:
 
 | | For | Against |
 | --- | --- | --- |
 | Push a static `sgdisk` | known program | a foreign binary to build and ship; the bench sees only its text |
 | **Compute the table in `core`** | pure logic with tests; the bench knows each byte before the question | we write the code for it |
 
-**Proposal: compute it.** The change is small: one entry gets another end, one is added, and the checksums are made anew. The
+**Decided: the bench computes it.** The change is small: one entry gets another end, one is added, and the checksums are made anew. The
 code takes the two copies and the plan and returns the new bytes. A test holds the result against what `sgdisk`
 makes of the same made-up disk, with sectors of 512 and of 4096 bytes. Everything else in the table stays as it was, byte by byte, and the
 code checks that itself before it returns.
@@ -57,35 +60,38 @@ code checks that itself before it returns.
 ## The way back
 
 - **The saved table** lies beside the backups, with the model, the date and both sizes. The bench never deletes it.
-- **When it stops after step 4**: Linux is only smaller than its partition. The same command goes on from there,
+- **When it stops after step 5**: Linux is only smaller than its partition. The same command goes on from there,
   `--undo` lets the file system grow again.
-- **When it stops in step 5**: at least one copy of the table is whole. The bench writes the other from it. Whether the
-  bootloader of a model starts from the copy at the end has to be tried before that model gets on the list.
+- **When it stops in step 6**: at least one copy of the table is whole, and the phone still runs its recovery, so the
+  bench writes the other one from there. Whether a phone starts with a broken first copy is unknown, and trying it is
+  not worth the danger. The design does not count on it: the phone does not restart before both copies are read back.
 - **`--undo` later** takes `shared` away and gives `linux` its old end. The files in `shared` are gone then, so it is a
   change that can lose data and asks for that. It refuses when the table has changed in any other place since.
 - **What has no way back** is a power cut while `resize2fs` moves blocks. Hence the battery, the check before, and a
   sentence in the question that tells people to save their files first.
 
-## What a person has to try first
+## What we know from doing it by hand
 
-1. Whether the recovery has what the steps need: `e2fsck`, `resize2fs` and `mke2fs` with these options.
-2. Whether `linux` is free in the recovery, so that nothing has it mounted.
-3. Whether the phone starts with one copy of the table broken on purpose. Only on a phone that has another way in.
-4. How long `resize2fs` takes on a full Linux. The bench has to run it as a job in any case.
+On the Mi 10T Pro with the recovery of LineageOS 24.0, December 2026:
+
+- It has `e2fsck`, `resize2fs` and `mke2fs` with the options above, and it does not mount `linux`.
+- Its clock is wrong; without step 3 `resize2fs` refuses right after `e2fsck`.
+- It has to start again before it sees the new partition.
+
+Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run it as a job in any case.
 
 ## In small steps
 
 1. `core`: read, check and change a table, with tests. Nothing reaches a phone.
 2. The command without a change: it shows the table, the sizes and the plan.
-3. Steps 3 to 7 and `--undo`, on the simulated phone, then by a person on the one model that has been done by hand.
+3. Steps 3 to 8 and `--undo`, on the simulated phone, then by a person on the one model that has been done by hand.
 4. The button in the app.
 
 At the install of a second system nothing has to be shrunk: `linux` and `shared` are cut in one go, with the code of step 1.
 
-## To decide
+## Decided
 
-1. **The table in `core` or a `sgdisk` on the phone?** Proposal: in `core`.
-2. **Is a backup of Linux a condition or a recommendation?** Proposal: a recommendation in the question; the bench has no
-   backup of such a Linux to check for.
-3. **How large by default?** Proposal: no default. The question of the size belongs to the person; the bench shows how
-   much is free.
+1. **`core` computes the table.** No `sgdisk` goes to the phone.
+2. **A backup of Linux is a recommendation** in the question and no condition. The bench has no backup of such a Linux to
+   check for.
+3. **No default size.** The bench shows what is free and what Linux uses, and the person names the size.
