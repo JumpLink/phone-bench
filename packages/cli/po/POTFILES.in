@@ -19,6 +19,7 @@
 ../app/src/pages/unlock-page.ts
 ../app/src/phone-view.ts
 ../app/src/phone-watcher.ts
+../app/src/platform.ts
 ../app/src/priel-optional.d.ts
 ../app/src/priel.ts
 ../app/src/release-choice.ts

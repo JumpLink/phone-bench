@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 17:20+0100\n"
+"POT-Creation-Date: 2026-12-26 07:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,26 +170,18 @@ msgstr ""
 msgid "the person at the phone says that this step did not work"
 msgstr ""
 
-#: ../app/src/main.ts:27
-msgid "the phone does not say its serial number"
-msgstr ""
-
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:280
-msgid "another phone is on the cable now; the bench does not write to it"
-msgstr ""
-
-#: ../app/src/main.ts:79
+#: ../app/src/main.ts:46
 msgid ""
 "Shows which mode a phone or console is in, which keys lead to another one, "
 "and which systems a phone can get."
 msgstr ""
 
-#: ../app/src/main.ts:118 ../app/src/pages/run-view.ts:200
+#: ../app/src/main.ts:85 ../app/src/pages/run-view.ts:200
 #: ../app/src/window.ts:208
 msgid "Your hands are needed"
 msgstr ""
 
-#: ../app/src/main.ts:119
+#: ../app/src/main.ts:86
 msgid "Open the key guide for {device}."
 msgstr ""
 
@@ -1172,6 +1164,14 @@ msgstr ""
 msgid ""
 "The bootloader of this phone is locked. Unlock it with the way the "
 "manufacturer offers, then come back. The bench does not unlock phones."
+msgstr ""
+
+#: ../app/src/platform.ts:41
+msgid "the phone does not say its serial number"
+msgstr ""
+
+#: ../app/src/platform.ts:50 ../host/src/systems/install.ts:280
+msgid "another phone is on the cable now; the bench does not write to it"
 msgstr ""
 
 #: ../app/src/release-choice.ts:27
