@@ -44,7 +44,8 @@ import { archiveReader } from './unpack.js';
 const RECOVERY_MS = 2 * 60_000;
 /** What the program and the scripts of a package need besides the package. */
 const SPARE_MEMORY = 64 * 1024 * 1024;
-const DIRECTORY = '/tmp/phone-bench';
+/** The one place of the bench on a phone; it is memory. */
+export const DIRECTORY = '/tmp/phone-bench';
 const PACKAGE = 'package.zip';
 
 const packing: Packing = {

@@ -16,6 +16,8 @@ import {
     matchPhone,
     packageConfirmation,
     packageQuestion,
+    androidUpdateConfirmation,
+    androidUpdateQuestion,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
     portState,
@@ -44,6 +46,7 @@ import type {
     InstallRecord,
     Offer,
     PackagePlan,
+    AndroidUpdatePlan,
     SharedFolder,
     SharedFoldersPlan,
     PhoneModel,
@@ -71,6 +74,7 @@ import type {
     PackageEvent,
     PackageOptions,
     PackageRequest,
+    AndroidUpdateRequest,
     SharedFoldersRequest,
     SharedFoldersState,
     StoredCapture,
@@ -705,6 +709,10 @@ function packageEventText({ kind }: PackageEvent): string {
             return _('Restarting the phone into its bootloader');
         case 'open':
             return _('Starting the recovery from memory, open for this computer only');
+        case 'save':
+            return _('Saving the start images of both systems');
+        case 'write':
+            return _('Writing the start images of both systems, and reading them back');
         case 'run':
             return _('The file is on the phone and is the right one; its installer runs now');
         case 'restart':
@@ -739,6 +747,82 @@ export async function systemZip(
             plan.stay
                 ? _('The phone is in its recovery, which stays open for this computer until it restarts.')
                 : _('The bench cannot see whether the system starts: look at the phone.'),
+        ],
+    };
+}
+
+/** Checks an update of the second Android. Does not touch the phone. */
+export async function systemUpdateAndroidPlan(
+    backend: SystemsBackend,
+    { port, ...request }: AndroidUpdateRequest & { readonly port?: string | undefined },
+): Promise<AndroidUpdatePlan> {
+    const phone = await choosePhone(backend, port);
+    return backend.planAndroidUpdate(modelOf(phone), phone, request);
+}
+
+/** The answer for a client that cannot show the question. */
+export interface UpdateAndroidPlanRecord {
+    readonly dry_run: true;
+    readonly port: string;
+    readonly codename: string;
+    readonly sha256: string;
+    /** False: nothing vouches for the zip. */
+    readonly checked: boolean;
+    /** The partitions the zip writes. */
+    readonly writes: readonly string[];
+    readonly question: string;
+    readonly consequences: readonly string[];
+    /** What the real run needs after the yes. */
+    readonly confirm: string;
+}
+
+export function updateAndroidPlanRecord(plan: AndroidUpdatePlan): UpdateAndroidPlanRecord {
+    const { title, consequences } = androidUpdateQuestion(plan);
+    return {
+        dry_run: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        sha256: plan.sha256,
+        checked: plan.checked,
+        writes: plan.writes,
+        question: title,
+        consequences,
+        confirm: androidUpdateConfirmation(plan),
+    };
+}
+
+export interface UpdateAndroidRecord extends Omit<ZipRecord, 'lines'> {
+    readonly writes: readonly string[];
+    /** The start image of the Linux, on this computer. */
+    readonly saved_boot: string;
+    readonly lines: readonly string[];
+}
+
+/** Runs the update the person has agreed to. */
+export async function systemUpdateAndroid(
+    backend: SystemsBackend,
+    plan: AndroidUpdatePlan,
+    options: Omit<PackageOptions, 'onEvent'>,
+    say?: (line: string) => void,
+): Promise<UpdateAndroidRecord> {
+    const { lines, boot } = await backend.updateAndroid(plan, {
+        ...options,
+        onEvent: (event) => say?.(packageEventText(event)),
+    });
+    return {
+        dry_run: false,
+        codename: plan.model.codename,
+        file: plan.file.split('/').at(-1) ?? '',
+        sha256: plan.sha256,
+        checked: plan.checked,
+        writes: plan.writes,
+        saved_boot: boot,
+        lines,
+        notes: [
+            _('The start images of both systems are on the phone; the bench read them back.'),
+            _(
+                'The bench cannot see whether Android starts: restart the phone to recovery and look. After a new main version of LineageOS, install the files for the shared folders again.',
+            ),
         ],
     };
 }

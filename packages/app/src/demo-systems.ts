@@ -5,6 +5,7 @@
 // real ones; only the releases, the reports and the phones are made up.
 
 import {
+    DEFAULT_SHARED_FOLDERS,
     InstallError,
     evidenceHint,
     findProvider,
@@ -13,6 +14,8 @@ import {
     planInstall,
     requireConfirmation,
     requireReady,
+    requireSharedFoldersConfirmation,
+    sharingProblems,
     sortOffers,
     stepText,
 } from '@phone-bench/core';
@@ -25,6 +28,7 @@ import type {
     PhoneFacts,
     PhoneModel,
     Release,
+    SharedFolder,
     SystemId,
     SystemInfo,
     SystemProvider,
@@ -60,6 +64,9 @@ const phone = (port: string, facts: PhoneFacts, problem?: string): DetectedPhone
     ...(problem !== undefined && { problem }),
 });
 
+/** The phone with Linux and Android on it. */
+const TWO_SYSTEMS = '1-9';
+
 const PHONES: readonly DetectedPhone[] = [
     phone('1-1', {
         link: 'fastboot',
@@ -93,6 +100,13 @@ const PHONES: readonly DetectedPhone[] = [
     phone('1-5', { link: 'fastboot', names: ['sdm845'] }),
     phone('1-6', { link: 'adb', names: ['demo_phone'], manufacturer: 'Demo', model: 'Phone 1' }),
     phone('1-7', { link: 'adb', names: ['FP4'], batteryOk: true, androidVersion: 15 }),
+    phone(TWO_SYSTEMS, {
+        link: 'adb',
+        names: ['apollon'],
+        unlocked: true,
+        batteryOk: true,
+        androidVersion: 17,
+    }),
 ];
 
 const file = (role: string, name: string, size: number): ImageFile => ({
@@ -310,6 +324,8 @@ export function demoSystems(pace = 700): SystemsBackend {
         record('mobian', 'beryllium', '2026-11-30T18:30:00Z', { step: 1, error: 'FAILED (remote: unknown)' }),
     ];
 
+    let shared: readonly SharedFolder[] = DEFAULT_SHARED_FOLDERS;
+
     const stopIfAsked = (cancelled: InstallOptions['cancelled']): void => {
         if (cancelled?.() === true) throw new InstallError('the install was cancelled');
     };
@@ -404,14 +420,48 @@ export function demoSystems(pace = 700): SystemsBackend {
         installPackage: async () => {
             throw new InstallError('the demo installs no files');
         },
-        sharedFolders: async () => {
+        planAndroidUpdate: async () => {
             throw new InstallError('the demo has no phone with two systems');
         },
-        planSharedFolders: async () => {
+        updateAndroid: async () => {
             throw new InstallError('the demo has no phone with two systems');
         },
-        shareFolders: async () => {
-            throw new InstallError('the demo has no phone with two systems');
+        sharedFolders: async (port) => {
+            await beat(2);
+            const { facts } = PHONES.find((one) => one.port === port) as DetectedPhone;
+            if (facts.link !== 'adb') throw new InstallError('the demo reads this only from Android');
+            const partition = port === TWO_SYSTEMS;
+            return {
+                partition,
+                folders: partition ? shared : [],
+                android: partition ? 'current' : 'none',
+                problems: sharingProblems({ partition, view: true, vbmetaFlags: 3 }),
+            };
+        },
+        planSharedFolders: async (wanted, { port }, { folders, rom }) => {
+            await beat(2);
+            const sha256 = 'a'.repeat(64);
+            return {
+                model: wanted,
+                port,
+                folders,
+                ...(rom !== undefined && {
+                    rom: { file: rom, sha256, checked: false, updaterSha256: sha256 },
+                }),
+                recovery: 'recovery.img',
+                recoverySha256: sha256,
+                recoveryGiven: false,
+                backedUp: true,
+            };
+        },
+        shareFolders: async (plan, { confirm, onEvent }) => {
+            requireSharedFoldersConfirmation(plan, confirm);
+            for (const kind of ['bootloader', 'open', 'run', 'restart'] as const) {
+                onEvent?.({ kind });
+                await beat(3);
+            }
+            shared = plan.folders;
+            return { partition: true, folders: shared, android: 'current', problems: [] };
         },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');

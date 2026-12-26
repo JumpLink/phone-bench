@@ -75,12 +75,24 @@ export function capturedRecovery(context: SystemsContext, codename: string): str
     );
 }
 
-export const isZip = (path: string): boolean => path.toLowerCase().endsWith('.zip');
+const isZip = (path: string): boolean => path.toLowerCase().endsWith('.zip');
 
-/** Whether a zip of a system brings its recovery as an image. */
-export async function holdsRecovery(zip: string): Promise<boolean> {
+/** Whether a zip has a file of this name, and only one: with two nobody could say which one counts. */
+export async function holdsOnce(zip: string, member: string): Promise<boolean> {
     const entries = await zipEntries(archiveReader(zip), statSync(zip).size);
-    return entries.filter(({ name }) => name === MEMBER).length === 1;
+    return entries.filter(({ name }) => name === member).length === 1;
+}
+
+/** The file with the recovery to open: the one somebody gave, the zip of the Android, or the capture. */
+export async function recoveryFor(
+    context: SystemsContext,
+    codename: string,
+    given: string | undefined,
+    zip: string | undefined,
+): Promise<string> {
+    if (given !== undefined) return requireFile(given);
+    if (zip !== undefined && isZip(zip) && (await holdsOnce(zip, MEMBER))) return zip;
+    return capturedRecovery(context, codename);
 }
 
 /**

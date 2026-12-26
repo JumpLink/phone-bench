@@ -5,6 +5,7 @@
 
 import type { ComputerState } from './computer.js';
 import type {
+    AndroidUpdatePlan,
     BootTry,
     FetchedLog,
     InstallPlan,
@@ -130,7 +131,8 @@ export interface PackageRequest {
 
 export type PackageEvent =
     /** `bootloader` and `restart`: the phone restarts. `open`: the recovery starts from memory. */
-    { readonly kind: 'bootloader' | 'open' | 'run' | 'restart' };
+    // `save` and `write`: only an update of a second Android, before and after its installer.
+    { readonly kind: 'bootloader' | 'open' | 'save' | 'run' | 'write' | 'restart' };
 
 export interface PackageOptions {
     /** `packageConfirmation(plan)`, after the person said yes. */
@@ -167,6 +169,22 @@ export interface SharedFoldersRequest {
     readonly sha256?: string | undefined;
     /** The recovery image of that Android; default the one in `rom`, then the one in the newest capture. */
     readonly recovery?: string | undefined;
+}
+
+export interface AndroidUpdateRequest {
+    /** The zip of the new Android. */
+    readonly file: string;
+    /** What the project of that zip says its SHA-256 is. */
+    readonly sha256?: string | undefined;
+    /** The recovery to run it in; default the one in the zip, then the one in the newest capture. */
+    readonly recovery?: string | undefined;
+    /** The saved boot image of the Linux, after an update that broke off. */
+    readonly boot?: string | undefined;
+}
+
+export interface AndroidUpdateResult extends PackageResult {
+    /** The start image of the Linux on this computer. */
+    readonly boot: string;
 }
 
 /** A try or a fetched log on this computer. Without `path` there was nothing to keep. */
@@ -219,6 +237,14 @@ export interface SystemsBackend {
     planPackage(model: PhoneModel, phone: DetectedPhone, request: PackageRequest): Promise<PackagePlan>;
     /** Starts the opened recovery from memory and runs the package in it as root. Throws when it fails. */
     installPackage(plan: PackagePlan, options: PackageOptions): Promise<PackageResult>;
+    /** Checks an update for the Android beside a Linux. Throws when it does not fit. Does not touch the phone. */
+    planAndroidUpdate(
+        model: PhoneModel,
+        phone: DetectedPhone,
+        request: AndroidUpdateRequest,
+    ): Promise<AndroidUpdatePlan>;
+    /** Runs it in the opened recovery and puts the start images of both systems back. Throws when it fails. */
+    updateAndroid(plan: AndroidUpdatePlan, options: PackageOptions): Promise<AndroidUpdateResult>;
     /** Reads which folders the two systems of a phone share. Needs root. */
     sharedFolders(port: string): Promise<SharedFoldersState>;
     /** Checks the files for a new choice. Throws when they do not fit. Does not touch the phone. */

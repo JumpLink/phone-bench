@@ -1,0 +1,172 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSharedFoldersPage: $PhoneBenchPage {
+  title: _("Shared folders");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      // Reads the phone, or changes it.
+      Adw.StatusPage working {
+        paintable: Adw.SpinnerPaintable {};
+        title: _("Reading the phone…");
+      }
+
+      ScrolledWindow form {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+
+          child: Box {
+            orientation: vertical;
+            spacing: 24;
+            margin-top: 12;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+
+            Adw.PreferencesGroup notice {
+              Adw.ActionRow unread {
+                use-markup: false;
+                title: _("The bench cannot see the present choice");
+
+                [prefix]
+                Image {
+                  icon-name: "dialog-warning-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Both systems show");
+              description: _("Linux and Android on this phone then have the same files in these folders.");
+
+              Adw.SwitchRow pictures {
+                title: _("Pictures");
+                subtitle: _("With the photos of the camera");
+                notify::active => $onChoice();
+              }
+
+              Adw.SwitchRow videos {
+                title: _("Videos");
+                notify::active => $onChoice();
+              }
+
+              Adw.SwitchRow music {
+                title: _("Music");
+                notify::active => $onChoice();
+              }
+
+              Adw.SwitchRow downloads {
+                title: _("Downloads");
+                notify::active => $onChoice();
+              }
+
+              Adw.SwitchRow documents {
+                title: _("Documents");
+                notify::active => $onChoice();
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Good to know");
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("Shared folders are not encrypted");
+                subtitle: _("Whoever holds the phone can read them, without its PIN.");
+
+                [prefix]
+                Image {
+                  icon-name: "channel-insecure-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("A folder you switch off keeps its files");
+                subtitle: _("They stay on the shared partition. The two systems only stop showing them.");
+
+                [prefix]
+                Image {
+                  icon-name: "folder-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Android");
+
+              Adw.ActionRow android {
+                use-markup: false;
+              }
+
+              Adw.ActionRow rom {
+                use-markup: false;
+                title: _("Zip of the installed LineageOS");
+                activatable-widget: find;
+
+                [suffix]
+                Button find {
+                  label: _("Choose…");
+                  valign: center;
+                  clicked => $onFind();
+                }
+              }
+            }
+          };
+        };
+      }
+
+      $PhoneBenchEmptyState result {}
+    };
+
+    // What starts something: always in reach at the lower edge, however long the page is.
+    [bottom]
+    Adw.Clamp thumb {
+      maximum-size: 600;
+      visible: false;
+
+      child: Box {
+        orientation: vertical;
+        spacing: 6;
+        margin-top: 6;
+        margin-bottom: 12;
+        margin-start: 12;
+        margin-end: 12;
+
+        Label problem {
+          wrap: true;
+          xalign: 0;
+          accessible-role: status;
+        }
+
+        $PhoneBenchPill save {
+          text: _("Change the folders");
+          clicked => $onSave();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+
+        $PhoneBenchPill back {
+          text: _("Back to the choice");
+          visible: false;
+          clicked => $onBack();
+        }
+      };
+    }
+  };
+}

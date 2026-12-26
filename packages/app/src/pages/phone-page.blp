@@ -60,6 +60,18 @@ template $PhoneBenchPhonePage: $PhoneBenchPage {
                 }
               }
 
+              $PhoneBenchLinkRow shared {
+                title: _("Shared folders");
+                subtitle: _("For a phone with Linux and Android: the files both show");
+                activated => $onShared();
+
+                [prefix]
+                Image {
+                  icon-name: "folder-publicshare-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
               $PhoneBenchLinkRow backup {
                 title: _("Back up what exists only in this phone");
                 activated => $onBackup();

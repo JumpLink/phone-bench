@@ -6,6 +6,7 @@ import testSuitePhoneView from './phone-view.spec.js';
 import testSuitePhoneWatcher from './phone-watcher.spec.js';
 import testSuitePriel from './priel.spec.js';
 import testSuiteRequest from './request.spec.js';
+import testSuiteSharedView from './shared-view.spec.js';
 
 run({
     testSuiteFeedback,
@@ -14,4 +15,5 @@ run({
     testSuitePhoneWatcher,
     testSuitePriel,
     testSuiteRequest,
+    testSuiteSharedView,
 });
