@@ -125,6 +125,13 @@ export function planInstall(
         warnings: [
             ...(provider.warnings?.(model, release, facts) ?? []),
             ...(evidence.kind === 'worked' ? [] : [evidenceHint(evidence)]),
+            ...(steps.some((step) => 'opened' in step && step.opened !== undefined)
+                ? [
+                      _(
+                          'Where the phone allows it, the bench does the steps in the recovery itself: it starts the recovery from memory, open for this computer only, erases the data and installs the package. The recovery does not check the signature of the package then; the bench has checked its checksum or signature.',
+                      ),
+                  ]
+                : []),
             ...(facts.backedUp === true
                 ? []
                 : [

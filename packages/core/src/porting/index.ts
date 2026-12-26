@@ -38,6 +38,8 @@ export {
 export type { BootloaderLog } from './bootloader-log.js';
 export { IMAGE_TARGETS, checkBootImage, missingLabels, openBootImage, readOverlays } from './boot-image.js';
 export type { BootFinding, BootImage, ImageTarget, BootingPhone, KernelForm, Overlay } from './boot-image.js';
+export { openRecoveryImage } from './open-recovery.js';
+export type { OpenedRecovery, Packing } from './open-recovery.js';
 export { readPayload, readTransferList } from './payload.js';
 export type { BlockRange, Payload, PayloadOperation, PayloadPartition } from './payload.js';
 export {

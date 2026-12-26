@@ -21,12 +21,24 @@ export {
     requireUnlocked,
     stepText,
 } from './plan.js';
+export {
+    UPDATER,
+    UPDATER_SCRIPT,
+    eraseLines,
+    packageConfirmation,
+    readUpdater,
+    recoveryNote,
+    requirePackageConfirmation,
+    updaterCommand,
+} from './package.js';
+export type { PackagePlan, UpdaterAnswer } from './package.js';
 export { findProvider, offerOf, sortOffers } from './registry.js';
 export {
     FEEDBACK_CHECKS,
     MAX_URL_LENGTH,
     REPORT_REPOSITORY,
     cleanText,
+    plainRows,
     reportText,
     reportTitle,
     reportUrl,

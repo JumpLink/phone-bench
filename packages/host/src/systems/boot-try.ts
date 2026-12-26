@@ -16,9 +16,6 @@ import {
     cleanText,
     fmt,
     kernelLine,
-    matchAgain,
-    rememberPhone,
-    requireModel,
     requireStartable,
     requireTryConfirmation,
     requireUnlocked,
@@ -34,7 +31,7 @@ import type { DetectedPhone, StoredTry, TryOptions } from './api.js';
 import { isBackedUp } from './backup.js';
 import { checkBoot } from './boot-check.js';
 import { listCaptures } from './capture.js';
-import { Sha256, hashInto } from './files.js';
+import { sha256Of } from './files.js';
 import { laterHint, runningKernel, storeTry, tryKeptLogs } from './kept-log.js';
 import { stampId } from './partitions.js';
 import { readPhones } from './phones.js';
@@ -43,11 +40,11 @@ import { workDirectory } from './prepare.js';
 import {
     BOOTLOADER,
     POLL_MS,
-    awaitBootloader,
     lastWords,
+    plannedBootloader,
+    plannedPhone,
     requireFree,
     runUncut,
-    sendRestart,
     socketPorts,
     withModel,
 } from './restart.js';
@@ -57,8 +54,6 @@ const SECOND = 1000;
 export const TRY_SECONDS = 60;
 const FEWEST_SECONDS = 5;
 const MOST_SECONDS = 600;
-
-const sha256Of = async (path: string): Promise<string> => (await hashInto(new Sha256(), path)).hex();
 
 export function requireTrySeconds(seconds: number): void {
     if (!Number.isInteger(seconds) || seconds < FEWEST_SECONDS || seconds > MOST_SECONDS) {
@@ -72,7 +67,7 @@ export function requireTrySeconds(seconds: number): void {
 }
 
 /** The newest capture of this model that came from a phone, not from a download. */
-function captureOf(context: SystemsContext, codename: string) {
+export function captureOf(context: SystemsContext, codename: string) {
     const found = listCaptures(context).find(
         ({ capture }) =>
             capture.kind !== 'linux' && capture.codename === codename && capture.facts.length > 0,
@@ -193,39 +188,13 @@ class TryRun {
     /** The phone of the plan in its bootloader, unlocked. Restarts it when it is somewhere else. */
     private async bootloader(): Promise<SeenPhone> {
         const { context, plan, options } = this;
-        const first = await this.look();
-        if (first === undefined) throw new InstallError(_('the phone is no longer on the cable'));
-        if (first.problem !== undefined) throw new InstallError(first.problem);
-        requireModel(plan.model, first.match);
-        requireUnlocked(first.facts);
+        const followed = { context, look: () => this.look() };
+        const first = await plannedPhone(followed, plan.model);
         this.usual = (first.facts.link === 'adb' && (await runningKernel(context, first))) || this.captured();
-        let phone = first;
-        if (first.facts.link !== 'fastboot') {
-            options.onEvent?.({ kind: 'bootloader' });
-            const followed = { context, look: () => this.look() };
-            await sendRestart(followed, 'bootloader');
-            phone = await awaitBootloader(followed, ['fastboot']);
-        }
-        if (phone.facts.installScreen !== undefined) {
-            throw new InstallError(
-                _(
-                    'the phone shows an install screen instead of its bootloader; the bench does not write to it',
-                ),
-            );
-        }
-        const known = rememberPhone(first.match, first.facts, [...this.ports]);
-        requireModel(plan.model, matchAgain(known, phone, context.models));
-        requireUnlocked(phone.facts);
-        const { serial } = first.facts;
-        // A second phone of the same model looks just like one whose bootloader has its own serial.
-        if (serial !== undefined && phone.facts.serial !== undefined && serial !== phone.facts.serial) {
-            throw new InstallError(
-                _(
-                    'the serial number in the bootloader is not the one Android had, so this may be another phone. If it is the right one, run the command again from here.',
-                ),
-            );
-        }
-        this.serial = serial ?? phone.facts.serial;
+        const phone = await plannedBootloader(followed, plan.model, first, this.ports, () =>
+            options.onEvent?.({ kind: 'bootloader' }),
+        );
+        this.serial = first.facts.serial ?? phone.facts.serial;
         return phone;
     }
 

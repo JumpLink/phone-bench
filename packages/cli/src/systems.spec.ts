@@ -21,6 +21,7 @@ import {
     runText,
     systemCommands,
     tryText,
+    zipText,
 } from './commands/systems.js';
 import { WORKERS } from './commands/job.js';
 import { TOOLS } from './mcp/tools/index.js';
@@ -76,6 +77,11 @@ export default async () => {
             expect(await parses(['system-capture', '--ssh', 'phone', '--codename', 'fajita'])).toBe(true);
             expect(await parses(['system-port-state', 'a', 'b', '--json'])).toBe(true);
             expect(await parses(['system-try', 'my.img', '--yes'])).toBe(false);
+            expect(
+                await parses(['system-zip', 'my.zip', '--sha256', 'a', '--recovery', 'r.img', '--stay']),
+            ).toBe(true);
+            expect(await parses(['system-zip'])).toBe(false);
+            expect(await parses(['system-zip', 'my.zip', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
         });
@@ -139,12 +145,15 @@ export default async () => {
                 expect(text).toContain(part);
             }
             const run = {
+                notes: ['Run without a look at the signature.'],
                 record_id: 'r1',
                 steps: [{ text: 'Write boot', result: 'failed', seconds: 1.2 }],
                 error: 'no space',
                 next: 'Report it.',
             } as unknown as RunRecord;
-            expect(runText(run)).toContain('1. Write boot: failed (1 s)\nno space\nReport it.\nRecord: r1');
+            expect(runText(run)).toContain(
+                '1. Write boot: failed (1 s)\nno space\nRun without a look at the signature.\nReport it.\nRecord: r1',
+            );
             const tried: TryRecord = {
                 dry_run: false,
                 try_id: 't1',
@@ -170,6 +179,16 @@ export default async () => {
                     'Folder: /tries/t1',
                 ].join('\n'),
             );
+            const zip = zipText({
+                dry_run: false,
+                codename: 'fajita',
+                file: 'my.zip',
+                sha256: 'a',
+                checked: false,
+                lines: ['done'],
+                notes: ['Nothing vouched for it.'],
+            });
+            expect(zip).toBe('  done\nmy.zip is installed.\nNothing vouched for it.');
             const report: ReportRecord = {
                 record_id: 'r1',
                 title: 't',
@@ -226,11 +245,13 @@ export default async () => {
                 'system_capture',
                 'system_files',
                 'system_try',
+                'system_zip',
                 'system_install',
                 'system_continue',
             ]);
             expect(names((tool) => tool.destructive === true)).toStrictEqual([
                 'system_try',
+                'system_zip',
                 'system_install',
             ]);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
@@ -245,6 +266,7 @@ export default async () => {
                 'system_report',
             ]);
             expect(typeof WORKERS.system).toBe('function');
+            expect(typeof WORKERS['system-zip']).toBe('function');
         });
 
         await it('start an image or fetch a log, not both and not neither', async () => {

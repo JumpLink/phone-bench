@@ -126,6 +126,8 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   black without a word. Which overlay it takes is `androidboot.dtbo_idx` in the captured kernel command line.
   With `--partition recovery` it compares with the captured recovery and also looks for an AVB footer: the bootloader of
   the Mi 10T Pro refuses an image without one there, also when it is unlocked. An unsigned footer is enough.
+  Such an image must also bring its own overlays (`recovery_dtbo`): there the bootloader does not look into the `dtbo`
+  partition. The check hints at it, and leaves out one whole tree as the mainline kernel has it, which starts without.
 - **Start it once.** `system-try my-boot.img` does the steps by hand for you: the check above, one question, the
   restart into the bootloader, `fastboot boot`, and a watch over the USB port of the phone (60 s, `--seconds`). It
   needs a capture of this model, compares the product again in the bootloader and refuses a locked one. The bench
@@ -143,7 +145,8 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
     The bench copies them with the kept log, over adb with root, and says why the bootloader refused an image. A
     phone that stays in fastboot must start its Android first; then `system-try --log` reads them. After a try only the
     three newest starts count. `system-capture` keeps the logs too, also with `--ssh` as root. The serial number, the
-    number of the chip and tokens are taken out before a log is stored.
+    number of the chip and tokens are taken out before a log is stored. `OK_NOT_SIGNED` and `Public key used to sign data
+    rejected` stand in every log of an unlocked phone, so they are no reason. `Device Tree blob not found` is one.
   - The record and the logs are in `~/.local/share/phone-bench/systems/tries/<id>`, for their owner only. Serial
     numbers are taken out before a log is stored.
 - **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a
@@ -233,6 +236,38 @@ the proof: a chip counts when a driver took it there.
 - **Model numbers.** One codename can stand for phones with different firmware. The plan names the model
   numbers of the guide unless the phone has shown one of them.
 
+## A zip with nobody at the phone
+
+A recovery takes a file only after somebody chose "Apply from ADB" on its screen. `system-zip` goes another way, and an
+install uses the same one for its steps in the recovery.
+
+1. **The image.** The bench takes the recovery of the installed system and puts a second archive behind its ramdisk
+   (`core/src/porting/open-recovery.ts`). The kernel unpacks both, and the later file wins. It holds `prop.default` with
+   `ro.debuggable=1` and `adb_keys` with the public key of this computer, and no other. `ro.adb.secure` stays 1, so only
+   this computer gets in, and it gets root.
+2. **The start.** `fastboot boot` starts it from memory. Nothing is written; the next restart brings the closed recovery
+   back. The fastboot of a recovery cannot do that, so the bench goes on to the bootloader first.
+3. **The run.** The zip goes to `/tmp`, which is memory, and its SHA-256 is compared there. Then its own
+   `update-binary` runs as the recovery would run it. Only exit status 0 is success. After a failure the phone stays in
+   the recovery.
+
+- **The signature.** The recovery checks the signature of a package before it runs it. This way skips that. In an install
+  the bench has checked the file itself (rule 4), and the record says so. For a file of your own give `--sha256`; without
+  it the question says that nothing vouches for the file.
+- **What a zip erases** nobody can know for sure before it runs. The question shows the lines of its script that speak of
+  erasing.
+- **What stays closed**, with a sentence that says why: boot images of version 3 and 4, a ramdisk that is not gzip, a
+  `prop.default` without `ro.debuggable` or with adb open for everybody, another layout or signature than that of AOSP, a
+  zip without an `update-binary` (those with a `payload.bin`), a file larger than the free memory, a locked bootloader.
+- **In an install** the steps by hand in the recovery go away (`opened` in `types.ts`) when the release brings a recovery
+  the bench can open, the package has an `update-binary`, and the table of the recovery marks the data as `formattable`:
+  then the bench erases it with fastboot. When any of that is missing or the recovery does not start, the person gets the
+  steps as before, and the record says why. The phones in `HANDS_FREE` keep their own way, which needs no hand either and
+  leaves the signature check to the recovery.
+- **Tried on one phone model**: the way itself, by a script, on the Mi 10T Pro with the recovery of LineageOS 24.0 (boot
+  image version 2). The same steps in the bench have run against a fake phone only, and no install with steps by hand has
+  used them on a phone yet.
+
 ## Tested list
 
 `core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The
@@ -254,7 +289,7 @@ A package installed from the recovery writes by itself. It may write the modem a
 ships when all of this is true:
 
 - the project gives this package to every user of the phone, to be sideloaded;
-- the bench checks its SHA-256, and the recovery its signature;
+- the bench checks its SHA-256, and the recovery its signature, unless the bench runs the package itself;
 - the plan asks for the Android version the project requires, when it names one, and warns that the package
   writes firmware for exactly this model and must not be interrupted.
 

@@ -9,6 +9,22 @@ const REFUSED = [
     'Launching fastboot',
 ].join('\r\n');
 
+/** Real lines of a Mi 10T Pro that got the image of `boot` in `recovery`. */
+const NO_TREE = `KeyPress:0, BootReason:1
+Fastboot=0, Recovery:1, Exaid:0
+Booting Into Recovery Mode
+Load Image recovery total time: 1 ms 
+avb_slot_verify.c:577: ERROR: recovery: Error verifying vbmeta image: OK_NOT_SIGNED
+Load Image vbmeta total time: 1 ms 
+avb_slot_verify.c:680: ERROR: vbmeta: Public key used to sign data rejected.
+Load Image recovery total time: 134 ms 
+fatal error is not set
+Dtbo hdr magic mismatch 52444E41, with D7B7AB1E
+DTB offset is incorrect, kernel image does not have appended DTB
+Error: Device Tree blob not found
+Launching fastboot
+Fastboot: Processing commands`;
+
 export default async () => {
     await describe('the log of a bootloader', async () => {
         await it('loses everything that names the phone, wherever it stands', async () => {
@@ -79,6 +95,35 @@ export default async () => {
                 '  LoadImageAndAuth failed: Load Error [2J',
             ]);
             expect(bootloaderRefusal([{ start: 3, text: REFUSED }], 2)).toStrictEqual([]);
+        });
+
+        await it('names the missing device tree and not the unsigned footer, as in a real start', async () => {
+            const [sentence = '', ...lines] = bootloaderRefusal([{ start: 0, text: NO_TREE }]);
+            expect(sentence).toContain('found no device tree it can use for the image in recovery');
+            expect(sentence).toContain('must bring its own dtbo');
+            expect(lines).toStrictEqual([
+                '  Booting Into Recovery Mode',
+                '  Dtbo hdr magic mismatch 52444E41, with D7B7AB1E',
+                '  Error: Device Tree blob not found',
+                '  Launching fastboot',
+            ]);
+            // Nothing in it names the phone, so nothing goes.
+            expect(cleanBootloaderLogs([NO_TREE])).toStrictEqual([NO_TREE]);
+            const normal = NO_TREE.replace('Recovery Mode', 'Mission Mode');
+            expect(bootloaderRefusal([{ start: 0, text: normal }])[0]?.includes('recovery')).toBe(false);
+        });
+
+        await it('takes what every start of an unlocked phone says for no reason', async () => {
+            const unsigned = NO_TREE.split('\n').filter((line) => !/dtb|Device Tree/i.test(line));
+            expect(bootloaderRefusal([{ start: 0, text: unsigned.join('\n') }])).toStrictEqual([]);
+            // An image with a whole tree starts without overlays.
+            const whole = 'Booting Into Recovery Mode\nDtbo hdr magic mismatch 52444E41, with D7B7AB1E';
+            expect(bootloaderRefusal([{ start: 0, text: whole }])).toStrictEqual([]);
+            const text = `${unsigned[2]}\nLoad Image dtbo total time: 35 ms \nApply Overlay total time: 225 ms \n`;
+            expect(bootloaderExtract([{ start: 0, text }])).toStrictEqual([
+                'At its newest start the bootloader started the recovery.',
+                '  Apply Overlay total time: 225 ms',
+            ]);
         });
 
         await it('takes no error of an unlocked phone that started for a refusal', async () => {

@@ -18,8 +18,16 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
-import { installConfirmation, planInstall, tryConfirmation } from '@phone-bench/core';
+import {
+    installConfirmation,
+    packageConfirmation,
+    packageQuestion,
+    planInstall,
+    questionText,
+    tryConfirmation,
+} from '@phone-bench/core';
 import type {
     Check,
     ImageFile,
@@ -55,6 +63,8 @@ import {
     systemTry,
     systemTryLog,
     systemTryPlan,
+    systemZip,
+    systemZipPlan,
 } from './systems/actions.js';
 import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
@@ -65,10 +75,17 @@ import { keepAwake, readComputer } from './systems/computer.js';
 import { realSystems } from './systems/backend.js';
 import { SPARE_BYTES, checksumFor } from './systems/download.js';
 import { sha256Text } from './systems/files.js';
-import { continueSystemJob, startSystemInstall, systemWorker } from './systems/job.js';
+import {
+    continueSystemJob,
+    startSystemInstall,
+    startSystemZip,
+    systemWorker,
+    zipWorker,
+} from './systems/job.js';
 import type { SystemsSeams } from './systems/seams.js';
 
 const SERIAL = 'FAKE00SERIAL1';
+const ADB_KEY = `${'K'.repeat(700)} me@example`;
 const ORIGIN = 'https://example.org';
 
 const fajita: PhoneModel = { codename: 'fajita', vendor: 'OnePlus', name: '6T', aliases: ['OnePlus6T'] };
@@ -116,6 +133,11 @@ class FakePhone {
     /** Runs after a partition was read. */
     afterRead: (partition: string) => void = () => undefined;
     private adbIsRoot = false;
+    /** The image that was started from memory last. */
+    booted = new Uint8Array();
+    /** The directory that stands for `/tmp/phone-bench` of the phone. */
+    memory = '';
+    freeMemory = 4_000_000;
     private address = 1;
     private back: { at: number; link: Link } | undefined;
 
@@ -223,7 +245,10 @@ class FakePhone {
                 .join(' '),
         );
         if (verb === 'reboot') return this.reboot(name || 'system');
-        if (verb === 'boot') return this.onBoot();
+        if (verb === 'boot') {
+            this.booted = new Uint8Array(readFileSync(name));
+            return this.onBoot();
+        }
         return answer('', 'OKAY');
     }
 
@@ -305,6 +330,21 @@ class FakePhone {
         }
         const asRoot = this.asRoot(verb ?? '', rest.join(' '), output);
         if (asRoot !== undefined) return asRoot;
+        const line = rest.join(' ');
+        if (verb === 'shell' && line === 'df -k /tmp') {
+            return answer(
+                `Filesystem 1K-blocks Used Available Use% Mounted on\ntmpfs 9000000 0 ${this.freeMemory} 1% /tmp\n`,
+            );
+        }
+        if (this.memory !== '' && /\/tmp\/phone-bench(?![-\w])/.test(line)) {
+            if (!this.adbIsRoot) return answer('', 'Permission denied', 1);
+            if (verb === 'push') {
+                this.log.push('push');
+                writeFileSync(join(this.memory, 'package.zip'), readFileSync(rest[0] ?? ''));
+                return answer('1 file pushed');
+            }
+            return runProgram(['sh', '-c', line.replaceAll('/tmp/phone-bench', this.memory)]);
+        }
         if (verb === 'shell') return answer(this.recoveryLog);
         this.log.push([verb, ...rest].join(' ').replace(/ \/.*\//, ' '));
         if (verb === 'reboot') return this.reboot(rest[0] ?? 'system');
@@ -469,6 +509,7 @@ async function onBench(work: (bench: Bench) => Promise<void>): Promise<void> {
         leaseHolder: () => null,
         anyLeaseHeld: () => false,
         adbServerRunning: async () => true,
+        adbKey: () => ADB_KEY,
     };
     const system = (more: Partial<SystemsSeams> = {}) => realSystems({ ...seams, ...more });
     try {
@@ -2795,9 +2836,414 @@ const linuxPhones = async () => {
     });
 };
 
+/** A recovery image of version 0 whose ramdisk is a real gzip of a cpio archive. */
+function recoveryImage(fstabFlags = 'wait,formattable'): Uint8Array {
+    const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
+    const files = {
+        'prop.default': 'ro.debuggable=0\nro.adb.secure=1\n',
+        'system/etc/recovery.fstab': `/dev/block/by-name/userdata /data f2fs a ${fstabFlags}\n`,
+        'TRAILER!!!': '',
+    };
+    const fill = (text: string): string => text.padEnd(Math.ceil(text.length / 4) * 4, '\0');
+    const archive = Object.entries(files).map(([name, content]) => {
+        const fields = [1, 0o100644, 0, 0, 1, 0, content.length, 0, 0, 0, 0, name.length + 1, 0];
+        const head = fields.map((one) => one.toString(16).padStart(8, '0')).join('');
+        return fill(`070701${head}${name}\0`) + fill(content);
+    });
+    const parts = [new Uint8Array(100), new Uint8Array(gzipSync(encode(archive.join(''))))];
+    const image = new Uint8Array(3 * 4096);
+    const view = new DataView(image.buffer);
+    image.set(encode('ANDROID!'));
+    view.setUint32(36, 4096, true);
+    const sum = new GLib.Checksum(GLib.ChecksumType.SHA1);
+    [...parts, new Uint8Array()].forEach((part, index) => {
+        image.set(part, 4096 * (index + 1));
+        view.setUint32([8, 16, 24][index] ?? 0, part.length, true);
+        const size = new Uint8Array(4);
+        new DataView(size.buffer).setUint32(0, part.length, true);
+        if (part.length > 0) sum.update(part);
+        sum.update(size);
+    });
+    image.set(
+        (sum.get_string().match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16)),
+        576,
+    );
+    return image;
+}
+
+/** What the kernel finds in the ramdisk of an image of version 0 with a kernel of one page. */
+const ramdiskOf = (image: Uint8Array): string => {
+    const size = new DataView(image.buffer, image.byteOffset).getUint32(16, true);
+    return new TextDecoder().decode(gunzipSync(image.slice(8192, 8192 + size)));
+};
+
+/** Its installer opens its output again, as those in shell do, and shows what it was called with. */
+const INSTALLER = `#!/bin/sh
+echo "ui_print protocol $1, file $(basename "$3")"
+echo "ui_print second line" > /proc/self/fd/$2
+echo "set_progress 1.0"
+exit 0
+`;
+
+function zipOf(root: string, name: string, files: Readonly<Record<string, string>>): Uint8Array {
+    const directory = join(root, `zip-${name}`);
+    mkdirSync(directory);
+    writeFileSync(join(directory, 'files.json'), JSON.stringify(files));
+    return made(
+        directory,
+        `python3 -I -c "import json,zipfile
+a=zipfile.ZipFile('a.zip','w',zipfile.ZIP_DEFLATED)
+for n,t in json.load(open('files.json')).items(): a.writestr(n,t)
+a.close()"`,
+    )('a.zip');
+}
+const UPDATE_BINARY = 'META-INF/com/google/android/update-binary';
+
+const openedRecoveries = async () => {
+    interface Setup {
+        readonly file: string;
+        readonly recovery: string;
+        zip(name: string, installer?: string, more?: Readonly<Record<string, string>>): string;
+    }
+    const onOpen = (work: (bench: Bench, setup: Setup) => Promise<void>) =>
+        onBench(async (bench) => {
+            const { root, phone } = bench;
+            phone.memory = join(root, 'memory');
+            const recovery = join(root, 'recovery.img');
+            writeFileSync(recovery, recoveryImage());
+            const start = phone.onBoot;
+            phone.onBoot = () => {
+                // Only the opened image gives root.
+                if (ramdiskOf(phone.booted).includes('ro.debuggable=1')) phone.root = 'adb';
+                return start();
+            };
+            const zip: Setup['zip'] = (name, installer = INSTALLER, more = {}) => {
+                const path = join(root, `${name}.zip`);
+                writeFileSync(path, zipOf(root, name, { [UPDATE_BINARY]: installer, ...more }));
+                return path;
+            };
+            await work(bench, { file: zip('my'), recovery, zip });
+        });
+
+    const install = async (
+        { system }: Bench,
+        request: Parameters<typeof systemZipPlan>[1],
+        lines: string[] = [],
+    ) => {
+        const plan = await systemZipPlan(system(), request);
+        const confirm = packageConfirmation(plan);
+        return systemZip(system(), plan, { confirm }, (line) => void lines.push(line));
+    };
+
+    await describe('a zip in an opened recovery', async () => {
+        await it('is installed from Android with nobody at the phone', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const { phone, root, leases } = bench;
+                phone.plug('adb');
+                const lines: string[] = [];
+                const record = await install(bench, { file, recovery }, lines);
+                expect(record.lines).toStrictEqual(['protocol 3, file package.zip', 'second line']);
+                expect(phone.log).toStrictEqual([
+                    'reboot bootloader',
+                    'boot open-recovery.img',
+                    'root',
+                    'push',
+                    'unroot',
+                    'reboot',
+                ]);
+                expect(ramdiskOf(phone.booted)).toContain(`${ADB_KEY}\n`);
+                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
+                expect(lines.length).toBe(4);
+                expect(record.notes[0]).toContain('nothing vouched');
+                expect(existsSync(phone.memory)).toBe(false);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(JSON.stringify([record, lines]).includes(SERIAL)).toBe(false);
+            });
+        });
+
+        await it('takes the recovery that is open already for the next file', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const { phone } = bench;
+                const first = await install(bench, { file, recovery, stay: true });
+                expect(first.notes.at(-1)).toContain('stays open');
+                expect([phone.link, phone.log.includes('reboot')]).toStrictEqual(['recovery', false]);
+                await install(bench, { file: zip('second'), recovery });
+                expect(phone.log.filter((line) => line.startsWith('boot '))).toHaveLength(1);
+                expect(phone.log.filter((line) => line === 'push')).toHaveLength(2);
+                expect(phone.log.at(-1)).toBe('reboot');
+            });
+        });
+
+        await it('finds the recovery in the newest capture of the phone', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const path = join(bench.root, 'captures', '2026-1');
+                mkdirSync(path, { recursive: true, mode: 0o700 });
+                const images = [{ partition: 'recovery', kind: 'start', bytes: 1, sha256: '' }];
+                const capture = { codename: 'fajita', createdAt: '1', system: '', images, facts: ['a'] };
+                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                expect(await failure(install(bench, { file }))).toContain('has no recovery');
+                writeFileSync(join(path, 'recovery.img'), readFileSync(recovery));
+                expect((await install(bench, { file })).lines).toHaveLength(2);
+            });
+        });
+
+        await it('leaves the fastboot of a recovery first, which starts no image', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const { phone } = bench;
+                phone.vars['is-userspace'] = 'yes';
+                phone.onReboot = (to) => {
+                    delete phone.vars['is-userspace'];
+                    return to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
+                };
+                await install(bench, { file, recovery });
+                expect(phone.log.slice(0, 2)).toStrictEqual(['reboot bootloader', 'boot open-recovery.img']);
+            });
+        });
+
+        await it('is one question that names what is erased and that nothing vouches for it', async () => {
+            await onOpen(async ({ system, phone }, { file, recovery, zip }) => {
+                const ask = async (request: Parameters<typeof systemZipPlan>[1]) =>
+                    questionText(packageQuestion(await systemZipPlan(system(), request)));
+                const plain = await ask({ file, recovery });
+                expect(plain).toContain('NOTHING VOUCHES');
+                expect(plain).toContain('no promise');
+                const sha256 = sha256Of(new Uint8Array(readFileSync(file)));
+                expect((await ask({ file, recovery, sha256 })).includes('NOTHING VOUCHES')).toBe(false);
+                const erasing = zip('erasing', INSTALLER, {
+                    'META-INF/com/google/android/updater-script': 'ui_print("It ERASES the data");',
+                });
+                expect(await ask({ file: erasing, recovery })).toContain('ui_print("It ERASES the data");');
+                const plan = await systemZipPlan(system(), { file, recovery });
+                expect(await failure(systemZip(system(), plan, {}))).toContain('RUN ');
+                // A yes for a checked file is none for the same file unchecked.
+                const checked = await systemZipPlan(system(), { file, recovery, sha256 });
+                expect(packageConfirmation(checked) === packageConfirmation(plan)).toBe(false);
+                // The whole checksums: a job has nothing else to compare its files with.
+                expect(packageConfirmation(plan)).toContain(`RUN ${sha256} UNCHECKED IN `);
+                expect(packageConfirmation(plan)).toContain(`IN ${plan.recoverySha256} ON `);
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('is refused before the question when it cannot work', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const { phone, root } = bench;
+                const refused = (request: object) => failure(install(bench, { file, recovery, ...request }));
+                expect(await refused({ sha256: 'a'.repeat(64) })).toContain('checksum');
+                expect(await refused({ sha256: 'abc' })).toContain('64 characters');
+                expect(await refused({ file: join(root, 'none.zip') })).toContain('no file');
+                const bare = join(root, 'bare.zip');
+                writeFileSync(bare, zipOf(root, 'bare', { 'payload.bin': 'x' }));
+                expect(await refused({ file: bare })).toContain('no installer');
+                const script = 'META-INF/com/google/android/updater-script';
+                const twice = zip('twice', INSTALLER, { [script]: 'a', [script.replace(/t$/, 'X')]: 'b' });
+                const bytes = readFileSync(twice).toString('latin1').replaceAll('scripX', 'script');
+                writeFileSync(twice, Buffer.from(bytes, 'latin1'));
+                expect(await refused({ file: twice })).toContain('two installers');
+                const closed = join(root, 'closed.img');
+                writeFileSync(closed, new Uint8Array(8192));
+                expect(await refused({ recovery: closed })).toContain('no boot image');
+                phone.vars['battery-soc-ok'] = 'no';
+                expect(await refused({})).toContain('battery');
+                phone.vars = { unlocked: 'no' };
+                expect(await refused({ file: zip('other') })).toContain('is locked');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('that fails leaves the phone in its recovery and says why', async () => {
+            await onOpen(async (bench, { recovery, zip }) => {
+                const said = async (name: string, installer: string): Promise<string> =>
+                    failure(install(bench, { file: zip(name, installer), recovery }));
+                const seven = await said(
+                    'seven',
+                    `#!/bin/sh\necho "ui_print no space on ${SERIAL}"\nexit 7\n`,
+                );
+                expect(seven).toContain('status 7');
+                expect(seven).toContain('no space on <removed>');
+                const steering = await said(
+                    'steering',
+                    '#!/bin/sh\nprintf "bad \\033[2Jnews\\n" >&2\nexit 1\n',
+                );
+                expect(steering).toContain('bad  [2Jnews');
+                expect(await said('killed', '#!/bin/sh\nkill -9 $PPID\n')).toContain(
+                    'did not come to its end',
+                );
+                expect([bench.phone.link, bench.phone.log.includes('reboot')]).toStrictEqual([
+                    'recovery',
+                    false,
+                ]);
+            });
+        });
+
+        await it('does not run when the file changed, the memory is short or there is no root', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const plan = await systemZipPlan(bench.system(), { file, recovery });
+                writeFileSync(file, readFileSync(zip('changed', '#!/bin/sh\nexit 0\n')));
+                const confirm = packageConfirmation(plan);
+                expect(await failure(systemZip(bench.system(), plan, { confirm }))).toContain(
+                    'nothing was run',
+                );
+                bench.phone.freeMemory = 1000;
+                expect(await failure(install(bench, { file, recovery }))).toContain('memory');
+            });
+            for (const [boot, reason] of [
+                ['recovery', 'no root'],
+                ['fastboot', 'into its bootloader'],
+            ] as const) {
+                await onOpen(async (bench, { file, recovery }) => {
+                    const { phone } = bench;
+                    phone.onBoot = () => {
+                        phone.unplug();
+                        phone.after(8, () => phone.plug(boot));
+                        return answer();
+                    };
+                    expect(await failure(install(bench, { file, recovery }))).toContain(reason);
+                    expect(phone.log.includes('push')).toBe(false);
+                });
+            }
+        });
+
+        await it('runs as a job that checks the files again', async () => {
+            await onOpen(async ({ root, system }, { file, recovery }) => {
+                const jobs = join(root, 'jobs');
+                const plan = await systemZipPlan(system(), { file, recovery });
+                expect(await failure((async () => startSystemZip(plan, 'yes', jobs))())).toContain('RUN ');
+                const { job } = startSystemZip(plan, packageConfirmation(plan), jobs, () => 1);
+                const work = (spec: JobSpec) => zipWorker(spec, system(), () => undefined);
+                const done = await finishJob(join(jobs, job), work);
+                expect(done.state).toBe('done');
+                writeFileSync(file, readFileSync(recovery));
+                expect((await finishJob(join(jobs, job), work)).state).toBe('failed');
+            });
+        });
+    });
+
+    await describe('an install with steps in the recovery', async () => {
+        const STEPS: readonly InstallStep[] = [
+            { kind: 'flash', partition: 'recovery', file: 'recovery-image' },
+            { kind: 'reboot', to: 'recovery', opened: 'skip' },
+            { kind: 'person', text: () => 'Apply update', until: 'sideload', opened: 'skip' },
+            { kind: 'sideload', file: 'package' },
+            { kind: 'person', text: () => 'Reboot system now', opened: 'restart' },
+        ];
+        const run = async (
+            { site, root, plan, install: start, phone, events }: Bench,
+            recovery: Uint8Array,
+            installer: Readonly<Record<string, string>> = { [UPDATE_BINARY]: INSTALLER },
+        ) => {
+            const files = [
+                ['recovery-image', recovery],
+                ['package', zipOf(root, 'system', installer)],
+            ] as const;
+            const release = files.map(([role, body]): ImageFile => {
+                site.files.set(`/${role}`, body);
+                const check: Check = { kind: 'sha256', sha256: sha256Of(body) };
+                return { role, name: role, url: `${ORIGIN}/${role}`, check };
+            });
+            return start(plan(STEPS, release), {
+                personDone: async () => undefined,
+                onEvent: (event) => {
+                    events.push(event);
+                    if (event.kind === 'person' && event.waits) phone.plug('sideload');
+                },
+            });
+        };
+        const people = ({ events }: Bench): number => events.filter(({ kind }) => kind === 'person').length;
+
+        await it('does them itself when it can open the recovery', async () => {
+            await onOpen(async (bench) => {
+                const stored = await run(bench, recoveryImage());
+                const { record } = stored;
+                expect(record.error).toBeUndefined();
+                expect(record.steps.map(({ result }) => result)).toStrictEqual([
+                    'done',
+                    'skipped',
+                    'skipped',
+                    'done',
+                    'done',
+                ]);
+                expect(people(bench)).toBe(0);
+                expect(bench.phone.log).toStrictEqual([
+                    'flash recovery 0-recovery-image',
+                    'erase userdata',
+                    'boot open-recovery.img',
+                    'root',
+                    'unroot',
+                    'root',
+                    'push',
+                    'unroot',
+                    'reboot',
+                ]);
+                expect(record.recovery).toStrictEqual({ opened: true });
+                const report = systemReport(bench.system(), { outcome: 'worked' });
+                expect(report.text).toContain('did not check the signature');
+            });
+        });
+
+        await it('falls back to the person when it cannot, and says why', async () => {
+            const boot = { [UPDATE_BINARY]: INSTALLER };
+            const cases: [
+                string,
+                Uint8Array,
+                Readonly<Record<string, string>>,
+                (phone: FakePhone) => void,
+            ][] = [
+                ['no installer', recoveryImage(), { 'payload.bin': 'x' }, () => undefined],
+                ['can erase the data', recoveryImage('wait'), boot, () => undefined],
+                ['no boot image', new Uint8Array(9000), boot, () => undefined],
+                [
+                    'not allowed',
+                    recoveryImage(),
+                    boot,
+                    (phone) => (phone.onBoot = () => answer('', "FAILED (remote: 'not allowed')", 1)),
+                ],
+                ['memory', recoveryImage(), boot, (phone) => (phone.freeMemory = 1000)],
+            ];
+            for (const [reason, recovery, files, change] of cases) {
+                await onOpen(async (bench) => {
+                    change(bench.phone);
+                    const { record } = await run(bench, recovery, files);
+                    expect([record.result, record.error]).toStrictEqual(['done', undefined]);
+                    expect(record.recovery?.opened).toBe(false);
+                    expect(JSON.stringify(record.recovery)).toContain(reason);
+                    expect(people(bench)).toBe(2);
+                    expect(bench.phone.log).toContain('sideload 1-package');
+                });
+            }
+        });
+
+        await it('ends with the installer when that fails, and when another phone shows up', async () => {
+            await onOpen(async (bench) => {
+                const { record } = await run(bench, recoveryImage(), {
+                    [UPDATE_BINARY]: '#!/bin/sh\nexit 7\n',
+                });
+                expect([record.result, record.failedStep]).toStrictEqual(['failed', 4]);
+                expect(record.error).toContain('status 7');
+                expect(people(bench)).toBe(0);
+            });
+            await onOpen(async (bench) => {
+                const { phone } = bench;
+                phone.onBoot = () => {
+                    phone.unplug();
+                    phone.after(8, () => {
+                        phone.serial = 'OTHER0002';
+                        phone.plug('fastboot');
+                    });
+                    return answer();
+                };
+                const { record } = await run(bench, recoveryImage());
+                expect([record.failedStep, people(bench)]).toStrictEqual([2, 0]);
+                expect(record.error).toContain('another phone');
+            });
+        });
+    });
+};
+
 export default async () => {
     await linuxPhones();
     await tries();
+    await openedRecoveries();
     await backups();
     await detection();
     await offers();

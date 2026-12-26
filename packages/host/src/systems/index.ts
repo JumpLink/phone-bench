@@ -30,8 +30,11 @@ export {
     systemTry,
     systemTryLog,
     systemTryPlan,
+    systemZip,
+    systemZipPlan,
     tryPlanRecord,
     usbEventText,
+    zipPlanRecord,
 } from './actions.js';
 export type {
     BackupRecord,
@@ -56,12 +59,23 @@ export type {
     TryLogRecord,
     TryPlanRecord,
     TryRecord,
+    ZipPlanRecord,
+    ZipRecord,
 } from './actions.js';
 export { TRY_SECONDS } from './boot-try.js';
 export { HARDWARE_PAGE } from './capture.js';
 export { realSystems } from './backend.js';
 export type { ComputerState } from './computer.js';
 export { portLease } from './phones.js';
-export { SYSTEM_WORKER, continueSystemJob, startSystemInstall, systemJobsRoot, systemWorker } from './job.js';
+export {
+    SYSTEM_WORKER,
+    ZIP_WORKER,
+    continueSystemJob,
+    startSystemInstall,
+    startSystemZip,
+    systemJobsRoot,
+    systemWorker,
+    zipWorker,
+} from './job.js';
 export type { SystemInstallRequest } from './job.js';
 export type { Clock, SystemsSeams } from './seams.js';

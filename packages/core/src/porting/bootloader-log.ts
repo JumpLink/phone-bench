@@ -101,6 +101,9 @@ export function readBootloaderLogs(image: ImageSource, secrets: readonly string[
 }
 
 const AVB_ERROR = /avb_\w+\.c\b.*?\bERROR:\s*(?:(\w+):\s*)?(?:Error verifying vbmeta image:\s*)?(.+)$/i;
+/** An unlocked phone writes these in every start, also in one that works. */
+const ALWAYS_THERE = /\bOK_NOT_SIGNED\b|\bPublic key used to sign data rejected\b/i;
+const NO_TREE = /\bDevice Tree blob not found\b|\bDtbo hdr magic mismatch\b/i;
 const LOAD_FAILED = /\bLoadImageAndAuth failed:?\s*(.*)$/i;
 const WAY = /\b(?:Booting Into (Recovery|Mission) Mode|(Launching fastboot))\b/i;
 const OVERLAY_TIME = /\boverlay\b.*\btime\b|\btime\b.*\boverlay\b/i;
@@ -127,12 +130,36 @@ function wayOf(lines: readonly string[]): Way | undefined {
     return mode === undefined ? undefined : mode.toLowerCase() === 'recovery' ? 'recovery' : 'system';
 }
 
-/** An unlocked phone logs errors of the check and starts the image all the same: those alone are no refusal. */
+/**
+ * Why a start failed, in words. A missing device tree wins: the errors of the check stand before it, and an
+ * unlocked phone goes on after them.
+ */
 function refusalIn({ start, text }: BootloaderLog): string[] {
-    const lines = linesOf(text);
+    const lines = linesOf(text).filter((line) => !ALWAYS_THERE.test(line));
+    const fell = wayOf(lines) === 'fastboot';
+    const shown = lines
+        .filter((line) => [NO_TREE, AVB_ERROR, LOAD_FAILED, WAY].some((pattern) => pattern.test(line)))
+        .slice(0, MOST_LINES)
+        .map((line) => `  ${cut(line, LONGEST_LINE)}`);
+    if (fell && lines.some((line) => NO_TREE.test(line))) {
+        const recovery = lines.some((line) => WAY.exec(line)?.[1]?.toLowerCase() === 'recovery');
+        return [
+            fmt(
+                recovery
+                    ? _(
+                          'In start {number} (0 is the newest) the bootloader found no device tree it can use for the image in recovery: an image for recovery must bring its own dtbo (recovery_dtbo).',
+                      )
+                    : _(
+                          'In start {number} (0 is the newest) the bootloader found no device tree it can use for the image.',
+                      ),
+                { number: start },
+            ),
+            ...shown,
+        ];
+    }
     const error = lines.map((line) => AVB_ERROR.exec(line)).find((match) => match !== null);
     const failed = lines.map((line) => LOAD_FAILED.exec(line)).find((match) => match !== null);
-    if (failed === undefined && (error === undefined || wayOf(lines) !== 'fastboot')) return [];
+    if (failed === undefined && (error === undefined || !fell)) return [];
     const [, partition, reason = failed?.[1] || '-'] = error ?? [];
     const said = { number: start, partition, reason: cut(reason.replace(/\.$/, ''), LONGEST_LINE) };
     return [
@@ -144,10 +171,7 @@ function refusalIn({ start, text }: BootloaderLog): string[] {
                   ),
                   { ...said, partition },
               ),
-        ...lines
-            .filter((line) => [AVB_ERROR, LOAD_FAILED, WAY].some((pattern) => pattern.test(line)))
-            .slice(0, MOST_LINES)
-            .map((line) => `  ${cut(line, LONGEST_LINE)}`),
+        ...shown,
     ];
 }
 

@@ -39,6 +39,8 @@ export interface BootImage {
     readonly trees: readonly TreeNode[];
     /** The mark of Android Verified Boot at the end of the file. */
     readonly avbFooter: boolean;
+    /** Overlays of its own for an image that starts from `recovery`. Only versions 1 and 2 have a place for them. */
+    readonly recoveryDtbo?: boolean;
 }
 
 /** One overlay of `dtbo`; `labels` are the names it needs in the tree below it. */
@@ -75,7 +77,24 @@ function treesIn(bytes: Uint8Array, anywhere: boolean): TreeNode[] {
     return found;
 }
 
-export function openBootImage(source: ImageSource): BootImage {
+/** A part of a boot image. All of them begin on a page of their own, in this order. */
+export interface BootPart {
+    readonly name: 'kernel' | 'ramdisk' | 'second' | 'recoveryDtbo' | 'dtb';
+    readonly at: number;
+    readonly bytes: number;
+}
+
+/** What the header says about the image, before anybody looks into its parts. */
+export interface BootLayout {
+    readonly version: number;
+    readonly pageSize: number;
+    readonly header: Uint8Array;
+    readonly parts: readonly BootPart[];
+    /** Behind the last part and its page. */
+    readonly end: number;
+}
+
+export function bootLayout(source: ImageSource): BootLayout {
     if (source.bytes < HEADER) throw new InstallError(_('this is no boot image'));
     const header = source.read(0, HEADER).slice();
     if (textOf(header.subarray(0, 8)) !== 'ANDROID!') throw new InstallError(_('this is no boot image'));
@@ -86,31 +105,50 @@ export function openBootImage(source: ImageSource): BootImage {
     const old = version < 3;
     const pageSize = old ? word(36) : HEADER;
     if (pageSize < 2048 || pageSize > 65536 || (pageSize & (pageSize - 1)) !== 0) throw damaged();
-    const kernelBytes = word(8);
-    const ramdiskBytes = word(old ? 16 : 12);
-    const pages = (bytes: number): number => Math.ceil(bytes / pageSize) * pageSize;
+    const sizes: [BootPart['name'], number][] = [
+        ['kernel', word(8)],
+        ['ramdisk', word(old ? 16 : 12)],
+    ];
+    if (old) sizes.push(['second', word(24)]);
+    if (version === 1 || version === 2) sizes.push(['recoveryDtbo', word(1632)]);
+    if (version === 2) sizes.push(['dtb', word(1648)]);
+    let end = pageSize;
+    const parts = sizes.map(([name, bytes]): BootPart => {
+        const at = end;
+        end += Math.ceil(bytes / pageSize) * pageSize;
+        return { name, at, bytes };
+    });
+    return { version, pageSize, header, parts, end };
+}
+
+export function openBootImage(source: ImageSource): BootImage {
+    const { version, pageSize, header, parts } = bootLayout(source);
+    const view = viewOf(header);
+    const word = (at: number): number => view.getUint32(at, true);
+    const old = version < 3;
+    const part = (name: BootPart['name']): BootPart | undefined => parts.find((one) => one.name === name);
+    const kernelBytes = part('kernel')?.bytes ?? 0;
     if (kernelBytes < 64 || kernelBytes > LARGEST_KERNEL) throw damaged();
     const start = source.read(pageSize, 64).slice();
     const form = kernelForm(start);
     const trees = (): TreeNode[] => {
         if (!old) return [];
-        const treeBytes = version === 2 ? word(1648) : 0;
-        if (treeBytes === 0) return treesIn(source.read(pageSize, kernelBytes), true);
-        if (treeBytes > LARGEST_TREE * 4) throw damaged();
-        const at =
-            pageSize + [kernelBytes, ramdiskBytes, word(24), word(1632)].map(pages).reduce((a, b) => a + b);
-        return treesIn(source.read(at, treeBytes), false);
+        const own = part('dtb');
+        if (own === undefined || own.bytes === 0) return treesIn(source.read(pageSize, kernelBytes), true);
+        if (own.bytes > LARGEST_TREE * 4) throw damaged();
+        return treesIn(source.read(own.at, own.bytes), false);
     };
     return {
         version,
         pageSize,
         ...(old && { addresses: { kernel: word(12), ramdisk: word(20), tags: word(32) } }),
         kernel: { bytes: kernelBytes, form, efi: viewOf(start).getUint16(0) === EFI },
-        ramdiskBytes,
+        ramdiskBytes: part('ramdisk')?.bytes ?? 0,
         commandLine: old
             ? `${textOf(header.subarray(64, 576))}${textOf(header.subarray(608, 1632))}`
             : textOf(header.subarray(44, 1580)),
         trees: trees(),
+        ...((version === 1 || version === 2) && { recoveryDtbo: (part('recoveryDtbo')?.bytes ?? 0) > 0 }),
         avbFooter: textOf(source.read(source.bytes - AVB_FOOTER, 4).slice()) === 'AVBf',
     };
 }
@@ -222,6 +260,35 @@ function overlayFindings(image: BootImage, { overlays = [], overlay }: BootingPh
     ];
 }
 
+/**
+ * One tree that names a board and its processor needs no overlay, as those of the mainline kernel. The trees of a
+ * maker name only the processor, and there is one for each of its versions.
+ */
+const isWhole = ({ trees }: BootImage): boolean =>
+    trees.length === 1 && trees.every((tree) => texts(tree, 'compatible').length > 1);
+
+/** What only counts for an image in the `recovery` partition. */
+function recoveryFindings(image: BootImage): BootFinding[] {
+    const found: BootFinding[] = [];
+    if (!image.avbFooter) {
+        found.push({
+            kind: 'look',
+            text: _(
+                'The image has no AVB footer. The bootloader of the Mi 10T Pro refuses such an image in the recovery partition, also when it is unlocked. An unsigned footer is enough there: "avbtool add_hash_footer" with "--algorithm NONE".',
+            ),
+        });
+    }
+    if (image.recoveryDtbo === false && image.trees.length > 0 && !isWhole(image)) {
+        found.push({
+            kind: 'look',
+            text: _(
+                'The image brings no dtbo of its own (recovery_dtbo). For an image in the recovery partition the bootloader looks for the overlays inside the image and not in the dtbo partition. Without them it finds no device tree and goes into fastboot, unless the tree in the image is complete. "mkbootimg --recovery_dtbo" puts them in.',
+            ),
+        });
+    }
+    return found;
+}
+
 /** Everything that can be said without the phone. */
 export function checkBootImage(image: BootImage, target: BootingPhone = {}): BootFinding[] {
     const { own } = target;
@@ -238,13 +305,10 @@ export function checkBootImage(image: BootImage, target: BootingPhone = {}): Boo
     if (image.version < 3 && image.trees.length === 0) {
         findings.push({ kind: 'stop', text: _('There is no device tree in the image.') });
     }
-    if (target.partition === 'recovery' && !image.avbFooter) {
-        findings.push({
-            kind: 'look',
-            text: _(
-                'The image has no AVB footer. The bootloader of the Mi 10T Pro refuses such an image in the recovery partition, also when it is unlocked. An unsigned footer is enough there: "avbtool add_hash_footer" with "--algorithm NONE".',
-            ),
-        });
+    // The partition `dtbo` does not count for such an image, see `recoveryFindings`.
+    if (target.partition === 'recovery' && image.recoveryDtbo !== undefined) {
+        return [...findings, ...recoveryFindings(image)];
     }
+    if (target.partition === 'recovery') findings.push(...recoveryFindings(image));
     return [...findings, ...overlayFindings(image, target)];
 }

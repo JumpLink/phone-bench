@@ -16,6 +16,8 @@ import {
     fmt,
     installConfirmation,
     installQuestion,
+    packageConfirmation,
+    packageQuestion,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -45,6 +47,8 @@ import {
     systemTry,
     systemTryLog,
     systemTryPlan,
+    systemZip,
+    systemZipPlan,
     TRY_SECONDS,
     usbEventText,
 } from '@phone-bench/host';
@@ -64,6 +68,7 @@ import type {
     RunRecord,
     TryLogRecord,
     TryRecord,
+    ZipRecord,
 } from '@phone-bench/host';
 
 import { requireYes } from '../ask.js';
@@ -283,6 +288,9 @@ export function tryText(record: TryRecord): string {
     ].join('\n');
 }
 
+export const zipText = ({ file, lines, notes }: ZipRecord): string =>
+    [...lines.map((line) => `  ${line}`), fmt(_('{file} is installed.'), { file }), ...notes].join('\n');
+
 const evidenceText = ({ name, hint }: EvidenceRecord): string => `${name}. ${hint}`;
 
 function lockText(unlocked: boolean | undefined): string {
@@ -401,6 +409,7 @@ export function runText(record: RunRecord): string {
     return [
         ...steps,
         ...(record.error === undefined ? [] : [record.error]),
+        ...record.notes,
         record.next,
         fmt(_('Record: {id}'), { id: record.record_id }),
     ].join('\n');
@@ -710,6 +719,43 @@ export const systemCommands: readonly CommandModule[] = [
             );
             emit(record, json, tryText);
             return record.result === 'refused' ? EXIT.refused : EXIT.ok;
+        },
+    }),
+    command({
+        name: 'system-zip <file>',
+        describe: _(
+            'install a zip for the recovery with nobody at the phone: starts its recovery from memory, open for this computer only; asks first',
+        ),
+        positionals: { file: { type: 'string', demandOption: true, describe: _('the file') } },
+        options: {
+            port,
+            sha256: {
+                type: 'string',
+                describe: _('the SHA-256 its project names; without it nothing vouches for the file'),
+            },
+            recovery: {
+                type: 'string',
+                describe: _(
+                    'the recovery image of the installed system; default the one in the newest capture of the phone',
+                ),
+            },
+            stay: {
+                type: 'boolean',
+                default: false,
+                describe: _('leave the phone in its recovery afterwards, for another file'),
+            },
+            json: jsonOption(),
+        },
+        run: async ({ json, port: at, file, sha256, recovery, stay }) => {
+            const backend = realSystems();
+            const plan = await systemZipPlan(backend, { port: at, file, sha256, recovery, stay });
+            requireYes(packageQuestion(plan));
+            const record = await withInterrupt((cancelled) =>
+                systemZip(backend, plan, { confirm: packageConfirmation(plan), cancelled }, (line) =>
+                    console.error(line),
+                ),
+            );
+            emit(record, json, zipText);
         },
     }),
     command({

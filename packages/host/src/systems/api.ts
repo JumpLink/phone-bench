@@ -11,6 +11,7 @@ import type {
     InstallRecord,
     Match,
     Offer,
+    PackagePlan,
     PhoneBackup,
     PhoneCapture,
     PhoneFacts,
@@ -114,6 +115,34 @@ export interface TryOptions {
     readonly onEvent?: (event: TryEvent) => void;
 }
 
+export interface PackageRequest {
+    /** A package for the recovery. */
+    readonly file: string;
+    /** What the project of the file says its SHA-256 is. */
+    readonly sha256?: string | undefined;
+    /** The recovery image of the installed system; default the one in the newest capture of the phone. */
+    readonly recovery?: string | undefined;
+    /** Leave the phone in its recovery, for another file. */
+    readonly stay?: boolean | undefined;
+}
+
+export type PackageEvent =
+    /** `bootloader` and `restart`: the phone restarts. `open`: the recovery starts from memory. */
+    { readonly kind: 'bootloader' | 'open' | 'run' | 'restart' };
+
+export interface PackageOptions {
+    /** `packageConfirmation(plan)`, after the person said yes. */
+    readonly confirm?: string | undefined;
+    readonly onEvent?: (event: PackageEvent) => void;
+    /** Asked until the installer runs: then nothing cuts it off. */
+    readonly cancelled?: () => boolean;
+}
+
+export interface PackageResult {
+    /** What the installer showed. */
+    readonly lines: readonly string[];
+}
+
 /** A try or a fetched log on this computer. Without `path` there was nothing to keep. */
 export interface StoredTry<T extends BootTry | FetchedLog> {
     readonly id: string;
@@ -157,6 +186,13 @@ export interface SystemsBackend {
     planTry(model: PhoneModel, phone: DetectedPhone, image: string): Promise<TryPlan>;
     /** Starts the image once from memory and watches the USB port. The bench writes nothing to the phone. */
     tryBoot(plan: TryPlan, options: TryOptions): Promise<StoredTry<BootTry>>;
+    /**
+     * Checks a package and the recovery it will run in. Throws when the bench cannot open that recovery or the
+     * phone cannot take it. Does not touch the phone.
+     */
+    planPackage(model: PhoneModel, phone: DetectedPhone, request: PackageRequest): Promise<PackagePlan>;
+    /** Starts the opened recovery from memory and runs the package in it as root. Throws when it fails. */
+    installPackage(plan: PackagePlan, options: PackageOptions): Promise<PackageResult>;
     /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
     keptLog(port: string): Promise<StoredTry<FetchedLog>>;
     /** The newest first. */

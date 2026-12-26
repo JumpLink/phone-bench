@@ -5,11 +5,13 @@ import {
     LINUX_WORKER,
     SYSTEM_WORKER,
     USB_JOB_WORKER,
+    ZIP_WORKER,
     finishJob,
     linuxWorker,
     realSystems,
     runUsbJob,
     systemWorker,
+    zipWorker,
 } from '@phone-bench/host';
 import type { JobSpec, JobStatus } from '@phone-bench/host';
 
@@ -23,6 +25,7 @@ export const WORKERS: Record<string, (spec: JobSpec, directory: string) => Promi
     [LINUX_WORKER]: (spec) => linuxWorker(spec, { say: (text) => console.log(text) }),
     [SYSTEM_WORKER]: (spec, directory) =>
         systemWorker(spec, directory, realSystems(), (line) => console.log(line)),
+    [ZIP_WORKER]: (spec) => zipWorker(spec, realSystems(), (line) => console.log(line)),
 };
 
 export const jobCommands = [
