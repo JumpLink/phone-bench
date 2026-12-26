@@ -24,6 +24,7 @@ import type { OpenedRecovery, Packing } from '@phone-bench/core';
 import type { ProgramResult } from '../program.js';
 import { zipEntries } from '../zip.js';
 import { requireSpace } from './download.js';
+import { hashPieces } from './files.js';
 import { ImageFileSource } from './image-file.js';
 import { withRoot } from './partitions.js';
 import type { SeenPhone } from './phones.js';
@@ -49,11 +50,7 @@ const PACKAGE = 'package.zip';
 const packing: Packing = {
     gunzip: (bytes) => new Uint8Array(gunzipSync(bytes)),
     gzip: (bytes) => new Uint8Array(gzipSync(bytes)),
-    sha1: (pieces) => {
-        const sum = new GLib.Checksum(GLib.ChecksumType.SHA1);
-        for (const piece of pieces) if (piece.length > 0) sum.update(piece);
-        return Uint8Array.from(sum.get_string().match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
-    },
+    sha1: hashPieces(GLib.ChecksumType.SHA1),
 };
 
 /** Writes the opened form of a recovery into `directory`. Refuses one the bench cannot open. */

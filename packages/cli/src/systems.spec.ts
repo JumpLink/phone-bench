@@ -244,6 +244,7 @@ export default async () => {
                 'system_backup',
                 'system_capture',
                 'system_files',
+                'system_boot_for_recovery',
                 'system_try',
                 'system_zip',
                 'system_install',

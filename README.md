@@ -77,6 +77,8 @@ The bench is also a tool for people who port Android or Linux:
 - `system-boot-check` and `system-try` check a boot image you built and start it once from memory. The bench writes
   nothing to the phone for that. When a Qualcomm bootloader kept a log of its starts,
   `system-try` also says why it refused the image.
+- `system-boot-for-recovery` makes an image for the recovery partition out of a boot image, so that a phone holds two
+  systems.
 - `system-zip` installs a zip for the recovery with nobody at the phone. Tried on one phone model so far, the Mi 10T Pro;
   [how it works](docs/systems.md#a-zip-with-nobody-at-the-phone).
 

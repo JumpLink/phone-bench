@@ -128,6 +128,17 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   the Mi 10T Pro refuses an image without one there, also when it is unlocked. An unsigned footer is enough.
   Such an image must also bring its own overlays (`recovery_dtbo`): there the bootloader does not look into the `dtbo`
   partition. The check hints at it, and leaves out one whole tree as the mainline kernel has it, which starts without.
+- **A second system in the recovery partition.** `system-boot-for-recovery boot.img --dtbo dtbo.img --to recovery.img`
+  makes the boot image of a system start from `recovery`, so a phone holds one system there and one in `boot`. It puts
+  the `dtbo` into the image and an unsigned AVB footer behind it; kernel, ramdisk and device trees stay as they are.
+  - Only for boot images of version 1 and 2, and for an unlocked phone. Take both files from the same version of one
+    system.
+  - The footer has to be at the very end of the partition, so the image is as large as that: the bench takes the size
+    from the newest capture that has a recovery, or from `--capture` or `--size`.
+  - It only writes a new file. Flash it with the usual tools. It takes the place of the recovery, so keep the image of
+    that; an update of a system can write its own recovery over it.
+  - The Mi 10T Pro runs that way with Atoll in `boot` and LineageOS in `recovery`, with an image made by hand. An image
+    of this command is, but for the name of the tool in the footer, the same as that of `mkbootimg` and `avbtool`.
 - **Start it once.** `system-try my-boot.img` does the steps by hand for you: the check above, one question, the
   restart into the bootloader, `fastboot boot`, and a watch over the USB port of the phone (60 s, `--seconds`). It
   needs a capture of this model, compares the product again in the bootloader and refuses a locked one. The bench

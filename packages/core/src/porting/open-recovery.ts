@@ -4,15 +4,14 @@
 // wins. So the original stays as it is, and a second archive brings two files: `prop.default` with
 // `ro.debuggable=1`, and `adb_keys` with the key of this computer. `ro.adb.secure` stays 1, so nobody else gets in.
 //
-// The header is in AOSP, `system/tools/mkbootimg/include/bootimg/bootimg.h`, the hash in `mkbootimg.py`, the
-// archive in the kernel's `Documentation/driver-api/early-userspace/buffer-format.rst`.
+// The archive is described in the kernel's `Documentation/driver-api/early-userspace/buffer-format.rst`.
 
 import { _, fmt } from '../i18n.js';
 import { InstallError } from '../systems/errors.js';
 import { concatBytes, fromUtf8, utf8 } from '../xiaomi/digest.js';
 import { bootLayout } from './boot-image.js';
-import type { BootLayout } from './boot-image.js';
-import { damaged, long, textOf, viewOf } from './files/image.js';
+import { readBootParts, writeBootParts } from './boot-parts.js';
+import { damaged, textOf } from './files/image.js';
 import type { ImageSource } from './files/image.js';
 
 /** What the machine does faster than this package could. */
@@ -31,11 +30,6 @@ export interface OpenedRecovery {
     readonly erasable?: readonly ('userdata' | 'metadata')[];
 }
 
-const RAMDISK_SIZE = 16;
-const HASH = 576;
-const HASH_FIELD = 32;
-const DTBO_PLACE = 1636;
-
 const PROPERTIES = 'prop.default';
 const KEYS = 'adb_keys';
 const TABLES = ['system/etc/recovery.fstab', 'etc/recovery.fstab'];
@@ -48,15 +42,6 @@ const unknownLayout = (): InstallError =>
     new InstallError(
         _('this recovery is signed or built in a way the bench does not know, so it stays closed'),
     );
-
-/** Behind the parts there is nothing, or the signature an unlocked bootloader does not ask for. */
-function requireKnownEnd(source: ImageSource, { end, pageSize }: BootLayout): void {
-    if (source.bytes <= end) return;
-    const rest = source.read(end, Math.min(pageSize, source.bytes - end));
-    if (rest.every((byte) => byte === 0)) return;
-    const footer = textOf(source.read(source.bytes - 64, 4));
-    if (textOf(rest.subarray(0, 4)) !== 'AVB0' || footer !== 'AVBf') throw unknownLayout();
-}
 
 interface PackedFile {
     readonly mode: number;
@@ -163,8 +148,7 @@ export function openRecoveryImage(source: ImageSource, key: string, packing: Pac
     if (!/^[A-Za-z0-9+/]{600,800}={0,2}(?: [^\r\n]*)?$/.test(key)) {
         throw new InstallError(_('the public key of adb on this computer is damaged'));
     }
-    const layout = bootLayout(source);
-    const { version, pageSize, parts } = layout;
+    const { version } = bootLayout(source);
     if (version > 2) {
         throw new InstallError(
             fmt(
@@ -175,26 +159,8 @@ export function openRecoveryImage(source: ImageSource, key: string, packing: Pac
             ),
         );
     }
-    requireKnownEnd(source, layout);
-    const header = source.read(0, pageSize).slice();
-    const view = viewOf(header);
-    const contents = new Map<string, Uint8Array>(
-        parts.map(({ name, at, bytes }) => [name, source.read(at, bytes).slice()]),
-    );
-    /** The hash over each part and its size. */
-    const hash = (): Uint8Array =>
-        packing.sha1(
-            [...contents.values()].flatMap((part) => {
-                const size = new Uint8Array(4);
-                viewOf(size).setUint32(0, part.length, true);
-                return [part, size];
-            }),
-        );
-    // The builder of the image counted the same parts: the bench reads the layout right.
-    if (!hash().every((byte, index) => byte === header[HASH + index])) throw unknownLayout();
-    const dtbo = parts.find(({ name }) => name === 'recoveryDtbo');
-    if (dtbo !== undefined && dtbo.bytes > 0 && long(view, DTBO_PLACE) !== dtbo.at) throw unknownLayout();
-
+    const parts = readBootParts(source, packing.sha1, unknownLayout);
+    const { contents } = parts;
     const ramdisk = contents.get('ramdisk') ?? new Uint8Array();
     if (ramdisk[0] !== 0x1f || ramdisk[1] !== 0x8b) {
         throw new InstallError(
@@ -211,17 +177,9 @@ export function openRecoveryImage(source: ImageSource, key: string, packing: Pac
     );
     contents.set('ramdisk', concatBytes(ramdisk, packing.gzip(added)));
 
-    const pieces: Uint8Array[] = [header];
-    let at = pageSize;
-    for (const [name, part] of contents) {
-        if (name === 'ramdisk') view.setUint32(RAMDISK_SIZE, part.length, true);
-        if (name === 'recoveryDtbo' && part.length > 0) view.setBigUint64(DTBO_PLACE, BigInt(at), true);
-        const fill = new Uint8Array(Math.ceil(part.length / pageSize) * pageSize - part.length);
-        pieces.push(part, fill);
-        at += part.length + fill.length;
-    }
-    header.fill(0, HASH, HASH + HASH_FIELD);
-    header.set(hash(), HASH);
     const partitions = erasable(files);
-    return { image: concatBytes(...pieces), ...(partitions !== undefined && { erasable: partitions }) };
+    return {
+        image: writeBootParts(parts, packing.sha1),
+        ...(partitions !== undefined && { erasable: partitions }),
+    };
 }

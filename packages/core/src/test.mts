@@ -12,6 +12,7 @@ import testSuiteOibConsole from './oib-console.spec.js';
 import testSuiteOpenRecovery from './open-recovery.spec.js';
 import testSuitePorting from './porting.spec.js';
 import testSuiteBootImage from './boot-image.spec.js';
+import testSuiteBootForRecovery from './boot-for-recovery.spec.js';
 import testSuiteBootloaderLog from './bootloader-log.spec.js';
 import testSuiteBootTry from './boot-try.spec.js';
 import testSuitePortingLinux from './porting-linux.spec.js';
@@ -38,6 +39,7 @@ run({
     testSuiteOpenRecovery,
     testSuitePorting,
     testSuiteBootImage,
+    testSuiteBootForRecovery,
     testSuiteBootloaderLog,
     testSuiteBootTry,
     testSuitePortingLinux,

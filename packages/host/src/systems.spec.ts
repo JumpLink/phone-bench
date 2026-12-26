@@ -50,6 +50,7 @@ import {
     choosePlan,
     runPlan,
     systemBackup,
+    systemBootForRecovery,
     systemBootCheck,
     systemCapture,
     systemCompare,
@@ -2184,6 +2185,82 @@ const backups = async () => {
                 expect(await failure((async () => systemBootCheck(system(), { image: '/no' }))())).toContain(
                     'no file',
                 );
+            });
+        });
+
+        await it('knows how large an image for the recovery has to be', async () => {
+            await onBench(async ({ root, system }) => {
+                const tree = new Uint8Array(56);
+                const words = new DataView(tree.buffer);
+                [0xd00dfeed, 56, 40, 56, 0, 17, 0, 0, 0, 0, 1, 0, 2, 9].forEach((value, at) =>
+                    words.setUint32(at * 4, value),
+                );
+                const dtbo = new Uint8Array(4096);
+                const table = new DataView(dtbo.buffer);
+                [0xd7b7ab1e, 120, 32, 32, 1, 32, 4096, 0, 56, 64].forEach((value, at) =>
+                    table.setUint32(at * 4, value),
+                );
+                dtbo.set(tree, 64);
+                const image = new Uint8Array(3 * 4096);
+                const header = new DataView(image.buffer);
+                image.set(new TextEncoder().encode('ANDROID!'));
+                for (const [at, value] of [
+                    [8, 100],
+                    [36, 4096],
+                    [40, 2],
+                    [1648, 56],
+                ] as const) {
+                    header.setUint32(at, value, true);
+                }
+                image.set(tree, 2 * 4096);
+                const sum = new GLib.Checksum(GLib.ChecksumType.SHA1);
+                for (const part of [image.slice(4096, 4196), undefined, undefined, undefined, tree]) {
+                    if (part !== undefined) sum.update(part);
+                    const size = new Uint8Array(4);
+                    new DataView(size.buffer).setUint32(0, part?.length ?? 0, true);
+                    sum.update(size);
+                }
+                image.set(
+                    (sum.get_string().match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16)),
+                    576,
+                );
+                const files = { boot: join(root, 'boot.img'), dtbo: join(root, 'dtbo.img') };
+                writeFileSync(files.boot, image);
+                writeFileSync(files.dtbo, dtbo);
+                const make = (name: string, more: { capture?: string; bytes?: number } = {}) =>
+                    systemBootForRecovery(system(), { ...files, to: join(root, name), ...more });
+                expect(await failure(make('new.img'))).toContain('--size');
+                const own = await make('own.img', { bytes: 65536 });
+                expect([own.bytes, own.capture_id, own.overlays]).toStrictEqual([65536, undefined, 1]);
+
+                const path = join(root, 'captures', '2026-1');
+                mkdirSync(path, { recursive: true, mode: 0o700 });
+                const capture = {
+                    codename: 'fajita',
+                    createdAt: '1',
+                    system: '',
+                    images: [{ partition: 'recovery_a', kind: 'start', bytes: 131072, sha256: '' }],
+                    facts: ['kernel.txt'],
+                };
+                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                const record = await make('new.img');
+                expect([record.bytes, record.capture_id, record.codename]).toStrictEqual([
+                    131072,
+                    '2026-1',
+                    'fajita',
+                ]);
+                const written = new Uint8Array(readFileSync(record.file));
+                expect([written.length, sha256Of(written)]).toStrictEqual([131072, record.sha256]);
+                expect(new TextDecoder().decode(written.slice(-64, -60))).toBe('AVBf');
+                expect(record.findings.some(({ kind }) => kind === 'stop')).toBe(false);
+
+                expect(await failure(make('new.img'))).toContain('already');
+                expect(await failure(make('boot.img'))).toContain('already');
+                expect(sha256Of(new Uint8Array(readFileSync(files.boot)))).toBe(sha256Of(image));
+                expect(await failure(make('none/new.img'))).toContain('no folder');
+                expect(await failure(make('x.img', { capture: '2026-1', bytes: 65536 }))).toContain('either');
+                expect(await failure(make('x.img', { bytes: 8192 }))).toContain('needs');
+                expect(existsSync(join(root, 'x.img'))).toBe(false);
             });
         });
 
