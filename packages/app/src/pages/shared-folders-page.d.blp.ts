@@ -25,6 +25,9 @@ export declare const GTypeName: 'PhoneBenchSharedFoldersPage';
 export declare const InternalChildren: [
     'states',
     'working',
+    'progress',
+    'roomy',
+    'room',
     'form',
     'notice',
     'unread',
@@ -36,17 +39,24 @@ export declare const InternalChildren: [
     'android',
     'rom',
     'find',
+    'away',
+    'take',
+    'end',
     'result',
     'thumb',
     'problem',
     'save',
-    'back',
+    'make',
+    'next',
 ];
 
 /** The `_`-prefixed members GJS installs for them. Merge it into the class interface. */
 export interface Children {
     _states: Gtk.Stack;
     _working: Adw.StatusPage;
+    _progress: Gtk.ProgressBar;
+    _roomy: Gtk.ScrolledWindow;
+    _room: GObject.Object;
     _form: Gtk.ScrolledWindow;
     _notice: Adw.PreferencesGroup;
     _unread: Adw.ActionRow;
@@ -58,9 +68,13 @@ export interface Children {
     _android: Adw.ActionRow;
     _rom: Adw.ActionRow;
     _find: Gtk.Button;
+    _away: Adw.PreferencesGroup;
+    _take: Gtk.Button;
+    _end: Gtk.ScrolledWindow;
     _result: GObject.Object;
     _thumb: Adw.Clamp;
     _problem: Gtk.Label;
     _save: GObject.Object;
-    _back: GObject.Object;
+    _make: GObject.Object;
+    _next: GObject.Object;
 }

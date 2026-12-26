@@ -43,7 +43,7 @@ part of the templates in `pages/`). A page has one such step, and together they 
 | phone | Unlock the bootloader, when the bench can; else Choose a system |
 | system | Continue, or the installer or page of the project |
 | plan | Erase the phone and install; the reason stands above it when it cannot start |
-| shared folders | Change the folders; the reason stands above it when it cannot start |
+| shared folders | Change the folders, or Make the partition; the reason stands above it when it cannot start |
 | run | Cancel, or what the person at the phone has to confirm; at the end Say how it went |
 
 The report keeps its button below the text: the person should have read it. A phone that is back on the cable
@@ -55,6 +55,15 @@ An unlocked phone that runs has the row "Shared folders", for a phone with Linux
 each folder and says that these folders are not encrypted. It reads the present choice first; when that fails, the
 switches show the default and the change still works, because it reads the phone again in the recovery it opens. While
 the bench writes, the page has no way back and the window does not close.
+
+Without the [partition](shared-partition.md) for these folders the page shows how much room Linux can give, and a size to
+choose. It starts at 0 and the button waits: the bench suggests no size. One question follows, then the progress. When
+Android could not show the folders anyway, the page says why and offers no partition. "Take away…" stands at the end of
+the page with the switches, without colour, because it loses files.
+
+After a change that did not finish, "Look at the phone again" reads the phone. When the partition table is half written, the
+page says not to restart the phone and offers to end the change. When only the file system of Linux is too small, it
+offers to give the rest back.
 
 The choice is not a step of an install yet: no install of the bench keeps the system that is there. Where it would go
 stands in [Android and Linux on one phone](dual-boot.md#the-folders-at-the-install-of-a-second-system).

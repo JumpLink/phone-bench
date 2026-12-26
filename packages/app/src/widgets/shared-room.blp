@@ -1,0 +1,108 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSharedRoom: Box {
+  orientation: vertical;
+  spacing: 24;
+
+  Adw.PreferencesGroup rest {
+    Adw.ActionRow {
+      use-markup: false;
+      title: _("Linux does not use all of its room");
+      subtitle: _("An earlier change did not end. Linux can get the rest back.");
+
+      [suffix]
+      Button {
+        label: _("Give it back…");
+        valign: center;
+        clicked => $onGrow();
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Room for the shared folders");
+    description: _("This phone has no partition for them yet. Linux gives up some of its room and keeps its files.");
+
+    Adw.SpinRow size {
+      use-markup: false;
+      title: _("Size in GiB");
+
+      adjustment: Adjustment amount {
+        lower: 0;
+        step-increment: 1;
+        page-increment: 10;
+        value-changed => $onSize();
+      };
+    }
+
+    Adw.PreferencesRow slide {
+      activatable: false;
+      focusable: false;
+
+      child: Scale scale {
+        adjustment: amount;
+        draw-value: false;
+        margin-top: 6;
+        margin-bottom: 6;
+        margin-start: 6;
+        margin-end: 6;
+
+        accessibility {
+          label: _("Size in GiB");
+        }
+      };
+    }
+
+    Adw.ActionRow linux {
+      use-markup: false;
+      title: _("What stays for Linux");
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Good to know");
+
+    Adw.ActionRow {
+      use-markup: false;
+      title: _("Save the files of Linux first");
+      subtitle: _("They can be lost when the phone loses its power during the change.");
+
+      [prefix]
+      Image {
+        icon-name: "dialog-warning-symbolic";
+        accessible-role: presentation;
+      }
+    }
+
+    Adw.ActionRow {
+      use-markup: false;
+      title: _("Shared folders are not encrypted");
+      subtitle: _("Whoever holds the phone can read them, without its PIN.");
+
+      [prefix]
+      Image {
+        icon-name: "channel-insecure-symbolic";
+        accessible-role: presentation;
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Android");
+
+    Adw.ActionRow rom {
+      use-markup: false;
+      title: _("Zip of the installed LineageOS");
+      subtitle: _("Only needed when the bench has no capture of this phone: its recovery makes the change.");
+      activatable-widget: find;
+
+      [suffix]
+      Button find {
+        label: _("Choose…");
+        valign: center;
+        clicked => $onFind();
+      }
+    }
+  }
+}

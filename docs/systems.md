@@ -308,7 +308,7 @@ folders both show as their own.
 - **Tried on one phone model**: the files, their install by a script and the reading of the state on the Mi 10T Pro with
   LineageOS 24; a photo taken in Android shows up in Linux. The change by the command itself has run on a simulated phone
   only.
-- **In the app** the row "Shared folders" of an unlocked phone leads to the same choice.
+- **In the app** the row "Shared folders" of an unlocked phone leads to the same choice, and to the partition.
 
 ## An update of the second Android
 

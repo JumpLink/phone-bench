@@ -9,8 +9,7 @@ checks than steps.
 
 ## What it does
 
-`system-shared-partition --size 20G`, the tool `system_change_shared_partition`, and later in the app a button on the page that now says
-"This phone has no shared partition".
+`system-shared-partition --size 20G`, the tool `system_change_shared_partition`, and in the app the page "Shared folders".
 
 1. **Read, before the question.** From Android with "Rooted debugging" or from an open recovery, as
    `system-shared-folders` reads: the partition table (both copies, at the start and the end of the disk) goes to this
@@ -100,7 +99,7 @@ Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run 
 3. `--undo` takes the partition away. **Run `--undo --dry-run` first**: it shows how large Linux gets, what is lost and whether an
    earlier change broke off. It changes nothing and needs no recovery image. Over MCP this is `system_shared_partition` with
    `undo`, and both changes are `system_change_shared_partition`.
-4. The button in the app is missing.
+4. In the app the page "Shared folders" makes the partition, and takes it away. [How it looks](app-design.md#shared-folders).
 
 **Right before the table is written** the bench reads both ends of the disk again. It goes on only when every byte outside the
 partitions is the one from before the question. It also looks again whether something uses `linux` or `shared`: the mounts, by

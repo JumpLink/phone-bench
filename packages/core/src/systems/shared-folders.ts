@@ -88,16 +88,15 @@ export function vbmetaFlags(hex: string): number | undefined {
     return Number.parseInt(digits.slice(FLAGS_AT * 2, VBMETA_HEAD * 2), 16);
 }
 
+export const noSharedPartition = (): string =>
+    _(
+        'The phone has no partition with the name "shared". system-shared-partition says whether the bench can make one.',
+    );
+
 /** What is in the way, for a person. */
 export function sharingProblems({ partition, view, vbmetaFlags: flags }: SharingFacts): string[] {
     return [
-        ...(partition
-            ? []
-            : [
-                  _(
-                      'The phone has no partition with the name "shared". system-shared-partition says whether the bench can make one.',
-                  ),
-              ]),
+        ...(partition ? [] : [noSharedPartition()]),
         ...(flags !== undefined && (flags & VERIFICATION_OFF) === VERIFICATION_OFF
             ? []
             : [

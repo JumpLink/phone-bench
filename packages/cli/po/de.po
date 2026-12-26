@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 11:24+0100\n"
+"POT-Creation-Date: 2026-12-26 11:41+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -554,74 +554,81 @@ msgid_plural "{count} phones"
 msgstr[0] "{count} Telefon"
 msgstr[1] "{count} Telefone"
 
-#: ../app/src/pages/shared-folders-page.ts:34
-msgid "The phone restarts into its bootloader."
-msgstr "Das Telefon startet in seinen Bootloader."
+#: ../app/src/pages/shared-folders-page.ts:91
+#: ../app/src/pages/shared-folders-page.ts:306
+#: ../app/src/pages/shared-folders-page.blp:18
+msgid "Reading the phone…"
+msgstr "Das Telefon wird ausgelesen …"
 
-#: ../app/src/pages/shared-folders-page.ts:36
-msgid "The phone starts its recovery from memory."
-msgstr "Das Telefon startet sein Recovery aus dem Arbeitsspeicher."
-
-#: ../app/src/pages/shared-folders-page.ts:38
-msgid "The phone restarts."
-msgstr "Das Telefon startet neu."
-
-#: ../app/src/pages/shared-folders-page.ts:40
-msgid "The bench writes to the phone. Leave it on the cable."
-msgstr "Die Werkbank schreibt auf das Telefon. Lass es am Kabel."
-
-#: ../app/src/pages/shared-folders-page.ts:90
-msgid "This phone has no shared partition"
-msgstr "Dieses Telefon hat keine gemeinsame Partition"
-
-#: ../app/src/pages/shared-folders-page.ts:98
+#: ../app/src/pages/shared-folders-page.ts:106
 msgid "This phone cannot get the Android side"
 msgstr "Android auf diesem Telefon kann keine Ordner teilen"
 
-#: ../app/src/pages/shared-folders-page.ts:127
+#: ../app/src/pages/shared-folders-page.ts:121
+msgid "This phone has no shared partition"
+msgstr "Dieses Telefon hat keine gemeinsame Partition"
+
+#: ../app/src/pages/shared-folders-page.ts:146
+msgid "Do not restart the phone"
+msgstr "Starte das Telefon nicht neu"
+
+#: ../app/src/pages/shared-folders-page.ts:148
+msgid "End the change…"
+msgstr "Änderung zu Ende bringen …"
+
+#: ../app/src/pages/shared-folders-page.ts:198
 msgid "Zip files"
 msgstr "ZIP-Dateien"
 
-#: ../app/src/pages/shared-folders-page.ts:131
-#: ../app/src/pages/shared-folders-page.blp:117
+#: ../app/src/pages/shared-folders-page.ts:202
+#: ../app/src/pages/shared-folders-page.blp:146
+#: ../app/src/widgets/shared-room.blp:96
 msgid "Zip of the installed LineageOS"
 msgstr "ZIP-Datei des installierten LineageOS"
 
-#: ../app/src/pages/shared-folders-page.ts:165
+#: ../app/src/pages/shared-folders-page.ts:247
+#: ../app/src/pages/shared-folders-page.ts:297
 #: ../app/src/pages/phone-page.blp:17
 msgid "The phone is not connected"
 msgstr "Das Telefon ist nicht verbunden"
 
-#: ../app/src/pages/shared-folders-page.ts:168
+#: ../app/src/pages/shared-folders-page.ts:250
 msgid "Checking the files…"
 msgstr "Dateien werden geprüft …"
 
-#: ../app/src/pages/shared-folders-page.ts:168 ../app/src/window.ts:229
+#: ../app/src/pages/shared-folders-page.ts:250
+#: ../app/src/pages/shared-folders-page.ts:306 ../app/src/window.ts:229
 msgid "Nothing is written to the phone yet."
 msgstr "Auf das Telefon ist noch nichts geschrieben."
 
-#: ../app/src/pages/shared-folders-page.ts:178
+#: ../app/src/pages/shared-folders-page.ts:261
 msgid "The folders were not changed"
 msgstr "Die Ordner wurden nicht geändert"
 
-#: ../app/src/pages/shared-folders-page.ts:183
+#: ../app/src/pages/shared-folders-page.ts:261
+#: ../app/src/pages/shared-folders-page.ts:287
+msgid "Back to the choice"
+msgstr "Zurück zur Auswahl"
+
+#: ../app/src/pages/shared-folders-page.ts:269
 msgid "Changing the shared folders…"
 msgstr "Gemeinsame Ordner werden geändert …"
 
-#: ../app/src/pages/shared-folders-page.ts:183
+#: ../app/src/pages/shared-folders-page.ts:269
+#: ../app/src/pages/shared-folders-page.ts:330
 msgid "Leave the phone on the cable."
 msgstr "Lass das Telefon am Kabel."
 
-#: ../app/src/pages/shared-folders-page.ts:186
+#: ../app/src/pages/shared-folders-page.ts:272
 #: ../host/src/systems/shared-folders.ts:265
 msgid "The shared folders of a phone are being changed"
 msgstr "Die gemeinsamen Ordner eines Telefons werden geändert"
 
-#: ../app/src/pages/shared-folders-page.ts:194
+#: ../app/src/pages/shared-folders-page.ts:280
 msgid "The new choice is on the phone"
 msgstr "Die neue Auswahl ist auf dem Telefon"
 
-#: ../app/src/pages/shared-folders-page.ts:196
+#: ../app/src/pages/shared-folders-page.ts:282
 msgid ""
 "Each of the two systems reads it when it starts the next time, and moves the "
 "files that are in these folders now."
@@ -629,9 +636,58 @@ msgstr ""
 "Jedes der beiden Systeme liest sie beim nächsten Start und verschiebt dann "
 "die Dateien, die jetzt in diesen Ordnern liegen."
 
-#: ../app/src/pages/shared-folders-page.ts:202
+#: ../app/src/pages/shared-folders-page.ts:287
+#: ../app/src/pages/shared-folders-page.ts:364
 msgid "The change did not finish"
 msgstr "Die Änderung wurde nicht fertig"
+
+#: ../app/src/pages/shared-folders-page.ts:318
+msgid "The partition was not changed"
+msgstr "Die Partition wurde nicht geändert"
+
+#: ../app/src/pages/shared-folders-page.ts:320
+#: ../app/src/pages/shared-folders-page.ts:366
+msgid "Look at the phone again"
+msgstr "Telefon noch einmal ansehen"
+
+#: ../app/src/pages/shared-folders-page.ts:329
+msgid "Making the partition…"
+msgstr "Partition wird angelegt …"
+
+#: ../app/src/pages/shared-folders-page.ts:329
+msgid "Taking the partition away…"
+msgstr "Partition wird entfernt …"
+
+#: ../app/src/pages/shared-folders-page.ts:337
+#: ../host/src/systems/partition-change.ts:702
+msgid "The partition table of a phone is being changed"
+msgstr "Die Partitionstabelle eines Telefons wird geändert"
+
+#: ../app/src/pages/shared-folders-page.ts:349
+msgid "The partition is there"
+msgstr "Die Partition ist da"
+
+#: ../app/src/pages/shared-folders-page.ts:350
+msgid ""
+"No folder is shared yet. Wait until the phone has started, then choose the "
+"folders."
+msgstr ""
+"Noch ist kein Ordner gemeinsam. Warte, bis das Telefon gestartet ist, und "
+"wähle dann die Ordner."
+
+#: ../app/src/pages/shared-folders-page.ts:351
+msgid "Choose the folders"
+msgstr "Ordner wählen"
+
+#: ../app/src/pages/shared-folders-page.ts:357
+msgid "Linux has its room back"
+msgstr "Linux hat seinen Platz zurück"
+
+#: ../app/src/pages/shared-folders-page.ts:358
+#: ../host/src/systems/actions.ts:1012
+msgid ""
+"Both systems use folders of their own again when they start the next time."
+msgstr "Beide Systeme benutzen ab dem nächsten Start wieder eigene Ordner."
 
 #: ../app/src/pages/systems-page.ts:53
 msgid "Systems for {phone}"
@@ -770,45 +826,45 @@ msgstr "{device} hat keine Tastenkombination {combo}; es kennt: {known}"
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr "Aufruf: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 
-#: ../app/src/shared-view.ts:13
+#: ../app/src/shared-view.ts:20
 msgid "Android is ready"
 msgstr "Android ist bereit"
 
-#: ../app/src/shared-view.ts:14
+#: ../app/src/shared-view.ts:21
 msgid "It has the files of the bench for the shared folders."
 msgstr "Es hat die Dateien der Werkbank für die gemeinsamen Ordner."
 
-#: ../app/src/shared-view.ts:18
+#: ../app/src/shared-view.ts:25
 msgid "Android has other files for this"
 msgstr "Android hat andere Dateien dafür"
 
-#: ../app/src/shared-view.ts:19
+#: ../app/src/shared-view.ts:26
 msgid "They work, or are older ones. With the zip below the bench renews them."
 msgstr ""
 "Entweder tun sie ihren Dienst oder sie sind veraltet. Mit der ZIP-Datei "
 "unten erneuert die Werkbank sie."
 
-#: ../app/src/shared-view.ts:23
+#: ../app/src/shared-view.ts:30
 msgid "Android is not ready yet"
 msgstr "Android ist noch nicht bereit"
 
-#: ../app/src/shared-view.ts:24
+#: ../app/src/shared-view.ts:31
 msgid "With the zip below the bench adds five small files to its system."
 msgstr ""
 "Mit der ZIP-Datei unten legt die Werkbank fünf kleine Dateien in sein System."
 
-#: ../app/src/shared-view.ts:28
+#: ../app/src/shared-view.ts:35
 msgid "The bench cannot see whether Android is ready"
 msgstr "Die Werkbank kann nicht erkennen, ob Android bereit ist"
 
-#: ../app/src/shared-view.ts:29
+#: ../app/src/shared-view.ts:36
 msgid ""
 "The first time it needs the zip below. Later the choice alone is enough."
 msgstr ""
 "Beim ersten Mal braucht es die ZIP-Datei unten. Später genügt die Auswahl "
 "allein."
 
-#: ../app/src/shared-view.ts:46
+#: ../app/src/shared-view.ts:53
 msgid ""
 "Choose the zip of the installed LineageOS: without its files Android shares "
 "nothing."
@@ -816,9 +872,60 @@ msgstr ""
 "Wähle die ZIP-Datei des installierten LineageOS: Ohne diese Dateien teilt "
 "Android nichts."
 
-#: ../app/src/shared-view.ts:51
+#: ../app/src/shared-view.ts:58
 msgid "This is the present choice."
 msgstr "Das ist die jetzige Auswahl."
+
+#: ../app/src/shared-view.ts:75
+msgid "Linux keeps {size} and uses {used} of it."
+msgstr "Linux behält {size} und belegt davon {used}."
+
+#: ../app/src/shared-view.ts:86 ../core/src/systems/shared-partition.ts:167
+#: src/commands/systems.ts:419
+msgid ""
+"Linux has no room to give: it has to keep what it uses and some free space."
+msgstr ""
+"Linux hat keinen Platz abzugeben: Es muss behalten, was es belegt, und etwas "
+"freien Platz dazu."
+
+#: ../app/src/shared-view.ts:88
+msgid "Choose how much room the shared folders get."
+msgstr "Wähle, wie viel Platz die gemeinsamen Ordner bekommen."
+
+#: ../app/src/shared-view.ts:117
+msgid "The phone restarts into its bootloader."
+msgstr "Das Telefon startet in seinen Bootloader."
+
+#: ../app/src/shared-view.ts:119
+msgid "The phone starts its recovery from memory."
+msgstr "Das Telefon startet sein Recovery aus dem Arbeitsspeicher."
+
+#: ../app/src/shared-view.ts:121
+msgid "The phone restarts."
+msgstr "Das Telefon startet neu."
+
+#: ../app/src/shared-view.ts:123
+msgid ""
+"The file system of Linux changes its size. With many files this takes long."
+msgstr ""
+"Das Dateisystem von Linux ändert seine Größe. Mit vielen Dateien dauert das "
+"lange."
+
+#: ../app/src/shared-view.ts:125
+msgid "The bench writes the partition table and reads it back."
+msgstr "Die Werkbank schreibt die Partitionstabelle und liest sie zurück."
+
+#: ../app/src/shared-view.ts:127
+msgid "The shared folders get their file system."
+msgstr "Die gemeinsamen Ordner bekommen ihr Dateisystem."
+
+#: ../app/src/shared-view.ts:129
+msgid "The bench writes to the phone. Leave it on the cable."
+msgstr "Die Werkbank schreibt auf das Telefon. Lass es am Kabel."
+
+#: ../app/src/shared-view.ts:135
+msgid "The bench looks at Linux and its partition."
+msgstr "Die Werkbank sieht sich Linux und seine Partition an."
 
 #: ../app/src/text.ts:30
 msgid "The project does not say how large it is."
@@ -872,6 +979,10 @@ msgstr "Das machst du am Telefon. Die App wartet auf dich."
 #: ../app/src/widgets/device-drawing.ts:166
 msgid "{key} (back)"
 msgstr "{key} (hinten)"
+
+#: ../app/src/widgets/shared-room.ts:37
+msgid "Up to {largest}"
+msgstr "Bis zu {largest}"
 
 #: ../app/src/widgets/system-row.ts:28
 msgid "Phone Bench can install it."
@@ -2005,7 +2116,7 @@ msgstr ""
 msgid "Afterwards the phone restarts. Leave it on the cable until the end."
 msgstr "Danach startet das Telefon neu. Lass es bis zum Ende am Kabel."
 
-#: ../core/src/questions.ts:190 ../app/src/pages/shared-folders-page.blp:156
+#: ../core/src/questions.ts:190 ../app/src/pages/shared-folders-page.blp:215
 msgid "Change the folders"
 msgstr "Ordner ändern"
 
@@ -2138,7 +2249,7 @@ msgstr "Auf dem {phone} eine Partition für die gemeinsamen Ordner anlegen?"
 msgid "Take the partition for the shared folders away from the {phone}?"
 msgstr "Die Partition für die gemeinsamen Ordner vom {phone} entfernen?"
 
-#: ../core/src/questions.ts:308
+#: ../core/src/questions.ts:308 ../app/src/pages/shared-folders-page.blp:224
 msgid "Make the partition"
 msgstr "Partition anlegen"
 
@@ -2696,7 +2807,7 @@ msgstr "das Telefon hat schon eine Partition „{name}“"
 
 #: ../core/src/systems/partition-table.ts:301
 #: ../core/src/systems/partition-table.ts:342
-#: ../core/src/systems/shared-partition.ts:104
+#: ../core/src/systems/shared-partition.ts:108
 #: ../host/src/systems/partition-change.ts:205
 #: ../host/src/systems/phone-disk.ts:72
 msgid "the phone has no partition with the name \"{name}\""
@@ -3365,26 +3476,26 @@ msgid "Pictures, with those of the camera"
 msgstr "Bilder, auch die der Kamera"
 
 #: ../core/src/systems/shared-folders.ts:57
-#: ../app/src/pages/shared-folders-page.blp:60
+#: ../app/src/pages/shared-folders-page.blp:89
 msgid "Videos"
 msgstr "Videos"
 
 #: ../core/src/systems/shared-folders.ts:59
-#: ../app/src/pages/shared-folders-page.blp:65
+#: ../app/src/pages/shared-folders-page.blp:94
 msgid "Music"
 msgstr "Musik"
 
 #: ../core/src/systems/shared-folders.ts:61
-#: ../app/src/pages/shared-folders-page.blp:70
+#: ../app/src/pages/shared-folders-page.blp:99
 msgid "Downloads"
 msgstr "Downloads"
 
 #: ../core/src/systems/shared-folders.ts:63
-#: ../app/src/pages/shared-folders-page.blp:75
+#: ../app/src/pages/shared-folders-page.blp:104
 msgid "Documents"
 msgstr "Dokumente"
 
-#: ../core/src/systems/shared-folders.ts:98
+#: ../core/src/systems/shared-folders.ts:93
 msgid ""
 "The phone has no partition with the name \"shared\". system-shared-partition "
 "says whether the bench can make one."
@@ -3392,7 +3503,7 @@ msgstr ""
 "Das Telefon hat keine Partition mit dem Namen „shared“. system-shared-"
 "partition sagt, ob die Werkbank eine anlegen kann."
 
-#: ../core/src/systems/shared-folders.ts:105
+#: ../core/src/systems/shared-folders.ts:104
 msgid ""
 "Android still checks its system partition at the start, so it would not "
 "start with a changed one. The vbmeta partition has to switch that off."
@@ -3400,7 +3511,7 @@ msgstr ""
 "Android prüft seine Systempartition beim Start noch und würde mit einer "
 "geänderten nicht starten. Die Partition vbmeta muss diese Prüfung abschalten."
 
-#: ../core/src/systems/shared-folders.ts:112
+#: ../core/src/systems/shared-folders.ts:111
 msgid ""
 "The kernel of this Android has no sdcardfs. The bench knows no other way yet "
 "to show the shared files to its apps."
@@ -3408,14 +3519,14 @@ msgstr ""
 "Der Kernel dieses Android hat kein sdcardfs. Die Werkbank kennt noch keinen "
 "anderen Weg, den Apps die gemeinsamen Dateien zu zeigen."
 
-#: ../core/src/systems/shared-folders.ts:160
-#: ../core/src/systems/shared-partition.ts:242
+#: ../core/src/systems/shared-folders.ts:159
+#: ../core/src/systems/shared-partition.ts:246
 #: ../core/src/systems/update-android.ts:48
 msgid "this changes the phone; confirm it with exactly: {confirmation}"
 msgstr ""
 "das verändert das Telefon; bestätige es mit genau diesem Text: {confirmation}"
 
-#: ../core/src/systems/shared-partition.ts:32
+#: ../core/src/systems/shared-partition.ts:38
 msgid ""
 "nobody has made such a partition on a {phone} yet. A mistake in the "
 "partition table can cost the phone, so the bench writes it only on models "
@@ -3425,14 +3536,14 @@ msgstr ""
 "Fehler in der Partitionstabelle kann das Telefon kosten, deshalb schreibt "
 "die Werkbank sie nur auf Modellen, auf denen ein Mensch es ausprobiert hat."
 
-#: ../core/src/systems/shared-partition.ts:44
+#: ../core/src/systems/shared-partition.ts:48
 msgid ""
 "give the size as a whole number with G or M, for example 20G, and at least 1G"
 msgstr ""
 "gib die Größe als ganze Zahl mit G oder M an, zum Beispiel 20G, und "
 "mindestens 1G"
 
-#: ../core/src/systems/shared-partition.ts:113
+#: ../core/src/systems/shared-partition.ts:117
 #: ../host/src/systems/partition-change.ts:276
 msgid ""
 "the file system of Linux is larger than its partition; something went wrong "
@@ -3441,14 +3552,7 @@ msgstr ""
 "das Dateisystem von Linux ist größer als seine Partition; dort ist schon "
 "vorher etwas schiefgegangen"
 
-#: ../core/src/systems/shared-partition.ts:163 src/commands/systems.ts:419
-msgid ""
-"Linux has no room to give: it has to keep what it uses and some free space."
-msgstr ""
-"Linux hat keinen Platz abzugeben: Es muss behalten, was es belegt, und etwas "
-"freien Platz dazu."
-
-#: ../core/src/systems/shared-partition.ts:164
+#: ../core/src/systems/shared-partition.ts:168
 msgid "Linux can give {largest} at the most, not {wanted}"
 msgstr "Linux kann höchstens {largest} abgeben, nicht {wanted}"
 
@@ -4907,11 +5011,6 @@ msgid "No folder is shared yet: choose them with system-shared-folders."
 msgstr ""
 "Noch ist kein Ordner gemeinsam: Wähle sie mit system-shared-folders aus."
 
-#: ../host/src/systems/actions.ts:1012
-msgid ""
-"Both systems use folders of their own again when they start the next time."
-msgstr "Beide Systeme benutzen ab dem nächsten Start wieder eigene Ordner."
-
 #: ../host/src/systems/actions.ts:1065
 msgid "Changing the shared folders"
 msgstr "Die gemeinsamen Ordner werden geändert"
@@ -5609,10 +5708,6 @@ msgid ""
 msgstr ""
 "Die Partition „shared“ ist weg, aber das Dateisystem von Linux füllt seine "
 "Partition noch nicht: Führe system-shared-partition --undo noch einmal aus."
-
-#: ../host/src/systems/partition-change.ts:702
-msgid "The partition table of a phone is being changed"
-msgstr "Die Partitionstabelle eines Telefons wird geändert"
 
 #: ../host/src/systems/partitions.ts:40
 msgid ""
@@ -7489,7 +7584,8 @@ msgstr "--undo geht nicht zusammen mit --size"
 
 #: src/commands/systems.ts:1033
 msgid "--recovery is only for a change: --size or --undo without --dry-run"
-msgstr "--recovery ist nur für eine Änderung: --size oder --undo ohne --dry-run"
+msgstr ""
+"--recovery ist nur für eine Änderung: --size oder --undo ohne --dry-run"
 
 #: src/commands/systems.ts:1060
 msgid ""
@@ -7829,7 +7925,8 @@ msgid "Reports"
 msgstr "Berichte"
 
 #: ../app/src/pages/offer-page.blp:40
-#: ../app/src/pages/shared-folders-page.blp:81
+#: ../app/src/pages/shared-folders-page.blp:110
+#: ../app/src/widgets/shared-room.blp:64
 msgid "Good to know"
 msgstr "Gut zu wissen"
 
@@ -8214,63 +8311,78 @@ msgstr ""
 "Versuch es mit weniger Buchstaben oder dem Codenamen. Für ein Telefon, das "
 "hier fehlt, ist kein System bekannt."
 
-#: ../app/src/pages/shared-folders-page.blp:18
-msgid "Reading the phone…"
-msgstr "Das Telefon wird ausgelesen …"
+#: ../app/src/pages/shared-folders-page.blp:27
+msgid "Progress of the change"
+msgstr "Fortschritt der Änderung"
 
-#: ../app/src/pages/shared-folders-page.blp:39
+#: ../app/src/pages/shared-folders-page.blp:68
 msgid "The bench cannot see the present choice"
 msgstr "Die Werkbank kann die jetzige Auswahl nicht erkennen"
 
-#: ../app/src/pages/shared-folders-page.blp:50
+#: ../app/src/pages/shared-folders-page.blp:79
 msgid "Both systems show"
 msgstr "Beide Systeme zeigen"
 
-#: ../app/src/pages/shared-folders-page.blp:51
+#: ../app/src/pages/shared-folders-page.blp:80
 msgid ""
 "Linux and Android on this phone then have the same files in these folders."
 msgstr ""
 "Linux und Android auf diesem Telefon haben dann in diesen Ordnern dieselben "
 "Dateien."
 
-#: ../app/src/pages/shared-folders-page.blp:54
+#: ../app/src/pages/shared-folders-page.blp:83
 msgid "Pictures"
 msgstr "Bilder"
 
-#: ../app/src/pages/shared-folders-page.blp:55
+#: ../app/src/pages/shared-folders-page.blp:84
 msgid "With the photos of the camera"
 msgstr "Mit den Fotos der Kamera"
 
-#: ../app/src/pages/shared-folders-page.blp:85
+#: ../app/src/pages/shared-folders-page.blp:114
+#: ../app/src/widgets/shared-room.blp:80
 msgid "Shared folders are not encrypted"
 msgstr "Gemeinsame Ordner sind nicht verschlüsselt"
 
-#: ../app/src/pages/shared-folders-page.blp:86
+#: ../app/src/pages/shared-folders-page.blp:115
+#: ../app/src/widgets/shared-room.blp:81
 msgid "Whoever holds the phone can read them, without its PIN."
 msgstr "Wer das Telefon in der Hand hat, kann sie auch ohne PIN lesen."
 
-#: ../app/src/pages/shared-folders-page.blp:97
+#: ../app/src/pages/shared-folders-page.blp:126
 msgid "A folder you switch off keeps its files"
 msgstr "Ein ausgeschalteter Ordner behält seine Dateien"
 
-#: ../app/src/pages/shared-folders-page.blp:98
+#: ../app/src/pages/shared-folders-page.blp:127
 msgid ""
 "They stay on the shared partition. The two systems only stop showing them."
 msgstr ""
 "Sie bleiben auf der gemeinsamen Partition. Die beiden Systeme zeigen sie nur "
 "nicht mehr an."
 
-#: ../app/src/pages/shared-folders-page.blp:109
+#: ../app/src/pages/shared-folders-page.blp:138
+#: ../app/src/widgets/shared-room.blp:92
 msgid "Android"
 msgstr "Android"
 
-#: ../app/src/pages/shared-folders-page.blp:122
+#: ../app/src/pages/shared-folders-page.blp:151
+#: ../app/src/widgets/shared-room.blp:102
 msgid "Choose…"
 msgstr "Auswählen …"
 
-#: ../app/src/pages/shared-folders-page.blp:165
-msgid "Back to the choice"
-msgstr "Zurück zur Auswahl"
+#: ../app/src/pages/shared-folders-page.blp:162
+msgid "Partition of the shared folders"
+msgstr "Partition der gemeinsamen Ordner"
+
+#: ../app/src/pages/shared-folders-page.blp:163
+msgid ""
+"Linux can have its room back. All files in the shared folders are lost then."
+msgstr ""
+"Linux kann seinen Platz zurückbekommen. Alle Dateien in den gemeinsamen "
+"Ordnern sind dann verloren."
+
+#: ../app/src/pages/shared-folders-page.blp:168
+msgid "Take away…"
+msgstr "Entfernen …"
 
 #: ../app/src/pages/systems-page.blp:11
 msgid "Fetch the lists of the projects again"
@@ -8327,6 +8439,58 @@ msgstr "Tastenhilfe"
 #: ../app/src/widgets/keys-row.blp:6
 msgid "Which keys to hold for the bootloader and the recovery"
 msgstr "Welche Tasten du für den Bootloader und das Recovery gedrückt hältst"
+
+#: ../app/src/widgets/shared-room.blp:11
+msgid "Linux does not use all of its room"
+msgstr "Linux nutzt nicht seinen ganzen Platz"
+
+#: ../app/src/widgets/shared-room.blp:12
+msgid "An earlier change did not end. Linux can get the rest back."
+msgstr ""
+"Eine frühere Änderung ist nicht fertig geworden. Linux kann den Rest "
+"zurückbekommen."
+
+#: ../app/src/widgets/shared-room.blp:16
+msgid "Give it back…"
+msgstr "Zurückgeben …"
+
+#: ../app/src/widgets/shared-room.blp:24
+msgid "Room for the shared folders"
+msgstr "Platz für die gemeinsamen Ordner"
+
+#: ../app/src/widgets/shared-room.blp:25
+msgid ""
+"This phone has no partition for them yet. Linux gives up some of its room "
+"and keeps its files."
+msgstr ""
+"Dieses Telefon hat noch keine Partition dafür. Linux gibt einen Teil seines "
+"Platzes ab und behält seine Dateien."
+
+#: ../app/src/widgets/shared-room.blp:29 ../app/src/widgets/shared-room.blp:52
+msgid "Size in GiB"
+msgstr "Größe in GiB"
+
+#: ../app/src/widgets/shared-room.blp:59
+msgid "What stays for Linux"
+msgstr "Was für Linux bleibt"
+
+#: ../app/src/widgets/shared-room.blp:68
+msgid "Save the files of Linux first"
+msgstr "Sichere zuerst die Dateien von Linux"
+
+#: ../app/src/widgets/shared-room.blp:69
+msgid "They can be lost when the phone loses its power during the change."
+msgstr ""
+"Sie können verloren gehen, wenn das Telefon während der Änderung keinen "
+"Strom mehr hat."
+
+#: ../app/src/widgets/shared-room.blp:97
+msgid ""
+"Only needed when the bench has no capture of this phone: its recovery makes "
+"the change."
+msgstr ""
+"Nur nötig, wenn die Werkbank keine Sicherung dieses Telefons hat: Das "
+"Recovery darin macht die Änderung."
 
 #: ../app/src/window.blp:23
 msgid "Demo: the phones and installs are not real."

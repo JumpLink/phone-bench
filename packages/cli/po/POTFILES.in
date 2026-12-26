@@ -66,6 +66,8 @@
 ../app/src/widgets/property.ts
 ../app/src/widgets/report-view.blp
 ../app/src/widgets/report-view.ts
+../app/src/widgets/shared-room.blp
+../app/src/widgets/shared-room.ts
 ../app/src/widgets/system-row.blp
 ../app/src/widgets/system-row.ts
 ../app/src/window.blp

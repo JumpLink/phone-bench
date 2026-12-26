@@ -7,19 +7,23 @@
 import {
     DEFAULT_SHARED_FOLDERS,
     InstallError,
+    LINUX_RESERVE,
     evidenceHint,
     findProvider,
     matchPhone,
     offerOf,
     planInstall,
     requireConfirmation,
+    requirePartitionConfirmation,
     requireReady,
     requireSharedFoldersConfirmation,
+    requireTried,
     sharingProblems,
     sortOffers,
     stepText,
 } from '@phone-bench/core';
 import type {
+    DiskEnds,
     Evidence,
     ImageFile,
     InstallPlan,
@@ -27,6 +31,7 @@ import type {
     InstallStep,
     PhoneFacts,
     PhoneModel,
+    PlannedPartition,
     Release,
     SharedFolder,
     SystemId,
@@ -66,6 +71,8 @@ const phone = (port: string, facts: PhoneFacts, problem?: string): DetectedPhone
 
 /** The phone with Linux and Android on it. */
 const TWO_SYSTEMS = '1-9';
+/** The same, but nobody has made a partition for the shared folders on it. */
+const NO_SHARED = '1-10';
 
 const PHONES: readonly DetectedPhone[] = [
     phone('1-1', {
@@ -107,7 +114,32 @@ const PHONES: readonly DetectedPhone[] = [
         batteryOk: true,
         androidVersion: 17,
     }),
+    phone(NO_SHARED, {
+        link: 'adb',
+        names: ['apollon'],
+        unlocked: true,
+        batteryOk: true,
+        androidVersion: 17,
+    }),
 ];
+
+const GIB = 2 ** 30;
+/** What Linux and `shared` have together on the played phones, and what the files of Linux take. */
+const DISK = { whole: 96 * GIB, used: 21 * GIB, blockSize: 4096 };
+const DEMO_ENDS: DiskEnds = {
+    sectorSize: DISK.blockSize,
+    sectors: DISK.whole / DISK.blockSize,
+    head: new Uint8Array(),
+    tail: new Uint8Array(),
+};
+/** Both partitions, with `shared` cut from the end of Linux. */
+function demoPartitions(shared: number): readonly PlannedPartition[] {
+    const [end, cut] = [DISK.whole / DISK.blockSize, (DISK.whole - shared) / DISK.blockSize];
+    return [
+        { number: 35, name: 'linux', first: 0, last: cut - 1, bytes: DISK.whole - shared },
+        ...(shared === 0 ? [] : [{ number: 36, name: 'shared', first: cut, last: end - 1, bytes: shared }]),
+    ];
+}
 
 const file = (role: string, name: string, size: number): ImageFile => ({
     role,
@@ -324,7 +356,17 @@ export function demoSystems(pace = 700): SystemsBackend {
         record('mobian', 'beryllium', '2026-11-30T18:30:00Z', { step: 1, error: 'FAILED (remote: unknown)' }),
     ];
 
-    let shared: readonly SharedFolder[] = DEFAULT_SHARED_FOLDERS;
+    const shared = new Map<string, readonly SharedFolder[]>([[TWO_SYSTEMS, DEFAULT_SHARED_FOLDERS]]);
+    /** The size of the partition `shared`, on the phones with two systems. */
+    const disks = new Map([
+        [TWO_SYSTEMS, 20 * GIB],
+        [NO_SHARED, 0],
+    ]);
+    const sharedBytes = (port: string): number => {
+        const bytes = disks.get(port);
+        if (bytes === undefined) throw new InstallError('this demo phone has no Linux beside its Android');
+        return bytes;
+    };
 
     const stopIfAsked = (cancelled: InstallOptions['cancelled']): void => {
         if (cancelled?.() === true) throw new InstallError('the install was cancelled');
@@ -430,10 +472,10 @@ export function demoSystems(pace = 700): SystemsBackend {
             await beat(2);
             const { facts } = PHONES.find((one) => one.port === port) as DetectedPhone;
             if (facts.link !== 'adb') throw new InstallError('the demo reads this only from Android');
-            const partition = port === TWO_SYSTEMS;
+            const partition = (disks.get(port) ?? 0) > 0;
             return {
                 partition,
-                folders: partition ? shared : [],
+                folders: partition ? (shared.get(port) ?? []) : [],
                 android: partition ? 'current' : 'none',
                 problems: sharingProblems({ partition, view: true, vbmetaFlags: 3 }),
             };
@@ -460,20 +502,80 @@ export function demoSystems(pace = 700): SystemsBackend {
                 onEvent?.({ kind });
                 await beat(3);
             }
-            shared = plan.folders;
-            return { partition: true, folders: shared, android: 'current', problems: [] };
+            shared.set(plan.port, plan.folders);
+            return { partition: true, folders: plan.folders, android: 'current', problems: [] };
         },
-        sharedPartition: async () => {
-            throw new InstallError('the demo has no partition table');
+        sharedPartition: async (port) => {
+            await beat(2);
+            const bytes = sharedBytes(port);
+            return {
+                sectorSize: DISK.blockSize,
+                partitions: demoPartitions(bytes),
+                room: {
+                    bytes: DISK.whole - bytes,
+                    used: DISK.used,
+                    ...(bytes === 0 && { largestShared: DISK.whole - DISK.used - LINUX_RESERVE }),
+                },
+                problems: [],
+            };
         },
-        partitionWayBack: async () => {
-            throw new InstallError('the demo has no partition table');
+        partitionWayBack: async (_codename, port) => {
+            const bytes = sharedBytes(port);
+            const [linux, had] = [demoPartitions(0)[0], demoPartitions(bytes)[1]];
+            if (linux === undefined || had === undefined) throw new InstallError('nothing to take back');
+            return {
+                linux,
+                linuxNow: { ...DISK, bytes: DISK.whole - bytes },
+                shared: had,
+                lost: 3 * GIB,
+                brokeOff: false,
+            };
         },
-        planPartitionChange: async () => {
-            throw new InstallError('the demo has no partition table');
+        planPartitionChange: async (wanted, { port }, { bytes }) => {
+            await beat(2);
+            requireTried(wanted);
+            const now = sharedBytes(port);
+            const make = bytes !== undefined;
+            if (make === now > 0) throw new InstallError('the demo phone is not made for this change');
+            const [linux, added] = demoPartitions(bytes ?? 0);
+            const had = make ? added : demoPartitions(now)[1];
+            return {
+                model: wanted,
+                port,
+                change: make ? 'make' : 'undo',
+                ...(make && { wanted: bytes }),
+                from: DEMO_ENDS,
+                to: DEMO_ENDS,
+                fromSha256: 'a'.repeat(64),
+                toSha256: 'b'.repeat(64),
+                linux: linux as PlannedPartition,
+                ...(had !== undefined && { shared: had }),
+                linuxNow: { ...DISK, bytes: DISK.whole - now },
+                linuxBlocks: (linux as PlannedPartition).bytes / DISK.blockSize,
+                ...(!make && { lost: 3 * GIB }),
+                brokeOff: false,
+                guid: '00000000-0000-4000-8000-000000000000',
+                recovery: 'recovery.img',
+                recoverySha256: 'a'.repeat(64),
+                recoveryGiven: false,
+                backedUp: true,
+            };
         },
-        changePartition: async () => {
-            throw new InstallError('the demo has no partition table');
+        changePartition: async (plan, { confirm, onEvent }) => {
+            requirePartitionConfirmation(plan, confirm);
+            const open = ['bootloader', 'open', 'run'] as const;
+            const kinds =
+                plan.change === 'make'
+                    ? ([...open, 'resize', 'table', ...open, 'format', 'restart'] as const)
+                    : ([...open, 'table', ...open, 'resize', 'restart'] as const);
+            for (const kind of kinds) {
+                onEvent?.({ kind });
+                await beat(3);
+            }
+            const made = plan.change === 'make' ? (plan.shared?.bytes ?? 0) : 0;
+            disks.set(plan.port, made);
+            shared.set(plan.port, []);
+            return { saved: '/demo/partition-tables/demo' };
         },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');

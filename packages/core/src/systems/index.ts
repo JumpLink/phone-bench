@@ -79,6 +79,7 @@ export {
     planWithoutShared,
     requirePartitionConfirmation,
     requireTried,
+    untriedProblem,
     planSharedPartition,
     readExt4,
 } from './shared-partition.js';
@@ -103,6 +104,7 @@ export {
     readFolderList,
     requireSharedFoldersConfirmation,
     sharedFoldersConfirmation,
+    noSharedPartition,
     sharingProblems,
     vbmetaFlags,
 } from './shared-folders.js';
