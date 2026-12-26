@@ -51,6 +51,10 @@ leave the translation to a later pass.
 
 Tests run under GJS. A single package: `npm test -w @phone-bench/host </dev/null`.
 
+The host suite runs in three processes side by side (`packages/host/dev/test.mjs`). A new spec file goes into `SUITES` and
+into one of the `PARTS` in `packages/host/src/test.mts`; the run fails when it is in none or in two. Only one part, after
+a build: `PHONE_BENCH_TEST_PART=2/3 npx gjsify run test.mjs` in `packages/host`, without the variable all in one process.
+
 ## The app
 
 - **Phone first.** Design each page for a window 360 wide and a thumb, then let it grow: one column on a

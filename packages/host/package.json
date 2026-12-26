@@ -22,7 +22,7 @@
         "build:lib": "gjsify build --library 'src/**/*.{ts,js}' --exclude 'src/**/*.spec.{mts,ts}'",
         "build:types": "gjsify clear tsconfig.types.tsbuildinfo && gjsify tsc --project tsconfig.types.json",
         "build:test": "gjsify build src/test.mts --app gjs --outfile test.mjs",
-        "test": "gjsify run build:test && gjsify run test.mjs"
+        "test": "gjsify run build:test && node dev/test.mjs"
     },
     "dependencies": {
         "@gjsify/node-globals": "^0.64.73",
