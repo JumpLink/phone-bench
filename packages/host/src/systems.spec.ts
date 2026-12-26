@@ -3067,280 +3067,32 @@ a.close()"`,
 }
 const UPDATE_BINARY = 'META-INF/com/google/android/update-binary';
 
-const openedRecoveries = async () => {
-    interface Setup {
-        readonly file: string;
-        readonly recovery: string;
-        zip(name: string, installer?: string, more?: Readonly<Record<string, string>>): string;
-    }
-    const onOpen = (work: (bench: Bench, setup: Setup) => Promise<void>) =>
-        onBench(async (bench) => {
-            const { root, phone } = bench;
-            phone.memory = join(root, 'memory');
-            const recovery = join(root, 'recovery.img');
-            writeFileSync(recovery, recoveryImage());
-            const start = phone.onBoot;
-            phone.onBoot = () => {
-                // Only the opened image gives root.
-                if (ramdiskOf(phone.booted).includes('ro.debuggable=1')) phone.root = 'adb';
-                return start();
-            };
-            const zip: Setup['zip'] = (name, installer = INSTALLER, more = {}) => {
-                const path = join(root, `${name}.zip`);
-                writeFileSync(path, zipOf(root, name, { [UPDATE_BINARY]: installer, ...more }));
-                return path;
-            };
-            await work(bench, { file: zip('my'), recovery, zip });
-        });
-
-    const install = async (
-        { system }: Bench,
-        request: Parameters<typeof systemZipPlan>[1],
-        lines: string[] = [],
-    ) => {
-        const plan = await systemZipPlan(system(), request);
-        const confirm = packageConfirmation(plan);
-        return systemZip(system(), plan, { confirm }, (line) => void lines.push(line));
-    };
-
-    await describe('a zip in an opened recovery', async () => {
-        await it('is installed from Android with nobody at the phone', async () => {
-            await onOpen(async (bench, { file, recovery }) => {
-                const { phone, root, leases } = bench;
-                phone.plug('adb');
-                const lines: string[] = [];
-                const record = await install(bench, { file, recovery }, lines);
-                expect(record.lines).toStrictEqual(['protocol 3, file package.zip', 'second line']);
-                expect(phone.log).toStrictEqual([
-                    'reboot bootloader',
-                    'boot open-recovery.img',
-                    'root',
-                    'push',
-                    'unroot',
-                    'reboot',
-                ]);
-                expect(ramdiskOf(phone.booted)).toContain(`${ADB_KEY}\n`);
-                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
-                expect(lines.length).toBe(4);
-                expect(record.notes[0]).toContain('nothing vouched');
-                expect(existsSync(phone.memory)).toBe(false);
-                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
-                expect(JSON.stringify([record, lines]).includes(SERIAL)).toBe(false);
-            });
-        });
-
-        await it('takes the recovery that is open already for the next file', async () => {
-            await onOpen(async (bench, { file, recovery, zip }) => {
-                const { phone } = bench;
-                const first = await install(bench, { file, recovery, stay: true });
-                expect(first.notes.at(-1)).toContain('stays open');
-                expect([phone.link, phone.log.includes('reboot')]).toStrictEqual(['recovery', false]);
-                await install(bench, { file: zip('second'), recovery });
-                expect(phone.log.filter((line) => line.startsWith('boot '))).toHaveLength(1);
-                expect(phone.log.filter((line) => line === 'push')).toHaveLength(2);
-                expect(phone.log.at(-1)).toBe('reboot');
-            });
-        });
-
-        await it('finds the recovery in the newest capture of the phone', async () => {
-            await onOpen(async (bench, { file, recovery }) => {
-                const path = join(bench.root, 'captures', '2026-1');
-                mkdirSync(path, { recursive: true, mode: 0o700 });
-                const images = [{ partition: 'recovery', kind: 'start', bytes: 1, sha256: '' }];
-                const capture = { codename: 'fajita', createdAt: '1', system: '', images, facts: ['a'] };
-                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
-                expect(await failure(install(bench, { file }))).toContain('has no recovery');
-                writeFileSync(join(path, 'recovery.img'), readFileSync(recovery));
-                expect((await install(bench, { file })).lines).toHaveLength(2);
-            });
-        });
-
-        await it('leaves the fastboot of a recovery first, which starts no image', async () => {
-            await onOpen(async (bench, { file, recovery }) => {
-                const { phone } = bench;
-                phone.vars['is-userspace'] = 'yes';
-                phone.onReboot = (to) => {
-                    delete phone.vars['is-userspace'];
-                    return to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
-                };
-                await install(bench, { file, recovery });
-                expect(phone.log.slice(0, 2)).toStrictEqual(['reboot bootloader', 'boot open-recovery.img']);
-            });
-        });
-
-        await it('is one question that names what is erased and that nothing vouches for it', async () => {
-            await onOpen(async ({ system, phone }, { file, recovery, zip }) => {
-                const ask = async (request: Parameters<typeof systemZipPlan>[1]) =>
-                    questionText(packageQuestion(await systemZipPlan(system(), request)));
-                const plain = await ask({ file, recovery });
-                expect(plain).toContain('NOTHING VOUCHES');
-                expect(plain).toContain('no promise');
-                const sha256 = sha256Of(new Uint8Array(readFileSync(file)));
-                expect((await ask({ file, recovery, sha256 })).includes('NOTHING VOUCHES')).toBe(false);
-                const erasing = zip('erasing', INSTALLER, {
-                    'META-INF/com/google/android/updater-script': 'ui_print("It ERASES the data");',
-                });
-                expect(await ask({ file: erasing, recovery })).toContain('ui_print("It ERASES the data");');
-                const plan = await systemZipPlan(system(), { file, recovery });
-                expect(await failure(systemZip(system(), plan, {}))).toContain('RUN ');
-                // A yes for a checked file is none for the same file unchecked.
-                const checked = await systemZipPlan(system(), { file, recovery, sha256 });
-                expect(packageConfirmation(checked) === packageConfirmation(plan)).toBe(false);
-                // The whole checksums: a job has nothing else to compare its files with.
-                expect(packageConfirmation(plan)).toContain(`RUN ${sha256} UNCHECKED IN `);
-                expect(packageConfirmation(plan)).toContain(`IN ${plan.recoverySha256} ON `);
-                expect(phone.log).toStrictEqual([]);
-            });
-        });
-
-        await it('is refused before the question when it cannot work', async () => {
-            await onOpen(async (bench, { file, recovery, zip }) => {
-                const { phone, root } = bench;
-                const refused = (request: object) => failure(install(bench, { file, recovery, ...request }));
-                expect(await refused({ sha256: 'a'.repeat(64) })).toContain('checksum');
-                expect(await refused({ sha256: 'abc' })).toContain('64 characters');
-                expect(await refused({ file: join(root, 'none.zip') })).toContain('no file');
-                const bare = join(root, 'bare.zip');
-                writeFileSync(bare, zipOf(root, 'bare', { 'payload.bin': 'x' }));
-                expect(await refused({ file: bare })).toContain('no installer');
-                const script = 'META-INF/com/google/android/updater-script';
-                const twice = zip('twice', INSTALLER, { [script]: 'a', [script.replace(/t$/, 'X')]: 'b' });
-                const bytes = readFileSync(twice).toString('latin1').replaceAll('scripX', 'script');
-                writeFileSync(twice, Buffer.from(bytes, 'latin1'));
-                expect(await refused({ file: twice })).toContain('two installers');
-                const closed = join(root, 'closed.img');
-                writeFileSync(closed, new Uint8Array(8192));
-                expect(await refused({ recovery: closed })).toContain('no boot image');
-                phone.vars['battery-soc-ok'] = 'no';
-                expect(await refused({})).toContain('battery');
-                phone.vars = { unlocked: 'no' };
-                expect(await refused({ file: zip('other') })).toContain('is locked');
-                expect(phone.log).toStrictEqual([]);
-            });
-        });
-
-        await it('that fails leaves the phone in its recovery and says why', async () => {
-            await onOpen(async (bench, { recovery, zip }) => {
-                const said = async (name: string, installer: string): Promise<string> =>
-                    failure(install(bench, { file: zip(name, installer), recovery }));
-                const seven = await said(
-                    'seven',
-                    `#!/bin/sh\necho "ui_print no space on ${SERIAL}"\nexit 7\n`,
-                );
-                expect(seven).toContain('status 7');
-                expect(seven).toContain('no space on <removed>');
-                const steering = await said(
-                    'steering',
-                    '#!/bin/sh\nprintf "bad \\033[2Jnews\\n" >&2\nexit 1\n',
-                );
-                expect(steering).toContain('bad  [2Jnews');
-                expect(await said('killed', '#!/bin/sh\nkill -9 $PPID\n')).toContain(
-                    'did not come to its end',
-                );
-                expect([bench.phone.link, bench.phone.log.includes('reboot')]).toStrictEqual([
-                    'recovery',
-                    false,
-                ]);
-            });
-        });
-
-        await it('does not run when the file changed, the memory is short or there is no root', async () => {
-            await onOpen(async (bench, { file, recovery, zip }) => {
-                const plan = await systemZipPlan(bench.system(), { file, recovery });
-                writeFileSync(file, readFileSync(zip('changed', '#!/bin/sh\nexit 0\n')));
-                const confirm = packageConfirmation(plan);
-                expect(await failure(systemZip(bench.system(), plan, { confirm }))).toContain(
-                    'nothing was run',
-                );
-                bench.phone.freeMemory = 1000;
-                expect(await failure(install(bench, { file, recovery }))).toContain('memory');
-            });
-            for (const [boot, reason] of [
-                ['recovery', 'no root'],
-                ['fastboot', 'into its bootloader'],
-            ] as const) {
-                await onOpen(async (bench, { file, recovery }) => {
-                    const { phone } = bench;
-                    phone.onBoot = () => {
-                        phone.unplug();
-                        phone.after(8, () => phone.plug(boot));
-                        return answer();
-                    };
-                    expect(await failure(install(bench, { file, recovery }))).toContain(reason);
-                    expect(phone.log.includes('push')).toBe(false);
-                });
-            }
-        });
-
-        await it('runs as a job that checks the files again', async () => {
-            await onOpen(async ({ root, system }, { file, recovery }) => {
-                const jobs = join(root, 'jobs');
-                const plan = await systemZipPlan(system(), { file, recovery });
-                expect(await failure((async () => startSystemZip(plan, 'yes', jobs))())).toContain('RUN ');
-                const { job } = startSystemZip(plan, packageConfirmation(plan), jobs, () => 1);
-                const work = (spec: JobSpec) => zipWorker(spec, system(), () => undefined);
-                const done = await finishJob(join(jobs, job), work);
-                expect(done.state).toBe('done');
-                writeFileSync(file, readFileSync(recovery));
-                expect((await finishJob(join(jobs, job), work)).state).toBe('failed');
-            });
-        });
+interface Setup {
+    readonly file: string;
+    readonly recovery: string;
+    zip(name: string, installer?: string, more?: Readonly<Record<string, string>>): string;
+}
+const onOpen = (work: (bench: Bench, setup: Setup) => Promise<void>) =>
+    onBench(async (bench) => {
+        const { root, phone } = bench;
+        phone.memory = join(root, 'memory');
+        const recovery = join(root, 'recovery.img');
+        writeFileSync(recovery, recoveryImage());
+        const start = phone.onBoot;
+        phone.onBoot = () => {
+            // Only the opened image gives root.
+            if (ramdiskOf(phone.booted).includes('ro.debuggable=1')) phone.root = 'adb';
+            return start();
+        };
+        const zip: Setup['zip'] = (name, installer = INSTALLER, more = {}) => {
+            const path = join(root, `${name}.zip`);
+            writeFileSync(path, zipOf(root, name, { [UPDATE_BINARY]: installer, ...more }));
+            return path;
+        };
+        await work(bench, { file: zip('my'), recovery, zip });
     });
 
-    /** A phone with two systems. Its programs `mount` and `umount` lay a link where a real one mounts. */
-    const onShared = (
-        work: (bench: Bench, setup: Setup & { readonly disk: string; readonly rom: string }) => Promise<void>,
-    ) =>
-        onOpen(async (bench, setup) => {
-            const { root, phone } = bench;
-            const disk = join(root, 'disk');
-            phone.disk = disk;
-            for (const name of ['bin', 'mnt', 'shared', 'system/system/etc/init', 'system/system/addon.d']) {
-                mkdirSync(join(disk, name), { recursive: true });
-            }
-            const programs = {
-                mount: 'for last; do from=$to; to=$last; done\nrmdir "$to" && ln -s "$from" "$to"',
-                umount: 'rm "$1" && mkdir "$1"',
-                mountpoint: '[ -L "$2" ]',
-                chown: `echo "chown $*" >> ${disk}/log`,
-                chcon: `echo "chcon $*" >> ${disk}/log`,
-            };
-            for (const [name, text] of Object.entries(programs)) {
-                writeFileSync(join(disk, 'bin', name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
-            }
-            writeFileSync(join(disk, 'filesystems'), 'nodev\tsdcardfs\n\text4\n');
-            const vbmeta = new Uint8Array(4096);
-            vbmeta.set(new TextEncoder().encode('AVB0'));
-            vbmeta[123] = 3;
-            writeFileSync(join(disk, 'vbmeta'), vbmeta);
-            writeFileSync(join(disk, 'system/system/build.prop'), 'ro.system.build.type=userdebug\n');
-            // It does what the script for the real updater says: map_partition, unpack, run.
-            const updater = `#!/bin/sh
-# map_partition
-mkdir ${disk}/tmp
-unzip -p "$3" META-INF/com/google/android/updater-script | sed -n 's/^package_extract_file("\\(.*\\)", "\\/tmp\\/\\(.*\\)");$/\\1 \\2/p' | while read -r from to; do
-    unzip -p "$3" "$from" > ${disk}/tmp/$to
-done
-sed -i 's|/tmp/|${disk}/tmp/|g; s|/mnt/|${disk}/mnt/|g' ${disk}/tmp/*install.sh
-PATH=${disk}/bin:$PATH sh ${disk}/tmp/phone-bench-shared-install.sh ${disk}/system
-code=$?
-rm -r ${disk}/tmp
-exit $code
-`;
-            await work(bench, { ...setup, disk, rom: setup.zip('lineage', updater) });
-        });
-
-    const share = async (
-        { system }: Bench,
-        request: Parameters<typeof systemSharedFoldersPlan>[1],
-        lines: string[] = [],
-    ) => {
-        const plan = await systemSharedFoldersPlan(system(), request);
-        const confirm = sharedFoldersConfirmation(plan);
-        return systemShareFolders(system(), plan, { confirm }, (line) => void lines.push(line));
-    };
-    const folders = DEFAULT_SHARED_FOLDERS;
-
+const sharedPartition = async () => {
     /** Android on a phone with `linux` on its disk: the answers come from real files, made with the usual programs. */
     const onLinuxDisk = (work: (bench: Bench, says: (change: DiskChange) => void) => Promise<void>) =>
         onBench(async (bench) => {
@@ -3382,61 +3134,6 @@ exit $code
             phone.root = 'adb';
             await work(bench, says);
         });
-
-    await describe('root on a phone', async () => {
-        const show = async (says: (line: string, times: number) => ProgramResult | undefined) => {
-            const asked = new Map<string, number>();
-            let error = '';
-            await onShared(async ({ system, phone }) => {
-                phone.plug('adb');
-                phone.root = 'adb';
-                phone.adbSays = (line) => {
-                    const times = (asked.get(line) ?? 0) + 1;
-                    asked.set(line, times);
-                    return says(line, times);
-                };
-                error = await failure(systemSharedFolders(system(), {}));
-            });
-            return { error, asked: (line: string): number => asked.get(line) ?? 0 };
-        };
-        const away = (text: string) => answer('', text, 1);
-
-        await it('is asked for again while the phone is away for a moment', async () => {
-            for (const text of [
-                "adb: device 'x' not found",
-                'adb: device offline',
-                'error: closed',
-                'adb: no devices/emulators found',
-            ]) {
-                const short = await show((line, times) =>
-                    (line === 'shell id -u' || line === 'root') && times < 4 ? away(text) : undefined,
-                );
-                expect([short.error, short.asked('root')]).toStrictEqual(['', 4]);
-            }
-            const silent = await show((line, times) =>
-                line === 'shell id -u' && times < 3 ? answer('', '', times === 1 ? -1 : 0) : undefined,
-            );
-            expect(silent.error).toBe('');
-        });
-
-        await it('is given up at once after a refusal, and in the end without an answer', async () => {
-            for (const text of [
-                'adbd cannot run as root in production builds\n',
-                'ADB Root access is disabled by system setting - enable in Settings -> System -> Developer options\n',
-            ]) {
-                const refused = await show((line) => (line === 'root' ? answer(text) : undefined));
-                expect(refused.error).toContain('Rooted debugging');
-                expect([refused.asked('root'), refused.asked('shell id -u')]).toStrictEqual([1, 1]);
-            }
-            const gone = await show((line) =>
-                line.startsWith('shell id') ? away('error: closed') : undefined,
-            );
-            expect(gone.error).toContain('does not answer');
-            expect(gone.asked('shell id -u') > 10 && gone.asked('shell id -u') < 100).toBe(true);
-            const never = await show((line) => (line === 'root' ? away('error: closed') : undefined));
-            expect(never.error).toContain('Rooted debugging');
-        });
-    });
 
     if (hasAllPrograms(['sfdisk', 'mkfs.ext4', 'resize2fs'])) {
         await describe('the partition for the shared folders', async () => {
@@ -4061,6 +3758,311 @@ exit $code
             10 * SLOW,
         );
     }
+};
+
+const openedRecoveries = async () => {
+    const install = async (
+        { system }: Bench,
+        request: Parameters<typeof systemZipPlan>[1],
+        lines: string[] = [],
+    ) => {
+        const plan = await systemZipPlan(system(), request);
+        const confirm = packageConfirmation(plan);
+        return systemZip(system(), plan, { confirm }, (line) => void lines.push(line));
+    };
+
+    await describe('a zip in an opened recovery', async () => {
+        await it('is installed from Android with nobody at the phone', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const { phone, root, leases } = bench;
+                phone.plug('adb');
+                const lines: string[] = [];
+                const record = await install(bench, { file, recovery }, lines);
+                expect(record.lines).toStrictEqual(['protocol 3, file package.zip', 'second line']);
+                expect(phone.log).toStrictEqual([
+                    'reboot bootloader',
+                    'boot open-recovery.img',
+                    'root',
+                    'push',
+                    'unroot',
+                    'reboot',
+                ]);
+                expect(ramdiskOf(phone.booted)).toContain(`${ADB_KEY}\n`);
+                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
+                expect(lines.length).toBe(4);
+                expect(record.notes[0]).toContain('nothing vouched');
+                expect(existsSync(phone.memory)).toBe(false);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(JSON.stringify([record, lines]).includes(SERIAL)).toBe(false);
+            });
+        });
+
+        await it('takes the recovery that is open already for the next file', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const { phone } = bench;
+                const first = await install(bench, { file, recovery, stay: true });
+                expect(first.notes.at(-1)).toContain('stays open');
+                expect([phone.link, phone.log.includes('reboot')]).toStrictEqual(['recovery', false]);
+                await install(bench, { file: zip('second'), recovery });
+                expect(phone.log.filter((line) => line.startsWith('boot '))).toHaveLength(1);
+                expect(phone.log.filter((line) => line === 'push')).toHaveLength(2);
+                expect(phone.log.at(-1)).toBe('reboot');
+            });
+        });
+
+        await it('finds the recovery in the newest capture of the phone', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const path = join(bench.root, 'captures', '2026-1');
+                mkdirSync(path, { recursive: true, mode: 0o700 });
+                const images = [{ partition: 'recovery', kind: 'start', bytes: 1, sha256: '' }];
+                const capture = { codename: 'fajita', createdAt: '1', system: '', images, facts: ['a'] };
+                writeFileSync(join(path, 'capture.json'), JSON.stringify(capture), { mode: 0o600 });
+                expect(await failure(install(bench, { file }))).toContain('has no recovery');
+                writeFileSync(join(path, 'recovery.img'), readFileSync(recovery));
+                expect((await install(bench, { file })).lines).toHaveLength(2);
+            });
+        });
+
+        await it('leaves the fastboot of a recovery first, which starts no image', async () => {
+            await onOpen(async (bench, { file, recovery }) => {
+                const { phone } = bench;
+                phone.vars['is-userspace'] = 'yes';
+                phone.onReboot = (to) => {
+                    delete phone.vars['is-userspace'];
+                    return to === 'bootloader' ? 'fastboot' : to === 'recovery' ? 'recovery' : 'usb';
+                };
+                await install(bench, { file, recovery });
+                expect(phone.log.slice(0, 2)).toStrictEqual(['reboot bootloader', 'boot open-recovery.img']);
+            });
+        });
+
+        await it('is one question that names what is erased and that nothing vouches for it', async () => {
+            await onOpen(async ({ system, phone }, { file, recovery, zip }) => {
+                const ask = async (request: Parameters<typeof systemZipPlan>[1]) =>
+                    questionText(packageQuestion(await systemZipPlan(system(), request)));
+                const plain = await ask({ file, recovery });
+                expect(plain).toContain('NOTHING VOUCHES');
+                expect(plain).toContain('no promise');
+                const sha256 = sha256Of(new Uint8Array(readFileSync(file)));
+                expect((await ask({ file, recovery, sha256 })).includes('NOTHING VOUCHES')).toBe(false);
+                const erasing = zip('erasing', INSTALLER, {
+                    'META-INF/com/google/android/updater-script': 'ui_print("It ERASES the data");',
+                });
+                expect(await ask({ file: erasing, recovery })).toContain('ui_print("It ERASES the data");');
+                const plan = await systemZipPlan(system(), { file, recovery });
+                expect(await failure(systemZip(system(), plan, {}))).toContain('RUN ');
+                // A yes for a checked file is none for the same file unchecked.
+                const checked = await systemZipPlan(system(), { file, recovery, sha256 });
+                expect(packageConfirmation(checked) === packageConfirmation(plan)).toBe(false);
+                // The whole checksums: a job has nothing else to compare its files with.
+                expect(packageConfirmation(plan)).toContain(`RUN ${sha256} UNCHECKED IN `);
+                expect(packageConfirmation(plan)).toContain(`IN ${plan.recoverySha256} ON `);
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('is refused before the question when it cannot work', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const { phone, root } = bench;
+                const refused = (request: object) => failure(install(bench, { file, recovery, ...request }));
+                expect(await refused({ sha256: 'a'.repeat(64) })).toContain('checksum');
+                expect(await refused({ sha256: 'abc' })).toContain('64 characters');
+                expect(await refused({ file: join(root, 'none.zip') })).toContain('no file');
+                const bare = join(root, 'bare.zip');
+                writeFileSync(bare, zipOf(root, 'bare', { 'payload.bin': 'x' }));
+                expect(await refused({ file: bare })).toContain('no installer');
+                const script = 'META-INF/com/google/android/updater-script';
+                const twice = zip('twice', INSTALLER, { [script]: 'a', [script.replace(/t$/, 'X')]: 'b' });
+                const bytes = readFileSync(twice).toString('latin1').replaceAll('scripX', 'script');
+                writeFileSync(twice, Buffer.from(bytes, 'latin1'));
+                expect(await refused({ file: twice })).toContain('two installers');
+                const closed = join(root, 'closed.img');
+                writeFileSync(closed, new Uint8Array(8192));
+                expect(await refused({ recovery: closed })).toContain('no boot image');
+                phone.vars['battery-soc-ok'] = 'no';
+                expect(await refused({})).toContain('battery');
+                phone.vars = { unlocked: 'no' };
+                expect(await refused({ file: zip('other') })).toContain('is locked');
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('that fails leaves the phone in its recovery and says why', async () => {
+            await onOpen(async (bench, { recovery, zip }) => {
+                const said = async (name: string, installer: string): Promise<string> =>
+                    failure(install(bench, { file: zip(name, installer), recovery }));
+                const seven = await said(
+                    'seven',
+                    `#!/bin/sh\necho "ui_print no space on ${SERIAL}"\nexit 7\n`,
+                );
+                expect(seven).toContain('status 7');
+                expect(seven).toContain('no space on <removed>');
+                const steering = await said(
+                    'steering',
+                    '#!/bin/sh\nprintf "bad \\033[2Jnews\\n" >&2\nexit 1\n',
+                );
+                expect(steering).toContain('bad  [2Jnews');
+                expect(await said('killed', '#!/bin/sh\nkill -9 $PPID\n')).toContain(
+                    'did not come to its end',
+                );
+                expect([bench.phone.link, bench.phone.log.includes('reboot')]).toStrictEqual([
+                    'recovery',
+                    false,
+                ]);
+            });
+        });
+
+        await it('does not run when the file changed, the memory is short or there is no root', async () => {
+            await onOpen(async (bench, { file, recovery, zip }) => {
+                const plan = await systemZipPlan(bench.system(), { file, recovery });
+                writeFileSync(file, readFileSync(zip('changed', '#!/bin/sh\nexit 0\n')));
+                const confirm = packageConfirmation(plan);
+                expect(await failure(systemZip(bench.system(), plan, { confirm }))).toContain(
+                    'nothing was run',
+                );
+                bench.phone.freeMemory = 1000;
+                expect(await failure(install(bench, { file, recovery }))).toContain('memory');
+            });
+            for (const [boot, reason] of [
+                ['recovery', 'no root'],
+                ['fastboot', 'into its bootloader'],
+            ] as const) {
+                await onOpen(async (bench, { file, recovery }) => {
+                    const { phone } = bench;
+                    phone.onBoot = () => {
+                        phone.unplug();
+                        phone.after(8, () => phone.plug(boot));
+                        return answer();
+                    };
+                    expect(await failure(install(bench, { file, recovery }))).toContain(reason);
+                    expect(phone.log.includes('push')).toBe(false);
+                });
+            }
+        });
+
+        await it('runs as a job that checks the files again', async () => {
+            await onOpen(async ({ root, system }, { file, recovery }) => {
+                const jobs = join(root, 'jobs');
+                const plan = await systemZipPlan(system(), { file, recovery });
+                expect(await failure((async () => startSystemZip(plan, 'yes', jobs))())).toContain('RUN ');
+                const { job } = startSystemZip(plan, packageConfirmation(plan), jobs, () => 1);
+                const work = (spec: JobSpec) => zipWorker(spec, system(), () => undefined);
+                const done = await finishJob(join(jobs, job), work);
+                expect(done.state).toBe('done');
+                writeFileSync(file, readFileSync(recovery));
+                expect((await finishJob(join(jobs, job), work)).state).toBe('failed');
+            });
+        });
+    });
+
+    /** A phone with two systems. Its programs `mount` and `umount` lay a link where a real one mounts. */
+    const onShared = (
+        work: (bench: Bench, setup: Setup & { readonly disk: string; readonly rom: string }) => Promise<void>,
+    ) =>
+        onOpen(async (bench, setup) => {
+            const { root, phone } = bench;
+            const disk = join(root, 'disk');
+            phone.disk = disk;
+            for (const name of ['bin', 'mnt', 'shared', 'system/system/etc/init', 'system/system/addon.d']) {
+                mkdirSync(join(disk, name), { recursive: true });
+            }
+            const programs = {
+                mount: 'for last; do from=$to; to=$last; done\nrmdir "$to" && ln -s "$from" "$to"',
+                umount: 'rm "$1" && mkdir "$1"',
+                mountpoint: '[ -L "$2" ]',
+                chown: `echo "chown $*" >> ${disk}/log`,
+                chcon: `echo "chcon $*" >> ${disk}/log`,
+            };
+            for (const [name, text] of Object.entries(programs)) {
+                writeFileSync(join(disk, 'bin', name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+            }
+            writeFileSync(join(disk, 'filesystems'), 'nodev\tsdcardfs\n\text4\n');
+            const vbmeta = new Uint8Array(4096);
+            vbmeta.set(new TextEncoder().encode('AVB0'));
+            vbmeta[123] = 3;
+            writeFileSync(join(disk, 'vbmeta'), vbmeta);
+            writeFileSync(join(disk, 'system/system/build.prop'), 'ro.system.build.type=userdebug\n');
+            // It does what the script for the real updater says: map_partition, unpack, run.
+            const updater = `#!/bin/sh
+# map_partition
+mkdir ${disk}/tmp
+unzip -p "$3" META-INF/com/google/android/updater-script | sed -n 's/^package_extract_file("\\(.*\\)", "\\/tmp\\/\\(.*\\)");$/\\1 \\2/p' | while read -r from to; do
+    unzip -p "$3" "$from" > ${disk}/tmp/$to
+done
+sed -i 's|/tmp/|${disk}/tmp/|g; s|/mnt/|${disk}/mnt/|g' ${disk}/tmp/*install.sh
+PATH=${disk}/bin:$PATH sh ${disk}/tmp/phone-bench-shared-install.sh ${disk}/system
+code=$?
+rm -r ${disk}/tmp
+exit $code
+`;
+            await work(bench, { ...setup, disk, rom: setup.zip('lineage', updater) });
+        });
+
+    const share = async (
+        { system }: Bench,
+        request: Parameters<typeof systemSharedFoldersPlan>[1],
+        lines: string[] = [],
+    ) => {
+        const plan = await systemSharedFoldersPlan(system(), request);
+        const confirm = sharedFoldersConfirmation(plan);
+        return systemShareFolders(system(), plan, { confirm }, (line) => void lines.push(line));
+    };
+    const folders = DEFAULT_SHARED_FOLDERS;
+
+    await describe('root on a phone', async () => {
+        const show = async (says: (line: string, times: number) => ProgramResult | undefined) => {
+            const asked = new Map<string, number>();
+            let error = '';
+            await onShared(async ({ system, phone }) => {
+                phone.plug('adb');
+                phone.root = 'adb';
+                phone.adbSays = (line) => {
+                    const times = (asked.get(line) ?? 0) + 1;
+                    asked.set(line, times);
+                    return says(line, times);
+                };
+                error = await failure(systemSharedFolders(system(), {}));
+            });
+            return { error, asked: (line: string): number => asked.get(line) ?? 0 };
+        };
+        const away = (text: string) => answer('', text, 1);
+
+        await it('is asked for again while the phone is away for a moment', async () => {
+            for (const text of [
+                "adb: device 'x' not found",
+                'adb: device offline',
+                'error: closed',
+                'adb: no devices/emulators found',
+            ]) {
+                const short = await show((line, times) =>
+                    (line === 'shell id -u' || line === 'root') && times < 4 ? away(text) : undefined,
+                );
+                expect([short.error, short.asked('root')]).toStrictEqual(['', 4]);
+            }
+            const silent = await show((line, times) =>
+                line === 'shell id -u' && times < 3 ? answer('', '', times === 1 ? -1 : 0) : undefined,
+            );
+            expect(silent.error).toBe('');
+        });
+
+        await it('is given up at once after a refusal, and in the end without an answer', async () => {
+            for (const text of [
+                'adbd cannot run as root in production builds\n',
+                'ADB Root access is disabled by system setting - enable in Settings -> System -> Developer options\n',
+            ]) {
+                const refused = await show((line) => (line === 'root' ? answer(text) : undefined));
+                expect(refused.error).toContain('Rooted debugging');
+                expect([refused.asked('root'), refused.asked('shell id -u')]).toStrictEqual([1, 1]);
+            }
+            const gone = await show((line) =>
+                line.startsWith('shell id') ? away('error: closed') : undefined,
+            );
+            expect(gone.error).toContain('does not answer');
+            expect(gone.asked('shell id -u') > 10 && gone.asked('shell id -u') < 100).toBe(true);
+            const never = await show((line) => (line === 'root' ? away('error: closed') : undefined));
+            expect(never.error).toContain('Rooted debugging');
+        });
+    });
 
     await describe('the folders two systems share', async () => {
         await it('are chosen in the opened recovery, with the Android side', async () => {
@@ -4712,10 +4714,15 @@ package_extract_file("xbl.elf", "/dev/block/by-name/xbl");`,
     });
 };
 
-export default async () => {
+/** Many real programs on a real partition table and a real ext4. */
+export const testSuiteSharedPartition = sharedPartition;
+
+export const testSuiteOpenedRecoveries = openedRecoveries;
+
+/** Everything else about systems. */
+export const testSuiteSystems = async () => {
     await linuxPhones();
     await tries();
-    await openedRecoveries();
     await backups();
     await detection();
     await offers();

@@ -1,3 +1,7 @@
+// `dev/test.mjs` runs the parts side by side, each in a process of its own. Without
+// PHONE_BENCH_TEST_PART this runs all suites one after the other.
+
+import GLib from 'gi://GLib';
 import { configure, run } from '@gjsify/unit';
 
 import testSuiteAppleDevices from './apple-devices.spec.js';
@@ -18,14 +22,12 @@ import testSuiteM7 from './m7.spec.js';
 import testSuitePartitionTable from './partition-table.spec.js';
 import testSuiteSwitchRemote from './switch-remote.spec.js';
 import testSuiteSwitchUsb from './switch-usb.spec.js';
-import testSuiteSystems from './systems.spec.js';
+import { testSuiteOpenedRecoveries, testSuiteSharedPartition, testSuiteSystems } from './systems.spec.js';
+import testSuiteTestParts, { suitesOfPart } from './test-parts.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
 import testSuiteXiaomiBind from './xiaomi-bind.spec.js';
 
-// The usual two minutes are short for all of them on a busy computer.
-configure({ runTimeout: 300_000 });
-
-run({
+const SUITES = {
     testSuiteAppleDevices,
     testSuiteAppleFetch,
     testSuiteAppleLinux,
@@ -44,7 +46,45 @@ run({
     testSuitePartitionTable,
     testSuiteSwitchRemote,
     testSuiteSwitchUsb,
-    testSuiteSystems,
     testSuiteXiaomi,
     testSuiteXiaomiBind,
-});
+    testSuiteOpenedRecoveries,
+    testSuiteSharedPartition,
+    testSuiteSystems,
+    testSuiteTestParts,
+};
+
+/** Each suite stands in exactly one part. The parts take about the same time. */
+const PARTS: readonly (readonly string[])[] = [
+    ['testSuiteSharedPartition'],
+    ['testSuiteOpenedRecoveries'],
+    [
+        'testSuiteSystems',
+        'testSuiteAppleDevices',
+        'testSuiteAppleFetch',
+        'testSuiteAppleLinux',
+        'testSuiteAppleOib',
+        'testSuiteApplePwn',
+        'testSuiteCamera',
+        'testSuiteFoundation',
+        'testSuiteSwitchBootQueue',
+        'testSuiteSwitchInventory',
+        'testSuiteSwitchRcm',
+        'testSuiteSwitchSd',
+        'testSuiteSwitchRoot',
+        'testSuiteHost',
+        'testSuiteLinux',
+        'testSuiteM7',
+        'testSuitePartitionTable',
+        'testSuiteSwitchRemote',
+        'testSuiteSwitchUsb',
+        'testSuiteXiaomi',
+        'testSuiteXiaomiBind',
+        'testSuiteTestParts',
+    ],
+];
+
+// The usual two minutes are short on a busy computer.
+configure({ runTimeout: 300_000 });
+
+run(suitesOfPart(SUITES, PARTS, GLib.getenv('PHONE_BENCH_TEST_PART')));
