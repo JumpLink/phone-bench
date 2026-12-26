@@ -24,17 +24,21 @@ const TRIED: readonly string[] = ['apollon'];
 export const partitionTried = (codename: string): boolean => TRIED.includes(codename);
 
 /** The only models the bench writes a partition table on. */
-export function requireTried({ codename, vendor, name }: PhoneModel): void {
-    if (partitionTried(codename)) return;
-    throw new InstallError(
-        fmt(
-            _(
-                'nobody has made such a partition on a {phone} yet. A mistake in the partition table can cost the phone, so the bench writes it only on models where a person has tried it.',
-            ),
-            { phone: `${vendor} ${name}` },
-        ),
-    );
+export function requireTried(model: PhoneModel): void {
+    const problem = untriedProblem(model);
+    if (problem !== undefined) throw new InstallError(problem);
 }
+
+/** Why the bench writes no partition table on this model, or undefined when it does. */
+export const untriedProblem = ({ codename, vendor, name }: PhoneModel): string | undefined =>
+    partitionTried(codename)
+        ? undefined
+        : fmt(
+              _(
+                  'nobody has made such a partition on a {phone} yet. A mistake in the partition table can cost the phone, so the bench writes it only on models where a person has tried it.',
+              ),
+              { phone: `${vendor} ${name}` },
+          );
 
 /** A size as a person types it: whole GiB or MiB. */
 export function partitionSize(given: string): number {

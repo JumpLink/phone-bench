@@ -26,6 +26,7 @@ import { basename, dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import {
+    PartitionChangeFailed,
     ANDROID_FILES,
     DEFAULT_SHARED_FOLDERS,
     androidPackage,
@@ -3943,7 +3944,17 @@ exit $code
                                 written += 1;
                                 return written > 2 ? answer('', 'error: closed', 1) : undefined;
                             };
-                            const said = await failure(change(make));
+                            const backend = system({ models: [apollon] });
+                            // Nothing is saved yet, so it does not even ask the phone.
+                            expect(await backend.brokenPartition('apollon', 'no-port')).toBeUndefined();
+                            const failed = await change(make).catch((error: unknown) => error);
+                            if (!(failed instanceof PartitionChangeFailed)) throw failed;
+                            expect([failed.state, existsSync(failed.saved ?? '')]).toStrictEqual([
+                                'broken',
+                                true,
+                            ]);
+                            expect(failed.reason.includes('RESTART')).toBe(false);
+                            const said = failed.message;
                             expect(said).toContain('DO NOT RESTART');
                             expect(said).toContain('--undo');
                             expect(said.includes('as it was')).toBe(false);
@@ -3962,6 +3973,38 @@ exit $code
                                 8 * GIB,
                                 'still here',
                             ]);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'is known as broken while the phone still sees it',
+                    async () => {
+                        await onStorage(async ({ system, phone }, storage) => {
+                            const { at, change, run, plan, size } = storage;
+                            await change(make);
+                            phone.plug('adb');
+                            phone.root = 'adb';
+                            const backend = system({ models: [apollon] });
+                            // The table is whole, though there is a saved one.
+                            expect(await backend.brokenPartition('apollon', '1-2')).toBeUndefined();
+                            let written = 0;
+                            storage.early = (line) => {
+                                if (!line.startsWith('shell dd if=/tmp')) return undefined;
+                                written += 1;
+                                return written > 2 ? answer('', 'error: closed', 1) : undefined;
+                            };
+                            expect(await failure(change())).toContain('DO NOT RESTART');
+                            storage.early = () => undefined;
+                            expect(existsSync(at('dev/block/by-name/shared'))).toBe(true);
+                            const back = await backend.brokenPartition('apollon', '1-2');
+                            expect([back?.brokeOff, back?.linux.bytes]).toStrictEqual([true, 8 * GIB]);
+                            await run(await plan());
+                            expect(size('sda35')).toBe(8 * GIB);
+                            phone.plug('adb');
+                            phone.root = 'adb';
+                            expect(await backend.brokenPartition('apollon', '1-2')).toBeUndefined();
                         });
                     },
                     SLOW,

@@ -309,6 +309,11 @@ export interface SystemsBackend {
     shareFolders(plan: SharedFoldersPlan, options: PackageOptions): Promise<SharedFoldersState>;
     /** Reads whether there is room for the partition `shared`; with `bytes` also what a cut would make. Needs root. */
     sharedPartition(port: string, bytes?: number): Promise<SharedPartitionState>;
+    /**
+     * The way back when a change of this computer left a partition table that is not whole; undefined when the table is.
+     * Does not touch the phone when this computer never changed a table. Needs root.
+     */
+    brokenPartition(codename: string, port: string): Promise<PartitionWayBack | undefined>;
     /** Reads what taking that partition away would do. Throws when there is nothing to take back. Needs root. */
     partitionWayBack(codename: string, port: string): Promise<PartitionWayBack>;
     /** Reads the phone for a change of that partition. Throws when it cannot be made. Changes nothing. */
@@ -317,7 +322,10 @@ export interface SystemsBackend {
         phone: DetectedPhone,
         request: PartitionChangeRequest,
     ): Promise<PartitionChangePlan>;
-    /** Changes the file system of Linux and the partition table, in the opened recovery. Throws when it fails. */
+    /**
+     * Changes the file system of Linux and the partition table, in the opened recovery. A failure after the first
+     * step is a `PartitionChangeFailed`.
+     */
     changePartition(plan: PartitionChangePlan, options: PackageOptions): Promise<PartitionChangeResult>;
     /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
     keptLog(port: string): Promise<StoredTry<FetchedLog>>;

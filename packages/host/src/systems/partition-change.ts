@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import {
     InstallError,
     LINUX_PARTITION,
+    PartitionChangeFailed,
     SHARED_PARTITION,
     UsageError,
     _,
@@ -33,6 +34,7 @@ import type {
     DiskEnds,
     DiskSide,
     PartitionChangePlan,
+    PartitionChangeState,
     PartitionTable,
     PhoneModel,
     PlannedPartition,
@@ -121,6 +123,10 @@ function saveTables(context: SystemsContext, { model, change, from, to }: Partit
     renameSync(partial, path);
     return path;
 }
+
+/** Without one this computer never wrote a table on any phone. */
+const hasSavedTables = (context: SystemsContext): boolean =>
+    existsSync(savedRoot(context)) && readdirSync(savedRoot(context)).some((id) => !id.endsWith('.partial'));
 
 /**
  * The table without `shared` for a phone where a change broke off between the two copies: one end holds what a
@@ -312,6 +318,20 @@ export const partitionWayBack = (
             brokeOff,
         };
     });
+
+/** See `SystemsBackend.brokenPartition`. */
+export async function brokenPartition(
+    context: SystemsContext,
+    codename: string,
+    port: string,
+): Promise<PartitionWayBack | undefined> {
+    if (!hasSavedTables(context)) return undefined;
+    const sound = await onDisk(context, port, async (disk) => {
+        const ends = await disk.ends(await disk.place(LINUX_PARTITION));
+        return !(tableOrFault(ends) instanceof InstallError);
+    });
+    return sound ? undefined : partitionWayBack(context, codename, port);
+}
 
 /** See `SystemsBackend.planPartitionChange`. */
 export async function planPartitionChange(
@@ -552,7 +572,7 @@ class Changer {
     }
 
     /** Writes the new table. When that fails it puts the old one back, and says when that failed too. */
-    async writeTable(plan: PartitionChangePlan, saved: string): Promise<void> {
+    async writeTable(plan: PartitionChangePlan): Promise<void> {
         const { from, to } = plan;
         const table = readPartitionTable(to);
         const place = await this.requireUnchanged(plan);
@@ -564,17 +584,7 @@ class Changer {
                 if (tableOrFault(from) instanceof InstallError) throw error;
                 await this.writeBoth(place, await this.disk.ends(place), from, table);
             } catch {
-                throw new TableBroken(
-                    [
-                        messageOf(error),
-                        fmt(
-                            _(
-                                'DO NOT RESTART THE PHONE and leave it on the cable: its partition table may be broken. Run system-shared-partition --undo now. The old and the new table are saved in {path}.',
-                            ),
-                            { path: saved },
-                        ),
-                    ].join('\n'),
-                );
+                throw new TableBroken(messageOf(error));
             }
             throw new InstallError(
                 [messageOf(error), _('The bench put the old partition table back and read it back.')].join(
@@ -599,7 +609,8 @@ export async function changePartition(
     const make = change === 'make';
     const table = plan.fromSha256 !== plan.toSha256;
     const say = (kind: 'resize' | 'table' | 'format'): void => options.onEvent?.({ kind });
-    let hint = '';
+    /** What a person reads when it fails from here on. */
+    let after: { readonly state: PartitionChangeState; readonly hint: string } | undefined;
     let saved: string | undefined;
 
     const work = async (
@@ -619,9 +630,12 @@ export async function changePartition(
                 return true;
             });
         const grow = async (changer: Changer): Promise<void> => {
-            hint = _(
-                'The partition table is right, but the file system of Linux does not fill its partition yet. Run system-shared-partition --undo again.',
-            );
+            after = {
+                state: 'not-grown',
+                hint: _(
+                    'The partition table is right, but the file system of Linux does not fill its partition yet. Run system-shared-partition --undo again.',
+                ),
+            };
             await changer.setClock();
             await changer.checkLinux();
             say('resize');
@@ -645,13 +659,19 @@ export async function changePartition(
             if (table) saved = saveTables(context, plan);
             begin();
             if (make) {
-                hint = _('The partition table is as it was, and Linux still has its whole partition.');
+                after = {
+                    state: 'untouched',
+                    hint: _('The partition table is as it was, and Linux still has its whole partition.'),
+                };
                 await changer.setClock();
                 await changer.checkLinux();
                 say('resize');
-                hint = _(
-                    'The partition table is as it was. The file system of Linux may be smaller already: run the same command again, or system-shared-partition --undo.',
-                );
+                after = {
+                    state: 'smaller',
+                    hint: _(
+                        'The partition table is as it was. The file system of Linux may be smaller already: run the same command again, or system-shared-partition --undo.',
+                    ),
+                };
                 await changer.resizeLinux(linuxBlocks, linuxNow.blockSize);
             }
             if (!table) return grow(changer);
@@ -659,20 +679,36 @@ export async function changePartition(
             // Something may have started since the first look.
             await changer.requireIdle();
             try {
-                await changer.writeTable(plan, saved ?? '');
+                await changer.writeTable(plan);
             } catch (error) {
-                if (error instanceof TableBroken) hint = '';
+                if (error instanceof TableBroken) {
+                    after = {
+                        state: 'broken',
+                        hint: fmt(
+                            _(
+                                'DO NOT RESTART THE PHONE and leave it on the cable: its partition table may be broken. Run system-shared-partition --undo now. The old and the new table are saved in {path}.',
+                            ),
+                            { path: saved ?? '' },
+                        ),
+                    };
+                }
                 throw error;
             }
         });
         if (table) {
-            hint = make
-                ? _(
-                      'The new partition table is on the phone, but the partition "shared" is not ready. Run system-shared-partition --undo, then make it again.',
-                  )
-                : _(
-                      'The partition "shared" is gone, but the file system of Linux does not fill its partition yet: run system-shared-partition --undo again.',
-                  );
+            after = make
+                ? {
+                      state: 'not-ready',
+                      hint: _(
+                          'The new partition table is on the phone, but the partition "shared" is not ready. Run system-shared-partition --undo, then make it again.',
+                      ),
+                  }
+                : {
+                      state: 'not-grown',
+                      hint: _(
+                          'The partition "shared" is gone, but the file system of Linux does not fill its partition yet: run system-shared-partition --undo again.',
+                      ),
+                  };
             await step(await reopen(), async (changer, disk) => {
                 const { to } = plan;
                 const place = await disk.place(LINUX_PARTITION);
@@ -706,7 +742,7 @@ export async function changePartition(
         );
         return result;
     } catch (error) {
-        if (hint === '' || !(error instanceof InstallError)) throw error;
-        throw new InstallError([messageOf(error), hint].join('\n'));
+        if (after === undefined || !(error instanceof InstallError)) throw error;
+        throw new PartitionChangeFailed(messageOf(error), after.hint, after.state, saved);
     }
 }

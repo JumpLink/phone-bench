@@ -2,7 +2,8 @@ export * from './types.js';
 export { backupGaps, holds, uniqueKind } from './backup.js';
 export type { BackupPart, PhoneBackup, UniqueKind } from './backup.js';
 export { sideloadOrder } from './bootloader-message.js';
-export { InstallError } from './errors.js';
+export { InstallError, PartitionChangeFailed } from './errors.js';
+export type { PartitionChangeState } from './errors.js';
 export type { IndexBodies, IndexSource, SystemProvider } from './provider.js';
 export { evidenceFor, evidenceHint, evidenceName } from './evidence.js';
 export { TESTED } from './tested.js';
@@ -79,6 +80,7 @@ export {
     planWithoutShared,
     requirePartitionConfirmation,
     requireTried,
+    untriedProblem,
     planSharedPartition,
     readExt4,
 } from './shared-partition.js';
@@ -103,6 +105,7 @@ export {
     readFolderList,
     requireSharedFoldersConfirmation,
     sharedFoldersConfirmation,
+    noSharedPartition,
     sharingProblems,
     vbmetaFlags,
 } from './shared-folders.js';

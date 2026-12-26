@@ -16,6 +16,35 @@ template $PhoneBenchSharedFoldersPage: $PhoneBenchPage {
       Adw.StatusPage working {
         paintable: Adw.SpinnerPaintable {};
         title: _("Reading the phone…");
+
+        child: Adw.Clamp {
+          maximum-size: 360;
+
+          child: ProgressBar progress {
+            visible: false;
+
+            accessibility {
+              label: _("Progress of the change");
+            }
+          };
+        };
+      }
+
+      // Without the partition: how much room it gets.
+      ScrolledWindow roomy {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+
+          child: $PhoneBenchSharedRoom room {
+            margin-top: 12;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+          };
+        };
       }
 
       ScrolledWindow form {
@@ -125,11 +154,41 @@ template $PhoneBenchSharedFoldersPage: $PhoneBenchPage {
                 }
               }
             }
+
+            // At the end and without colour: it loses files, and hardly anybody needs it.
+            Adw.PreferencesGroup away {
+              Adw.ActionRow {
+                use-markup: false;
+                title: _("Partition of the shared folders");
+                subtitle: _("Linux can have its room back. All files in the shared folders are lost then.");
+                activatable-widget: take;
+
+                [suffix]
+                Button take {
+                  label: _("Take away…");
+                  valign: center;
+                  clicked => $onTakeAway();
+
+                  styles [
+                    "flat",
+                  ]
+                }
+              }
+            }
           };
         };
       }
 
-      $PhoneBenchEmptyState result {}
+      // A long error scrolls.
+      ScrolledWindow end {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+          child: $PhoneBenchEmptyState result {};
+        };
+      }
     };
 
     // What starts something: always in reach at the lower edge, however long the page is.
@@ -161,10 +220,20 @@ template $PhoneBenchSharedFoldersPage: $PhoneBenchPage {
           ]
         }
 
-        $PhoneBenchPill back {
-          text: _("Back to the choice");
+        $PhoneBenchPill make {
+          text: _("Make the partition");
           visible: false;
-          clicked => $onBack();
+          clicked => $onMake();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+
+        // The way on from a result.
+        $PhoneBenchPill next {
+          visible: false;
+          clicked => $onNext();
         }
       };
     }

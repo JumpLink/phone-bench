@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 11:24+0100\n"
+"POT-Creation-Date: 2026-12-26 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -510,81 +510,154 @@ msgid_plural "{count} phones"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../app/src/pages/shared-folders-page.ts:34
-msgid "The phone restarts into its bootloader."
+#: ../app/src/pages/shared-folders-page.ts:94
+#: ../app/src/pages/shared-folders-page.ts:308
+#: ../app/src/pages/shared-folders-page.blp:18
+msgid "Reading the phone…"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:36
-msgid "The phone starts its recovery from memory."
-msgstr ""
-
-#: ../app/src/pages/shared-folders-page.ts:38
-msgid "The phone restarts."
-msgstr ""
-
-#: ../app/src/pages/shared-folders-page.ts:40
-msgid "The bench writes to the phone. Leave it on the cable."
-msgstr ""
-
-#: ../app/src/pages/shared-folders-page.ts:90
+#: ../app/src/pages/shared-folders-page.ts:100
 msgid "This phone has no shared partition"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:98
+#: ../app/src/pages/shared-folders-page.ts:105
+#: ../app/src/pages/shared-folders-page.ts:152
+#: ../app/src/pages/shared-folders-page.ts:372
+msgid "Do not restart the phone"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:106
+msgid "Leave it on and on the cable."
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:107
+#: ../app/src/pages/shared-folders-page.ts:374
+msgid "End the change…"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:134
+#: ../app/src/pages/shared-folders-page.blp:68
+msgid "The bench cannot see the present choice"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:137
 msgid "This phone cannot get the Android side"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:127
+#: ../app/src/pages/shared-folders-page.ts:155
+msgid ""
+"The bench could not read the phone, so it does not know whether its "
+"partition table is whole. Leave the phone on and on the cable."
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:159
+#: ../app/src/pages/shared-folders-page.ts:326
+#: ../app/src/pages/shared-folders-page.ts:374
+msgid "Look at the phone again"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:200
 msgid "Zip files"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:131
-#: ../app/src/pages/shared-folders-page.blp:117
+#: ../app/src/pages/shared-folders-page.ts:204
+#: ../app/src/pages/shared-folders-page.blp:146
+#: ../app/src/widgets/shared-room.blp:96
 msgid "Zip of the installed LineageOS"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:165
+#: ../app/src/pages/shared-folders-page.ts:249
+#: ../app/src/pages/shared-folders-page.ts:299
 #: ../app/src/pages/phone-page.blp:17
 msgid "The phone is not connected"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:168
+#: ../app/src/pages/shared-folders-page.ts:252
 msgid "Checking the files…"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:168 ../app/src/window.ts:229
+#: ../app/src/pages/shared-folders-page.ts:252
+#: ../app/src/pages/shared-folders-page.ts:308 ../app/src/window.ts:229
 msgid "Nothing is written to the phone yet."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:178
+#: ../app/src/pages/shared-folders-page.ts:263
 msgid "The folders were not changed"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:183
+#: ../app/src/pages/shared-folders-page.ts:263
+#: ../app/src/pages/shared-folders-page.ts:289
+msgid "Back to the choice"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:271
 msgid "Changing the shared folders…"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:183
+#: ../app/src/pages/shared-folders-page.ts:271
+#: ../app/src/pages/shared-folders-page.ts:336
 msgid "Leave the phone on the cable."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:186
+#: ../app/src/pages/shared-folders-page.ts:274
 #: ../host/src/systems/shared-folders.ts:265
 msgid "The shared folders of a phone are being changed"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:194
+#: ../app/src/pages/shared-folders-page.ts:282
 msgid "The new choice is on the phone"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:196
+#: ../app/src/pages/shared-folders-page.ts:284
 msgid ""
 "Each of the two systems reads it when it starts the next time, and moves the "
 "files that are in these folders now."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.ts:202
+#: ../app/src/pages/shared-folders-page.ts:289
+#: ../app/src/pages/shared-folders-page.ts:372
 msgid "The change did not finish"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:324
+msgid "The partition was not changed"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:335
+msgid "Making the partition…"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:335
+msgid "Taking the partition away…"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:343
+#: ../host/src/systems/partition-change.ts:738
+msgid "The partition table of a phone is being changed"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:356
+msgid "The partition is there"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:357
+msgid ""
+"No folder is shared yet. Wait until the phone has started, then choose the "
+"folders."
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:358
+msgid "Choose the folders"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:364
+msgid "Linux has its room back"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.ts:365
+#: ../host/src/systems/actions.ts:1012
+msgid ""
+"Both systems use folders of their own again when they start the next time."
 msgstr ""
 
 #: ../app/src/pages/systems-page.ts:53
@@ -709,47 +782,131 @@ msgstr ""
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr ""
 
-#: ../app/src/shared-view.ts:13
+#: ../app/src/shared-view.ts:28
 msgid "Android is ready"
 msgstr ""
 
-#: ../app/src/shared-view.ts:14
+#: ../app/src/shared-view.ts:29
 msgid "It has the files of the bench for the shared folders."
 msgstr ""
 
-#: ../app/src/shared-view.ts:18
+#: ../app/src/shared-view.ts:33
 msgid "Android has other files for this"
 msgstr ""
 
-#: ../app/src/shared-view.ts:19
+#: ../app/src/shared-view.ts:34
 msgid "They work, or are older ones. With the zip below the bench renews them."
 msgstr ""
 
-#: ../app/src/shared-view.ts:23
+#: ../app/src/shared-view.ts:38
 msgid "Android is not ready yet"
 msgstr ""
 
-#: ../app/src/shared-view.ts:24
+#: ../app/src/shared-view.ts:39
 msgid "With the zip below the bench adds five small files to its system."
 msgstr ""
 
-#: ../app/src/shared-view.ts:28
+#: ../app/src/shared-view.ts:43
 msgid "The bench cannot see whether Android is ready"
 msgstr ""
 
-#: ../app/src/shared-view.ts:29
+#: ../app/src/shared-view.ts:44
 msgid ""
 "The first time it needs the zip below. Later the choice alone is enough."
 msgstr ""
 
-#: ../app/src/shared-view.ts:46
+#: ../app/src/shared-view.ts:61
 msgid ""
 "Choose the zip of the installed LineageOS: without its files Android shares "
 "nothing."
 msgstr ""
 
-#: ../app/src/shared-view.ts:51
+#: ../app/src/shared-view.ts:66
 msgid "This is the present choice."
+msgstr ""
+
+#: ../app/src/shared-view.ts:144
+msgid "This phone has no shared partition."
+msgstr ""
+
+#: ../app/src/shared-view.ts:150 ../host/src/systems/partition-change.ts:664
+msgid ""
+"The partition table is as it was, and Linux still has its whole partition."
+msgstr ""
+
+#: ../app/src/shared-view.ts:153
+msgid ""
+"The partition table is as it was. The file system of Linux may be smaller "
+"already: try again, or give Linux the rest back."
+msgstr ""
+
+#: ../app/src/shared-view.ts:157
+msgid ""
+"The new partition table is on the phone, but the shared partition is not "
+"ready. Take it away, then make it again."
+msgstr ""
+
+#: ../app/src/shared-view.ts:161
+msgid ""
+"The partition table is right, but Linux does not use all of its room yet. It "
+"can get the rest back."
+msgstr ""
+
+#: ../app/src/shared-view.ts:166
+msgid ""
+"Leave it on and on the cable. Its partition table may be half written, and "
+"then it would not start again. The bench can repair the table now."
+msgstr ""
+
+#: ../app/src/shared-view.ts:170 src/commands/systems.ts:390
+msgid "The old and the new partition table are saved in {path}"
+msgstr ""
+
+#: ../app/src/shared-view.ts:187
+msgid "Linux keeps {size} and uses {used} of it."
+msgstr ""
+
+#: ../app/src/shared-view.ts:198 ../core/src/systems/shared-partition.ts:167
+#: src/commands/systems.ts:419
+msgid ""
+"Linux has no room to give: it has to keep what it uses and some free space."
+msgstr ""
+
+#: ../app/src/shared-view.ts:200
+msgid "Choose how much room the shared folders get."
+msgstr ""
+
+#: ../app/src/shared-view.ts:229
+msgid "The phone restarts into its bootloader."
+msgstr ""
+
+#: ../app/src/shared-view.ts:231
+msgid "The phone starts its recovery from memory."
+msgstr ""
+
+#: ../app/src/shared-view.ts:233
+msgid "The phone restarts."
+msgstr ""
+
+#: ../app/src/shared-view.ts:235
+msgid ""
+"The file system of Linux changes its size. With many files this takes long."
+msgstr ""
+
+#: ../app/src/shared-view.ts:237
+msgid "The bench writes the partition table and reads it back."
+msgstr ""
+
+#: ../app/src/shared-view.ts:239
+msgid "The shared folders get their file system."
+msgstr ""
+
+#: ../app/src/shared-view.ts:241
+msgid "The bench writes to the phone. Leave it on the cable."
+msgstr ""
+
+#: ../app/src/shared-view.ts:247
+msgid "The bench looks at Linux and its partition."
 msgstr ""
 
 #: ../app/src/text.ts:30
@@ -802,6 +959,10 @@ msgstr ""
 
 #: ../app/src/widgets/device-drawing.ts:166
 msgid "{key} (back)"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.ts:37
+msgid "Up to {largest}"
 msgstr ""
 
 #: ../app/src/widgets/system-row.ts:28
@@ -1768,7 +1929,7 @@ msgstr ""
 msgid "Afterwards the phone restarts. Leave it on the cable until the end."
 msgstr ""
 
-#: ../core/src/questions.ts:190 ../app/src/pages/shared-folders-page.blp:156
+#: ../core/src/questions.ts:190 ../app/src/pages/shared-folders-page.blp:215
 msgid "Change the folders"
 msgstr ""
 
@@ -1873,7 +2034,7 @@ msgstr ""
 msgid "Take the partition for the shared folders away from the {phone}?"
 msgstr ""
 
-#: ../core/src/questions.ts:308
+#: ../core/src/questions.ts:308 ../app/src/pages/shared-folders-page.blp:224
 msgid "Make the partition"
 msgstr ""
 
@@ -2374,8 +2535,8 @@ msgstr ""
 
 #: ../core/src/systems/partition-table.ts:301
 #: ../core/src/systems/partition-table.ts:342
-#: ../core/src/systems/shared-partition.ts:104
-#: ../host/src/systems/partition-change.ts:205
+#: ../core/src/systems/shared-partition.ts:108
+#: ../host/src/systems/partition-change.ts:211
 #: ../host/src/systems/phone-disk.ts:72
 msgid "the phone has no partition with the name \"{name}\""
 msgstr ""
@@ -2895,74 +3056,69 @@ msgid "Pictures, with those of the camera"
 msgstr ""
 
 #: ../core/src/systems/shared-folders.ts:57
-#: ../app/src/pages/shared-folders-page.blp:60
+#: ../app/src/pages/shared-folders-page.blp:89
 msgid "Videos"
 msgstr ""
 
 #: ../core/src/systems/shared-folders.ts:59
-#: ../app/src/pages/shared-folders-page.blp:65
+#: ../app/src/pages/shared-folders-page.blp:94
 msgid "Music"
 msgstr ""
 
 #: ../core/src/systems/shared-folders.ts:61
-#: ../app/src/pages/shared-folders-page.blp:70
+#: ../app/src/pages/shared-folders-page.blp:99
 msgid "Downloads"
 msgstr ""
 
 #: ../core/src/systems/shared-folders.ts:63
-#: ../app/src/pages/shared-folders-page.blp:75
+#: ../app/src/pages/shared-folders-page.blp:104
 msgid "Documents"
 msgstr ""
 
-#: ../core/src/systems/shared-folders.ts:98
+#: ../core/src/systems/shared-folders.ts:93
 msgid ""
 "The phone has no partition with the name \"shared\". system-shared-partition "
 "says whether the bench can make one."
 msgstr ""
 
-#: ../core/src/systems/shared-folders.ts:105
+#: ../core/src/systems/shared-folders.ts:104
 msgid ""
 "Android still checks its system partition at the start, so it would not "
 "start with a changed one. The vbmeta partition has to switch that off."
 msgstr ""
 
-#: ../core/src/systems/shared-folders.ts:112
+#: ../core/src/systems/shared-folders.ts:111
 msgid ""
 "The kernel of this Android has no sdcardfs. The bench knows no other way yet "
 "to show the shared files to its apps."
 msgstr ""
 
-#: ../core/src/systems/shared-folders.ts:160
-#: ../core/src/systems/shared-partition.ts:242
+#: ../core/src/systems/shared-folders.ts:159
+#: ../core/src/systems/shared-partition.ts:246
 #: ../core/src/systems/update-android.ts:48
 msgid "this changes the phone; confirm it with exactly: {confirmation}"
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:32
+#: ../core/src/systems/shared-partition.ts:38
 msgid ""
 "nobody has made such a partition on a {phone} yet. A mistake in the "
 "partition table can cost the phone, so the bench writes it only on models "
 "where a person has tried it."
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:44
+#: ../core/src/systems/shared-partition.ts:48
 msgid ""
 "give the size as a whole number with G or M, for example 20G, and at least 1G"
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:113
-#: ../host/src/systems/partition-change.ts:276
+#: ../core/src/systems/shared-partition.ts:117
+#: ../host/src/systems/partition-change.ts:282
 msgid ""
 "the file system of Linux is larger than its partition; something went wrong "
 "there before"
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:163 src/commands/systems.ts:419
-msgid ""
-"Linux has no room to give: it has to keep what it uses and some free space."
-msgstr ""
-
-#: ../core/src/systems/shared-partition.ts:164
+#: ../core/src/systems/shared-partition.ts:168
 msgid "Linux can give {largest} at the most, not {wanted}"
 msgstr ""
 
@@ -4248,11 +4404,6 @@ msgstr ""
 msgid "No folder is shared yet: choose them with system-shared-folders."
 msgstr ""
 
-#: ../host/src/systems/actions.ts:1012
-msgid ""
-"Both systems use folders of their own again when they start the next time."
-msgstr ""
-
 #: ../host/src/systems/actions.ts:1065
 msgid "Changing the shared folders"
 msgstr ""
@@ -4395,12 +4546,12 @@ msgstr ""
 
 #: ../host/src/systems/archive.ts:139 ../host/src/systems/backup.ts:60
 #: ../host/src/systems/capture.ts:97
-#: ../host/src/systems/partition-change.ts:103
+#: ../host/src/systems/partition-change.ts:105
 #: ../host/src/systems/update-android.ts:299
 msgid "there is not enough space on this computer for the backup"
 msgstr ""
 
-#: ../host/src/systems/backend.ts:41
+#: ../host/src/systems/backend.ts:46
 msgid "the bench does not know the system {system}"
 msgstr ""
 
@@ -4469,7 +4620,7 @@ msgid "the files of the drivers did not arrive in full"
 msgstr ""
 
 #: ../host/src/systems/computer.ts:62
-#: ../host/src/systems/partition-change.ts:180
+#: ../host/src/systems/partition-change.ts:186
 msgid ""
 "the battery of this computer is at {percent} %; connect it to power first"
 msgstr ""
@@ -4735,118 +4886,109 @@ msgstr ""
 msgid "A file is being installed on a phone"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:167
+#: ../host/src/systems/partition-change.ts:173
 msgid "the phone does not say how full its battery is"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:171
+#: ../host/src/systems/partition-change.ts:177
 msgid ""
 "the battery of the phone is at {percent} %; this needs at least {least} %"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:281
+#: ../host/src/systems/partition-change.ts:287
 msgid ""
 "there is nothing to take back: the phone has no partition \"shared\", and "
 "Linux fills its own"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:326
+#: ../host/src/systems/partition-change.ts:346
 msgid "this is no GUID"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:374
+#: ../host/src/systems/partition-change.ts:394
 msgid ""
 "the recovery of this phone has no {names}, so the bench cannot do this there"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:384
+#: ../host/src/systems/partition-change.ts:404
 msgid ""
 "the phone still works on a file system from an earlier run; wait until it "
 "has ended"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:404
+#: ../host/src/systems/partition-change.ts:424
 msgid ""
 "something on the phone uses the partition \"{name}\"; the bench does not "
 "touch it"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:417
+#: ../host/src/systems/partition-change.ts:437
 msgid "the clock of the phone could not be set"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:442
+#: ../host/src/systems/partition-change.ts:462
 msgid "{program} ended with status {status}"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:448
+#: ../host/src/systems/partition-change.ts:468
 msgid ""
 "the phone no longer answers, but the work on the file system goes on there. "
 "Leave it switched on, connect it again and wait before you do anything else."
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:469
+#: ../host/src/systems/partition-change.ts:489
 msgid "the file system of Linux did not get the size it should have"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:483
+#: ../host/src/systems/partition-change.ts:503
 msgid "the new partition did not get its file system"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:492
+#: ../host/src/systems/partition-change.ts:512
 msgid ""
 "the partition table of the phone is another one than before the question; "
 "nothing was written to it"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:538
-#: ../host/src/systems/partition-change.ts:550
-#: ../host/src/systems/partition-change.ts:681
+#: ../host/src/systems/partition-change.ts:558
+#: ../host/src/systems/partition-change.ts:570
+#: ../host/src/systems/partition-change.ts:717
 msgid "the storage does not hold what was written"
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:572
+#: ../host/src/systems/partition-change.ts:590
+msgid "The bench put the old partition table back and read it back."
+msgstr ""
+
+#: ../host/src/systems/partition-change.ts:636
+msgid ""
+"The partition table is right, but the file system of Linux does not fill its "
+"partition yet. Run system-shared-partition --undo again."
+msgstr ""
+
+#: ../host/src/systems/partition-change.ts:672
+msgid ""
+"The partition table is as it was. The file system of Linux may be smaller "
+"already: run the same command again, or system-shared-partition --undo."
+msgstr ""
+
+#: ../host/src/systems/partition-change.ts:689
 msgid ""
 "DO NOT RESTART THE PHONE and leave it on the cable: its partition table may "
 "be broken. Run system-shared-partition --undo now. The old and the new table "
 "are saved in {path}."
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:580
-msgid "The bench put the old partition table back and read it back."
-msgstr ""
-
-#: ../host/src/systems/partition-change.ts:623
-msgid ""
-"The partition table is right, but the file system of Linux does not fill its "
-"partition yet. Run system-shared-partition --undo again."
-msgstr ""
-
-#: ../host/src/systems/partition-change.ts:648
-msgid ""
-"The partition table is as it was, and Linux still has its whole partition."
-msgstr ""
-
-#: ../host/src/systems/partition-change.ts:653
-msgid ""
-"The partition table is as it was. The file system of Linux may be smaller "
-"already: run the same command again, or system-shared-partition --undo."
-msgstr ""
-
-#: ../host/src/systems/partition-change.ts:671
+#: ../host/src/systems/partition-change.ts:703
 msgid ""
 "The new partition table is on the phone, but the partition \"shared\" is not "
 "ready. Run system-shared-partition --undo, then make it again."
 msgstr ""
 
-#: ../host/src/systems/partition-change.ts:674
+#: ../host/src/systems/partition-change.ts:709
 msgid ""
 "The partition \"shared\" is gone, but the file system of Linux does not fill "
 "its partition yet: run system-shared-partition --undo again."
-msgstr ""
-
-#: ../host/src/systems/partition-change.ts:702
-msgid "The partition table of a phone is being changed"
 msgstr ""
 
 #: ../host/src/systems/partitions.ts:40
@@ -6143,10 +6285,6 @@ msgstr ""
 msgid "The partition for the shared folders is gone, and Linux has its room."
 msgstr ""
 
-#: src/commands/systems.ts:390
-msgid "The old and the new partition table are saved in {path}"
-msgstr ""
-
 #: src/commands/systems.ts:395 src/commands/systems.ts:433
 msgid "The plan:"
 msgstr ""
@@ -6847,7 +6985,8 @@ msgid "Reports"
 msgstr ""
 
 #: ../app/src/pages/offer-page.blp:40
-#: ../app/src/pages/shared-folders-page.blp:81
+#: ../app/src/pages/shared-folders-page.blp:110
+#: ../app/src/widgets/shared-room.blp:64
 msgid "Good to know"
 msgstr ""
 
@@ -7206,58 +7345,67 @@ msgid ""
 "system."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:18
-msgid "Reading the phone…"
+#: ../app/src/pages/shared-folders-page.blp:27
+msgid "Progress of the change"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:39
-msgid "The bench cannot see the present choice"
-msgstr ""
-
-#: ../app/src/pages/shared-folders-page.blp:50
+#: ../app/src/pages/shared-folders-page.blp:79
 msgid "Both systems show"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:51
+#: ../app/src/pages/shared-folders-page.blp:80
 msgid ""
 "Linux and Android on this phone then have the same files in these folders."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:54
+#: ../app/src/pages/shared-folders-page.blp:83
 msgid "Pictures"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:55
+#: ../app/src/pages/shared-folders-page.blp:84
 msgid "With the photos of the camera"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:85
+#: ../app/src/pages/shared-folders-page.blp:114
+#: ../app/src/widgets/shared-room.blp:80
 msgid "Shared folders are not encrypted"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:86
+#: ../app/src/pages/shared-folders-page.blp:115
+#: ../app/src/widgets/shared-room.blp:81
 msgid "Whoever holds the phone can read them, without its PIN."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:97
+#: ../app/src/pages/shared-folders-page.blp:126
 msgid "A folder you switch off keeps its files"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:98
+#: ../app/src/pages/shared-folders-page.blp:127
 msgid ""
 "They stay on the shared partition. The two systems only stop showing them."
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:109
+#: ../app/src/pages/shared-folders-page.blp:138
+#: ../app/src/widgets/shared-room.blp:92
 msgid "Android"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:122
+#: ../app/src/pages/shared-folders-page.blp:151
+#: ../app/src/widgets/shared-room.blp:102
 msgid "Choose…"
 msgstr ""
 
-#: ../app/src/pages/shared-folders-page.blp:165
-msgid "Back to the choice"
+#: ../app/src/pages/shared-folders-page.blp:162
+msgid "Partition of the shared folders"
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.blp:163
+msgid ""
+"Linux can have its room back. All files in the shared folders are lost then."
+msgstr ""
+
+#: ../app/src/pages/shared-folders-page.blp:168
+msgid "Take away…"
 msgstr ""
 
 #: ../app/src/pages/systems-page.blp:11
@@ -7312,6 +7460,50 @@ msgstr ""
 
 #: ../app/src/widgets/keys-row.blp:6
 msgid "Which keys to hold for the bootloader and the recovery"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:11
+msgid "Linux does not use all of its room"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:12
+msgid "An earlier change did not end. Linux can get the rest back."
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:16
+msgid "Give it back…"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:24
+msgid "Room for the shared folders"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:25
+msgid ""
+"This phone has no partition for them yet. Linux gives up some of its room "
+"and keeps its files."
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:29 ../app/src/widgets/shared-room.blp:52
+msgid "Size in GiB"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:59
+msgid "What stays for Linux"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:68
+msgid "Save the files of Linux first"
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:69
+msgid "They can be lost when the phone loses its power during the change."
+msgstr ""
+
+#: ../app/src/widgets/shared-room.blp:97
+msgid ""
+"Only needed when the bench has no capture of this phone: its recovery makes "
+"the change."
 msgstr ""
 
 #: ../app/src/window.blp:23
