@@ -175,7 +175,7 @@ export class SharedFoldersPage extends BenchPage {
             this.showForm();
             ask(sharedFoldersQuestion(plan), this, () => void this.change(plan));
         } catch (error) {
-            if (!this.released) this.fail(error);
+            if (!this.released) this.fail(_('The folders were not changed'), error);
         }
     }
 
@@ -198,18 +198,15 @@ export class SharedFoldersPage extends BenchPage {
             );
             this._states.set_visible_child(this._result);
         } catch (error) {
-            this.fail(error);
+            // It may have stopped after a write, so this does not claim that nothing changed.
+            this.fail(_('The change did not finish'), error);
         } finally {
             this.set_can_pop(true);
         }
     }
 
-    private fail(error: unknown): void {
-        this._result.say(
-            'dialog-warning-symbolic',
-            _('The folders were not changed'),
-            sentence(errorText(error)),
-        );
+    private fail(title: string, error: unknown): void {
+        this._result.say('dialog-warning-symbolic', title, sentence(errorText(error)));
         this._states.set_visible_child(this._result);
         this._problem.set_visible(false);
         this._save.set_visible(false);

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 10:17+0100\n"
+"POT-Creation-Date: 2026-12-26 10:24+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -127,7 +127,7 @@ msgid "Let go of the keys."
 msgstr "Lass die Tasten los."
 
 #: ../app/src/guide-page.ts:134 ../app/src/pages/feedback-page.ts:150
-#: ../app/src/pages/offer-page.ts:161 ../app/src/window.ts:224
+#: ../app/src/pages/offer-page.ts:161 ../app/src/window.ts:250
 msgid "Close"
 msgstr "Schließen"
 
@@ -156,7 +156,7 @@ msgstr ""
 "einen anderen führen und welche Systeme es für ein Telefon gibt."
 
 #: ../app/src/main.ts:85 ../app/src/pages/run-view.ts:179
-#: ../app/src/window.ts:157
+#: ../app/src/window.ts:155
 msgid "Your hands are needed"
 msgstr "Deine Hände werden gebraucht"
 
@@ -262,23 +262,23 @@ msgstr "Noch wird nichts geschrieben. Du siehst zuerst alle Schritte."
 msgid "This release cannot be installed"
 msgstr "Diese Version lässt sich nicht installieren"
 
-#: ../app/src/pages/phone-page.ts:145
+#: ../app/src/pages/phone-page.ts:153
 msgid "Codename {codename}"
 msgstr "Codename {codename}"
 
-#: ../app/src/pages/phone-page.ts:154
+#: ../app/src/pages/phone-page.ts:162
 msgid "The phone needs your help"
 msgstr "Das Telefon braucht deine Hilfe"
 
-#: ../app/src/pages/phone-page.ts:155
+#: ../app/src/pages/phone-page.ts:163
 msgid "{phone} needs your help"
 msgstr "{phone} braucht deine Hilfe"
 
-#: ../app/src/pages/phone-page.ts:162
+#: ../app/src/pages/phone-page.ts:170
 msgid "Which phone is it?"
 msgstr "Welches Telefon ist es?"
 
-#: ../app/src/pages/phone-page.ts:164
+#: ../app/src/pages/phone-page.ts:172
 msgid ""
 "The names this phone gives fit several models. You can look at the systems "
 "of each one, but the bench does not install: an image for the wrong model "
@@ -288,22 +288,22 @@ msgstr ""
 "dir die Systeme von jedem ansehen, aber die Werkbank installiert nichts: Ein "
 "Abbild für das falsche Modell kann das Telefon kaputt machen."
 
-#: ../app/src/pages/phone-page.ts:177
+#: ../app/src/pages/phone-page.ts:185
 msgid "The bench cannot tell which phone this is"
 msgstr "Die Werkbank kann nicht erkennen, welches Telefon das ist"
 
-#: ../app/src/pages/phone-page.ts:178
+#: ../app/src/pages/phone-page.ts:186
 msgid "This phone is not in the list"
 msgstr "Dieses Telefon ist nicht in der Liste"
 
-#: ../app/src/pages/phone-page.ts:180
+#: ../app/src/pages/phone-page.ts:188
 msgid ""
 "What the phone says here names no model, so the bench does not write to it."
 msgstr ""
 "Was das Telefon hier sagt, nennt kein Modell. Deshalb schreibt die Werkbank "
 "nicht darauf."
 
-#: ../app/src/pages/phone-page.ts:181
+#: ../app/src/pages/phone-page.ts:189
 msgid ""
 "No system the bench knows names this phone, so the bench does not write to "
 "it."
@@ -311,23 +311,23 @@ msgstr ""
 "Kein System, das die Werkbank kennt, nennt dieses Telefon. Deshalb schreibt "
 "die Werkbank nicht darauf."
 
-#: ../app/src/pages/phone-page.ts:184
+#: ../app/src/pages/phone-page.ts:192
 msgid "It gives none."
 msgstr "Es nennt keine."
 
-#: ../app/src/pages/phone-page.ts:201
+#: ../app/src/pages/phone-page.ts:209
 msgid "How is {system} doing?"
 msgstr "Wie läuft {system}?"
 
-#: ../app/src/pages/phone-page.ts:208
+#: ../app/src/pages/phone-page.ts:218
 msgid "Saved on this computer: IMEI and calibration"
 msgstr "Auf diesem Computer gesichert: IMEI und Kalibrierung"
 
-#: ../app/src/pages/phone-page.ts:209
+#: ../app/src/pages/phone-page.ts:219
 msgid "IMEI and calibration: no download can replace them"
 msgstr "IMEI und Kalibrierung: kein Download kann sie ersetzen"
 
-#: ../app/src/pages/phone-page.ts:217
+#: ../app/src/pages/phone-page.ts:227
 msgid ""
 "The phone does not say here whether it is unlocked. The bench asks before it "
 "writes."
@@ -335,11 +335,11 @@ msgstr ""
 "Das Telefon sagt hier nicht, ob er entsperrt ist. Die Werkbank fragt nach, "
 "bevor sie schreibt."
 
-#: ../app/src/pages/phone-page.ts:219
+#: ../app/src/pages/phone-page.ts:229
 msgid "Unlocked: another system can be installed."
 msgstr "Entsperrt: Ein anderes System kann installiert werden."
 
-#: ../app/src/pages/phone-page.ts:221
+#: ../app/src/pages/phone-page.ts:231
 msgid ""
 "Locked: unlock it with the way the manufacturer offers before you install a "
 "system. That erases the phone."
@@ -430,7 +430,7 @@ msgstr ""
 "Das {phone} startet in das neue System. Der erste Start kann mehrere Minuten "
 "dauern. Sobald es läuft, kannst du das Kabel abziehen."
 
-#: ../app/src/pages/run-view.ts:206 ../app/src/window.ts:167
+#: ../app/src/pages/run-view.ts:206 ../app/src/window.ts:163
 msgid "The install failed"
 msgstr "Die Installation ist fehlgeschlagen"
 
@@ -553,6 +553,85 @@ msgid "{count} phone"
 msgid_plural "{count} phones"
 msgstr[0] "{count} Telefon"
 msgstr[1] "{count} Telefone"
+
+#: ../app/src/pages/shared-folders-page.ts:34
+msgid "The phone restarts into its bootloader."
+msgstr "Das Telefon startet in seinen Bootloader."
+
+#: ../app/src/pages/shared-folders-page.ts:36
+msgid "The phone starts its recovery from memory."
+msgstr "Das Telefon startet sein Recovery aus dem Arbeitsspeicher."
+
+#: ../app/src/pages/shared-folders-page.ts:38
+msgid "The phone restarts."
+msgstr "Das Telefon startet neu."
+
+#: ../app/src/pages/shared-folders-page.ts:40
+msgid "The bench writes to the phone. Leave it on the cable."
+msgstr "Die Werkbank schreibt auf das Telefon. Lass es am Kabel."
+
+#: ../app/src/pages/shared-folders-page.ts:90
+msgid "This phone has no shared partition"
+msgstr "Dieses Telefon hat keine gemeinsame Partition"
+
+#: ../app/src/pages/shared-folders-page.ts:98
+msgid "This phone cannot get the Android side"
+msgstr "Android auf diesem Telefon kann keine Ordner teilen"
+
+#: ../app/src/pages/shared-folders-page.ts:127
+msgid "Zip files"
+msgstr "ZIP-Dateien"
+
+#: ../app/src/pages/shared-folders-page.ts:131
+#: ../app/src/pages/shared-folders-page.blp:117
+msgid "Zip of the installed LineageOS"
+msgstr "ZIP-Datei des installierten LineageOS"
+
+#: ../app/src/pages/shared-folders-page.ts:165
+#: ../app/src/pages/phone-page.blp:17
+msgid "The phone is not connected"
+msgstr "Das Telefon ist nicht verbunden"
+
+#: ../app/src/pages/shared-folders-page.ts:168
+msgid "Checking the files…"
+msgstr "Dateien werden geprüft …"
+
+#: ../app/src/pages/shared-folders-page.ts:168 ../app/src/window.ts:229
+msgid "Nothing is written to the phone yet."
+msgstr "Auf das Telefon ist noch nichts geschrieben."
+
+#: ../app/src/pages/shared-folders-page.ts:178
+msgid "The folders were not changed"
+msgstr "Die Ordner wurden nicht geändert"
+
+#: ../app/src/pages/shared-folders-page.ts:183
+msgid "Changing the shared folders…"
+msgstr "Gemeinsame Ordner werden geändert …"
+
+#: ../app/src/pages/shared-folders-page.ts:183
+msgid "Leave the phone on the cable."
+msgstr "Lass das Telefon am Kabel."
+
+#: ../app/src/pages/shared-folders-page.ts:186
+#: ../host/src/systems/shared-folders.ts:265
+msgid "The shared folders of a phone are being changed"
+msgstr "Die gemeinsamen Ordner eines Telefons werden geändert"
+
+#: ../app/src/pages/shared-folders-page.ts:194
+msgid "The new choice is on the phone"
+msgstr "Die neue Auswahl ist auf dem Telefon"
+
+#: ../app/src/pages/shared-folders-page.ts:196
+msgid ""
+"Each of the two systems reads it when it starts the next time, and moves the "
+"files that are in these folders now."
+msgstr ""
+"Jedes der beiden Systeme liest sie beim nächsten Start und verschiebt dann "
+"die Dateien, die jetzt in diesen Ordnern liegen."
+
+#: ../app/src/pages/shared-folders-page.ts:202
+msgid "The change did not finish"
+msgstr "Die Änderung wurde nicht fertig"
 
 #: ../app/src/pages/systems-page.ts:53
 msgid "Systems for {phone}"
@@ -691,6 +770,56 @@ msgstr "{device} hat keine Tastenkombination {combo}; es kennt: {known}"
 msgid "usage: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 msgstr "Aufruf: phone-bench-app [--guide DEVICE COMBO [REASON]]"
 
+#: ../app/src/shared-view.ts:13
+msgid "Android is ready"
+msgstr "Android ist bereit"
+
+#: ../app/src/shared-view.ts:14
+msgid "It has the files of the bench for the shared folders."
+msgstr "Es hat die Dateien der Werkbank für die gemeinsamen Ordner."
+
+#: ../app/src/shared-view.ts:18
+msgid "Android has other files for this"
+msgstr "Android hat andere Dateien dafür"
+
+#: ../app/src/shared-view.ts:19
+msgid "They work, or are older ones. With the zip below the bench renews them."
+msgstr ""
+"Entweder tun sie ihren Dienst oder sie sind veraltet. Mit der ZIP-Datei "
+"unten erneuert die Werkbank sie."
+
+#: ../app/src/shared-view.ts:23
+msgid "Android is not ready yet"
+msgstr "Android ist noch nicht bereit"
+
+#: ../app/src/shared-view.ts:24
+msgid "With the zip below the bench adds five small files to its system."
+msgstr ""
+"Mit der ZIP-Datei unten legt die Werkbank fünf kleine Dateien in sein System."
+
+#: ../app/src/shared-view.ts:28
+msgid "The bench cannot see whether Android is ready"
+msgstr "Die Werkbank kann nicht erkennen, ob Android bereit ist"
+
+#: ../app/src/shared-view.ts:29
+msgid ""
+"The first time it needs the zip below. Later the choice alone is enough."
+msgstr ""
+"Beim ersten Mal braucht es die ZIP-Datei unten. Später genügt die Auswahl "
+"allein."
+
+#: ../app/src/shared-view.ts:46
+msgid ""
+"Choose the zip of the installed LineageOS: without its files Android shares "
+"nothing."
+msgstr ""
+"Wähle die ZIP-Datei des installierten LineageOS: Ohne diese Dateien teilt "
+"Android nichts."
+
+#: ../app/src/shared-view.ts:51
+msgid "This is the present choice."
+msgstr "Das ist die jetzige Auswahl."
+
 #: ../app/src/text.ts:30
 msgid "The project does not say how large it is."
 msgstr "Wie groß es ist, sagt das Projekt nicht."
@@ -756,69 +885,69 @@ msgstr "Du installierst es mit der Anleitung des Projekts."
 msgid "You install it with {installer}."
 msgstr "Du installierst es mit {installer}."
 
-#: ../app/src/window.ts:149 ../host/src/systems/install.ts:719
+#: ../app/src/window.ts:103
+msgid "The bench is still working"
+msgstr "Die Werkbank arbeitet noch"
+
+#: ../app/src/window.ts:150 ../host/src/systems/install.ts:719
 msgid "A system is being installed on a phone"
 msgstr "Auf einem Telefon wird gerade ein System installiert"
 
-#: ../app/src/window.ts:167
+#: ../app/src/window.ts:163
 msgid "The install is finished"
 msgstr "Die Installation ist fertig"
 
-#: ../app/src/window.ts:193
-msgid "The install is still running"
-msgstr "Die Installation läuft noch"
-
-#: ../app/src/window.ts:195
+#: ../app/src/window.ts:216
 msgid ""
 "The bench is writing to the phone. If the window closes now, the phone is "
-"left half-written and may not start. You can close the window when the "
-"install has ended."
+"left half-written and may not start. You can close the window when this has "
+"ended."
 msgstr ""
 "Die Werkbank schreibt gerade auf das Telefon. Wenn sich das Fenster jetzt "
 "schließt, bleibt das Telefon halb beschrieben und startet vielleicht nicht "
-"mehr. Du kannst das Fenster schließen, wenn die Installation zu Ende ist."
+"mehr. Du kannst das Fenster schließen, sobald sie fertig ist."
 
-#: ../app/src/window.ts:197
+#: ../app/src/window.ts:218
 msgid "Keep it open"
 msgstr "Offen lassen"
 
-#: ../app/src/window.ts:202
+#: ../app/src/window.ts:224
+msgid "The install is still running"
+msgstr "Die Installation läuft noch"
+
+#: ../app/src/window.ts:228
 msgid "Cancel the install?"
 msgstr "Installation abbrechen?"
 
-#: ../app/src/window.ts:203
-msgid "Nothing is written to the phone yet."
-msgstr "Auf das Telefon ist noch nichts geschrieben."
-
-#: ../app/src/window.ts:204
+#: ../app/src/window.ts:230
 msgid "Cancel the install"
 msgstr "Installation abbrechen"
 
-#: ../app/src/window.ts:205
+#: ../app/src/window.ts:231
 msgid "Go on"
 msgstr "Weitermachen"
 
-#: ../app/src/window.ts:216
+#: ../app/src/window.ts:242
 msgid "Demo: the browser stays closed."
 msgstr "Demo: Der Browser bleibt zu."
 
-#: ../app/src/window.ts:224
+#: ../app/src/window.ts:250
 msgid "The browser could not be opened"
 msgstr "Der Browser konnte nicht geöffnet werden"
 
-#: ../app/src/window.ts:252
+#: ../app/src/window.ts:278
 msgid "The phones could not be read"
 msgstr "Die Telefone konnten nicht gelesen werden"
 
-#: ../app/src/window.ts:256
+#: ../app/src/window.ts:282
 msgid "No known device"
 msgstr "Kein bekanntes Gerät"
 
-#: ../app/src/window.ts:256
+#: ../app/src/window.ts:282
 msgid "Connect a phone or a console by USB."
 msgstr "Verbinde ein Telefon oder eine Konsole über USB."
 
-#: ../app/src/window.ts:276
+#: ../app/src/window.ts:302
 msgid "USB {id} on port {port}"
 msgstr "USB {id} an Port {port}"
 
@@ -1875,7 +2004,7 @@ msgstr ""
 msgid "Afterwards the phone restarts. Leave it on the cable until the end."
 msgstr "Danach startet das Telefon neu. Lass es bis zum Ende am Kabel."
 
-#: ../core/src/questions.ts:184
+#: ../core/src/questions.ts:184 ../app/src/pages/shared-folders-page.blp:156
 msgid "Change the folders"
 msgstr "Ordner ändern"
 
@@ -3105,18 +3234,22 @@ msgid "Pictures, with those of the camera"
 msgstr "Bilder, auch die der Kamera"
 
 #: ../core/src/systems/shared-folders.ts:57
+#: ../app/src/pages/shared-folders-page.blp:60
 msgid "Videos"
 msgstr "Videos"
 
 #: ../core/src/systems/shared-folders.ts:59
+#: ../app/src/pages/shared-folders-page.blp:65
 msgid "Music"
 msgstr "Musik"
 
 #: ../core/src/systems/shared-folders.ts:61
+#: ../app/src/pages/shared-folders-page.blp:70
 msgid "Downloads"
 msgstr "Downloads"
 
 #: ../core/src/systems/shared-folders.ts:63
+#: ../app/src/pages/shared-folders-page.blp:75
 msgid "Documents"
 msgstr "Dokumente"
 
@@ -5251,10 +5384,6 @@ msgstr ""
 "die Auswahl kam nicht auf der gemeinsamen Partition an; führe den Befehl "
 "noch einmal aus"
 
-#: ../host/src/systems/shared-folders.ts:265
-msgid "The shared folders of a phone are being changed"
-msgstr "Die gemeinsamen Ordner eines Telefons werden geändert"
-
 #: ../host/src/systems/signatures.ts:27
 msgid "the pinned key is not an armoured PGP key"
 msgstr "der hinterlegte Schlüssel ist kein PGP-Schlüssel in Textform"
@@ -7248,6 +7377,7 @@ msgid "Reports"
 msgstr "Berichte"
 
 #: ../app/src/pages/offer-page.blp:40
+#: ../app/src/pages/shared-folders-page.blp:81
 msgid "Good to know"
 msgstr "Gut zu wissen"
 
@@ -7283,20 +7413,16 @@ msgstr "Website"
 msgid "Continue"
 msgstr "Weiter"
 
-#: ../app/src/pages/phone-page.blp:17
-msgid "The phone is not connected"
-msgstr "Das Telefon ist nicht verbunden"
-
 #: ../app/src/pages/phone-page.blp:18
 msgid "Connect it again. If it restarts, wait until it shows up."
 msgstr ""
 "Verbinde es wieder. Falls es gerade neu startet, warte, bis es auftaucht."
 
-#: ../app/src/pages/phone-page.blp:41 ../app/src/pages/phone-page.blp:193
+#: ../app/src/pages/phone-page.blp:41 ../app/src/pages/phone-page.blp:205
 msgid "Systems for this phone"
 msgstr "Systeme für dieses Telefon"
 
-#: ../app/src/pages/phone-page.blp:42 ../app/src/pages/phone-page.blp:194
+#: ../app/src/pages/phone-page.blp:42 ../app/src/pages/phone-page.blp:206
 msgid "What it can run, and who has tested it"
 msgstr "Was darauf laufen kann und wer es getestet hat"
 
@@ -7305,63 +7431,72 @@ msgid "Others want to know whether it works on this phone"
 msgstr "Andere möchten wissen, ob es auf diesem Telefon funktioniert"
 
 #: ../app/src/pages/phone-page.blp:64
+#: ../app/src/pages/shared-folders-page.blp:5
+msgid "Shared folders"
+msgstr "Gemeinsame Ordner"
+
+#: ../app/src/pages/phone-page.blp:65
+msgid "For a phone with Linux and Android: the files both show"
+msgstr "Für ein Telefon mit Linux und Android: die Dateien, die beide zeigen"
+
+#: ../app/src/pages/phone-page.blp:76
 msgid "Back up what exists only in this phone"
 msgstr "Sichern, was es nur in diesem Telefon gibt"
 
-#: ../app/src/pages/phone-page.blp:75
+#: ../app/src/pages/phone-page.blp:87
 msgid "Save drivers and hardware data"
 msgstr "Treiber und Hardware-Daten sichern"
 
-#: ../app/src/pages/phone-page.blp:76
+#: ../app/src/pages/phone-page.blp:88
 msgid "For bringing another system to this phone; takes some minutes"
 msgstr ""
 "Um ein anderes System auf dieses Telefon zu bringen; dauert einige Minuten"
 
-#: ../app/src/pages/phone-page.blp:92
+#: ../app/src/pages/phone-page.blp:104
 msgid "This phone"
 msgstr "Dieses Telefon"
 
-#: ../app/src/pages/phone-page.blp:96
+#: ../app/src/pages/phone-page.blp:108
 msgid "State"
 msgstr "Zustand"
 
-#: ../app/src/pages/phone-page.blp:101
+#: ../app/src/pages/phone-page.blp:113
 msgid "Bootloader"
 msgstr "Bootloader"
 
-#: ../app/src/pages/phone-page.blp:106
+#: ../app/src/pages/phone-page.blp:118
 msgid "Android version"
 msgstr "Android-Version"
 
-#: ../app/src/pages/phone-page.blp:111
+#: ../app/src/pages/phone-page.blp:123
 msgid "Battery"
 msgstr "Akku"
 
-#: ../app/src/pages/phone-page.blp:112
+#: ../app/src/pages/phone-page.blp:124
 msgid "Too low for an install. Charge the phone first."
 msgstr "Zu leer für eine Installation. Lade das Telefon zuerst auf."
 
-#: ../app/src/pages/phone-page.blp:118 ../app/src/pages/phone-page.blp:154
-#: ../app/src/pages/phone-page.blp:176
+#: ../app/src/pages/phone-page.blp:130 ../app/src/pages/phone-page.blp:166
+#: ../app/src/pages/phone-page.blp:188
 msgid "What to try"
 msgstr "Das kannst du versuchen"
 
-#: ../app/src/pages/phone-page.blp:122
+#: ../app/src/pages/phone-page.blp:134
 msgid "Look at the screen of the phone"
 msgstr "Schau auf den Bildschirm des Telefons"
 
-#: ../app/src/pages/phone-page.blp:123
+#: ../app/src/pages/phone-page.blp:135
 msgid ""
 "Unlock it. When it asks about USB debugging, allow it for this computer."
 msgstr ""
 "Entsperre ihn. Wenn das Telefon nach USB-Debugging fragt, erlaube es für "
 "diesen Computer."
 
-#: ../app/src/pages/phone-page.blp:128
+#: ../app/src/pages/phone-page.blp:140
 msgid "No question on the screen?"
 msgstr "Keine Frage auf dem Bildschirm?"
 
-#: ../app/src/pages/phone-page.blp:129
+#: ../app/src/pages/phone-page.blp:141
 msgid ""
 "Switch on USB debugging in the developer options of the phone, then unplug "
 "the cable and connect it again."
@@ -7369,11 +7504,11 @@ msgstr ""
 "Schalte USB-Debugging in den Entwickleroptionen des Telefons ein, zieh dann "
 "das Kabel ab und steck es wieder an."
 
-#: ../app/src/pages/phone-page.blp:134
+#: ../app/src/pages/phone-page.blp:146
 msgid "No permission for the USB device?"
 msgstr "Keine Berechtigung für das USB-Gerät?"
 
-#: ../app/src/pages/phone-page.blp:135
+#: ../app/src/pages/phone-page.blp:147
 msgid ""
 "Install the Android udev rules of your Linux distribution, then connect the "
 "phone again."
@@ -7381,34 +7516,34 @@ msgstr ""
 "Installiere die Android-udev-Regeln deiner Linux-Distribution und verbinde "
 "das Telefon dann neu."
 
-#: ../app/src/pages/phone-page.blp:141
+#: ../app/src/pages/phone-page.blp:153
 msgid "It could be"
 msgstr "Es könnte eines davon sein"
 
-#: ../app/src/pages/phone-page.blp:145
+#: ../app/src/pages/phone-page.blp:157
 msgid "What the phone says"
 msgstr "Was das Telefon sagt"
 
-#: ../app/src/pages/phone-page.blp:149
+#: ../app/src/pages/phone-page.blp:161
 msgid "Its names"
 msgstr "Seine Namen"
 
-#: ../app/src/pages/phone-page.blp:155
+#: ../app/src/pages/phone-page.blp:167
 msgid ""
 "In this state many phones name only their chip. Android knows the model."
 msgstr ""
 "In diesem Zustand nennen viele Telefone nur ihren Chip. Android kennt das "
 "Modell."
 
-#: ../app/src/pages/phone-page.blp:159
+#: ../app/src/pages/phone-page.blp:171
 msgid "1. Start the Android that is on the phone"
 msgstr "1. Starte das Android, das auf dem Telefon ist"
 
-#: ../app/src/pages/phone-page.blp:164
+#: ../app/src/pages/phone-page.blp:176
 msgid "2. Allow USB debugging"
 msgstr "2. Erlaube USB-Debugging"
 
-#: ../app/src/pages/phone-page.blp:165
+#: ../app/src/pages/phone-page.blp:177
 msgid ""
 "Switch it on in the developer options, then answer the question on the "
 "screen."
@@ -7416,11 +7551,11 @@ msgstr ""
 "Schalte es in den Entwickleroptionen ein und beantworte dann die Frage auf "
 "dem Bildschirm."
 
-#: ../app/src/pages/phone-page.blp:170
+#: ../app/src/pages/phone-page.blp:182
 msgid "3. Leave the phone on the cable"
 msgstr "3. Lass das Telefon am Kabel"
 
-#: ../app/src/pages/phone-page.blp:171
+#: ../app/src/pages/phone-page.blp:183
 msgid ""
 "The bench reads the name from Android. For an install it restarts the phone "
 "by itself."
@@ -7428,11 +7563,11 @@ msgstr ""
 "Die Werkbank liest den Namen aus Android. Für eine Installation startet sie "
 "das Telefon selbst neu."
 
-#: ../app/src/pages/phone-page.blp:180
+#: ../app/src/pages/phone-page.blp:192
 msgid "Nothing more on this phone"
 msgstr "Bei diesem Telefon geht nicht mehr"
 
-#: ../app/src/pages/phone-page.blp:181
+#: ../app/src/pages/phone-page.blp:193
 msgid ""
 "The bench has already asked the running system, and nothing else knows the "
 "name better."
@@ -7440,23 +7575,23 @@ msgstr ""
 "Die Werkbank hat schon das laufende System gefragt, und nichts anderes kennt "
 "den Namen besser."
 
-#: ../app/src/pages/phone-page.blp:186
+#: ../app/src/pages/phone-page.blp:198
 msgid "Meanwhile"
 msgstr "In der Zwischenzeit"
 
-#: ../app/src/pages/phone-page.blp:205
+#: ../app/src/pages/phone-page.blp:217
 msgid "Find your phone in the list"
 msgstr "Finde dein Telefon in der Liste"
 
-#: ../app/src/pages/phone-page.blp:206
+#: ../app/src/pages/phone-page.blp:218
 msgid "See what a known phone could get"
 msgstr "Sieh nach, was es für ein bekanntes Telefon gibt"
 
-#: ../app/src/pages/phone-page.blp:235
+#: ../app/src/pages/phone-page.blp:247
 msgid "Choose a system"
 msgstr "System auswählen"
 
-#: ../app/src/pages/phone-page.blp:244 ../app/src/pages/unlock-page.blp:5
+#: ../app/src/pages/phone-page.blp:256 ../app/src/pages/unlock-page.blp:5
 msgid "Unlock the bootloader"
 msgstr "Bootloader entsperren"
 
@@ -7627,6 +7762,64 @@ msgstr ""
 "Versuch es mit weniger Buchstaben oder dem Codenamen. Für ein Telefon, das "
 "hier fehlt, ist kein System bekannt."
 
+#: ../app/src/pages/shared-folders-page.blp:18
+msgid "Reading the phone…"
+msgstr "Das Telefon wird ausgelesen …"
+
+#: ../app/src/pages/shared-folders-page.blp:39
+msgid "The bench cannot see the present choice"
+msgstr "Die Werkbank kann die jetzige Auswahl nicht erkennen"
+
+#: ../app/src/pages/shared-folders-page.blp:50
+msgid "Both systems show"
+msgstr "Beide Systeme zeigen"
+
+#: ../app/src/pages/shared-folders-page.blp:51
+msgid ""
+"Linux and Android on this phone then have the same files in these folders."
+msgstr ""
+"Linux und Android auf diesem Telefon haben dann in diesen Ordnern dieselben "
+"Dateien."
+
+#: ../app/src/pages/shared-folders-page.blp:54
+msgid "Pictures"
+msgstr "Bilder"
+
+#: ../app/src/pages/shared-folders-page.blp:55
+msgid "With the photos of the camera"
+msgstr "Mit den Fotos der Kamera"
+
+#: ../app/src/pages/shared-folders-page.blp:85
+msgid "Shared folders are not encrypted"
+msgstr "Gemeinsame Ordner sind nicht verschlüsselt"
+
+#: ../app/src/pages/shared-folders-page.blp:86
+msgid "Whoever holds the phone can read them, without its PIN."
+msgstr "Wer das Telefon in der Hand hat, kann sie auch ohne PIN lesen."
+
+#: ../app/src/pages/shared-folders-page.blp:97
+msgid "A folder you switch off keeps its files"
+msgstr "Ein ausgeschalteter Ordner behält seine Dateien"
+
+#: ../app/src/pages/shared-folders-page.blp:98
+msgid ""
+"They stay on the shared partition. The two systems only stop showing them."
+msgstr ""
+"Sie bleiben auf der gemeinsamen Partition. Die beiden Systeme zeigen sie nur "
+"nicht mehr an."
+
+#: ../app/src/pages/shared-folders-page.blp:109
+msgid "Android"
+msgstr "Android"
+
+#: ../app/src/pages/shared-folders-page.blp:122
+msgid "Choose…"
+msgstr "Auswählen …"
+
+#: ../app/src/pages/shared-folders-page.blp:165
+msgid "Back to the choice"
+msgstr "Zurück zur Auswahl"
+
 #: ../app/src/pages/systems-page.blp:11
 msgid "Fetch the lists of the projects again"
 msgstr "Listen der Projekte neu laden"
@@ -7688,8 +7881,9 @@ msgid "Demo: the phones and installs are not real."
 msgstr "Demo: Die Telefone und Installationen sind nicht echt."
 
 #: ../app/src/window.blp:42
-msgid "An install is running. The list waits until it ends."
-msgstr "Eine Installation läuft. Die Liste wartet, bis sie zu Ende ist."
+msgid "The bench works on a phone. The list waits until it ends."
+msgstr ""
+"Die Werkbank arbeitet an einem Telefon. Die Liste wartet, bis das fertig ist."
 
 #: ../app/src/window.blp:47
 msgid "Connected"
@@ -8199,9 +8393,6 @@ msgstr ""
 
 #~ msgid "Choice [1]: "
 #~ msgstr "Auswahl [1]: "
-
-#~ msgid "no such choice"
-#~ msgstr "keine solche Auswahl"
 
 #~ msgid "CAPTCHA text (empty aborts): "
 #~ msgstr "CAPTCHA-Text (leer bricht ab): "
