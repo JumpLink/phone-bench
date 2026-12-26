@@ -1,6 +1,7 @@
 // The systems a phone can get. An install is a job; system_job follows it.
 
 import {
+    IMAGE_TARGETS,
     DRIVER_AREAS,
     FEEDBACK_CHECKS,
     PHONE_MODELS,
@@ -84,7 +85,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_capture',
         description:
-            'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers. With ssh it captures a phone that runs Linux instead: only facts, no images, for system_port_state.',
+            'Save what a developer needs to bring another Android or Linux to this phone, to a private directory on this computer: images of the kernel, the drivers (vendor, odm) and the firmware, the running device tree, the kernel config and log, the chips on I2C and SPI with their drivers, sensors, cameras, regulators, the log of a Qualcomm bootloader (notes has an extract), and hardware.md, one page about all of it. Only reads the phone. Best with root (then it also runs system_backup when there is none yet); without root it takes the driver files and facts a shell may read. Run it before another system replaces the one of the maker. Takes some minutes and up to a few GB. missing names what the phone did not give. Do not publish the images: they belong to their makers. With ssh it captures a phone that runs Linux instead: only facts, no images, for system_port_state.',
         inputSchema: schema({
             port: PORT,
             from: {
@@ -208,6 +209,12 @@ export const systemTools: readonly Tool[] = [
         inputSchema: schema(
             {
                 image: { type: 'string', description: 'path of the boot image' },
+                partition: {
+                    type: 'string',
+                    enum: IMAGE_TARGETS,
+                    description:
+                        'the partition the image is meant for; default boot. With recovery it also looks for the AVB footer some bootloaders want there',
+                },
                 capture: { type: 'string', description: 'capture_id; default the newest one with facts' },
             },
             ['image'],
@@ -216,13 +223,14 @@ export const systemTools: readonly Tool[] = [
         handler: async (args) =>
             systemBootCheck(realSystems(), {
                 image: String(args.image),
+                partition: IMAGE_TARGETS.find((name) => name === args.partition),
                 capture: optionalText(args.capture),
             }),
     },
     {
         name: 'system_try',
         description:
-            'Start a boot image somebody built once from memory (fastboot boot) on the phone on the cable, watch its USB port and say what happened. The bench writes nothing to the phone, but THE IMAGE RUNS WITH FULL RIGHTS and can change or erase anything on it, and the phone restarts. First checks the image like system_boot_check against the newest system_capture of this phone; needs one, and an unlocked bootloader. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, and after their yes call again with its confirm text. The person never has to type that text. result: "refused" (the bootloader did not start it), "runs" (something is on USB; usb has its ids), "came back" (crashed or restarted by itself), "silent" (nothing on USB: ask the person what the screen shows). When Android comes back in time and gives root, logs has the kernel log it kept in memory; no log is normal. With log true it starts nothing and only fetches that log, from a phone that runs Android now. Takes up to seconds plus a minute.',
+            'Start a boot image somebody built once from memory (fastboot boot) on the phone on the cable, watch its USB port and say what happened. The bench writes nothing to the phone, but THE IMAGE RUNS WITH FULL RIGHTS and can change or erase anything on it, and the phone restarts. First checks the image like system_boot_check against the newest system_capture of this phone; needs one, and an unlocked bootloader. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, and after their yes call again with its confirm text. The person never has to type that text. result: "refused" (the bootloader did not start it), "runs" (something is on USB; usb has its ids), "came back" (crashed or restarted by itself), "silent" (nothing on USB: ask the person what the screen shows). When Android comes back in time and gives root, logs has the kernel log it kept in memory and, on many Qualcomm phones, the logs of the bootloader (bootloader-log-0.txt is its newest start); notes says why the bootloader refused an image. No log is normal. With log true it starts nothing and only fetches these logs, from a phone that runs Android now. Takes up to seconds plus a minute.',
         inputSchema: schema({
             image: { type: 'string', description: 'path of the boot image; leave it out with log' },
             port: PORT,

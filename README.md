@@ -75,7 +75,8 @@ The bench is also a tool for people who port Android or Linux:
 - `system-hardware` lists its chips and says which of them the mainline kernel knows.
 - `system-port-state` says how far a port is: which chips have a driver, which wait, which firmware is missing.
 - `system-boot-check` and `system-try` check a boot image you built and start it once from memory. The bench writes
-  nothing to the phone for that.
+  nothing to the phone for that. When a Qualcomm bootloader kept a log of its starts,
+  `system-try` also says why it refused the image.
 
 [More about the captures](docs/systems.md#the-capture-for-a-port)
 

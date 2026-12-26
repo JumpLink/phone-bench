@@ -11,6 +11,7 @@ import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
 import testSuitePorting from './porting.spec.js';
 import testSuiteBootImage from './boot-image.spec.js';
+import testSuiteBootloaderLog from './bootloader-log.spec.js';
 import testSuiteBootTry from './boot-try.spec.js';
 import testSuitePortingLinux from './porting-linux.spec.js';
 import testSuitePortingFiles from './porting-files.spec.js';
@@ -35,6 +36,7 @@ run({
     testSuiteOibConsole,
     testSuitePorting,
     testSuiteBootImage,
+    testSuiteBootloaderLog,
     testSuiteBootTry,
     testSuitePortingLinux,
     testSuitePortingFiles,

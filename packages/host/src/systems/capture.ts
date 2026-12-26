@@ -15,6 +15,7 @@ import {
     LINUX_TREE,
     TEXT_FACTS,
     _,
+    bootloaderLogFile,
     cleanFact,
     cleanText,
     describeHardware,
@@ -30,6 +31,7 @@ import { readPrivate, writePrivate } from '../private-files.js';
 import type { StoredCapture } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import type { BackupOptions } from './backup.js';
+import { fetchBootloaderLogs, findLogPartition } from './bootloader-log.js';
 import { Sha256, hashInto } from './files.js';
 import {
     ASK_MS,
@@ -42,7 +44,7 @@ import {
     withPhone,
     withRoot,
 } from './partitions.js';
-import type { AsRoot } from './partitions.js';
+import type { AsRoot, Found } from './partitions.js';
 import type { SeenPhone } from './phones.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
@@ -69,6 +71,7 @@ class Capture {
     readonly missing: { name: string; error: string }[] = [];
     files: PhoneCapture['files'];
     tree: TreeNode | undefined;
+    private logPartition: Found | undefined;
     private readonly secrets: readonly string[];
     private readonly target: string;
 
@@ -102,6 +105,9 @@ class Capture {
                 fact.file,
                 () => this.textFact(fact),
             ]),
+            ...(this.logPartition === undefined
+                ? []
+                : [['bootloader-log', () => this.bootloaderLogs()] as [string, () => Promise<void>]]),
             ...found.map((one): [string, () => Promise<void>] => [one.partition, () => this.image(one)]),
             ...(files ? [[DRIVER_FILES, () => this.driverFiles()] as [string, () => Promise<void>]] : []),
         ];
@@ -126,6 +132,7 @@ class Capture {
         const { stdout } = await this.context.adb.run(['-s', this.target, 'shell', this.asRoot(LIST)], {
             timeoutMs: ASK_MS,
         });
+        this.logPartition = findLogPartition(stdout);
         const slot = this.phone.facts.currentSlot;
         return parsePartitions(stdout, (name) => imageKind(name, slot) !== undefined, LARGEST_IMAGE);
     }
@@ -176,6 +183,18 @@ class Capture {
         writePrivate(path, text);
         this.facts.set(file, text);
         this.names.push(file);
+    }
+
+    private async bootloaderLogs(): Promise<void> {
+        const logs = await fetchBootloaderLogs(
+            this.context,
+            this.target,
+            this.asRoot as AsRoot,
+            this.directory,
+            { secrets: this.secrets },
+            this.logPartition,
+        );
+        this.names.push(...logs.map(bootloaderLogFile));
     }
 
     private async image(one: { partition: string; path: string; bytes: number }): Promise<void> {

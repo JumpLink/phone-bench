@@ -6,6 +6,7 @@ import type { CommandModule } from 'yargs';
 
 import {
     BenchError,
+    IMAGE_TARGETS,
     DRIVER_AREAS,
     FEEDBACK_CHECKS,
     InstallError,
@@ -655,6 +656,12 @@ export const systemCommands: readonly CommandModule[] = [
         ),
         positionals: { image: { type: 'string', demandOption: true, describe: _('the file') } },
         options: {
+            partition: {
+                type: 'string',
+                choices: IMAGE_TARGETS,
+                default: 'boot',
+                describe: _('the partition the image is meant for'),
+            },
             capture: { type: 'string', describe: _('its id; default the newest one') },
             json: jsonOption(),
         },
@@ -681,7 +688,7 @@ export const systemCommands: readonly CommandModule[] = [
                 type: 'boolean',
                 default: false,
                 describe: _(
-                    'start nothing; only fetch the log the last kernel kept, from a phone that runs Android now',
+                    'start nothing; only fetch the logs the last kernel and the bootloader kept, from a phone that runs Android now',
                 ),
             },
             json: jsonOption(),

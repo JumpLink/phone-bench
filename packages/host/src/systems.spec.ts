@@ -1738,6 +1738,46 @@ const installs = async () => {
 
 const filled = (kilobytes: number, value: number): Uint8Array => new Uint8Array(kilobytes * 1024).fill(value);
 
+/** A made-up log of a bootloader; every value in it that names a phone is invented. */
+const REFUSED_LOG = `Booting Into Recovery Mode
+Serial Number: ${SERIAL}
+avb_slot_verify.c: ERROR: recovery: Error verifying vbmeta image: invalid vbmeta header
+LoadImageAndAuth failed: Load Error
+Launching fastboot
+`;
+const STARTED_LOG = `Booting Into Mission Mode
+Apply Overlay total time: 27 ms
+Cmdline: quiet androidboot.serialno=${SERIAL} androidboot.cpuid=0xfeed1234 androidboot.dtbo_idx=3
+soc FEED1234
+`;
+
+/** A FAT12 image with these files in its root, each of them larger than its text. */
+function fatOf(files: Readonly<Record<string, string>>): Uint8Array {
+    const SECTOR = 512;
+    const data = new Uint8Array(64 * 1024);
+    const view = new DataView(data.buffer);
+    const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
+    view.setUint16(11, SECTOR, true);
+    // One file fits into one cluster of 4 kB, so no chain is needed.
+    data.set([8, 1, 0, 1, 16, 0, 128, 0], 13);
+    view.setUint16(22, 1, true);
+    data.set([0x55, 0xaa], 510);
+    const root = 2 * SECTOR;
+    for (const [at, [name, text]] of Object.entries(files).entries()) {
+        const entry = root + at * 32;
+        const [first = '', end = ''] = name.toUpperCase().split('.');
+        data.set(encode(first.padEnd(8) + end.padEnd(3)), entry);
+        data[entry + 11] = 0x20;
+        view.setUint16(entry + 26, at + 2, true);
+        view.setUint32(entry + 28, 4096, true);
+        data.set(encode(text), root + SECTOR + at * 4096);
+    }
+    return data;
+}
+
+const logPartition = (): Uint8Array =>
+    fatOf({ 'UefiLog1.txt': REFUSED_LOG, 'UefiLog0.txt': STARTED_LOG, 'Other.txt': SERIAL });
+
 const backups = async () => {
     await describe('a backup of what exists only in one phone', async () => {
         const rooted = (phone: FakePhone, root: FakePhone['root'] = 'adb'): void => {
@@ -1918,6 +1958,41 @@ const backups = async () => {
             });
         });
 
+        await it('of drivers keeps the masked logs of the bootloader and shows an extract', async () => {
+            await onBench(async ({ phone, system }) => {
+                captured(phone, 'adb');
+                const without = await systemCapture(system(), {});
+                expect(without.missing.some(({ name }) => name.startsWith('bootloader'))).toBe(false);
+                expect(without.notes.length).toBe(1);
+                phone.partitions.set('logfs', logPartition());
+                const record = await systemCapture(system(), {});
+                expect(record.facts.filter((name) => name.startsWith('bootloader'))).toStrictEqual([
+                    'bootloader-log-0.txt',
+                    'bootloader-log-1.txt',
+                ]);
+                const notes = record.notes.join('\n');
+                expect(notes).toContain('refused the image for recovery: invalid vbmeta header');
+                expect(notes).toContain('started the installed system');
+                expect(notes).toContain('Overlay total time: 27 ms');
+                expect(notes).toContain('androidboot.dtbo_idx=3');
+                expect(JSON.stringify(record).includes(SERIAL)).toBe(false);
+                expect(record.images.some(({ partition }) => partition === 'logfs')).toBe(false);
+                expect(readdirSync(record.path).filter((name) => name.startsWith('logfs'))).toStrictEqual([]);
+                for (const file of ['bootloader-log-0.txt', 'bootloader-log-1.txt']) {
+                    const path = join(record.path, file);
+                    expect(statSync(path).mode & 0o777).toBe(0o600);
+                    for (const secret of [SERIAL, 'feed1234'])
+                        expect(readFileSync(path, 'utf8').toLowerCase().includes(secret.toLowerCase())).toBe(
+                            false,
+                        );
+                }
+                // A partition nobody formatted has nothing to say either.
+                phone.partitions.set('logfs', filled(64, 9));
+                const blank = await systemCapture(system(), {});
+                expect(blank.missing.some(({ name }) => name.startsWith('bootloader'))).toBe(false);
+            });
+        });
+
         await it('that is not there is a usage error that names the ones that are', async () => {
             await onBench(async ({ phone, system }) => {
                 expect(() => systemHardware(system(), {})).toThrow();
@@ -2063,6 +2138,8 @@ const backups = async () => {
                 const known = systemBootCheck(system(), { image: file });
                 expect(known.capture_id).toBe('2026-1');
                 expect(known.findings.map(({ kind }) => kind)).toStrictEqual(['look', 'stop']);
+                const recovery = systemBootCheck(system(), { image: file, partition: 'recovery' });
+                expect(recovery.findings.map(({ text }) => text).join('\n')).toContain('no AVB footer');
                 expect(await failure((async () => systemBootCheck(system(), { image: '/no' }))())).toContain(
                     'no file',
                 );
@@ -2368,6 +2445,34 @@ const tries = async () => {
             });
         });
 
+        await it('says why the bootloader refused, when the phone is back and kept its log', async () => {
+            await onTry(async (bench, image) => {
+                const { phone, root } = bench;
+                keeps(phone, KEPT);
+                phone.partitions.set('logfs', logPartition());
+                boots(phone, () => phone.after(30, () => phone.plug('adb')));
+                const record = await start(bench, image);
+                expect(record.logs.map((path) => path.replace(/.*\//, ''))).toStrictEqual([
+                    'console-ramoops-0.txt',
+                    'bootloader-log-0.txt',
+                    'bootloader-log-1.txt',
+                ]);
+                expect(record.notes.slice(1, 3)).toStrictEqual([
+                    'In start 1 (0 is the newest) the bootloader refused the image for recovery: invalid vbmeta header.',
+                    '  Booting Into Recovery Mode',
+                ]);
+                expect(JSON.stringify(record).includes(SERIAL)).toBe(false);
+                for (const file of record.logs) {
+                    expect(readFileSync(file, 'utf8').includes(SERIAL)).toBe(false);
+                }
+                expect(readdirSync(join(root, 'tries', record.try_id)).includes('logfs.raw')).toBe(false);
+                // One of long ago says nothing about this image.
+                phone.partitions.set('logfs', fatOf({ 'UefiLog4.txt': REFUSED_LOG }));
+                phone.plug('fastboot');
+                expect((await start(bench, image)).notes.join('\n').includes('refused')).toBe(false);
+            });
+        });
+
         await it('sees a refusal, by the word of the bootloader or by its quick return', async () => {
             await onTry(async (bench, image) => {
                 bench.phone.onBoot = () => answer('', "FAILED (remote: 'bad image')", 1);
@@ -2491,6 +2596,13 @@ const tries = async () => {
                 const { logs, path } = await systemTryLog(system(), {});
                 expect(logs).toStrictEqual([`${path}/console-ramoops-0.txt`]);
                 expect(readFileSync(logs[0] ?? '', 'utf8').includes(SERIAL)).toBe(false);
+                phone.partitions.set('logfs', logPartition());
+                // Without the log of a kernel that of the bootloader still counts.
+                phone.answers.splice(0);
+                const later = await systemTryLog(system(), {});
+                expect(later.logs.length).toBe(2);
+                expect(later.notes[0]).toContain('refused the image for recovery');
+                expect(later.notes.join('\n')).toContain('kernel kept no log');
                 phone.plug('fastboot');
                 expect(await failure(systemTryLog(system(), {}))).toContain('another mode');
             });
@@ -2582,6 +2694,35 @@ const linuxPhones = async () => {
                         expect(text.includes(own)).toBe(false);
                 }
                 expect(systemHardware(system, {}).text).toContain('rmi4_i2c');
+            });
+        });
+
+        await it('gives the logs of its bootloader to root', async () => {
+            await onBench(async ({ system }) => {
+                let result = answer();
+                const run: SystemsSeams['run'] = async (argv, options) => {
+                    const command = argv.at(-1) ?? '';
+                    const known = ANSWERS.find(([part]) => command.includes(part))?.[1] ?? '';
+                    const isLog = command.includes('logfs');
+                    const says = isLog ? (result.ok ? logPartition() : new Uint8Array()) : known;
+                    if (options?.stdoutPath === undefined) return answer(String(says));
+                    writeFileSync(options.stdoutPath, says);
+                    return isLog ? result : answer();
+                };
+                const record = await systemCaptureLinux(system({ run }), { host: 'phone' });
+                expect(record.facts.slice(-2)).toStrictEqual([
+                    'bootloader-log-0.txt',
+                    'bootloader-log-1.txt',
+                ]);
+                expect(record.notes.join('\n')).toContain('refused the image for recovery');
+                for (const file of readdirSync(record.path)) {
+                    expect(readFileSync(join(record.path, file)).includes(SERIAL)).toBe(false);
+                }
+                result = answer('', 'Permission denied', 1);
+                const refused = await systemCaptureLinux(system({ run }), { host: 'phone' });
+                expect(refused.missing.find(({ name }) => name === 'bootloader-log')?.error).toBe(
+                    'Permission denied',
+                );
             });
         });
 

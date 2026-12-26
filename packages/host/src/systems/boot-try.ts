@@ -160,6 +160,7 @@ class TryRun {
                     : await tryKeptLogs(context, android, directory, {
                           ...(this.usual !== undefined && { usual: this.usual }),
                           secrets: [...this.secrets],
+                          tried: true,
                       });
             const record: BootTry = {
                 codename: plan.model.codename,
