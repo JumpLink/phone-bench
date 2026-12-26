@@ -58,4 +58,6 @@ Tests run under GJS. A single package: `npm test -w @phone-bench/host </dev/null
   before a page is done. The app also has to run on a phone with Linux that sets up another one by cable.
 - It follows the GNOME HIG. Patterns that people know from iOS and Android are welcome where libadwaita has
   none: Priel (`@atoll-os/priel`) comes first for them, and stays optional, so the app starts without it.
+- **One app for the desktop and the browser** (the browser is on its way, through gjsify). `src/platform.ts` alone
+  calls `@phone-bench/host`; other files import only types from it.
 - `docs/app-design.md` says what comes next.

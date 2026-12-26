@@ -7,47 +7,17 @@ import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 
-import { InstallError, PHONE_MODELS, PROVIDERS, _, fmt } from '@phone-bench/core';
-import { SYSFS_USB, listUsb, portLease, realSystems, unlockByCall, withLease } from '@phone-bench/host';
+import { _, fmt } from '@phone-bench/core';
 
 import { BusWatcher } from './bus-watcher.js';
 import { APP_ID, APP_NAME, APP_VERSION } from './constants.js';
 import { demoBench } from './demo-systems.js';
 import { PhoneWatcher } from './phone-watcher.js';
-import { UNLOCKABLE } from './phone-view.js';
+import { demoWanted, readBus, realBench } from './platform.js';
 import { guideRequest, requestFromArgs } from './request.js';
 import type { GuideRequest } from './request.js';
-import type { Bench, DetectedPhone, UnlockResult } from './systems-api.js';
 import { CSS } from './widgets/parts.js';
 import { MainWindow } from './window.js';
-
-/** Holds the port, so that the page of the phone does not talk to it meanwhile. */
-function unlockPhone({ port, facts, match }: DetectedPhone): Promise<UnlockResult> {
-    // Without it the call would take whatever phone is there.
-    if (facts.serial === undefined) throw new InstallError(_('the phone does not say its serial number'));
-    const call = {
-        serial: facts.serial,
-        ...(match.kind === 'exact' && { product: UNLOCKABLE[match.model.codename] }),
-    };
-    return withLease(portLease(port), 'phone-bench app: unlock', async () => {
-        const plan = await unlockByCall(call);
-        const here = listUsb(SYSFS_USB).some(({ name, serial }) => name === port && serial === facts.serial);
-        if (plan.serial !== facts.serial || !here) {
-            throw new InstallError(_('another phone is on the cable now; the bench does not write to it'));
-        }
-        const record = await unlockByCall({ ...call, confirm: String(plan.confirm) });
-        const text = [record.next, record.description, record.hint, record.note].filter(Boolean).join(' ');
-        return { unlocked: record.unlocked === true, text };
-    });
-}
-
-const REAL_BENCH: Bench = {
-    backend: realSystems(),
-    models: PHONE_MODELS,
-    systems: PROVIDERS.map(({ info }) => info),
-    unlock: unlockPhone,
-    demo: false,
-};
 
 async function main(args: readonly string[]): Promise<number> {
     let request: GuideRequest | undefined;
@@ -58,12 +28,9 @@ async function main(args: readonly string[]): Promise<number> {
         return 2;
     }
 
-    // Another directory plays a USB bus without a device, for a demo or a screenshot.
-    const played = GLib.getenv('PHONE_BENCH_SYSFS_USB');
-    // PHONE_BENCH_DEMO=1 plays the phones and their installs; the devices of the person stay out of it.
-    const demo = GLib.getenv('PHONE_BENCH_DEMO') === '1';
-    const bench = demo ? demoBench() : REAL_BENCH;
-    const bus = new BusWatcher(() => (demo && played === null ? [] : listUsb(played ?? SYSFS_USB)));
+    const demo = demoWanted();
+    const bench = demo ? demoBench() : realBench();
+    const bus = new BusWatcher(() => readBus(demo));
     const phones = new PhoneWatcher(bench.backend, bus);
     let window: MainWindow | undefined;
     const app = new AdwaitaApp({
