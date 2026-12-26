@@ -3430,16 +3430,70 @@ exit $code
                 }
                 const sha256 = sha256Of(new Uint8Array(readFileSync(rom)));
                 const checked = await planOf({ sha256 });
-                expect(questionText(sharedFoldersQuestion(checked)).includes('NOTHING VOUCHES')).toBe(false);
+                expect(
+                    questionText(sharedFoldersQuestion(checked)).includes('NOTHING VOUCHES FOR THIS'),
+                ).toBe(false);
                 expect(sharedFoldersConfirmation(checked)).toContain(
-                    `SHARE pictures,videos,music,downloads WITH ${sha256} IN ${checked.recoverySha256} ON fajita`,
+                    `SHARE pictures,videos,music,downloads WITH ${sha256} UPDATER ${checked.rom?.updaterSha256} IN ${checked.recoverySha256} ON fajita`,
                 );
+                // A recovery somebody names runs as root too, also when only the choice is written.
+                const alone = questionText(sharedFoldersQuestion(await planOf({ rom: undefined })));
+                expect(alone).toContain('The recovery you gave, recovery.img');
+                expect(alone).toContain('no backup');
+                const known = { ...checked, recoveryGiven: false };
+                expect(questionText(sharedFoldersQuestion(known)).includes('you gave,')).toBe(false);
                 expect(await failure(planOf({ sha256: 'a'.repeat(64) }))).toContain('checksum');
                 expect(await failure(planOf({ rom: zip('other') }))).toContain('system partition');
                 expect(await failure(systemShareFolders(system(), checked, { confirm: 'yes' }))).toContain(
                     'SHARE ',
                 );
                 expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('stay as they are when the zip changed after the question', async () => {
+            await onShared(async ({ system }, { disk, rom, recovery, zip }) => {
+                const plan = await systemSharedFoldersPlan(system(), { folders, rom, recovery });
+                writeFileSync(rom, readFileSync(zip('swapped', '#!/bin/sh\n# map_partition\nexit 0\n')));
+                const confirm = sharedFoldersConfirmation(plan);
+                expect(await failure(systemShareFolders(system(), plan, { confirm }))).toContain('changed');
+                expect(existsSync(join(disk, 'shared', 'shared-folders'))).toBe(false);
+            });
+        });
+
+        await it('follow no link that the other system left, and are open to no app', async () => {
+            await onShared(async (_bench, { disk }) => {
+                // The real script of Android, on the disk of the fake phone.
+                const script = ANDROID_FILES.find(({ name }) => name === 'shared-folders.sh')?.text ?? '';
+                const programs = {
+                    log: `echo "$*" >> ${disk}/log`,
+                    getprop: 'echo 1',
+                    content: ':',
+                    mount: `case "$*" in *private*) exit ;; esac
+for last; do from=$to; to=$last; done
+[ -L "$to" ] || rmdir "$to" && ln -sfn "$from" "$to"`,
+                };
+                for (const [name, text] of Object.entries(programs)) {
+                    writeFileSync(join(disk, 'bin', name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+                }
+                const outside = join(disk, 'outside');
+                for (const path of [outside, join(disk, 'mnt/pass_through/0')]) {
+                    mkdirSync(path, { recursive: true });
+                }
+                mkdirSync(join(disk, 'emulated/0'), { recursive: true });
+                symlinkSync(join(disk, 'emulated'), join(disk, 'mnt/pass_through/0/emulated'));
+                for (const name of ['pictures', '.empty']) symlinkSync(outside, join(disk, 'shared', name));
+                writeFileSync(join(disk, 'shared/shared-folders'), 'pictures\n');
+                const text = onDisk(disk, script).replaceAll('/data/media/0', `${disk}/media`);
+                const { stderr } = runProgram(['sh', '-c', text]);
+                expect(stderr.includes('syntax')).toBe(false);
+                const log = readFileSync(join(disk, 'log'), 'utf8');
+                expect(log).toContain('pictures is a link');
+                expect(log).toContain('pictures/Camera is a link');
+                expect(log.includes('1023:1023')).toBe(false);
+                expect(readdirSync(outside)).toStrictEqual([]);
+                expect((statSync(join(disk, 'mnt/phone-bench')).mode & 0o777).toString(8)).toBe('700');
+                expect(readdirSync(join(disk, 'mnt')).sort()).toStrictEqual(['pass_through', 'phone-bench']);
             });
         });
 

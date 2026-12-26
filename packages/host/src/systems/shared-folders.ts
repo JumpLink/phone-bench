@@ -53,8 +53,8 @@ import { archiveReader } from './unpack.js';
 const LARGEST_UPDATER = 32 * 1024 * 1024;
 
 const PARTITION = '/dev/block/by-name/shared';
-/** Where the Android side has it. */
-const IN_ANDROID = '/mnt/shared';
+/** Where the Android side has it; the second place is that of its first form, installed by hand. */
+const IN_ANDROID = ['/mnt/phone-bench/shared', '/mnt/shared'];
 const OWN = '/mnt/phone-bench-shared';
 const CHOICE = 'shared-folders';
 const MOUNT = `mkdir -p ${OWN} && mount -t ext4 -o`;
@@ -67,7 +67,10 @@ const LOOK = [
     `echo "vbmeta $(head -c ${VBMETA_HEAD} /dev/block/by-name/vbmeta 2>/dev/null | xxd -p | tr -d "\\n")"`,
 ].join('; ');
 const READ = [
-    `if mountpoint -q ${IN_ANDROID}; then echo "mounted yes"; head -c 4096 ${IN_ANDROID}/${CHOICE}`,
+    ...IN_ANDROID.map(
+        (place, at) =>
+            `${at === 0 ? 'if' : 'elif'} mountpoint -q ${place}; then echo "mounted yes"; head -c 4096 ${place}/${CHOICE}`,
+    ),
     `elif ${MOUNT} ro,noload,nosuid,nodev,noexec ${PARTITION} ${OWN}; then echo "mounted yes"; head -c 4096 ${OWN}/${CHOICE}; ${UNMOUNT}; fi 2>/dev/null`,
 ].join('; ');
 
@@ -81,7 +84,8 @@ const writeCommand = (folders: readonly SharedFolder[]): string => {
 
 const INSTALLED = `sha256sum ${ANDROID_FILES.map(({ path }) => `/system/${path}`).join(' ')} 2>/dev/null`;
 
-const textHash = (text: string): string => new Sha256().update(new TextEncoder().encode(text)).hex();
+const bytesHash = (bytes: Uint8Array): string => new Sha256().update(bytes).hex();
+const textHash = (text: string): string => bytesHash(new TextEncoder().encode(text));
 
 /** Compares what lies in Android's system with the files of the bench. */
 function androidState(stdout: string): SharedFoldersState['android'] {
@@ -172,14 +176,14 @@ export async function planSharedFolders(
     let rom: SharedFoldersPlan['rom'];
     if (file !== undefined) {
         await requireUpdater(file, basename(file));
-        await updaterOf(file);
+        const updaterSha256 = bytesHash(await updaterOf(file));
         const sha256 = await sha256Of(file);
         if (wanted !== undefined && wanted !== sha256) {
             throw new InstallError(
                 fmt(_('the checksum of {file} is wrong; the file is not used'), { file: basename(file) }),
             );
         }
-        rom = { file, sha256, checked: wanted !== undefined };
+        rom = { file, sha256, checked: wanted !== undefined, updaterSha256 };
     }
     const recovery =
         request.recovery !== undefined
@@ -198,6 +202,7 @@ export async function planSharedFolders(
         ...(rom !== undefined && { rom }),
         recovery,
         recoverySha256,
+        recoveryGiven: request.recovery !== undefined,
         backedUp: facts.backedUp === true || isBackedUp(context, facts.serial),
     };
 }
@@ -206,12 +211,14 @@ export async function planSharedFolders(
 async function installAndroidSide(
     context: SystemsContext,
     { phone, directory, begin }: OpenedWork,
-    { file, sha256 }: NonNullable<SharedFoldersPlan['rom']>,
+    { file, updaterSha256 }: NonNullable<SharedFoldersPlan['rom']>,
 ): Promise<void> {
-    if ((await sha256Of(file)) !== sha256) {
+    // The bytes that go into the package, not the file again: that could change in between.
+    const updater = await updaterOf(file);
+    if (bytesHash(updater) !== updaterSha256) {
         throw new InstallError(_('the image changed since it was checked; run the command again'));
     }
-    const members = new Map([[UPDATER, await updaterOf(file)]]);
+    const members = new Map([[UPDATER, updater]]);
     for (const [name, text] of androidPackage()) members.set(name, new TextEncoder().encode(text));
     const path = join(directory, 'shared-folders.zip');
     writeFileSync(path, makeZip(members), { mode: 0o600 });

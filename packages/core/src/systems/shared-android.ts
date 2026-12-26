@@ -23,11 +23,14 @@ on property:sys.user.0.ce_available=true
 const SHARE_SCRIPT = `#!/system/bin/sh
 # Folders that Android and the Linux beside it share. They lie in an ext4 partition named "shared"; its file
 # "shared-folders" names them, one per line. Linux does the same with its own folders, so both show the same files.
-D=/dev/block/by-name/shared M=/mnt/shared U=/data/media/0
+# Only root gets through ROOM: the view lets every app read, and an app has to ask for the folders of the person.
+ROOM=/mnt/phone-bench
+D=/dev/block/by-name/shared M=$ROOM/shared U=/data/media/0
 # what Android's media storage reads and writes, and the same view of the shared partition: every file belongs to 1023
-P=/mnt/pass_through/0/emulated/0 V=/mnt/shared-view
+P=/mnt/pass_through/0/emulated/0 V=$ROOM/view
 say() { log -t shared-folders "$*"; }
 [ -b $D ] || exit 0
+mkdir -p $ROOM && chown 0:0 $ROOM && chmod 700 $ROOM || exit 1
 mkdir -p $M
 mountpoint -q $M || mount -t ext4 -o nosuid,nodev,noexec,noatime,fscontext=u:object_r:labeledfs:s0,context=u:object_r:media_rw_data_file:s0 $D $M || { say "cannot mount"; exit 1; }
 mkdir -p $V
@@ -47,11 +50,13 @@ gather() {
 		[ ! -e "$to" ] || to=$(dirname "$to")/android-$(basename "$to")
 		mkdir -p "$(dirname "$to")" && real "$(dirname "$to")" && [ ! -L "$to" ] && mv -n "$f" "$to"
 	done)
-	chown -R 1023:1023 "$2"
+	chown -hR 1023:1023 "$2"
 }
 
 share() { # NAME FOLDER
 	mountpoint -q "$P/$2" && return
+	# before mkdir and chown: they would follow a link
+	if [ -L "$M/\${1%%/*}" ] || [ -L "$M/$1" ]; then say "$1 is a link"; return; fi
 	mkdir -p "$M/$1" "$U/$2"
 	real "$M/$1" || { say "$1 is a link"; return; }
 	chown 1023:1023 "$M/$1"
@@ -65,8 +70,8 @@ if wanted pictures; then
 	share pictures Pictures
 	share pictures/Camera DCIM/Camera
 	# the same photos a second time: out of sight
-	mkdir -p $M/.empty; chown 1023:1023 $M/.empty
-	mountpoint -q $P/Pictures/Camera || mount -o bind $V/.empty $P/Pictures/Camera
+	[ -L $M/.empty ] || { mkdir -p $M/.empty && chown 1023:1023 $M/.empty; }
+	mountpoint -q $P/Pictures/Camera || ! real $M/.empty || mount -o bind $V/.empty $P/Pictures/Camera
 fi
 wanted videos && share videos Movies
 wanted music && share music Music

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 09:44+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -1854,11 +1854,19 @@ msgstr ""
 "Das übernimmt das Installationsprogramm aus {file} mit vollen Rechten. FÜR "
 "DIESE DATEI BÜRGT NICHTS: Du hast keine Prüfsumme angegeben."
 
-#: ../core/src/questions.ts:173
+#: ../core/src/questions.ts:176
+msgid ""
+"The recovery you gave, {file}, starts on the phone with full rights. NOTHING "
+"VOUCHES FOR IT: it can change or erase everything."
+msgstr ""
+"Das angegebene Recovery {file} startet auf dem Telefon mit vollen Rechten. "
+"DAFÜR BÜRGT NICHTS: Es kann alles ändern oder löschen."
+
+#: ../core/src/questions.ts:183
 msgid "Afterwards the phone restarts. Leave it on the cable until the end."
 msgstr "Danach startet das Telefon neu. Lass es bis zum Ende am Kabel."
 
-#: ../core/src/questions.ts:175
+#: ../core/src/questions.ts:185
 msgid "Change the folders"
 msgstr "Ordner ändern"
 
@@ -3069,7 +3077,7 @@ msgstr ""
 "Der Kernel dieses Android hat kein sdcardfs. Die Werkbank kennt noch keinen "
 "anderen Weg, den Apps die gemeinsamen Dateien zu zeigen."
 
-#: ../core/src/systems/shared-folders.ts:150
+#: ../core/src/systems/shared-folders.ts:156
 msgid "this changes the phone; confirm it with exactly: {confirmation}"
 msgstr ""
 "das verändert das Telefon; bestätige es mit genau diesem Text: {confirmation}"
@@ -4642,7 +4650,7 @@ msgid "the phone refused the command"
 msgstr "das Telefon hat den Befehl abgelehnt"
 
 #: ../host/src/systems/boot-try.ts:293 ../host/src/systems/opened.ts:113
-#: ../host/src/systems/shared-folders.ts:212
+#: ../host/src/systems/shared-folders.ts:219
 msgid "the image changed since it was checked; run the command again"
 msgstr ""
 "das Abbild hat sich seit der Prüfung geändert; führe den Befehl noch einmal "
@@ -4703,7 +4711,7 @@ msgstr ""
 "zu wenig freier Speicherplatz: {needed} werden gebraucht, {free} sind frei"
 
 #: ../host/src/systems/download.ts:278 ../host/src/systems/package-run.ts:71
-#: ../host/src/systems/shared-folders.ts:179
+#: ../host/src/systems/shared-folders.ts:183
 msgid "the checksum of {file} is wrong; the file is not used"
 msgstr "die Prüfsumme von {file} ist falsch; die Datei wird nicht benutzt"
 
@@ -5086,7 +5094,7 @@ msgstr ""
 "also ein anderes Telefon sein. Ist es das richtige, dann führe den Befehl "
 "von hier aus noch einmal aus."
 
-#: ../host/src/systems/shared-folders.ts:110
+#: ../host/src/systems/shared-folders.ts:114
 msgid ""
 "the phone cannot mount its shared partition. It has to be ext4 without the "
 "newest features: Android has an older kernel than Linux."
@@ -5095,13 +5103,13 @@ msgstr ""
 "ohne die neuesten Funktionen sein: Android hat einen älteren Kernel als "
 "Linux."
 
-#: ../host/src/systems/shared-folders.ts:153
+#: ../host/src/systems/shared-folders.ts:157
 msgid "the installer of {file} cannot reach the system partition of this phone"
 msgstr ""
 "das Installationsprogramm von {file} erreicht die Systempartition dieses "
 "Telefons nicht"
 
-#: ../host/src/systems/shared-folders.ts:224
+#: ../host/src/systems/shared-folders.ts:231
 msgid ""
 "the installed Android is no userdebug build: it would not start the files of "
 "the bench. All builds of LineageOS are one. Nothing was changed."
@@ -5110,14 +5118,14 @@ msgstr ""
 "Werkbank nicht starten. Alle Builds von LineageOS sind solche. Nichts wurde "
 "geändert."
 
-#: ../host/src/systems/shared-folders.ts:251
+#: ../host/src/systems/shared-folders.ts:258
 msgid ""
 "the choice did not arrive on the shared partition; run the command again"
 msgstr ""
 "die Auswahl kam nicht auf der gemeinsamen Partition an; führe den Befehl "
 "noch einmal aus"
 
-#: ../host/src/systems/shared-folders.ts:265
+#: ../host/src/systems/shared-folders.ts:272
 msgid "The shared folders of a phone are being changed"
 msgstr "Die gemeinsamen Ordner eines Telefons werden geändert"
 

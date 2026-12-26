@@ -114,7 +114,7 @@ export function packageQuestion(plan: PackagePlan): Question {
 }
 
 export function sharedFoldersQuestion(plan: SharedFoldersPlan): Question {
-    const { model, port, folders, rom, backedUp } = plan;
+    const { model, port, folders, rom, recovery, recoveryGiven, backedUp } = plan;
     const left = SHARED_FOLDERS.filter((name) => !folders.includes(name));
     const file = fileName(rom?.file ?? '');
     return {
@@ -168,8 +168,18 @@ export function sharedFoldersQuestion(plan: SharedFoldersPlan): Question {
                                 ),
                                 { file },
                             ),
-                      ...(backedUp ? [] : [noBackup()]),
                   ]),
+            ...(recoveryGiven
+                ? [
+                      fmt(
+                          _(
+                              'The recovery you gave, {file}, starts on the phone with full rights. NOTHING VOUCHES FOR IT: it can change or erase everything.',
+                          ),
+                          { file: fileName(recovery) },
+                      ),
+                  ]
+                : []),
+            ...(backedUp || (rom === undefined && !recoveryGiven) ? [] : [noBackup()]),
             _('Afterwards the phone restarts. Leave it on the cable until the end.'),
         ],
         yes: _('Change the folders'),

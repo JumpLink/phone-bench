@@ -122,10 +122,14 @@ export interface SharedFoldersPlan {
         readonly sha256: string;
         /** Somebody gave the checksum, and it is right. */
         readonly checked: boolean;
+        /** Of the program in it that runs: the file could change after the question. */
+        readonly updaterSha256: string;
     };
     /** The recovery to open: the path of an image, or of the zip that holds it. */
     readonly recovery: string;
     readonly recoverySha256: string;
+    /** Somebody named that file. Else it is from `rom` or from the capture of this phone. */
+    readonly recoveryGiven: boolean;
     readonly backedUp: boolean;
 }
 
@@ -139,7 +143,9 @@ export const sharedFoldersConfirmation = ({
 }: SharedFoldersPlan): string =>
     [
         `SHARE ${folders.join(',') || 'none'}`,
-        rom === undefined ? 'CHOICE ONLY' : `WITH ${rom.sha256}${rom.checked ? '' : ' UNCHECKED'}`,
+        rom === undefined
+            ? 'CHOICE ONLY'
+            : `WITH ${rom.sha256}${rom.checked ? '' : ' UNCHECKED'} UPDATER ${rom.updaterSha256}`,
         `IN ${recoverySha256} ON ${model.codename} AT ${port}`,
     ].join(' ');
 

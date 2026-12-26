@@ -298,6 +298,8 @@ folders both show as their own.
 - **The way there** is the opened recovery from above. The system partition lies inside `super`, and the
   `update-binary` of the installed Android knows how to map it; that is why the bench asks for its zip. It installs all
   files or none.
+- **Only root reaches the partition itself** in Android (`/mnt/phone-bench`). Apps get at the files through the media
+  storage, which asks for its permission.
 - **It refuses**, before it changes anything: no partition `shared`; a `vbmeta` that still checks the system (flags other
   than 3); a kernel without `sdcardfs`, which shows the files to the apps with the right owner; an Android that is no
   userdebug build and would not run the scripts. The builds of LineageOS are userdebug.

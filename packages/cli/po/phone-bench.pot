@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 09:44+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1630,11 +1630,17 @@ msgid ""
 "THIS FILE: you gave no checksum."
 msgstr ""
 
-#: ../core/src/questions.ts:173
+#: ../core/src/questions.ts:176
+msgid ""
+"The recovery you gave, {file}, starts on the phone with full rights. NOTHING "
+"VOUCHES FOR IT: it can change or erase everything."
+msgstr ""
+
+#: ../core/src/questions.ts:183
 msgid "Afterwards the phone restarts. Leave it on the cable until the end."
 msgstr ""
 
-#: ../core/src/questions.ts:175
+#: ../core/src/questions.ts:185
 msgid "Change the folders"
 msgstr ""
 
@@ -2642,7 +2648,7 @@ msgid ""
 "to show the shared files to its apps."
 msgstr ""
 
-#: ../core/src/systems/shared-folders.ts:150
+#: ../core/src/systems/shared-folders.ts:156
 msgid "this changes the phone; confirm it with exactly: {confirmation}"
 msgstr ""
 
@@ -4038,7 +4044,7 @@ msgid "the phone refused the command"
 msgstr ""
 
 #: ../host/src/systems/boot-try.ts:293 ../host/src/systems/opened.ts:113
-#: ../host/src/systems/shared-folders.ts:212
+#: ../host/src/systems/shared-folders.ts:219
 msgid "the image changed since it was checked; run the command again"
 msgstr ""
 
@@ -4091,7 +4097,7 @@ msgid "not enough free disk space: {needed} are needed, {free} are free"
 msgstr ""
 
 #: ../host/src/systems/download.ts:278 ../host/src/systems/package-run.ts:71
-#: ../host/src/systems/shared-folders.ts:179
+#: ../host/src/systems/shared-folders.ts:183
 msgid "the checksum of {file} is wrong; the file is not used"
 msgstr ""
 
@@ -4415,28 +4421,28 @@ msgid ""
 "be another phone. If it is the right one, run the command again from here."
 msgstr ""
 
-#: ../host/src/systems/shared-folders.ts:110
+#: ../host/src/systems/shared-folders.ts:114
 msgid ""
 "the phone cannot mount its shared partition. It has to be ext4 without the "
 "newest features: Android has an older kernel than Linux."
 msgstr ""
 
-#: ../host/src/systems/shared-folders.ts:153
+#: ../host/src/systems/shared-folders.ts:157
 msgid "the installer of {file} cannot reach the system partition of this phone"
 msgstr ""
 
-#: ../host/src/systems/shared-folders.ts:224
+#: ../host/src/systems/shared-folders.ts:231
 msgid ""
 "the installed Android is no userdebug build: it would not start the files of "
 "the bench. All builds of LineageOS are one. Nothing was changed."
 msgstr ""
 
-#: ../host/src/systems/shared-folders.ts:251
+#: ../host/src/systems/shared-folders.ts:258
 msgid ""
 "the choice did not arrive on the shared partition; run the command again"
 msgstr ""
 
-#: ../host/src/systems/shared-folders.ts:265
+#: ../host/src/systems/shared-folders.ts:272
 msgid "The shared folders of a phone are being changed"
 msgstr ""
 
