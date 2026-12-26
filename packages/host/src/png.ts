@@ -7,7 +7,7 @@
 
 import { deflateSync } from 'node:zlib';
 
-import { crc32 } from './zip.js';
+import { crc32 } from '@phone-bench/core';
 
 /** One PNG chunk: length, type, data and the CRC over type and data. */
 export function pngChunk(kind: string, data: Uint8Array): Uint8Array {

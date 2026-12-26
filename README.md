@@ -81,6 +81,8 @@ The bench is also a tool for people who port Android or Linux:
   systems.
 - `system-shared-folders` shows or changes the folders that Linux and Android on one phone share: pictures, videos,
   music, downloads, documents. [How it works](docs/systems.md#folders-two-systems-share).
+- `system-shared-partition` shows whether such a phone has room for the partition these folders need, and what it would look
+  like. It changes nothing.
 - `system-update-android` updates the Android of a phone that has a Linux in `boot` and Android in `recovery`, which cannot
   do it itself. [How it works](docs/systems.md#an-update-of-the-second-android).
 - `system-zip` installs a zip for the recovery with nobody at the phone. Tried on one phone model so far, the Mi 10T Pro;

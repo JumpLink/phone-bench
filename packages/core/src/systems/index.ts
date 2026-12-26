@@ -44,6 +44,34 @@ export {
     reportUrl,
 } from './report.js';
 export type { Feedback, FeedbackCheck } from './report.js';
+export {
+    DISK_END_BYTES,
+    LINUX_TYPE,
+    cutPartition,
+    partitionBytes,
+    partitionNamed,
+    readPartitionTable,
+} from './partition-table.js';
+export type { Cut, CutTable, DiskEnds, PartitionTable, TablePartition } from './partition-table.js';
+export {
+    EXT4_HEAD_BYTES,
+    LINUX_PARTITION,
+    LINUX_RESERVE,
+    SHARED_PARTITION,
+    gibText,
+    linuxRoom,
+    partitionSize,
+    partitionTried,
+    planSharedPartition,
+    readExt4,
+} from './shared-partition.js';
+export type {
+    Ext4Facts,
+    LinuxRoom,
+    PlannedPartition,
+    RoomFacts,
+    SharedPartitionPlan,
+} from './shared-partition.js';
 export { ANDROID_FILES, NO_USERDEBUG, androidPackage } from './shared-android.js';
 export type { AndroidFile } from './shared-android.js';
 export {

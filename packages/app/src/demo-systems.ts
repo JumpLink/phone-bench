@@ -463,6 +463,9 @@ export function demoSystems(pace = 700): SystemsBackend {
             shared = plan.folders;
             return { partition: true, folders: shared, android: 'current', problems: [] };
         },
+        sharedPartition: async () => {
+            throw new InstallError('the demo has no partition table');
+        },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');
         },

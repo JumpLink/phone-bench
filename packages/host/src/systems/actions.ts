@@ -20,6 +20,7 @@ import {
     androidUpdateQuestion,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
+    partitionTried,
     portState,
     recognitionHint,
     recoveryNote,
@@ -77,6 +78,7 @@ import type {
     AndroidUpdateRequest,
     SharedFoldersRequest,
     SharedFoldersState,
+    SharedPartitionState,
     StoredCapture,
     StoredTry,
     SystemsBackend,
@@ -845,6 +847,45 @@ export async function systemSharedFolders(
     const { port } = phone;
     const state = await backend.sharedFolders(port);
     return { changed: false, port, codename: modelOf(phone).codename, ...state, notes: [] };
+}
+
+/** The room for the partition of the shared folders, and with a size what a cut would make. */
+export interface SharedPartitionRecord extends SharedPartitionState {
+    /** Always false: the bench only shows the plan so far. */
+    readonly changed: false;
+    readonly port: string;
+    readonly codename: string;
+    readonly notes: readonly string[];
+}
+
+/** Reads the partition table of a phone that gives root. Changes nothing. */
+export async function systemSharedPartition(
+    backend: SystemsBackend,
+    request: { readonly port?: string | undefined; readonly bytes?: number | undefined },
+): Promise<SharedPartitionRecord> {
+    const phone = await choosePhone(backend, request.port);
+    const { port } = phone;
+    const { codename } = modelOf(phone);
+    const state = await backend.sharedPartition(port, request.bytes);
+    return {
+        changed: false,
+        port,
+        codename,
+        ...state,
+        notes: [
+            ...(state.room !== undefined && state.room.minimum === undefined
+                ? [
+                      _(
+                          'The phone did not say how small Linux can get. The numbers rest on what it uses, and the real limit can be higher.',
+                      ),
+                  ]
+                : []),
+            ...(partitionTried(codename)
+                ? []
+                : [_('Nobody has made such a partition on this model yet, as far as the bench knows.')]),
+            _('This only shows the plan. The bench cannot make the partition yet, and nothing was changed.'),
+        ],
+    };
 }
 
 /** Checks a new choice and its files. Does not touch the phone. */

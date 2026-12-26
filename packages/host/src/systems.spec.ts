@@ -52,6 +52,8 @@ import { httpStream } from './http.js';
 import { finishJob } from './jobs.js';
 import { makeZip, zipEntries, zipMember } from './zip.js';
 import type { JobSpec } from './jobs.js';
+import { emptyFile, partition, phoneTable, piece } from './partition-table.spec.js';
+import { hasAllPrograms } from './syringe.js';
 import { runProgram, runProgramAsync } from './program.js';
 import type { ProgramResult } from './program.js';
 import { listUsb, peerPort } from './sysfs-usb.js';
@@ -73,6 +75,7 @@ import {
     systemUpdateAndroidPlan,
     systemSharedFolders,
     systemSharedFoldersPlan,
+    systemSharedPartition,
     systemCaptureLinux,
     systemPortState,
     systemTry,
@@ -127,6 +130,16 @@ const onDisk = (disk: string, command: string): string =>
         .replaceAll('/mnt/', `${disk}/mnt/`)
         .replaceAll('/proc/filesystems', `${disk}/filesystems`)
         .replaceAll('[ -b ', '[ -e ')}`;
+
+const GIB = 2 ** 30;
+
+/** What the phone says other than its disk does. */
+interface DiskChange {
+    readonly start?: number;
+    readonly shared?: string;
+    readonly superblock?: Uint8Array;
+    readonly minimum?: string;
+}
 
 /** One phone in one socket, as sysfs, fastboot and adb show it. */
 class FakePhone {
@@ -3304,6 +3317,102 @@ exit $code
         return systemShareFolders(system(), plan, { confirm }, (line) => void lines.push(line));
     };
     const folders = DEFAULT_SHARED_FOLDERS;
+
+    /** Android on a phone with `linux` on its disk: the answers come from real files, made with the usual programs. */
+    const onLinuxDisk = (work: (bench: Bench, says: (change: DiskChange) => void) => Promise<void>) =>
+        onBench(async (bench) => {
+            const { root, phone } = bench;
+            const [path, linux] = [join(root, 'sda'), join(root, 'sda35')];
+            const [size, linuxSize] = [16 * GIB, 12 * GIB];
+            emptyFile(path, size);
+            const { script, first } = phoneTable(4096, linuxSize);
+            partition(path, 4096, script);
+            emptyFile(linux, linuxSize);
+            runProgram(['mkfs.ext4', '-q', linux]);
+            const says = ({ start = first, shared = '', superblock, minimum }: DiskChange): void => {
+                const dd = (device: string, skip: number, count: number) =>
+                    `dd if=/dev/block/${device} bs=4096 skip=${skip} count=${count} `;
+                phone.answers.splice(
+                    0,
+                    phone.answers.length,
+                    {
+                        start: 'p=$(readlink',
+                        root: true,
+                        says: `linux sda35\ndisk sda\nnumber 35\nstart ${start * 8}\nsize ${linuxSize / 512}\nsectors ${size / 512}\nsector 4096\n${shared}`,
+                    },
+                    { start: dd('sda', 0, 16), root: true, says: piece(path, 0, 65536) },
+                    {
+                        start: dd('sda', size / 4096 - 16, 16),
+                        root: true,
+                        says: piece(path, size - 65536, 65536),
+                    },
+                    { start: dd('sda35', 0, 1), root: true, says: superblock ?? piece(linux, 0, 4096) },
+                    {
+                        start: 'resize2fs -P /dev/block/sda35',
+                        root: true,
+                        says: minimum ?? runProgram(['resize2fs', '-P', linux]).stdout,
+                    },
+                );
+            };
+            says({});
+            phone.plug('adb');
+            phone.root = 'adb';
+            await work(bench, says);
+        });
+
+    if (hasAllPrograms(['sfdisk', 'mkfs.ext4', 'resize2fs'])) {
+        await describe('the partition for the shared folders', async () => {
+            await it('is planned from the table of the phone, which stays as it is', async () => {
+                await onLinuxDisk(async ({ system, phone, root, leases }) => {
+                    const shown = await systemSharedPartition(system(), {});
+                    expect([shown.changed, shown.plan, shown.problems.length]).toStrictEqual([
+                        false,
+                        undefined,
+                        0,
+                    ]);
+                    expect(shown.partitions).toHaveLength(36);
+                    const { bytes = 0, used = 0, minimum = 0, largestShared = 0 } = shown.room ?? {};
+                    expect(bytes).toBe(12 * GIB);
+                    expect(used > 0 && used < GIB && minimum > 0 && minimum < GIB).toBe(true);
+                    expect(largestShared > 7 * GIB && largestShared < 8 * GIB).toBe(true);
+                    expect(shown.notes.join(' ')).toContain('nothing was changed');
+
+                    const { plan } = await systemSharedPartition(system(), { bytes: 5 * GIB });
+                    expect([plan?.linux.bytes, plan?.shared.bytes]).toStrictEqual([7 * GIB, 5 * GIB]);
+                    expect([plan?.linux.number, plan?.shared.number]).toStrictEqual([35, 36]);
+                    expect(await failure(systemSharedPartition(system(), { bytes: 9 * GIB }))).toContain(
+                        'at the most',
+                    );
+                    expect(phone.log.filter((line) => !/^(un)?root$/.test(line))).toStrictEqual([]);
+                    expect(leases.includes('usb-1-2')).toBe(true);
+                    expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                });
+            });
+
+            await it('has no plan on a phone that is not made for it', async () => {
+                await onLinuxDisk(async ({ system, phone }, says) => {
+                    const show = (bytes?: number) => systemSharedPartition(system(), { bytes });
+                    says({ shared: 'shared yes\n' });
+                    expect((await show()).problems.join()).toContain('already');
+                    expect(await failure(show(GIB))).toContain('already');
+                    says({ superblock: new Uint8Array(4096) });
+                    const encrypted = await show();
+                    expect([encrypted.room, encrypted.problems.length]).toStrictEqual([undefined, 1]);
+                    expect(await failure(show(GIB))).toContain('not ext4');
+                    says({ minimum: "Please run 'e2fsck -f' first\n" });
+                    const unsure = await show();
+                    expect(unsure.room?.minimum).toBeUndefined();
+                    expect(unsure.notes.join(' ')).toContain('did not say how small');
+                    says({ start: 4711 });
+                    expect(await failure(show())).toContain('another partition table');
+                    phone.answers.splice(0, 1, { start: 'p=$(readlink', says: 'linux linux\ndisk block\n' });
+                    expect(await failure(show())).toContain('no partition with the name');
+                    phone.root = 'none';
+                    expect(await failure(show())).toContain('Rooted debugging');
+                });
+            });
+        });
+    }
 
     await describe('the folders two systems share', async () => {
         await it('are chosen in the opened recovery, with the Android side', async () => {

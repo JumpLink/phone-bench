@@ -23,7 +23,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 import { runProgram } from './program.js';
-import { crc32 } from './zip.js';
+import { crc32 } from '@phone-bench/core';
 import {
     DEBS_DIR,
     MOUNT,

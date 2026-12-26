@@ -15,6 +15,7 @@ import testSuiteSwitchRoot from './switch-root.spec.js';
 import testSuiteHost from './host.spec.js';
 import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
+import testSuitePartitionTable from './partition-table.spec.js';
 import testSuiteSwitchRemote from './switch-remote.spec.js';
 import testSuiteSwitchUsb from './switch-usb.spec.js';
 import testSuiteSystems from './systems.spec.js';
@@ -37,6 +38,7 @@ run({
     testSuiteHost,
     testSuiteLinux,
     testSuiteM7,
+    testSuitePartitionTable,
     testSuiteSwitchRemote,
     testSuiteSwitchUsb,
     testSuiteSystems,

@@ -75,6 +75,7 @@
 ../core/src/apple-linux.ts
 ../core/src/apple-pwn.ts
 ../core/src/boot-chain.ts
+../core/src/crc32.ts
 ../core/src/dfu-connection.ts
 ../core/src/errors.ts
 ../core/src/guide/data/phone-keys.ts
@@ -152,6 +153,7 @@
 ../core/src/systems/keys.ts
 ../core/src/systems/match.ts
 ../core/src/systems/package.ts
+../core/src/systems/partition-table.ts
 ../core/src/systems/plan.ts
 ../core/src/systems/provider.ts
 ../core/src/systems/providers/calyxos.ts
@@ -181,6 +183,7 @@
 ../core/src/systems/report.ts
 ../core/src/systems/shared-android.ts
 ../core/src/systems/shared-folders.ts
+../core/src/systems/shared-partition.ts
 ../core/src/systems/tested.ts
 ../core/src/systems/types.ts
 ../core/src/systems/update-android.ts
@@ -284,6 +287,7 @@
 ../host/src/systems/restart.ts
 ../host/src/systems/seams.ts
 ../host/src/systems/shared-folders.ts
+../host/src/systems/shared-partition.ts
 ../host/src/systems/signatures.ts
 ../host/src/systems/unpack.ts
 ../host/src/systems/update-android.ts

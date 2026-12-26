@@ -1,6 +1,6 @@
 # A partition for the shared folders
 
-A design, nothing of it is built. [`system-shared-folders`](systems.md#folders-two-systems-share) needs a partition named
+A design. The bench can compute the table and show the plan (steps 1 and 2 below); it writes nothing yet. [`system-shared-folders`](systems.md#folders-two-systems-share) needs a partition named
 `shared`. Today a person makes it by hand. This is how the bench would do it on a phone that has Linux in a partition
 `linux` and Android beside it: make Linux smaller, and put `shared` into the room behind it.
 
@@ -24,7 +24,7 @@ checks than steps.
 5. **Make the file system smaller**: `resize2fs` to the new size, then `e2fsck -f` again. The partition still has its old
    size, so Linux starts as before.
 6. **Write the table.** `linux` keeps its number, first sector, type, name and its own GUID and only ends earlier; `shared`
-   is new behind it. The bench writes the copy at the end of the disk first, reads it back, then the one at the start, and reads both
+   is new behind it, starts at a whole MiB and ends where `linux` ended. The bench writes the copy at the end of the disk first, reads it back, then the one at the start, and reads both
    back once more before anything restarts.
 7. **Start the recovery again**, so that the kernel reads the new table. The bench compares the partitions it sees with the plan.
 8. **Make the file system** in `shared` with the options both kernels can read:
@@ -43,7 +43,8 @@ The recovery we looked at has `e2fsck`, `resize2fs` and `mke2fs`, but no `sgdisk
 
 **Decided: the bench computes it.** The change is small: one entry gets another end, one is added, and the checksums are made anew. The
 code takes the two copies and the plan and returns the new bytes. A test holds the result against what `sgdisk`
-makes of the same made-up disk, with sectors of 512 and of 4096 bytes. Everything else in the table stays as it was, byte by byte, and the
+and `sfdisk` make of the same made-up disk, with sectors of 512 bytes, and for 4096 against `sfdisk` alone: `sgdisk` reads every
+file as a disk with 512. Everything else in the table stays as it was, byte by byte, and the
 code checks that itself before it returns.
 
 ## When it refuses
@@ -51,9 +52,8 @@ code checks that itself before it returns.
 - The model is not on a list of models where a person has tried it.
 - There is a partition `shared` already, or no partition `linux`, or more than one.
 - The two copies of the table differ, or a checksum is wrong. The bench does not repair a table.
-- Between the end of `linux` and the next partition there is something the plan does not know.
 - Linux is not a plain ext4: encrypted, btrfs or f2fs.
-- Linux would have less room than `resize2fs -P` says plus a reserve (proposal: 4 GB).
+- Linux would have less room than `resize2fs -P` says or its own count of used blocks says, plus a reserve of 4 GiB.
 - The table on the phone is not the one that was copied before the question.
 - The battery is below 50 %, on the phone or on a computer without power.
 
@@ -82,8 +82,9 @@ Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run 
 
 ## In small steps
 
-1. `core`: read, check and change a table, with tests. Nothing reaches a phone.
-2. The command without a change: it shows the table, the sizes and the plan.
+1. **Built:** `core/src/systems/partition-table.ts` reads, checks and changes a table. Nothing reaches a phone.
+2. **Built:** `system-shared-partition` shows the table, the sizes and, with `--size`, the plan. It changes nothing. It also
+   shows them for a model nobody has tried, and says so.
 3. Steps 3 to 8 and `--undo`, on the simulated phone, then by a person on the one model that has been done by hand.
 4. The button in the app.
 

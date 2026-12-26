@@ -40,7 +40,7 @@ export {
 } from './sources.js';
 export type { FetchSource } from './sources.js';
 
-export { ArchiveError, crc32, zipMember } from './zip.js';
+export { ArchiveError, zipMember } from './zip.js';
 export type { RangeReader } from './zip.js';
 
 export { TarError, tarMember } from './tar.js';

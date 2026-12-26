@@ -89,6 +89,8 @@ export default async () => {
                 await parses(['system-shared-folders', '--folders', 'music,videos', '--rom', 'l.zip']),
             ).toBe(true);
             expect(await parses(['system-shared-folders', '--yes'])).toBe(false);
+            expect(await parses(['system-shared-partition', '--size', '20G'])).toBe(true);
+            expect(await parses(['system-shared-partition', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
         });
@@ -273,6 +275,7 @@ export default async () => {
                 'system_compare',
                 'system_boot_check',
                 'system_shared_folders',
+                'system_shared_partition',
                 'system_offers',
                 'system_plan',
                 'system_job',

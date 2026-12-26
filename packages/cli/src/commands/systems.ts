@@ -24,6 +24,8 @@ import {
     folderNames,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
+    gibText,
+    partitionSize,
     SHARED_FOLDERS,
     tryConfirmation,
     tryQuestion,
@@ -60,6 +62,7 @@ import {
     systemUpdateAndroidPlan,
     systemSharedFolders,
     systemSharedFoldersPlan,
+    systemSharedPartition,
     systemZip,
     systemZipPlan,
     TRY_SECONDS,
@@ -83,6 +86,7 @@ import type {
     TryLogRecord,
     TryRecord,
     SharedFoldersRecord,
+    SharedPartitionRecord,
     UpdateAndroidRecord,
     ZipRecord,
 } from '@phone-bench/host';
@@ -364,6 +368,42 @@ export const sharedFoldersText = ({
     ]
         .filter((line) => line !== '')
         .join('\n');
+
+export function sharedPartitionText({
+    partitions,
+    room,
+    plan,
+    problems,
+    notes,
+}: SharedPartitionRecord): string {
+    const row = ({ number, name, bytes }: SharedPartitionRecord['partitions'][number]): string =>
+        `${String(number).padStart(3)}  ${name.padEnd(20)} ${gibText(bytes).padStart(10)}`;
+    return [
+        ...partitions.map(row),
+        '',
+        ...(room === undefined
+            ? []
+            : [
+                  fmt(_('Linux has {bytes} and uses {used} of it.'), {
+                      bytes: gibText(room.bytes),
+                      used: gibText(room.used),
+                  }),
+                  room.largestShared === 0
+                      ? _('Linux has no room to give: it has to keep what it uses and some free space.')
+                      : fmt(
+                            _(
+                                'The shared folders can get up to {largest}: --size shows the plan for a size.',
+                            ),
+                            {
+                                largest: gibText(room.largestShared),
+                            },
+                        ),
+              ]),
+        ...(plan === undefined ? [] : ['', _('The plan:'), row(plan.linux), row(plan.shared), '']),
+        ...problems,
+        ...notes,
+    ].join('\n');
+}
 
 const evidenceText = ({ name, hint }: EvidenceRecord): string => `${name}. ${hint}`;
 
@@ -924,6 +964,21 @@ export const systemCommands: readonly CommandModule[] = [
                 ),
             );
             emit(record, json, sharedFoldersText);
+        },
+    }),
+    command({
+        name: 'system-shared-partition',
+        describe: _(
+            'show whether a phone with Linux and Android has room for the partition of the shared folders, and what it would look like; changes nothing',
+        ),
+        options: {
+            port,
+            size: { type: 'string', describe: _('how large it should be, for example 20G') },
+            json: jsonOption(),
+        },
+        run: async ({ json, port: at, size }) => {
+            const bytes = size === undefined ? undefined : partitionSize(size);
+            emit(await systemSharedPartition(realSystems(), { port: at, bytes }), json, sharedPartitionText);
         },
     }),
     command({
