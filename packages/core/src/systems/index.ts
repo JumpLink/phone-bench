@@ -44,6 +44,23 @@ export {
     reportUrl,
 } from './report.js';
 export type { Feedback, FeedbackCheck } from './report.js';
+export { ANDROID_FILES, NO_USERDEBUG, androidPackage } from './shared-android.js';
+export type { AndroidFile } from './shared-android.js';
+export {
+    DEFAULT_SHARED_FOLDERS,
+    SHARED_FOLDERS,
+    VBMETA_HEAD,
+    chosenFolders,
+    folderList,
+    folderName,
+    folderNames,
+    readFolderList,
+    requireSharedFoldersConfirmation,
+    sharedFoldersConfirmation,
+    sharingProblems,
+    vbmetaFlags,
+} from './shared-folders.js';
+export type { SharedFolder, SharedFoldersPlan, SharingFacts } from './shared-folders.js';
 export { PHONE_MODELS, PROVIDERS } from './providers/index.js';
 export { PINNED_KEYS } from './keys.js';
 export type { PinnedKeyData } from './keys.js';

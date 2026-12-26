@@ -3,6 +3,7 @@
 import { BenchError, _, fmt } from '@phone-bench/core';
 import {
     LINUX_WORKER,
+    SHARED_FOLDERS_WORKER,
     SYSTEM_WORKER,
     USB_JOB_WORKER,
     ZIP_WORKER,
@@ -10,6 +11,7 @@ import {
     linuxWorker,
     realSystems,
     runUsbJob,
+    sharedFoldersWorker,
     systemWorker,
     zipWorker,
 } from '@phone-bench/host';
@@ -25,6 +27,7 @@ export const WORKERS: Record<string, (spec: JobSpec, directory: string) => Promi
     [LINUX_WORKER]: (spec) => linuxWorker(spec, { say: (text) => console.log(text) }),
     [SYSTEM_WORKER]: (spec, directory) =>
         systemWorker(spec, directory, realSystems(), (line) => console.log(line)),
+    [SHARED_FOLDERS_WORKER]: (spec) => sharedFoldersWorker(spec, realSystems(), (line) => console.log(line)),
     [ZIP_WORKER]: (spec) => zipWorker(spec, realSystems(), (line) => console.log(line)),
 };
 

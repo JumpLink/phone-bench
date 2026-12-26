@@ -404,6 +404,15 @@ export function demoSystems(pace = 700): SystemsBackend {
         installPackage: async () => {
             throw new InstallError('the demo installs no files');
         },
+        sharedFolders: async () => {
+            throw new InstallError('the demo has no phone with two systems');
+        },
+        planSharedFolders: async () => {
+            throw new InstallError('the demo has no phone with two systems');
+        },
+        shareFolders: async () => {
+            throw new InstallError('the demo has no phone with two systems');
+        },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');
         },

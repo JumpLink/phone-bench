@@ -17,6 +17,7 @@ import testSuiteBootloaderLog from './bootloader-log.spec.js';
 import testSuiteBootTry from './boot-try.spec.js';
 import testSuitePortingLinux from './porting-linux.spec.js';
 import testSuitePortingFiles from './porting-files.spec.js';
+import testSuiteSharedFolders from './shared-folders.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
 import testSuiteSwitchDiagnosis from './switch-diagnosis.spec.js';
@@ -44,6 +45,7 @@ run({
     testSuiteBootTry,
     testSuitePortingLinux,
     testSuitePortingFiles,
+    testSuiteSharedFolders,
     testSuiteSphaira,
     testSuiteSwitch,
     testSuiteSwitchDiagnosis,

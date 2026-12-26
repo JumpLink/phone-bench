@@ -28,6 +28,10 @@ export {
     systemCaptureLinux,
     systemPortState,
     systemReport,
+    systemShareFolders,
+    systemSharedFolders,
+    systemSharedFoldersPlan,
+    sharedFoldersPlanRecord,
     systemTry,
     systemTryLog,
     systemTryPlan,
@@ -58,6 +62,8 @@ export type {
     ReportRecord,
     ReportRequest,
     RunRecord,
+    SharedFoldersPlanRecord,
+    SharedFoldersRecord,
     TryLogRecord,
     TryPlanRecord,
     TryRecord,
@@ -70,9 +76,12 @@ export { realSystems } from './backend.js';
 export type { ComputerState } from './computer.js';
 export { portLease } from './phones.js';
 export {
+    SHARED_FOLDERS_WORKER,
     SYSTEM_WORKER,
     ZIP_WORKER,
     continueSystemJob,
+    sharedFoldersWorker,
+    startSharedFolders,
     startSystemInstall,
     startSystemZip,
     systemJobsRoot,

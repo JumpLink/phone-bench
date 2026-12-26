@@ -21,11 +21,16 @@ import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import {
+    ANDROID_FILES,
+    DEFAULT_SHARED_FOLDERS,
+    androidPackage,
     installConfirmation,
     packageConfirmation,
     packageQuestion,
     planInstall,
     questionText,
+    sharedFoldersConfirmation,
+    sharedFoldersQuestion,
     tryConfirmation,
 } from '@phone-bench/core';
 import type {
@@ -42,6 +47,7 @@ import type {
 
 import { httpStream } from './http.js';
 import { finishJob } from './jobs.js';
+import { makeZip, zipEntries, zipMember } from './zip.js';
 import type { JobSpec } from './jobs.js';
 import { runProgram, runProgramAsync } from './program.js';
 import type { ProgramResult } from './program.js';
@@ -59,6 +65,9 @@ import {
     systemOffers,
     systemPhones,
     systemReport,
+    systemShareFolders,
+    systemSharedFolders,
+    systemSharedFoldersPlan,
     systemCaptureLinux,
     systemPortState,
     systemTry,
@@ -78,6 +87,8 @@ import { SPARE_BYTES, checksumFor } from './systems/download.js';
 import { sha256Text } from './systems/files.js';
 import {
     continueSystemJob,
+    sharedFoldersWorker,
+    startSharedFolders,
     startSystemInstall,
     startSystemZip,
     systemWorker,
@@ -100,6 +111,15 @@ const answer = (stdout = '', stderr = '', status = 0): ProgramResult => ({
 });
 
 type Link = PhoneFacts['link'];
+
+/** The same command with its paths on the disk of the fake phone, where no path is a device. */
+const onDisk = (disk: string, command: string): string =>
+    `PATH=${disk}/bin:$PATH; ${command
+        .replaceAll('/dev/block/by-name/', `${disk}/`)
+        .replaceAll('/dev/block/mapper/', `${disk}/`)
+        .replaceAll('/mnt/', `${disk}/mnt/`)
+        .replaceAll('/proc/filesystems', `${disk}/filesystems`)
+        .replaceAll('[ -b ', '[ -e ')}`;
 
 /** One phone in one socket, as sysfs, fastboot and adb show it. */
 class FakePhone {
@@ -139,6 +159,8 @@ class FakePhone {
     /** The directory that stands for `/tmp/phone-bench` of the phone. */
     memory = '';
     freeMemory = 4_000_000;
+    /** The directory that stands for the disk of the phone, with programs that mount without root. */
+    disk = '';
     private address = 1;
     private back: { at: number; link: Link } | undefined;
 
@@ -332,6 +354,18 @@ class FakePhone {
         const asRoot = this.asRoot(verb ?? '', rest.join(' '), output);
         if (asRoot !== undefined) return asRoot;
         const line = rest.join(' ');
+        if (this.disk !== '' && verb === 'shell' && line.includes('/dev/block/by-name/shared')) {
+            if (!this.adbIsRoot) return answer('', 'Permission denied', 1);
+            return runProgram(['sh', '-c', onDisk(this.disk, line)]);
+        }
+        if (this.disk !== '' && line.startsWith('sha256sum /system/')) {
+            const { stdout } = runProgram([
+                'sh',
+                '-c',
+                line.replaceAll('/system/', `${this.disk}/system/system/`),
+            ]);
+            return answer(stdout.replaceAll(`${this.disk}/system/system/`, '/system/'));
+        }
         if (verb === 'shell' && line === 'df -k /tmp') {
             return answer(
                 `Filesystem 1K-blocks Used Available Use% Mounted on\ntmpfs 9000000 0 ${this.freeMemory} 1% /tmp\n`,
@@ -3192,6 +3226,249 @@ const openedRecoveries = async () => {
                 expect(done.state).toBe('done');
                 writeFileSync(file, readFileSync(recovery));
                 expect((await finishJob(join(jobs, job), work)).state).toBe('failed');
+            });
+        });
+    });
+
+    /** A phone with two systems. Its programs `mount` and `umount` lay a link where a real one mounts. */
+    const onShared = (
+        work: (bench: Bench, setup: Setup & { readonly disk: string; readonly rom: string }) => Promise<void>,
+    ) =>
+        onOpen(async (bench, setup) => {
+            const { root, phone } = bench;
+            const disk = join(root, 'disk');
+            phone.disk = disk;
+            for (const name of ['bin', 'mnt', 'shared', 'system/system/etc/init', 'system/system/addon.d']) {
+                mkdirSync(join(disk, name), { recursive: true });
+            }
+            const programs = {
+                mount: 'for last; do from=$to; to=$last; done\nrmdir "$to" && ln -s "$from" "$to"',
+                umount: 'rm "$1" && mkdir "$1"',
+                mountpoint: '[ -L "$2" ]',
+                chown: `echo "chown $*" >> ${disk}/log`,
+                chcon: `echo "chcon $*" >> ${disk}/log`,
+            };
+            for (const [name, text] of Object.entries(programs)) {
+                writeFileSync(join(disk, 'bin', name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+            }
+            writeFileSync(join(disk, 'filesystems'), 'nodev\tsdcardfs\n\text4\n');
+            const vbmeta = new Uint8Array(4096);
+            vbmeta.set(new TextEncoder().encode('AVB0'));
+            vbmeta[123] = 3;
+            writeFileSync(join(disk, 'vbmeta'), vbmeta);
+            writeFileSync(join(disk, 'system/system/build.prop'), 'ro.system.build.type=userdebug\n');
+            // It does what the script for the real updater says: map_partition, unpack, run.
+            const updater = `#!/bin/sh
+# map_partition
+mkdir ${disk}/tmp
+unzip -p "$3" META-INF/com/google/android/updater-script | sed -n 's/^package_extract_file("\\(.*\\)", "\\/tmp\\/\\(.*\\)");$/\\1 \\2/p' | while read -r from to; do
+    unzip -p "$3" "$from" > ${disk}/tmp/$to
+done
+sed -i 's|/tmp/|${disk}/tmp/|g; s|/mnt/|${disk}/mnt/|g' ${disk}/tmp/*install.sh
+PATH=${disk}/bin:$PATH sh ${disk}/tmp/phone-bench-shared-install.sh ${disk}/system
+code=$?
+rm -r ${disk}/tmp
+exit $code
+`;
+            await work(bench, { ...setup, disk, rom: setup.zip('lineage', updater) });
+        });
+
+    const share = async (
+        { system }: Bench,
+        request: Parameters<typeof systemSharedFoldersPlan>[1],
+        lines: string[] = [],
+    ) => {
+        const plan = await systemSharedFoldersPlan(system(), request);
+        const confirm = sharedFoldersConfirmation(plan);
+        return systemShareFolders(system(), plan, { confirm }, (line) => void lines.push(line));
+    };
+    const folders = DEFAULT_SHARED_FOLDERS;
+
+    await describe('the folders two systems share', async () => {
+        await it('are chosen in the opened recovery, with the Android side', async () => {
+            await onShared(async (bench, { disk, rom, recovery }) => {
+                const { phone, root, leases } = bench;
+                phone.plug('adb');
+                const lines: string[] = [];
+                const record = await share(bench, { folders, rom, recovery }, lines);
+                expect(record.folders).toStrictEqual(['pictures', 'videos', 'music', 'downloads']);
+                expect([record.changed, record.android]).toStrictEqual([true, 'current']);
+                expect(readFileSync(join(disk, 'shared', 'shared-folders'), 'utf8')).toBe(
+                    'pictures\nvideos\nmusic\ndownloads\n',
+                );
+                for (const { path, text, mode } of ANDROID_FILES) {
+                    const file = join(disk, 'system/system', path);
+                    expect(readFileSync(file, 'utf8')).toBe(text);
+                    expect((statSync(file).mode & 0o777).toString(8)).toBe(mode);
+                }
+                expect(readdirSync(join(disk, 'system/system/etc/init')).sort()).toStrictEqual([
+                    'dual-boot.rc',
+                    'shared-folders.rc',
+                ]);
+                const log = readFileSync(join(disk, 'log'), 'utf8');
+                expect(log).toContain('chcon u:object_r:system_file:s0');
+                expect(log).toContain('chown 1023:1023');
+                // Nothing stays mounted, and nothing stays on this computer.
+                expect(readdirSync(join(disk, 'mnt'))).toStrictEqual(['phone-bench-system']);
+                expect(readdirSync(join(disk, 'mnt', 'phone-bench-system'))).toStrictEqual([]);
+                expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                expect(phone.log).toStrictEqual([
+                    'reboot bootloader',
+                    'boot open-recovery.img',
+                    'root',
+                    'push',
+                    'unroot',
+                    'reboot',
+                ]);
+                expect(leases).toStrictEqual(['fajita', 'usb-1-2']);
+                expect(lines).toHaveLength(4);
+            });
+        });
+
+        await it('change alone when there is no zip', async () => {
+            await onShared(async (bench, { disk, recovery }) => {
+                writeFileSync(join(disk, 'shared', 'shared-folders'), 'music\n');
+                const record = await share(bench, { folders: ['documents'], recovery });
+                expect([record.folders, record.android]).toStrictEqual([['documents'], 'unknown']);
+                expect(record.notes.join()).toContain('Only the choice');
+                expect(bench.phone.log.includes('push')).toBe(false);
+                expect(readdirSync(join(disk, 'system/system/etc'))).toStrictEqual(['init']);
+                bench.phone.plug('fastboot');
+                expect((await share(bench, { folders: [], recovery })).folders).toStrictEqual([]);
+                expect(readFileSync(join(disk, 'shared', 'shared-folders'), 'utf8')).toBe('');
+            });
+        });
+
+        await it('are shown from the running Android without a change', async () => {
+            await onShared(async (bench, { disk, rom, recovery }) => {
+                const { phone, system } = bench;
+                const show = () => systemSharedFolders(system(), {});
+                phone.plug('adb');
+                phone.root = 'adb';
+                writeFileSync(join(disk, 'shared', 'shared-folders'), 'videos\nsomething\npictures\n');
+                const first = await show();
+                expect([first.partition, first.folders, first.android, first.problems]).toStrictEqual([
+                    true,
+                    ['pictures', 'videos'],
+                    'none',
+                    [],
+                ]);
+                expect(readdirSync(join(disk, 'mnt'))).toStrictEqual([]);
+                await share(bench, { folders, rom, recovery });
+                phone.plug('adb');
+                expect((await show()).android).toBe('current');
+                writeFileSync(join(disk, 'system/system/etc/dual-boot.sh'), 'older');
+                expect((await show()).android).toBe('other');
+                rmSync(join(disk, 'shared'), { recursive: true });
+                writeFileSync(join(disk, 'filesystems'), '\text4\n');
+                writeFileSync(join(disk, 'vbmeta'), new Uint8Array(4096));
+                const bare = await show();
+                expect([bare.partition, bare.folders, bare.problems.length]).toStrictEqual([false, [], 3]);
+                phone.root = 'none';
+                expect(await failure(show())).toContain('Rooted debugging');
+            });
+        });
+
+        await it('stay as they are when the phone is not made for it', async () => {
+            const cases: [string, (disk: string) => void][] = [
+                ['no partition', (disk) => rmSync(join(disk, 'shared'), { recursive: true })],
+                ['sdcardfs', (disk) => writeFileSync(join(disk, 'filesystems'), '\text4\n')],
+                ['vbmeta', (disk) => writeFileSync(join(disk, 'vbmeta'), 'AVB0'.padEnd(4096, '\0'))],
+                ['cannot mount', (disk) => writeFileSync(join(disk, 'bin/mount'), '#!/bin/sh\nexit 32\n')],
+                [
+                    'no userdebug',
+                    (disk) => writeFileSync(join(disk, 'system/system/build.prop'), 'ro.build.type=user\n'),
+                ],
+                [
+                    'not installed',
+                    // The last file does not fit any more.
+                    (disk) =>
+                        writeFileSync(
+                            join(disk, 'bin/cp'),
+                            '#!/bin/sh\ncase $2 in *addon*) exit 1 ;; esac\nexec /usr/bin/cp "$@"\n',
+                            { mode: 0o755 },
+                        ),
+                ],
+            ];
+            for (const [reason, change] of cases) {
+                await onShared(async (bench, { disk, rom, recovery }) => {
+                    change(disk);
+                    const said = await failure(share(bench, { folders, rom, recovery }));
+                    if (reason !== 'not installed') expect(said).toContain(reason);
+                    else expect(said).toContain('status 1');
+                    expect(existsSync(join(disk, 'shared', 'shared-folders'))).toBe(false);
+                    expect(readdirSync(join(disk, 'system/system/etc/init'))).toStrictEqual([]);
+                    expect(readdirSync(join(disk, 'system/system/addon.d'))).toStrictEqual([]);
+                });
+            }
+        });
+
+        await it('take the recovery out of the zip when it holds one', async () => {
+            await onShared(async (bench, { rom, recovery }) => {
+                const read = async (start: number, end: number) =>
+                    new Uint8Array(readFileSync(rom)).slice(start, end + 1);
+                const { size } = statSync(rom);
+                const members = new Map<string, Uint8Array>();
+                for (const { name } of await zipEntries(read, size)) {
+                    members.set(name, await zipMember(read, size, name));
+                }
+                expect(await failure(share(bench, { folders, rom }))).toContain('system-capture');
+                members.set('recovery.img', new Uint8Array(readFileSync(recovery)));
+                const whole = join(bench.root, 'whole.zip');
+                writeFileSync(whole, makeZip(members));
+                expect((await share(bench, { folders, rom: whole })).android).toBe('current');
+            });
+        });
+
+        await it('are one question with everything that follows from it', async () => {
+            await onShared(async ({ system, phone }, { rom, recovery, zip }) => {
+                const planOf = (request: object) =>
+                    systemSharedFoldersPlan(system(), { folders, rom, recovery, ...request });
+                const text = questionText(sharedFoldersQuestion(await planOf({})));
+                for (const part of ['NOT ENCRYPTED', 'Not shared: Documents', 'stay on', 'NOTHING VOUCHES']) {
+                    expect(text).toContain(part);
+                }
+                const sha256 = sha256Of(new Uint8Array(readFileSync(rom)));
+                const checked = await planOf({ sha256 });
+                expect(questionText(sharedFoldersQuestion(checked)).includes('NOTHING VOUCHES')).toBe(false);
+                expect(sharedFoldersConfirmation(checked)).toContain(
+                    `SHARE pictures,videos,music,downloads WITH ${sha256} IN ${checked.recoverySha256} ON fajita`,
+                );
+                expect(await failure(planOf({ sha256: 'a'.repeat(64) }))).toContain('checksum');
+                expect(await failure(planOf({ rom: zip('other') }))).toContain('system partition');
+                expect(await failure(systemShareFolders(system(), checked, { confirm: 'yes' }))).toContain(
+                    'SHARE ',
+                );
+                expect(phone.log).toStrictEqual([]);
+            });
+        });
+
+        await it('change as a job that checks the files again', async () => {
+            await onShared(async ({ root, system }, { rom, recovery }) => {
+                const jobs = join(root, 'jobs');
+                const plan = await systemSharedFoldersPlan(system(), { folders, rom, recovery });
+                expect(await failure((async () => startSharedFolders(plan, 'yes', jobs))())).toContain(
+                    'SHARE ',
+                );
+                const { job } = startSharedFolders(plan, sharedFoldersConfirmation(plan), jobs, () => 1);
+                const work = (spec: JobSpec) => sharedFoldersWorker(spec, system(), () => undefined);
+                expect((await finishJob(join(jobs, job), work)).state).toBe('done');
+                writeFileSync(rom, readFileSync(recovery));
+                expect((await finishJob(join(jobs, job), work)).state).toBe('failed');
+            });
+        });
+
+        await it('come in a package that other programs can read', async () => {
+            await onBench(async ({ root }) => {
+                const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
+                const members = [...androidPackage()].map(([name, text]) => [name, encode(text)] as const);
+                writeFileSync(join(root, 'a.zip'), makeZip(new Map(members)));
+                expect(runProgram(['unzip', '-tqq', join(root, 'a.zip')]).ok).toBe(true);
+                for (const [name, text] of androidPackage()) {
+                    if (!name.endsWith('.sh')) continue;
+                    writeFileSync(join(root, 'script'), text);
+                    expect(runProgram(['sh', '-n', join(root, 'script')]).stderr).toBe('');
+                }
             });
         });
     });

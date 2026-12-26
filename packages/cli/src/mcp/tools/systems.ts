@@ -10,6 +10,10 @@ import {
     installQuestion,
     packageConfirmation,
     packageQuestion,
+    SHARED_FOLDERS,
+    chosenFolders,
+    sharedFoldersConfirmation,
+    sharedFoldersQuestion,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -21,7 +25,11 @@ import {
     planRecord,
     realSystems,
     startSystemInstall,
+    sharedFoldersPlanRecord,
+    startSharedFolders,
     startSystemZip,
+    systemSharedFolders,
+    systemSharedFoldersPlan,
     systemBackup,
     systemBootCheck,
     systemCapture,
@@ -343,6 +351,58 @@ export const systemTools: readonly Tool[] = [
         },
     },
     {
+        name: 'system_shared_folders',
+        description:
+            'Which folders the two systems of a dual-boot phone share (Linux and Android, over the ext4 partition "shared"). Only reads: needs the phone in Android with "Rooted debugging" or in an open recovery. android says whether the installed Android has the files for it: "none" or "other" (older ones) need system_share_folders with rom. problems names what is in the way.',
+        inputSchema: schema({ port: PORT }),
+        readOnly: true,
+        handler: (args) => systemSharedFolders(realSystems(), { port: optionalText(args.port) }),
+    },
+    {
+        name: 'system_share_folders',
+        description:
+            'Choose the folders the two systems of a dual-boot phone share, as a background job (follow it with system_job). Starts the recovery once from memory, open for this computer only, writes the choice to the partition "shared" and restarts the phone. With rom, the zip of the installed LineageOS, it also installs or renews the five files Android needs in its system partition; the first time that is necessary. The installer of that zip runs as root: give sha256 when its project names one, take it only from there. Folders that are left out are no longer shared, but their files stay on the partition. The partition is not encrypted: suggest documents only when the person asks for them. Needs an unlocked bootloader, a userdebug build and a kernel with sdcardfs, and refuses otherwise before it changes anything. The bench cannot make the partition yet. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, with every consequence, and after their yes call again with its confirm text. The person never has to type that text.',
+        inputSchema: schema(
+            {
+                folders: {
+                    type: 'array',
+                    items: { type: 'string', enum: SHARED_FOLDERS },
+                    description: 'all folders to share from now on; empty for none',
+                },
+                rom: { type: 'string', description: 'path of the zip of the installed Android' },
+                sha256: { type: 'string', description: 'the SHA-256 the project of that zip names' },
+                recovery: {
+                    type: 'string',
+                    description:
+                        'path of the recovery image of that Android; default the one in rom, then the captured one',
+                },
+                port: PORT,
+                confirm: {
+                    type: 'string',
+                    description: 'the confirm text of the question, only after the person has said yes',
+                },
+            },
+            ['folders'],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: async (args, ask) => {
+            const folders = args.folders as readonly string[];
+            const plan = await systemSharedFoldersPlan(realSystems(), {
+                folders: chosenFolders(folders.length === 0 ? 'none' : folders.join(',')),
+                rom: optionalText(args.rom),
+                sha256: optionalText(args.sha256),
+                recovery: optionalText(args.recovery),
+                port: optionalText(args.port),
+            });
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: sharedFoldersQuestion(plan),
+                confirm: sharedFoldersConfirmation(plan),
+            });
+            return confirm === undefined ? sharedFoldersPlanRecord(plan) : startSharedFolders(plan, confirm);
+        },
+    },
+    {
         name: 'system_offers',
         description:
             'List the mobile operating systems for the phone on the cable, or for a codename. Each has its evidence in words (tested or not: tell the person), its releases, and support: "automatic" can be installed with system_install, "guided" only the way of the project at its url. problems names lists that could not be read.',
@@ -405,7 +465,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_job',
         description:
-            'The state and progress of a system_install or system_zip job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
+            'The state and progress of a system_install, system_zip or system_share_folders job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
         inputSchema: schema({ job: { type: 'string', description: 'the job id' } }),
         readOnly: true,
         handler: ({ job }) => jobStatus(systemJobsRoot(), optionalText(job)),

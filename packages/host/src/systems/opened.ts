@@ -1,0 +1,211 @@
+// Work in a recovery the bench opens for it: from the plan to the restart.
+//
+// `open-recovery.ts` makes and starts the image. This file follows the phone: the same one the whole way, and
+// nothing private in what an error says.
+
+import { copyFileSync, existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+import {
+    InstallError,
+    UsageError,
+    _,
+    cleanText,
+    fmt,
+    matchAgain,
+    rememberPhone,
+    requireModel,
+} from '@phone-bench/core';
+import type { PhoneModel } from '@phone-bench/core';
+
+import { zipEntries, zipMember } from '../zip.js';
+import type { DetectedPhone, PackageOptions } from './api.js';
+import { storedImage } from './boot-check.js';
+import { captureOf } from './boot-try.js';
+import { keepAwake } from './computer.js';
+import { sha256Of } from './files.js';
+import { makeOpenRecovery, startOpenRecovery } from './open-recovery.js';
+import { readPhones } from './phones.js';
+import type { SeenPhone } from './phones.js';
+import { workDirectory } from './prepare.js';
+import {
+    plannedBootloader,
+    plannedPhone,
+    requireFree,
+    requireSameSerial,
+    sendRestart,
+    socketPorts,
+    withModel,
+} from './restart.js';
+import type { Followed } from './restart.js';
+import { messageOf } from './seams.js';
+import type { SystemsContext } from './seams.js';
+import { archiveReader } from './unpack.js';
+
+/** The recovery inside a zip of LineageOS for a phone without slots. */
+const MEMBER = 'recovery.img';
+/** No phone has a recovery partition of more. */
+const LARGEST_RECOVERY = 256 * 1024 * 1024;
+
+export const requireFile = (path: string): string => {
+    const file = resolve(path);
+    if (existsSync(file) && statSync(file).isFile()) return file;
+    throw new UsageError(fmt(_('there is no file {path}'), { path }));
+};
+
+/** The checksum somebody gave, in the form the bench compares. */
+export function givenSha256(given: string | undefined): string | undefined {
+    const wanted = given?.trim().toLowerCase();
+    if (wanted === undefined || /^[0-9a-f]{64}$/.test(wanted)) return wanted;
+    throw new UsageError(_('a SHA-256 has 64 characters from 0 to 9 and a to f'));
+}
+
+export const requireBattery = ({ facts }: Pick<DetectedPhone, 'facts'>): void => {
+    if (facts.batteryOk === false) {
+        throw new InstallError(_('the battery is too low; charge the phone first'));
+    }
+};
+
+/** The recovery in the newest capture of this phone. */
+export function capturedRecovery(context: SystemsContext, codename: string): string {
+    const path = storedImage(captureOf(context, codename), 'recovery');
+    if (path !== undefined) return path;
+    throw new InstallError(
+        _('the capture of this phone has no recovery; give the recovery image of the installed system'),
+    );
+}
+
+export const isZip = (path: string): boolean => path.toLowerCase().endsWith('.zip');
+
+/** Whether a zip of a system brings its recovery as an image. */
+export async function holdsRecovery(zip: string): Promise<boolean> {
+    const entries = await zipEntries(archiveReader(zip), statSync(zip).size);
+    return entries.filter(({ name }) => name === MEMBER).length === 1;
+}
+
+/**
+ * Makes the opened recovery of an image, or of a zip that holds one, for as long as `work` runs. `sha256` is
+ * that of the image; `work` gets it back.
+ */
+export async function withOpened<T>(
+    context: SystemsContext,
+    recovery: string,
+    sha256: string | undefined,
+    work: (image: string, directory: string, sha256: string) => Promise<T>,
+): Promise<T> {
+    const directory = workDirectory(context);
+    try {
+        // A copy: the file can change while the question is open.
+        const copy = join(directory, 'recovery.img');
+        if (existsSync(recovery)) {
+            if (isZip(recovery)) {
+                const bytes = await zipMember(
+                    archiveReader(recovery),
+                    statSync(recovery).size,
+                    MEMBER,
+                    LARGEST_RECOVERY,
+                );
+                writeFileSync(copy, bytes, { mode: 0o600 });
+            } else copyFileSync(recovery, copy);
+        }
+        const found = existsSync(copy) ? await sha256Of(copy) : '';
+        if (found === '' || (sha256 !== undefined && found !== sha256)) {
+            throw new InstallError(_('the image changed since it was checked; run the command again'));
+        }
+        return await work(makeOpenRecovery(context, copy, directory).path, directory, found);
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+export interface OpenedRun {
+    readonly model: PhoneModel;
+    readonly port: string;
+    readonly recovery: string;
+    readonly recoverySha256: string;
+    /** The phone stays in its recovery afterwards. */
+    readonly stay: boolean;
+    /** Who holds the lease, and what the computer stays awake for. */
+    readonly purpose: string;
+    readonly reason: string;
+}
+
+export interface OpenedWork {
+    readonly phone: SeenPhone;
+    /** An empty directory on this computer, gone afterwards. */
+    readonly directory: string;
+    /** Call it right before the first change to the phone: from then on nobody can cancel. */
+    readonly begin: () => void;
+}
+
+/**
+ * Opens the recovery of the phone and does the work in it. `work` runs `without`, or fails, when it finds no
+ * root: that happens in a recovery that ran before the bench came.
+ */
+export async function inOpenRecovery<T>(
+    context: SystemsContext,
+    { model, port, recovery, recoverySha256, stay, purpose, reason }: OpenedRun,
+    { onEvent, cancelled }: Pick<PackageOptions, 'onEvent' | 'cancelled'>,
+    work: (opened: OpenedWork, without?: () => Promise<T>) => Promise<T>,
+): Promise<{ readonly result: T; readonly clean: (text: string) => string }> {
+    requireFree(context, port);
+    const secrets = new Set<string>();
+    const run = async (image: string, directory: string): Promise<T> => {
+        const ports = socketPorts(context, port);
+        let running = false;
+        const followed: Followed = {
+            context,
+            look: async () => {
+                const [phone] = await readPhones(context, ports);
+                for (const secret of [phone?.facts.serial, phone?.target]) if (secret) secrets.add(secret);
+                return phone;
+            },
+            checkCancelled: () => {
+                if (!running && cancelled?.() === true) {
+                    throw new InstallError(_('cancelled; nothing was written to the phone'));
+                }
+            },
+        };
+        const begin = (): void => {
+            followed.checkCancelled?.();
+            running = true;
+            onEvent?.({ kind: 'run' });
+        };
+        const first = await plannedPhone(followed, model);
+        requireBattery(first);
+        const openAndWork = async (): Promise<T> => {
+            const phone = await plannedBootloader(followed, model, first, ports, () =>
+                onEvent?.({ kind: 'bootloader' }),
+            );
+            requireBattery(phone);
+            followed.checkCancelled?.();
+            onEvent?.({ kind: 'open' });
+            const opened = await startOpenRecovery(followed, phone, image);
+            const known = rememberPhone(first.match, first.facts, [...ports]);
+            requireModel(model, matchAgain(known, opened, context.models));
+            requireSameSerial(phone, opened);
+            return work({ phone: opened, directory, begin });
+        };
+        // A recovery that is open already, from the work before, still has in memory what that left there.
+        const result =
+            first.facts.link === 'recovery'
+                ? await work({ phone: first, directory, begin }, openAndWork)
+                : await openAndWork();
+        if (!stay) {
+            onEvent?.({ kind: 'restart' });
+            await sendRestart(followed);
+        }
+        return result;
+    };
+    try {
+        const result = await withOpened(context, recovery, recoverySha256, (image, directory) =>
+            keepAwake(context, reason, () =>
+                withModel(context, { codename: model.codename, port }, purpose, () => run(image, directory)),
+            ),
+        );
+        return { result, clean: (text) => cleanText(text, [...secrets]) };
+    } catch (error) {
+        if (!(error instanceof InstallError)) throw error;
+        throw new InstallError(cleanText(messageOf(error), [...secrets, context.cacheRoot]));
+    }
+}
