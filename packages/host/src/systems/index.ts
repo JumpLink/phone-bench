@@ -37,6 +37,9 @@ export {
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemSharedPartition,
+    systemPartitionPlan,
+    systemChangePartition,
+    partitionPlanRecord,
     sharedFoldersPlanRecord,
     systemTry,
     systemTryLog,
@@ -73,6 +76,8 @@ export type {
     SharedFoldersPlanRecord,
     SharedFoldersRecord,
     SharedPartitionRecord,
+    PartitionPlanRecord,
+    PartitionRecord,
     TryLogRecord,
     TryPlanRecord,
     TryRecord,
@@ -86,6 +91,9 @@ export type { ComputerState } from './computer.js';
 export { portLease } from './phones.js';
 export {
     SHARED_FOLDERS_WORKER,
+    SHARED_PARTITION_WORKER,
+    sharedPartitionWorker,
+    startPartitionChange,
     SYSTEM_WORKER,
     UPDATE_ANDROID_WORKER,
     ZIP_WORKER,

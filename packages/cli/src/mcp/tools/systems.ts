@@ -17,6 +17,8 @@ import {
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
     partitionSize,
+    partitionConfirmation,
+    partitionQuestion,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -37,6 +39,9 @@ import {
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemSharedPartition,
+    systemPartitionPlan,
+    partitionPlanRecord,
+    startPartitionChange,
     systemBackup,
     systemBootCheck,
     systemCapture,
@@ -368,7 +373,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_shared_partition',
         description:
-            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads, and the bench cannot make the partition yet. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes; missing when the phone has that partition already) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
+            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads; system_change_shared_partition makes it. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes; missing when the phone has that partition already) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
         inputSchema: schema({
             port: PORT,
             size: {
@@ -383,6 +388,51 @@ export const systemTools: readonly Tool[] = [
                 port: optionalText(args.port),
                 bytes: size === undefined ? undefined : partitionSize(size),
             });
+        },
+    },
+    {
+        name: 'system_change_shared_partition',
+        description:
+            'Make the partition "shared" for the folders two systems of a phone share, or take it away again, as a background job (follow it with system_job). action "make" needs size: Linux gets smaller by that much. action "undo" deletes all files in the shared folders and gives the room back to Linux; it also ends a change that broke off. This writes the partition table of the phone, the only tool that does: a mistake there can cost the phone, and Linux can be lost when the phone loses its power meanwhile. The bench has no backup of Linux: tell the person to save its files first. Only on models where a person has tried it, with 50 % battery, and with the phone in Android with "Rooted debugging" or in an open recovery. The bench refuses when the table changed since the question or something uses the partition. Show the numbers of system_shared_partition first and let the person choose the size; there is no default. When a run fails, pass its error on whole: it says whether the phone may be restarted. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, with every consequence, and after their yes call again with its confirm text and its guid. The person never has to type that text.',
+        inputSchema: schema(
+            {
+                action: { type: 'string', enum: ['make', 'undo'] },
+                port: PORT,
+                size: {
+                    type: 'string',
+                    description: 'Only for make: how large shared gets, for example "20G".',
+                },
+                recovery: {
+                    type: 'string',
+                    description:
+                        'The recovery image of the installed Android. Default the one in the newest capture of the phone.',
+                },
+                guid: { type: 'string', description: 'Only with confirm: the guid of the answer before.' },
+                confirm: {
+                    type: 'string',
+                    description: 'Only after the person said yes to the question this tool returned.',
+                },
+            },
+            ['action'],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: async (args, ask) => {
+            const size = optionalText(args.size);
+            if ((args.action === 'make') !== (size !== undefined)) {
+                throw new UsageError('make needs size, and undo goes without it');
+            }
+            const plan = await systemPartitionPlan(realSystems(), {
+                port: optionalText(args.port),
+                bytes: size === undefined ? undefined : partitionSize(size),
+                recovery: optionalText(args.recovery),
+                guid: optionalText(args.guid),
+            });
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: partitionQuestion(plan),
+                confirm: partitionConfirmation(plan),
+            });
+            return confirm === undefined ? partitionPlanRecord(plan) : startPartitionChange(plan, confirm);
         },
     },
     {

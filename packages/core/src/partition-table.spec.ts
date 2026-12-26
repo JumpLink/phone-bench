@@ -4,6 +4,10 @@ import {
     LINUX_RESERVE,
     crc32,
     cutPartition,
+    joinPartitions,
+    sameTable,
+    soundCopy,
+    tablePieces,
     linuxRoom,
     partitionBytes,
     partitionNamed,
@@ -158,6 +162,34 @@ export default async () => {
             expect(changed(sums(ends.head, 4096), sums(old.head, 4096), 2 * 4096)).toBe(true);
             const [last, entries] = [END - 4096, END - 5 * 4096];
             expect(changed(sums(ends.tail, last), sums(old.tail, last), entries)).toBe(true);
+        });
+
+        await it('comes back byte by byte when the two partitions are joined', async () => {
+            const { ends } = cutPartition(disk(), shared);
+            const back = joinPartitions(ends, 'linux', 'shared');
+            expect([back.ends.head, back.ends.tail]).toStrictEqual([disk().head, disk().tail]);
+            const apart = disk([...ROWS, [36, 'shared', LINUX[3] + 10, LINUX[3] + 20]]);
+            expect(failure(() => joinPartitions(apart, 'linux', 'shared'))).toContain('right behind');
+            expect(failure(() => joinPartitions(disk(), 'linux', 'shared'))).toContain('no partition');
+        });
+
+        await it('is written with each header last, and only where the table lies', async () => {
+            const { ends, table } = cutPartition(disk(), shared);
+            const at = (side: 'head' | 'tail') => tablePieces(ends, side).map(({ sector }) => sector);
+            expect([at('head'), at('tail')]).toStrictEqual([
+                [2, 1],
+                [SECTORS - 5, SECTORS - 1],
+            ]);
+            const written = { ...disk(), head: disk().head.slice() };
+            for (const { sector, bytes } of tablePieces(ends, 'head')) written.head.set(bytes, sector * 4096);
+            expect(sameTable(written, ends, table, ['head'])).toBe(true);
+            expect(sameTable(written, ends, table)).toBe(false);
+            expect([soundCopy(written, 'head'), soundCopy(written, 'tail')]).toStrictEqual([true, true]);
+            written.head.fill(0, 2 * 4096, 2 * 4096 + 200);
+            expect([soundCopy(written, 'head'), soundCopy(written, 'tail')]).toStrictEqual([false, true]);
+            // What lies in the partitions beside the table may change.
+            const later = { ...ends, head: ends.head.slice().fill(1, 6 * 4096) };
+            expect(sameTable(later, ends, table)).toBe(true);
         });
 
         await it('is not cut where that does not fit', async () => {

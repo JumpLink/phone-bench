@@ -91,6 +91,8 @@ export default async () => {
             ).toBe(true);
             expect(await parses(['system-shared-folders', '--yes'])).toBe(false);
             expect(await parses(['system-shared-partition', '--size', '20G'])).toBe(true);
+            expect(await parses(['system-shared-partition', '--undo'])).toBe(true);
+            expect(await parses(['system-shared-partition', '--size', '20G', '--dry-run'])).toBe(true);
             expect(await parses(['system-shared-partition', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
@@ -273,6 +275,7 @@ export default async () => {
                 'system_boot_for_recovery',
                 'system_try',
                 'system_zip',
+                'system_change_shared_partition',
                 'system_share_folders',
                 'system_update_android',
                 'system_install',
@@ -281,6 +284,7 @@ export default async () => {
             expect(names((tool) => tool.destructive === true)).toStrictEqual([
                 'system_try',
                 'system_zip',
+                'system_change_shared_partition',
                 'system_share_folders',
                 'system_update_android',
                 'system_install',
@@ -302,6 +306,7 @@ export default async () => {
             expect(typeof WORKERS['system-zip']).toBe('function');
             expect(typeof WORKERS['system-update-android']).toBe('function');
             expect(typeof WORKERS['system-shared-folders']).toBe('function');
+            expect(typeof WORKERS['system-shared-partition']).toBe('function');
         });
 
         await it('start an image or fetch a log, not both and not neither', async () => {

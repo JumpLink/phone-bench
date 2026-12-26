@@ -25,6 +25,8 @@ import {
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
     partitionSizeText,
+    partitionConfirmation,
+    partitionQuestion,
     partitionSize,
     SHARED_FOLDERS,
     tryConfirmation,
@@ -63,6 +65,8 @@ import {
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemSharedPartition,
+    systemPartitionPlan,
+    systemChangePartition,
     systemZip,
     systemZipPlan,
     TRY_SECONDS,
@@ -87,6 +91,7 @@ import type {
     TryRecord,
     SharedFoldersRecord,
     SharedPartitionRecord,
+    PartitionRecord,
     UpdateAndroidRecord,
     ZipRecord,
 } from '@phone-bench/host';
@@ -369,6 +374,21 @@ export const sharedFoldersText = ({
         .filter((line) => line !== '')
         .join('\n');
 
+const partitionRow = ({ number, name, bytes }: SharedPartitionRecord['partitions'][number]): string =>
+    `${String(number).padStart(3)}  ${name.padEnd(20)} ${partitionSizeText(bytes).padStart(10)}`;
+
+export const partitionText = ({ change, partitions, saved_table, notes }: PartitionRecord): string =>
+    [
+        change === 'make'
+            ? _('The phone has the partition for the shared folders.')
+            : _('The partition for the shared folders is gone, and Linux has its room.'),
+        ...partitions.map(partitionRow),
+        ...(saved_table === undefined
+            ? []
+            : [fmt(_('The old and the new partition table are saved in {path}'), { path: saved_table })]),
+        ...notes,
+    ].join('\n');
+
 export function sharedPartitionText({
     partitions,
     room,
@@ -376,10 +396,8 @@ export function sharedPartitionText({
     problems,
     notes,
 }: SharedPartitionRecord): string {
-    const row = ({ number, name, bytes }: SharedPartitionRecord['partitions'][number]): string =>
-        `${String(number).padStart(3)}  ${name.padEnd(20)} ${partitionSizeText(bytes).padStart(10)}`;
     return [
-        ...partitions.map(row),
+        ...partitions.map(partitionRow),
         '',
         ...(room === undefined
             ? []
@@ -397,7 +415,7 @@ export function sharedPartitionText({
                                   )
                                 : fmt(
                                       _(
-                                          'The shared folders can get up to {largest}: --size shows the plan for a size.',
+                                          'The shared folders can get up to {largest}: --size 20G makes room for them, with --dry-run it only shows the plan.',
                                       ),
                                       {
                                           largest: partitionSizeText(room.largestShared),
@@ -405,7 +423,9 @@ export function sharedPartitionText({
                                   ),
                         ]),
               ]),
-        ...(plan === undefined ? [] : ['', _('The plan:'), row(plan.linux), row(plan.shared), '']),
+        ...(plan === undefined
+            ? []
+            : ['', _('The plan:'), partitionRow(plan.linux), partitionRow(plan.shared), '']),
         ...problems,
         ...notes,
     ].join('\n');
@@ -975,16 +995,47 @@ export const systemCommands: readonly CommandModule[] = [
     command({
         name: 'system-shared-partition',
         describe: _(
-            'show whether a phone with Linux and Android has room for the partition of the shared folders, and what it would look like; changes nothing',
+            'show whether a phone with Linux and Android has room for the partition of the shared folders; with --size make it, with --undo take it away; both ask first',
         ),
         options: {
             port,
-            size: { type: 'string', describe: _('how large it should be, for example 20G') },
+            size: { type: 'string', describe: _('make it this large, for example 20G; Linux gets smaller') },
+            undo: {
+                type: 'boolean',
+                default: false,
+                describe: _('take it away with all its files and give the room back to Linux'),
+            },
+            'dry-run': { type: 'boolean', default: false, describe: _('only show the plan for --size') },
+            recovery: {
+                type: 'string',
+                describe: _(
+                    'the recovery image of the installed system; default the one in the newest capture of the phone',
+                ),
+            },
             json: jsonOption(),
         },
-        run: async ({ json, port: at, size }) => {
+        run: async ({ json, port: at, size, undo, dryRun, recovery }) => {
+            const backend = realSystems();
             const bytes = size === undefined ? undefined : partitionSize(size);
-            emit(await systemSharedPartition(realSystems(), { port: at, bytes }), json, sharedPartitionText);
+            if (undo && (bytes !== undefined || dryRun)) {
+                throw new UsageError(_('--undo goes without --size and --dry-run'));
+            }
+            if (!undo && (bytes === undefined || dryRun)) {
+                if (recovery !== undefined) throw new UsageError(_('--recovery needs --size or --undo'));
+                emit(await systemSharedPartition(backend, { port: at, bytes }), json, sharedPartitionText);
+                return;
+            }
+            const plan = await systemPartitionPlan(backend, { port: at, bytes, recovery });
+            requireYes(partitionQuestion(plan));
+            const record = await withInterrupt((cancelled) =>
+                systemChangePartition(
+                    backend,
+                    plan,
+                    { confirm: partitionConfirmation(plan), cancelled },
+                    (line) => console.error(line),
+                ),
+            );
+            emit(record, json, partitionText);
         },
     }),
     command({

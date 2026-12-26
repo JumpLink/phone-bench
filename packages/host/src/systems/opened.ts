@@ -148,6 +148,8 @@ export interface OpenedWork {
     readonly directory: string;
     /** Call it right before the first change to the phone: from then on nobody can cancel. */
     readonly begin: () => void;
+    /** Starts the opened recovery once more, for a kernel that has to read the partition table again. */
+    readonly reopen: () => Promise<SeenPhone>;
 }
 
 /**
@@ -185,8 +187,8 @@ export async function inOpenRecovery<T>(
         };
         const first = await plannedPhone(followed, model);
         requireBattery(first);
-        const openAndWork = async (): Promise<T> => {
-            const phone = await plannedBootloader(followed, model, first, ports, () =>
+        const open = async (from: SeenPhone): Promise<SeenPhone> => {
+            const phone = await plannedBootloader(followed, model, from, ports, () =>
                 onEvent?.({ kind: 'bootloader' }),
             );
             requireBattery(phone);
@@ -196,13 +198,14 @@ export async function inOpenRecovery<T>(
             const known = rememberPhone(first.match, first.facts, [...ports]);
             requireModel(model, matchAgain(known, opened, context.models));
             requireSameSerial(phone, opened);
-            return work({ phone: opened, directory, begin });
+            return opened;
         };
+        const workWith = (phone: SeenPhone, without?: () => Promise<T>): Promise<T> =>
+            work({ phone, directory, begin, reopen: () => open(phone) }, without);
+        const openAndWork = async (): Promise<T> => workWith(await open(first));
         // A recovery that is open already, from the work before, still has in memory what that left there.
         const result =
-            first.facts.link === 'recovery'
-                ? await work({ phone: first, directory, begin }, openAndWork)
-                : await openAndWork();
+            first.facts.link === 'recovery' ? await workWith(first, openAndWork) : await openAndWork();
         if (!stay) {
             onEvent?.({ kind: 'restart' });
             await sendRestart(followed);

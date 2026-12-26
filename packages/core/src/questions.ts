@@ -6,8 +6,14 @@
 import { _, fmt } from './i18n.js';
 import type { TryPlan } from './porting/index.js';
 import { PHONE_MODELS, PROVIDERS, findProvider } from './systems/index.js';
-import { SHARED_FOLDERS, folderNames } from './systems/index.js';
-import type { AndroidUpdatePlan, InstallPlan, PackagePlan, SharedFoldersPlan } from './systems/index.js';
+import { SHARED_FOLDERS, folderNames, partitionSizeText } from './systems/index.js';
+import type {
+    AndroidUpdatePlan,
+    InstallPlan,
+    PackagePlan,
+    PartitionChangePlan,
+    SharedFoldersPlan,
+} from './systems/index.js';
 
 export interface Question {
     readonly title: string;
@@ -219,6 +225,89 @@ export function androidUpdateQuestion(plan: AndroidUpdatePlan): Question {
             _('Afterwards the phone restarts. Leave it on the cable until the end.'),
         ],
         yes: _('Update Android'),
+    };
+}
+
+/** Before `shared` is made or taken away: the only place where the bench writes a partition table. */
+export function partitionQuestion(plan: PartitionChangePlan): Question {
+    const {
+        model,
+        port,
+        change,
+        linux,
+        linuxNow,
+        shared,
+        lost,
+        brokeOff,
+        recovery,
+        recoveryGiven,
+        backedUp,
+    } = plan;
+    const make = change === 'make';
+    const phone = `${model.vendor} ${model.name}`;
+    const sizes = { now: partitionSizeText(linuxNow.bytes), after: partitionSizeText(linux.bytes) };
+    const own = [
+        fmt(_('This is about the phone at USB port {port}.'), { port }),
+        ...(brokeOff
+            ? [
+                  _(
+                      'An earlier change of the partition table broke off. This ends it in the direction without "shared".',
+                  ),
+              ]
+            : []),
+        ...(make
+            ? [
+                  fmt(_('Linux gets smaller, from {now} to {after}. It uses {used}.'), {
+                      ...sizes,
+                      used: partitionSizeText(linuxNow.used),
+                  }),
+                  fmt(_('The room behind it becomes the partition "shared" with {size}.'), {
+                      size: partitionSizeText(shared?.bytes ?? 0),
+                  }),
+                  _(
+                      'THE SHARED FOLDERS ARE NOT ENCRYPTED, unlike the other files of Android: whoever holds the phone can read them, without its PIN.',
+                  ),
+              ]
+            : [
+                  ...(shared === undefined
+                      ? []
+                      : [
+                            lost === undefined
+                                ? _(
+                                      'ALL FILES IN THE SHARED FOLDERS ARE LOST. Copy them somewhere else first.',
+                                  )
+                                : fmt(
+                                      _(
+                                          'ALL FILES IN THE SHARED FOLDERS ARE LOST, up to {size}. Copy them somewhere else first.',
+                                      ),
+                                      { size: partitionSizeText(lost) },
+                                  ),
+                        ]),
+                  fmt(_('Linux gets the room back, from {now} to {after}.'), sizes),
+              ]),
+        _(
+            'LINUX CAN BE LOST when the phone loses its power while its file system changes. The bench has no backup of it: save the files you need first.',
+        ),
+        ...(plan.fromSha256 === plan.toSha256
+            ? []
+            : [
+                  _(
+                      'The bench writes the partition table of the phone. A mistake there can cost the whole phone. It saves the old table on this computer first and reads the new one back.',
+                  ),
+              ]),
+        _(
+            'The phone starts its recovery from memory, open for this computer only, and once more in between. Nobody has to touch the phone.',
+        ),
+        ...(recoveryGiven ? [givenRecovery(recovery)] : []),
+        ...(backedUp ? [] : [noBackup()]),
+        _('Afterwards the phone restarts. Leave it on the cable until the end.'),
+    ];
+    return {
+        title: make
+            ? fmt(_('Make a partition for the shared folders on the {phone}?'), { phone })
+            : fmt(_('Take the partition for the shared folders away from the {phone}?'), { phone }),
+        consequences: own,
+        yes: make ? _('Make the partition') : _('Take it away'),
     };
 }
 

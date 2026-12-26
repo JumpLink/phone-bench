@@ -48,11 +48,24 @@ export {
     DISK_END_BYTES,
     LINUX_TYPE,
     cutPartition,
+    joinPartitions,
     partitionBytes,
     partitionNamed,
     readPartitionTable,
+    reservedBytes,
+    sameTable,
+    soundCopy,
+    tablePieces,
 } from './partition-table.js';
-export type { Cut, CutTable, DiskEnds, PartitionTable, TablePartition } from './partition-table.js';
+export type {
+    Cut,
+    CutTable,
+    DiskEnds,
+    DiskSide,
+    PartitionTable,
+    TablePartition,
+    TablePiece,
+} from './partition-table.js';
 export {
     EXT4_HEAD_BYTES,
     LINUX_PARTITION,
@@ -62,12 +75,17 @@ export {
     linuxRoom,
     partitionSize,
     partitionTried,
+    partitionConfirmation,
+    planWithoutShared,
+    requirePartitionConfirmation,
+    requireTried,
     planSharedPartition,
     readExt4,
 } from './shared-partition.js';
 export type {
     Ext4Facts,
     LinuxRoom,
+    PartitionChangePlan,
     PlannedPartition,
     RoomFacts,
     SharedPartitionPlan,

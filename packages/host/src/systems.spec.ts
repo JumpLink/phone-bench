@@ -6,9 +6,14 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import { execFileSync } from 'node:child_process';
 import {
+    chmodSync,
+    closeSync,
+    copyFileSync,
     existsSync,
+    ftruncateSync,
     mkdirSync,
     mkdtempSync,
+    openSync,
     readFileSync,
     readdirSync,
     rmSync,
@@ -17,7 +22,7 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import {
@@ -34,8 +39,16 @@ import {
     questionText,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
+    concatBytes,
+    partitionConfirmation,
+    partitionNamed,
+    partitionQuestion,
+    readExt4,
+    readPartitionTable,
+    LINUX_TYPE,
     tryConfirmation,
 } from '@phone-bench/core';
+import type { DiskEnds } from '@phone-bench/core';
 import type {
     Check,
     ImageFile,
@@ -76,6 +89,8 @@ import {
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemSharedPartition,
+    systemPartitionPlan,
+    systemChangePartition,
     systemCaptureLinux,
     systemPortState,
     systemTry,
@@ -88,7 +103,7 @@ import type { PlanRecord } from './systems/actions.js';
 import { parseAdbDevices } from './systems/adb.js';
 import { listBackups } from './systems/backup.js';
 import { parsePartitions } from './systems/partitions.js';
-import type { InstallEvent, InstallOptions } from './systems/api.js';
+import type { InstallEvent, InstallOptions, PartitionChangeRequest } from './systems/api.js';
 import { keepAwake, readComputer } from './systems/computer.js';
 import { realSystems } from './systems/backend.js';
 import { SPARE_BYTES, checksumFor } from './systems/download.js';
@@ -99,6 +114,8 @@ import {
     startUpdateAndroid,
     updateAndroidWorker,
     startSharedFolders,
+    startPartitionChange,
+    sharedPartitionWorker,
     startSystemInstall,
     startSystemZip,
     systemWorker,
@@ -174,7 +191,7 @@ class FakePhone {
     /** Runs after a partition was read. */
     afterRead: (partition: string) => void = () => undefined;
     /** An answer that comes before all others, by the words behind `-s <serial>`. */
-    adbSays: (line: string) => ProgramResult | undefined = () => undefined;
+    adbSays: (line: string, output?: string) => ProgramResult | undefined = () => undefined;
     private adbIsRoot = false;
     /** The image that was started from memory last. */
     booted = new Uint8Array();
@@ -355,7 +372,7 @@ class FakePhone {
     }
 
     adb(args: readonly string[], output?: string): ProgramResult {
-        const early = this.adbSays(args.slice(2).join(' '));
+        const early = this.adbSays(args.slice(2).join(' '), output);
         if (early !== undefined) return early;
         if (args[0] === 'version') return answer('Android Debug Bridge version 1.0.41\nVersion 37.0.0-1\n');
         if (args[0] === 'kill-server') {
@@ -3342,7 +3359,7 @@ exit $code
                     {
                         start: 'p=$(readlink',
                         root: true,
-                        says: `linux sda35\ndisk sda\nnumber 35\nstart ${start * 8}\nsize ${linuxSize / 512}\nsectors ${size / 512}\nsector 4096\n${shared}`,
+                        says: `device sda35\ndisk sda\nnumber 35\nstart ${start * 8}\nsize ${linuxSize / 512}\nsectors ${size / 512}\nsector 4096\n${shared}`,
                     },
                     { start: dd('sda', 0, 16), root: true, says: piece(path, 0, 65536) },
                     {
@@ -3469,13 +3486,490 @@ exit $code
                     expect(unsure.notes.join(' ')).toContain('did not say how small');
                     says({ start: 4711 });
                     expect(await failure(show())).toContain('another partition table');
-                    phone.answers.splice(0, 1, { start: 'p=$(readlink', says: 'linux linux\ndisk block\n' });
+                    phone.answers.splice(0, 1, { start: 'p=$(readlink', says: 'device linux\ndisk block\n' });
                     expect(await failure(show())).toContain('no partition with the name');
                     phone.root = 'none';
                     expect(await failure(show())).toContain('Rooted debugging');
                 });
             });
         });
+    }
+
+    const apollon: PhoneModel = { codename: 'apollon', vendor: 'Xiaomi', name: 'Mi 10T Pro', aliases: [] };
+
+    interface Storage {
+        /** A path on the disk of the phone, such as `dev/block/sda`. */
+        readonly at: (path: string) => string;
+        readonly recovery: string;
+        /** Everything the bench ran, one word each: the programs, and `table` for a piece of the table. */
+        readonly ran: string[];
+        /** Answers before the phone does. */
+        early: (line: string) => ProgramResult | undefined;
+        readonly ends: () => string;
+        readonly table: () => ReturnType<typeof readPartitionTable>;
+        /** The size of a file system. */
+        readonly size: (device: string) => number;
+        readonly note: () => string;
+        /** The phone reads its table again. */
+        readonly kernel: () => void;
+        readonly plan: (request?: PartitionChangeRequest) => ReturnType<typeof systemPartitionPlan>;
+        readonly run: (
+            plan: Awaited<ReturnType<typeof systemPartitionPlan>>,
+        ) => ReturnType<typeof systemChangePartition>;
+        readonly change: (request?: PartitionChangeRequest) => ReturnType<typeof systemChangePartition>;
+    }
+
+    /** These run many real programs. A busy computer takes longer than the usual limit. */
+    const SLOW = 30_000;
+
+    /**
+     * A phone whose storage is a file with a real partition table and a real ext4. Its commands run in a shell, with
+     * the usual programs. A restart is a kernel that reads the table again: it cuts the file of `linux` where the
+     * table says, so a file system that did not get smaller before is broken then.
+     */
+    const onStorage = (work: (bench: Bench, storage: Storage) => Promise<void>) =>
+        onOpen(async (bench, { recovery }) => {
+            const { root, phone } = bench;
+            const disk = join(root, 'disk');
+            const at = (path: string): string => join(disk, path);
+            const put = (path: string, text: string): void => {
+                mkdirSync(dirname(at(path)), { recursive: true });
+                writeFileSync(at(path), text);
+            };
+            const [size, linuxSize] = [10 * GIB, 8 * GIB];
+            const sda = at('dev/block/sda');
+            mkdirSync(at('dev/block/by-name'), { recursive: true });
+            mkdirSync(at('sys/class/block'), { recursive: true });
+            emptyFile(sda, size);
+            partition(sda, 4096, phoneTable(4096, linuxSize).script);
+            emptyFile(at('dev/block/sda35'), linuxSize);
+            put('files/note', 'still here');
+            // Few inodes: the checks go faster.
+            runProgram(['mkfs.ext4', '-q', '-i', '4194304', '-d', at('files'), at('dev/block/sda35')]);
+            put('sys/devices/sda/size', String(size / 512));
+            put('sys/devices/sda/queue/logical_block_size', '4096');
+            symlinkSync(at('sys/devices/sda'), at('sys/class/block/sda'));
+            put('sys/class/power_supply/battery/capacity', '80');
+            put('proc/mounts', 'tmpfs /tmp tmpfs rw 0 0\n');
+            put('proc/self/mountinfo', '20 1 0:18 / /tmp rw - tmpfs tmpfs rw\n');
+            put('proc/sys/vm/drop_caches', '');
+            put('bin/pidof', '#!/bin/sh\nexit 1\n');
+            put(
+                'bin/date',
+                '#!/bin/sh\ncase "$1" in @*) echo "${1#@}" > "$0.now";; *) cat "$0.now";; esac\n',
+            );
+            for (const name of ['pidof', 'date']) chmodSync(at(`bin/${name}`), 0o755);
+
+            const readEnds = (): DiskEnds => ({
+                sectorSize: 4096,
+                sectors: size / 4096,
+                head: piece(sda, 0, 65536),
+                tail: piece(sda, size - 65536, 65536),
+            });
+            const kernel = (): void => {
+                const { partitions } = readPartitionTable(readEnds());
+                for (const name of ['linux', 'shared'])
+                    rmSync(at(`dev/block/by-name/${name}`), { force: true });
+                for (const { number, name, first, last } of partitions) {
+                    if (name !== 'linux' && name !== 'shared') continue;
+                    const [device, bytes] = [`sda${number}`, (last - first + 1) * 4096];
+                    const file = openSync(at(`dev/block/${device}`), 'a');
+                    ftruncateSync(file, bytes);
+                    closeSync(file);
+                    symlinkSync(at(`dev/block/${device}`), at(`dev/block/by-name/${name}`));
+                    const own = `sys/devices/sda/${device}`;
+                    put(`${own}/partition`, String(number));
+                    put(`${own}/start`, String(first * 8));
+                    put(`${own}/size`, String(bytes / 512));
+                    put(`${own}/dev`, `8:${number}`);
+                    mkdirSync(at(`${own}/holders`), { recursive: true });
+                    rmSync(at(`sys/class/block/${device}`), { force: true });
+                    symlinkSync(at(own), at(`sys/class/block/${device}`));
+                }
+            };
+            kernel();
+            const ran: string[] = [];
+            const storage: Storage = {
+                at,
+                kernel,
+                recovery,
+                ran,
+                early: () => undefined,
+                ends: () => sha256Of(concatBytes(readEnds().head, readEnds().tail)),
+                table: () => readPartitionTable(readEnds()),
+                size: (device) => readExt4(piece(at(`dev/block/${device}`), 0, 4096))?.bytes ?? 0,
+                note: () => runProgram(['debugfs', '-R', 'cat /note', at('dev/block/sda35')]).stdout,
+                plan: (request = {}) => systemPartitionPlan(bench.system(models), { recovery, ...request }),
+                run: (plan) =>
+                    systemChangePartition(bench.system(models), plan, {
+                        confirm: partitionConfirmation(plan),
+                    }),
+                change: async (request) => storage.run(await storage.plan(request)),
+            };
+            const models = { models: [apollon, fajita] };
+            phone.codename = 'apollon';
+            phone.adbSays = (line, output) => {
+                const early = storage.early(line);
+                if (early !== undefined) return early;
+                const [, verb, command = ''] = /^(shell|exec-out|push) ([^]*)$/.exec(line) ?? [];
+                if (
+                    !/\/dev\/block\/|\/sys\/class|\/proc\/|\/tmp\/phone-bench|^pidof|^date|^for p/.test(
+                        command,
+                    )
+                ) {
+                    return undefined;
+                }
+                const step = /(?:^|")(e2fsck|resize2fs|mke2fs) /.exec(command)?.[1];
+                if (step !== undefined && !command.includes(' -P ')) ran.push(step);
+                if (command.startsWith('dd if=/tmp')) ran.push('table');
+                // First: the disk itself lies in a directory of that name.
+                const real = `PATH=${disk}/bin:$PATH; ${command
+                    .replaceAll('/tmp/phone-bench', phone.memory)
+                    .replaceAll('/dev/block/', `${disk}/dev/block/`)
+                    .replaceAll('/sys/class/', `${disk}/sys/class/`)
+                    .replaceAll('/proc/', `${disk}/proc/`)
+                    .replaceAll('[ -b ', '[ -e ')}`;
+                if (verb === 'push') {
+                    const [from = '', to = ''] = command.split(' ');
+                    copyFileSync(from, to.replace('/tmp/phone-bench', phone.memory));
+                    return answer('1 file pushed');
+                }
+                return runProgram(['sh', '-c', real], {
+                    ...(output !== undefined && { stdoutPath: output }),
+                });
+            };
+            const boot = phone.onBoot;
+            phone.onBoot = () => {
+                ran.push('restart');
+                kernel();
+                return boot();
+            };
+            phone.plug('adb');
+            phone.root = 'adb';
+            await work(bench, storage);
+        });
+
+    if (hasAllPrograms(['sfdisk', 'mkfs.ext4', 'e2fsck', 'resize2fs', 'debugfs', 'setsid'])) {
+        await describe(
+            'the partition "shared"',
+            async () => {
+                const make = { bytes: 2 * GIB };
+
+                await it(
+                    'is made behind a smaller Linux, whose files stay',
+                    async () => {
+                        await onStorage(async ({ root, phone }, { change, ran, table, size, note }) => {
+                            const record = await change(make);
+                            expect(
+                                record.partitions.map(({ name, bytes }) => [name, bytes / GIB]),
+                            ).toStrictEqual([
+                                ['linux', 6],
+                                ['shared', 2],
+                            ]);
+                            const [linux, shared] = ['linux', 'shared'].map((name) =>
+                                partitionNamed(table(), name),
+                            );
+                            expect([linux?.number, shared?.number]).toStrictEqual([35, 36]);
+                            expect(shared?.first).toBe((linux?.last ?? 0) + 1);
+                            expect([size('sda35'), size('sda36')]).toStrictEqual([6 * GIB, 2 * GIB]);
+                            expect(note()).toBe('still here');
+                            // The table says that Linux is smaller only after it is.
+                            expect(ran).toStrictEqual([
+                                'restart',
+                                'e2fsck',
+                                'resize2fs',
+                                'e2fsck',
+                                ...Array.from({ length: 4 }, () => 'table'),
+                                'restart',
+                                'mke2fs',
+                            ]);
+                            expect(phone.log.at(-1)).toBe('reboot');
+                            expect(readdirSync(record.saved_table ?? '').sort()).toStrictEqual([
+                                'new-head.img',
+                                'new-tail.img',
+                                'old-head.img',
+                                'old-tail.img',
+                                'table.json',
+                            ]);
+                            expect(readdirSync(join(root, 'cache', 'work'))).toStrictEqual([]);
+                            expect(existsSync(phone.memory)).toBe(false);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'goes away again, and leaves the table and Linux as they were',
+                    async () => {
+                        await onStorage(
+                            async (_bench, { at, kernel, plan, change, ran, ends, size, note }) => {
+                                const before = ends();
+                                expect(await failure(plan())).toContain('nothing to take back');
+                                // A phone where a person made it by hand: the bench has no record of that.
+                                const sda = at('dev/block/sda');
+                                runProgram(['resize2fs', at('dev/block/sda35'), '6G']);
+                                const dump = runProgram([
+                                    'sfdisk',
+                                    '--sector-size',
+                                    '4096',
+                                    '--dump',
+                                    sda,
+                                ]).stdout;
+                                const [half, whole] = [(6 * GIB) / 4096, (8 * GIB) / 4096];
+                                const first = Number(/start=\s*(\d+).*name="linux"/.exec(dump)?.[1]);
+                                const linux =
+                                    dump.split('\n').find((row) => row.includes('name="linux"')) ?? '';
+                                const shared = `${sda}36 : start=${first + half}, size=${whole - half}, type=${LINUX_TYPE}, name="shared"`;
+                                partition(
+                                    sda,
+                                    4096,
+                                    dump.replace(
+                                        linux,
+                                        `${linux.replace(/size=\s*\d+/, `size=${half}`)}\n${shared}`,
+                                    ),
+                                );
+                                kernel();
+                                expect(ends() === before).toBe(false);
+                                expect(await failure(plan(make))).toContain('already');
+
+                                const undone = await change();
+                                expect(
+                                    undone.partitions.map(({ name, bytes }) => [name, bytes / GIB]),
+                                ).toStrictEqual([['linux', 8]]);
+                                expect(ends()).toBe(before);
+                                expect([size('sda35'), note()]).toStrictEqual([8 * GIB, 'still here']);
+                                expect(ran.filter((step) => step !== 'table')).toStrictEqual([
+                                    'restart',
+                                    'restart',
+                                    'e2fsck',
+                                    'resize2fs',
+                                    'e2fsck',
+                                ]);
+                            },
+                        );
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'is not touched when the phone changed since the question',
+                    async () => {
+                        await onStorage(async ({ system }, { at, plan, ran, ends }) => {
+                            const agreed = await plan(make);
+                            const confirm = partitionConfirmation(agreed);
+                            const run = () =>
+                                systemChangePartition(system({ models: [apollon] }), agreed, { confirm });
+                            expect(
+                                await failure(systemChangePartition(system(), agreed, { confirm: 'yes' })),
+                            ).toContain('MAKE SHARED');
+                            runProgram([
+                                'sfdisk',
+                                '--sector-size',
+                                '4096',
+                                '--part-label',
+                                at('dev/block/sda'),
+                                '3',
+                                'x',
+                            ]);
+                            const changed = ends();
+                            expect(await failure(run())).toContain('another one than before');
+                            expect([ends(), ran]).toStrictEqual([changed, ['restart']]);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'is not touched while something uses Linux',
+                    async () => {
+                        await onStorage(async (_bench, storage) => {
+                            const { at, change, ran, ends } = storage;
+                            const before = ends();
+                            const uses: [string, string, string][] = [
+                                [
+                                    'proc/self/mountinfo',
+                                    '30 1 8:35 / /linux rw - ext4 /dev/root rw\n',
+                                    'uses the',
+                                ],
+                                [
+                                    'proc/mounts',
+                                    `${at('dev/block/by-name/linux')} /x ext4 rw 0 0\n`,
+                                    'uses the',
+                                ],
+                                ['sys/devices/sda/sda35/holders/dm-3', '', 'uses the'],
+                                ['bin/pidof', '#!/bin/sh\necho 4711\n', 'earlier run'],
+                            ];
+                            for (const [path, text, reason] of uses) {
+                                const old = existsSync(at(path)) ? readFileSync(at(path), 'utf8') : undefined;
+                                writeFileSync(at(path), text);
+                                expect(await failure(change(make))).toContain(reason);
+                                if (old === undefined) rmSync(at(path));
+                                else writeFileSync(at(path), old);
+                            }
+                            storage.early = (line) =>
+                                line.includes('command -v') ? answer('missing setsid\nlooked\n') : undefined;
+                            expect(await failure(change(make))).toContain('has no setsid');
+                            expect(ran.filter((step) => step !== 'restart')).toStrictEqual([]);
+                            expect(ends()).toBe(before);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'is refused before the question where it cannot work',
+                    async () => {
+                        await onStorage(async ({ phone, system }, { at, plan, recovery }) => {
+                            const battery = at('sys/class/power_supply/battery/capacity');
+                            writeFileSync(battery, '49');
+                            expect(await failure(plan(make))).toContain('49 %');
+                            writeFileSync(battery, 'none');
+                            expect(await failure(plan(make))).toContain('how full');
+                            writeFileSync(battery, '50');
+                            expect(await failure(plan({ bytes: 7 * GIB }))).toContain('at the most');
+                            phone.codename = 'fajita';
+                            expect(
+                                await failure(systemPartitionPlan(system(), { ...make, recovery })),
+                            ).toContain('nobody has made');
+                            expect(phone.log.filter((line) => !/^(un)?root$/.test(line))).toStrictEqual([]);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'leaves the table alone when the file system has a fault',
+                    async () => {
+                        await onStorage(async ({ phone }, { at, change, ran, ends }) => {
+                            const before = ends();
+                            writeFileSync(
+                                at('bin/e2fsck'),
+                                '#!/bin/sh\necho "UNEXPECTED INCONSISTENCY"\nexit 4\n',
+                                {
+                                    mode: 0o755,
+                                },
+                            );
+                            const said = await failure(change(make));
+                            for (const part of [
+                                'e2fsck ended with status 4',
+                                'UNEXPECTED',
+                                'table is as it was',
+                            ]) {
+                                expect(said).toContain(part);
+                            }
+                            expect([ends(), ran]).toStrictEqual([before, ['restart', 'e2fsck']]);
+                            expect(phone.link).toBe('recovery');
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'gets the old table back when the new one does not arrive',
+                    async () => {
+                        await onStorage(async (_bench, storage) => {
+                            const { change, ends, size } = storage;
+                            const before = ends();
+                            // Everything for the start of the disk gets lost.
+                            storage.early = (line) =>
+                                /^shell dd if=\/tmp.* seek=[0-9] /.test(line) ? answer() : undefined;
+                            const said = await failure(change(make));
+                            expect(said).toContain('put the old partition table back');
+                            expect(said.includes('DO NOT RESTART')).toBe(false);
+                            expect(ends()).toBe(before);
+                            // Linux is smaller already; the way back gives it its room.
+                            expect(size('sda35')).toBe(6 * GIB);
+                            storage.early = () => undefined;
+                            await change();
+                            expect([size('sda35'), ends()]).toStrictEqual([8 * GIB, before]);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'has a way back after a change that broke off between the two copies',
+                    async () => {
+                        await onStorage(async (_bench, storage) => {
+                            const { change, plan, run, ends, size, note, table } = storage;
+                            const before = ends();
+                            let written = 0;
+                            storage.early = (line) => {
+                                if (!line.startsWith('shell dd if=/tmp')) return undefined;
+                                written += 1;
+                                return written > 2 ? answer('', 'error: closed', 1) : undefined;
+                            };
+                            const said = await failure(change(make));
+                            expect(said).toContain('DO NOT RESTART');
+                            expect(said).toContain('--undo');
+                            expect(said.includes('as it was')).toBe(false);
+                            expect(await failure((async () => table())())).toContain('copies');
+
+                            storage.early = () => undefined;
+                            const back = await plan();
+                            expect([back.brokeOff, back.change]).toStrictEqual([true, 'undo']);
+                            expect(questionText(partitionQuestion(back))).toContain('broke off');
+                            await run(back);
+                            expect([ends(), size('sda35'), note()]).toStrictEqual([
+                                before,
+                                8 * GIB,
+                                'still here',
+                            ]);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'does not mind a cable that is gone for a moment',
+                    async () => {
+                        await onStorage(async (_bench, storage) => {
+                            let asked = 0;
+                            storage.early = (line) => {
+                                if (!line.includes('/status 2>')) return undefined;
+                                asked += 1;
+                                return asked < 40 ? answer('', 'adb: device offline', 1) : undefined;
+                            };
+                            await storage.change(make);
+                            expect(storage.size('sda36')).toBe(2 * GIB);
+                        });
+                    },
+                    SLOW,
+                );
+
+                await it(
+                    'is one question, and a job that makes the same table',
+                    async () => {
+                        await onStorage(async ({ root, system }, { plan, table }) => {
+                            const agreed = await plan(make);
+                            const text = questionText(partitionQuestion(agreed));
+                            for (const part of [
+                                'from 8.0 GiB to 6.0 GiB',
+                                'NOT ENCRYPTED',
+                                'LINUX CAN BE LOST',
+                                'port 1-2',
+                            ]) {
+                                expect(text).toContain(part);
+                            }
+                            const confirm = partitionConfirmation(agreed);
+                            expect(partitionConfirmation(await plan(make)) === confirm).toBe(false);
+                            const jobs = join(root, 'jobs');
+                            expect(
+                                await failure((async () => startPartitionChange(agreed, 'yes', jobs))()),
+                            ).toContain('MAKE SHARED');
+                            const { job } = startPartitionChange(agreed, confirm, jobs, () => 1);
+                            const done = await finishJob(join(jobs, job), (spec) =>
+                                sharedPartitionWorker(spec, system({ models: [apollon] }), () => undefined),
+                            );
+                            expect(done.state).toBe('done');
+                            expect(partitionNamed(table(), 'shared')?.guid).toBe(agreed.guid.toUpperCase());
+                        });
+                    },
+                    SLOW,
+                );
+            },
+            10 * SLOW,
+        );
     }
 
     await describe('the folders two systems share', async () => {

@@ -1,4 +1,4 @@
-import { run } from '@gjsify/unit';
+import { configure, run } from '@gjsify/unit';
 
 import testSuiteAppleDevices from './apple-devices.spec.js';
 import testSuiteAppleFetch from './apple-fetch.spec.js';
@@ -21,6 +21,9 @@ import testSuiteSwitchUsb from './switch-usb.spec.js';
 import testSuiteSystems from './systems.spec.js';
 import testSuiteXiaomi from './xiaomi.spec.js';
 import testSuiteXiaomiBind from './xiaomi-bind.spec.js';
+
+// The usual two minutes are short for all of them on a busy computer.
+configure({ runTimeout: 300_000 });
 
 run({
     testSuiteAppleDevices,

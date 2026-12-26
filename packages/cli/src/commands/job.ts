@@ -4,6 +4,7 @@ import { BenchError, _, fmt } from '@phone-bench/core';
 import {
     LINUX_WORKER,
     SHARED_FOLDERS_WORKER,
+    SHARED_PARTITION_WORKER,
     SYSTEM_WORKER,
     UPDATE_ANDROID_WORKER,
     USB_JOB_WORKER,
@@ -13,6 +14,7 @@ import {
     realSystems,
     runUsbJob,
     sharedFoldersWorker,
+    sharedPartitionWorker,
     systemWorker,
     updateAndroidWorker,
     zipWorker,
@@ -30,6 +32,8 @@ export const WORKERS: Record<string, (spec: JobSpec, directory: string) => Promi
     [SYSTEM_WORKER]: (spec, directory) =>
         systemWorker(spec, directory, realSystems(), (line) => console.log(line)),
     [SHARED_FOLDERS_WORKER]: (spec) => sharedFoldersWorker(spec, realSystems(), (line) => console.log(line)),
+    [SHARED_PARTITION_WORKER]: (spec) =>
+        sharedPartitionWorker(spec, realSystems(), (line) => console.log(line)),
     [UPDATE_ANDROID_WORKER]: (spec) => updateAndroidWorker(spec, realSystems(), (line) => console.log(line)),
     [ZIP_WORKER]: (spec) => zipWorker(spec, realSystems(), (line) => console.log(line)),
 };

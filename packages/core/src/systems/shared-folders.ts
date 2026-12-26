@@ -93,7 +93,11 @@ export function sharingProblems({ partition, view, vbmetaFlags: flags }: Sharing
     return [
         ...(partition
             ? []
-            : [_('The phone has no partition with the name "shared". The bench cannot make one yet.')]),
+            : [
+                  _(
+                      'The phone has no partition with the name "shared". system-shared-partition says whether the bench can make one.',
+                  ),
+              ]),
         ...(flags !== undefined && (flags & VERIFICATION_OFF) === VERIFICATION_OFF
             ? []
             : [

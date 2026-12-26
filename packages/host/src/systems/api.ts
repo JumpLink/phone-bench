@@ -22,6 +22,7 @@ import type {
     SharedFoldersPlan,
     LinuxRoom,
     PlannedPartition,
+    PartitionChangePlan,
     SharedPartitionPlan,
     SystemId,
     TryPlan,
@@ -135,7 +136,19 @@ export interface PackageRequest {
 export type PackageEvent =
     /** `bootloader` and `restart`: the phone restarts. `open`: the recovery starts from memory. */
     // `save` and `write`: only an update of a second Android, before and after its installer.
-    { readonly kind: 'bootloader' | 'open' | 'save' | 'run' | 'write' | 'restart' };
+    // `resize`, `table` and `format`: only a change of the partition for the shared folders.
+    {
+        readonly kind:
+            | 'bootloader'
+            | 'open'
+            | 'save'
+            | 'run'
+            | 'write'
+            | 'resize'
+            | 'table'
+            | 'format'
+            | 'restart';
+    };
 
 export interface PackageOptions {
     /** `packageConfirmation(plan)`, after the person said yes. */
@@ -185,9 +198,23 @@ export interface SharedPartitionState {
      */
     readonly room?: Omit<LinuxRoom, 'largestShared'> & Partial<Pick<LinuxRoom, 'largestShared'>>;
     /** Only when somebody named a size. */
-    readonly plan?: SharedPartitionPlan;
+    readonly plan?: Omit<SharedPartitionPlan, 'ends'>;
     /** What is in the way. */
     readonly problems: readonly string[];
+}
+
+export interface PartitionChangeRequest {
+    /** How large `shared` gets; undefined takes it away instead. */
+    readonly bytes?: number | undefined;
+    /** The recovery image of the Android; default the one in the newest capture. */
+    readonly recovery?: string | undefined;
+    /** Of the new partition. Only a job names one, so that it makes the table the person agreed to. */
+    readonly guid?: string | undefined;
+}
+
+export interface PartitionChangeResult {
+    /** Where the old and the new table are saved on this computer; missing when the table stayed. */
+    readonly saved?: string;
 }
 
 export interface AndroidUpdateRequest {
@@ -276,6 +303,14 @@ export interface SystemsBackend {
     shareFolders(plan: SharedFoldersPlan, options: PackageOptions): Promise<SharedFoldersState>;
     /** Reads whether there is room for the partition `shared`; with `bytes` also what a cut would make. Needs root. */
     sharedPartition(port: string, bytes?: number): Promise<SharedPartitionState>;
+    /** Reads the phone for a change of that partition. Throws when it cannot be made. Changes nothing. */
+    planPartitionChange(
+        model: PhoneModel,
+        phone: DetectedPhone,
+        request: PartitionChangeRequest,
+    ): Promise<PartitionChangePlan>;
+    /** Changes the file system of Linux and the partition table, in the opened recovery. Throws when it fails. */
+    changePartition(plan: PartitionChangePlan, options: PackageOptions): Promise<PartitionChangeResult>;
     /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
     keptLog(port: string): Promise<StoredTry<FetchedLog>>;
     /** The newest first. */

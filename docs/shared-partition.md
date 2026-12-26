@@ -1,15 +1,15 @@
 # A partition for the shared folders
 
-A design. The bench can compute the table and show the plan (steps 1 and 2 below); it writes nothing yet. [`system-shared-folders`](systems.md#folders-two-systems-share) needs a partition named
-`shared`. Today a person makes it by hand. This is how the bench would do it on a phone that has Linux in a partition
-`linux` and Android beside it: make Linux smaller, and put `shared` into the room behind it.
+Built, and tried on a simulated phone only (`host/src/systems/partition-change.ts`).
+[`system-shared-folders`](systems.md#folders-two-systems-share) needs a partition named
+`shared`. This is how the bench makes it on a phone that has Linux in a partition `linux` and Android beside it: make Linux smaller, and put `shared` into the room behind it.
 
 It is the first time the bench writes a partition table. A mistake there can cost the phone, so the design has more
 checks than steps.
 
 ## What it does
 
-`system-shared-partition --size 20G`, the tool `system_shared_partition`, and in the app a button on the page that now says
+`system-shared-partition --size 20G`, the tool `system_change_shared_partition`, and later in the app a button on the page that now says
 "This phone has no shared partition".
 
 1. **Read, before the question.** From Android with "Rooted debugging" or from an open recovery, as
@@ -24,8 +24,9 @@ checks than steps.
 5. **Make the file system smaller**: `resize2fs` to the new size, then `e2fsck -f` again. The partition still has its old
    size, so Linux starts as before.
 6. **Write the table.** `linux` keeps its number, first sector, type, name and its own GUID and only ends earlier; `shared`
-   is new behind it, starts at a whole MiB and ends where `linux` ended. The bench writes the copy at the end of the disk first, reads it back, then the one at the start, and reads both
-   back once more before anything restarts.
+   is new behind it, starts at a whole MiB and ends where `linux` ended. The bench
+   writes the copy at the end of the disk first, reads it back, then the one at the start, and reads both back once more
+   before anything restarts. When that fails it puts the old table back.
 7. **Start the recovery again**, so that the kernel reads the new table. The bench compares the partitions it sees with the plan.
 8. **Make the file system** in `shared` with the options both kernels can read:
    `mkfs.ext4 -L shared -m 0 -O ^orphan_file,^metadata_csum_seed -E root_owner=1023:1023`.
@@ -63,10 +64,13 @@ code checks that itself before it returns.
 - **When it stops after step 5**: Linux is only smaller than its partition. The same command goes on from there,
   `--undo` lets the file system grow again.
 - **When it stops in step 6**: at least one copy of the table is whole, and the phone still runs its recovery, so the
-  bench writes the other one from there. Whether a phone starts with a broken first copy is unknown, and trying it is
+  bench puts the old table back at once. When that fails too, the error says not to restart, and `--undo` writes the other
+  copy from the saved table. Whether a phone starts with a broken first copy is unknown, and trying it is
   not worth the danger. The design does not count on it: the phone does not restart before both copies are read back.
 - **`--undo` later** takes `shared` away and gives `linux` its old end. The files in `shared` are gone then, so it is a
-  change that can lose data and asks for that. It refuses when the table has changed in any other place since.
+  change that can lose data and asks for that. It works out the
+  table from the one on the phone, so it also takes away a partition a person made by hand, and leaves every other
+  change alone. It refuses when `shared` does not lie right behind `linux`.
 - **What has no way back** is a power cut while `resize2fs` moves blocks. Hence the battery, the check before, and a
   sentence in the question that tells people to save their files first.
 
@@ -80,13 +84,20 @@ On the Mi 10T Pro with the recovery of LineageOS 24.0, December 2026:
 
 Not known yet: how long `resize2fs` takes on a full Linux. The bench has to run it as a job in any case.
 
-## In small steps
+## What is built
 
-1. **Built:** `core/src/systems/partition-table.ts` reads, checks and changes a table. Nothing reaches a phone.
-2. **Built:** `system-shared-partition` shows the table, the sizes and, with `--size`, the plan. It changes nothing. It also
-   shows them for a model nobody has tried, and says so.
-3. Steps 3 to 8 and `--undo`, on the simulated phone, then by a person on the one model that has been done by hand.
-4. The button in the app.
+1. `core/src/systems/partition-table.ts` reads, checks and changes a table, and says what to write in which order.
+2. `system-shared-partition` shows the table and the sizes. With `--size 20G` it makes the partition, with `--dry-run` too it
+   only shows the plan. It shows both for any model, but writes only on one a person has tried: the Mi 10T Pro.
+3. `--undo` takes the partition away. Over MCP both are `system_change_shared_partition`.
+4. The button in the app is missing.
+
+**Right before the table is written** the bench reads both ends of the disk again. It goes on only when every byte outside the
+partitions is the one from before the question. It also looks again whether something uses `linux` or `shared`: the mounts, by
+the number of the device, and what is mapped on top of them.
+
+**The programs on the file system belong to no shell of the cable** (`setsid`). When the cable is pulled they go on, and the
+bench asks for their end again until the phone answers.
 
 At the install of a second system nothing has to be shrunk: `linux` and `shared` are cut in one go, with the code of step 1.
 

@@ -21,6 +21,8 @@ import {
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
     partitionTried,
+    partitionConfirmation,
+    partitionQuestion,
     portState,
     recognitionHint,
     recoveryNote,
@@ -50,6 +52,8 @@ import type {
     AndroidUpdatePlan,
     SharedFolder,
     SharedFoldersPlan,
+    PartitionChangePlan,
+    PlannedPartition,
     PhoneModel,
     PortReport,
     Release,
@@ -77,6 +81,7 @@ import type {
     PackageRequest,
     AndroidUpdateRequest,
     SharedFoldersRequest,
+    PartitionChangeRequest,
     SharedFoldersState,
     SharedPartitionState,
     StoredCapture,
@@ -715,6 +720,12 @@ function packageEventText({ kind }: PackageEvent): string {
             return _('Saving the start images of both systems');
         case 'write':
             return _('Writing the start images of both systems, and reading them back');
+        case 'resize':
+            return _('Changing the size of the file system of Linux; this can take minutes');
+        case 'table':
+            return _('Writing the partition table, and reading both copies back');
+        case 'format':
+            return _('Making the file system for the shared folders');
         case 'run':
             return _('The file is on the phone and is the right one; its installer runs now');
         case 'restart':
@@ -883,7 +894,89 @@ export async function systemSharedPartition(
             ...(partitionTried(codename)
                 ? []
                 : [_('Nobody has made such a partition on this model yet, as far as the bench knows.')]),
-            _('This only shows the plan. The bench cannot make the partition yet, and nothing was changed.'),
+            _('This only shows how it is and would be; nothing was changed.'),
+        ],
+    };
+}
+
+/** Reads the phone for a change of the partition `shared`. Changes nothing. */
+export async function systemPartitionPlan(
+    backend: SystemsBackend,
+    { port, ...request }: PartitionChangeRequest & { readonly port?: string | undefined },
+): Promise<PartitionChangePlan> {
+    const phone = await choosePhone(backend, port);
+    return backend.planPartitionChange(modelOf(phone), phone, request);
+}
+
+/** The answer for a client that cannot show the question. */
+export interface PartitionPlanRecord {
+    readonly dry_run: true;
+    readonly port: string;
+    readonly codename: string;
+    readonly change: PartitionChangePlan['change'];
+    /** Both partitions as they will be; without `shared` when that goes. */
+    readonly partitions: readonly PlannedPartition[];
+    readonly question: string;
+    readonly consequences: readonly string[];
+    /** Of the new partition. The real run needs it too, to make the same table. */
+    readonly guid: string;
+    /** What the real run needs after the yes. */
+    readonly confirm: string;
+}
+
+const partitionsAfter = ({ change, linux, shared }: PartitionChangePlan): readonly PlannedPartition[] =>
+    change === 'make' && shared !== undefined ? [linux, shared] : [linux];
+
+export function partitionPlanRecord(plan: PartitionChangePlan): PartitionPlanRecord {
+    const { title, consequences } = partitionQuestion(plan);
+    return {
+        dry_run: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        change: plan.change,
+        partitions: partitionsAfter(plan),
+        question: title,
+        consequences,
+        guid: plan.guid,
+        confirm: partitionConfirmation(plan),
+    };
+}
+
+export interface PartitionRecord {
+    readonly dry_run: false;
+    readonly port: string;
+    readonly codename: string;
+    readonly change: PartitionChangePlan['change'];
+    readonly partitions: readonly PlannedPartition[];
+    /** Where both tables lie on this computer. */
+    readonly saved_table?: string;
+    readonly notes: readonly string[];
+}
+
+/** Makes the change the person has agreed to. */
+export async function systemChangePartition(
+    backend: SystemsBackend,
+    plan: PartitionChangePlan,
+    options: Omit<PackageOptions, 'onEvent'>,
+    say?: (line: string) => void,
+): Promise<PartitionRecord> {
+    const { saved } = await backend.changePartition(plan, {
+        ...options,
+        onEvent: (event) =>
+            say?.(event.kind === 'run' ? _('Checking the file system of Linux') : packageEventText(event)),
+    });
+    return {
+        dry_run: false,
+        port: plan.port,
+        codename: plan.model.codename,
+        change: plan.change,
+        partitions: partitionsAfter(plan),
+        ...(saved !== undefined && { saved_table: saved }),
+        notes: [
+            plan.change === 'make'
+                ? _('No folder is shared yet: choose them with system-shared-folders.')
+                : _('Both systems use folders of their own again when they start the next time.'),
+            _('The bench cannot see whether the system starts: look at the phone.'),
         ],
     };
 }
