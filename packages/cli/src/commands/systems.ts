@@ -37,6 +37,7 @@ import {
     systemCapture,
     systemCaptureRelease,
     systemCompare,
+    systemBootForRecovery,
     systemFiles,
     systemHardware,
     systemOffers,
@@ -54,6 +55,7 @@ import {
 } from '@phone-bench/host';
 import type {
     BackupRecord,
+    BootForRecoveryRecord,
     BootCheckRecord,
     PhoneCaptureRecord,
     ChosenPlan,
@@ -132,10 +134,31 @@ export function filesText({ files, missing, bytes, copied_to: to, notes }: Files
     ].join('\n');
 }
 
+const MARKS = { good: '  +', look: '  ?', stop: '  !' };
+
+export function bootForRecoveryText(record: BootForRecoveryRecord): string {
+    const { file, sha256, bytes, codename, overlays, findings, notes } = record;
+    return [
+        fmt(_('Image for the recovery partition: {path}'), { path: file }),
+        `    SHA-256 ${sha256}`,
+        codename === undefined
+            ? fmt(_('{count} overlays inside, made for a partition of {bytes} bytes'), {
+                  count: overlays,
+                  bytes,
+              })
+            : fmt(_('{count} overlays inside, made for the partition of the {codename} ({bytes} bytes)'), {
+                  count: overlays,
+                  codename,
+                  bytes,
+              }),
+        ...findings.map(({ kind, text }) => `${MARKS[kind]} ${text}`),
+        ...notes,
+    ].join('\n');
+}
+
 export function bootCheckText(record: BootCheckRecord): string {
     const { version, kernel, device_trees: trees, command_line: line, findings, may_start: may } = record;
     const size = (bytes: number): string => `${(bytes / 1e6).toFixed(1)} MB`;
-    const marks = { good: '  +', look: '  ?', stop: '  !' };
     return [
         fmt(_('Boot image version {version}, kernel {form} {kernel}, ramdisk {ramdisk}'), {
             version,
@@ -149,7 +172,7 @@ export function bootCheckText(record: BootCheckRecord): string {
         record.capture_id === undefined
             ? _('There is no capture of this phone to compare it with; system-capture makes one.')
             : fmt(_('Compared with the capture {capture}'), { capture: record.capture_id }),
-        ...findings.map(({ kind, text }) => `${marks[kind]} ${text}`),
+        ...findings.map(({ kind, text }) => `${MARKS[kind]} ${text}`),
         '',
         may
             ? _('Nothing here keeps the phone from starting it. Whether it starts, only the phone can say.')
@@ -679,6 +702,38 @@ export const systemCommands: readonly CommandModule[] = [
             emit(record, json, bootCheckText);
             if (!record.may_start) process.exitCode = EXIT.refused;
         },
+    }),
+    command({
+        name: 'system-boot-for-recovery <boot>',
+        describe: _(
+            'make an image for the recovery partition out of the boot image of a system, for a second system on the phone; only writes a file',
+        ),
+        positionals: { boot: { type: 'string', demandOption: true, describe: _('the boot image') } },
+        options: {
+            dtbo: {
+                type: 'string',
+                demandOption: true,
+                describe: _('the dtbo image of the same version of that system'),
+            },
+            to: { type: 'string', demandOption: true, describe: _('the new file') },
+            capture: {
+                type: 'string',
+                describe: _(
+                    'the capture that knows the size of the recovery partition; default the newest one',
+                ),
+            },
+            size: {
+                type: 'number',
+                describe: _('the size of the recovery partition in bytes, instead of a capture'),
+            },
+            json: jsonOption(),
+        },
+        run: async ({ json, boot, dtbo, to, capture, size }) =>
+            emit(
+                await systemBootForRecovery(realSystems(), { boot, dtbo, to, capture, bytes: size }),
+                json,
+                bootForRecoveryText,
+            ),
     }),
     command({
         name: 'system-try [image]',

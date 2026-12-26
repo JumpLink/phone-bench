@@ -12,6 +12,7 @@ request. An install **erases the phone**. The rules are in [systems.md](systems.
 | `system-files` | `system_files` | lists the files in the drivers and firmware of a capture and copies them out, for example the firmware a chip loads |
 | `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it; `--partition recovery` for one that goes into the recovery |
 | `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the logs the last kernel and the bootloader kept |
+| `system-boot-for-recovery <boot>` | `system_boot_for_recovery` | makes an image for the recovery partition out of the boot image and the `dtbo` of a system, for a second system on the phone; only writes a file |
 | `system-zip <file>` | `system_zip` | installs a zip for the recovery with nobody at the phone: starts the recovery of the phone from memory, open for this computer only, and runs the zip there as root; asks first |
 | `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |

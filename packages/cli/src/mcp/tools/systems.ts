@@ -27,6 +27,7 @@ import {
     systemCapture,
     systemCaptureRelease,
     systemCompare,
+    systemBootForRecovery,
     systemFiles,
     systemHardware,
     systemJobsRoot,
@@ -230,6 +231,40 @@ export const systemTools: readonly Tool[] = [
                 image: String(args.image),
                 partition: IMAGE_TARGETS.find((name) => name === args.partition),
                 capture: optionalText(args.capture),
+            }),
+    },
+    {
+        name: 'system_boot_for_recovery',
+        description:
+            'Make an image for the recovery partition out of the boot image of a system, so that a phone holds a second system there (one in boot, this one in recovery). Puts the dtbo into the image (recovery_dtbo), which the bootloader needs for recovery, and adds an unsigned AVB footer. Only for boot images of version 1 and 2, and for an unlocked phone. Take boot and dtbo from the same version of one system. Writes one new file on this computer and touches no phone. The image takes the place of the recovery when somebody flashes it: say so to the person before that. Seen to start on one phone model only, the Mi 10T Pro.',
+        inputSchema: schema(
+            {
+                boot: { type: 'string', description: 'path of the boot image' },
+                dtbo: { type: 'string', description: 'path of the dtbo image' },
+                to: {
+                    type: 'string',
+                    description: 'path of the new file; an existing one is never replaced',
+                },
+                capture: {
+                    type: 'string',
+                    description:
+                        'capture_id that knows the size of the recovery partition; default the newest one with a recovery',
+                },
+                size: {
+                    type: 'integer',
+                    description: 'the size of the recovery partition in bytes, instead of a capture',
+                },
+            },
+            ['boot', 'dtbo', 'to'],
+        ),
+        readOnly: false,
+        handler: (args) =>
+            systemBootForRecovery(realSystems(), {
+                boot: String(args.boot),
+                dtbo: String(args.dtbo),
+                to: String(args.to),
+                capture: optionalText(args.capture),
+                bytes: args.size === undefined ? undefined : Number(args.size),
             }),
     },
     {

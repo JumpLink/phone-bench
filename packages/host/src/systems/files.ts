@@ -46,6 +46,15 @@ export class Sha256 {
     }
 }
 
+/** The digest of pieces that lie in memory, one behind the other. */
+export const hashPieces =
+    (type: GLib.ChecksumType) =>
+    (pieces: readonly Uint8Array[]): Uint8Array => {
+        const sum = new GLib.Checksum(type);
+        for (const piece of pieces) if (piece.length > 0) sum.update(piece);
+        return Uint8Array.from(sum.get_string().match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+    };
+
 export const sha256Text = (text: string): string => new Sha256().update(new TextEncoder().encode(text)).hex();
 
 /** Feeds a file into a hash. */

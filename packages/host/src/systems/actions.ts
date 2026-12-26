@@ -50,6 +50,8 @@ import type {
 } from '@phone-bench/core';
 
 import { checkBoot } from './boot-check.js';
+import { writeRecoveryImage } from './boot-for-recovery.js';
+import { sha256Of } from './files.js';
 import { capturedBootloaderLogs } from './bootloader-log.js';
 import { requireTrySeconds } from './boot-try.js';
 import { captureFiles } from './capture-files.js';
@@ -443,6 +445,75 @@ export function systemBootCheck(
         })),
         findings: findings.map(({ kind, text }) => ({ kind, text: printable(text) })),
         may_start: findings.every(({ kind }) => kind !== 'stop'),
+    };
+}
+
+export interface BootForRecoveryRequest {
+    readonly boot: string;
+    readonly dtbo: string;
+    readonly to: string;
+    /** The capture that knows the size of the partition; default the newest one with a recovery. */
+    readonly capture?: string | undefined;
+    /** The size itself, for a phone without a capture. */
+    readonly bytes?: number | undefined;
+}
+
+export interface BootForRecoveryRecord {
+    /** The new image. */
+    readonly file: string;
+    readonly sha256: string;
+    /** The size of the recovery partition it is made for. */
+    readonly bytes: number;
+    readonly capture_id?: string;
+    readonly codename?: string;
+    /** How many overlays it brings. */
+    readonly overlays: number;
+    readonly findings: readonly BootFinding[];
+    readonly notes: readonly string[];
+}
+
+const recoveryBytes = ({ capture }: StoredCapture): number | undefined =>
+    capture.images.find(({ partition }) => /^recovery(?:_[ab])?$/.test(partition))?.bytes;
+
+/** Makes an image for the recovery partition out of a boot image and a dtbo. Touches no phone. */
+export async function systemBootForRecovery(
+    backend: SystemsBackend,
+    { boot, dtbo, to, capture: id, bytes: given }: BootForRecoveryRequest,
+): Promise<BootForRecoveryRecord> {
+    if (id !== undefined && given !== undefined) {
+        throw new UsageError(_('give either a capture or the size of the partition'));
+    }
+    const hasRecovery = (one: StoredCapture): boolean => isAndroid(one) && recoveryBytes(one) !== undefined;
+    const known = given === undefined && (id !== undefined || backend.captures().some(hasRecovery));
+    const capture = known ? storedCapture(backend, id, hasRecovery) : undefined;
+    const bytes = given ?? (capture && recoveryBytes(capture));
+    if (bytes === undefined) {
+        throw new UsageError(
+            _(
+                'the image has to be as large as the recovery partition, and no capture knows its size; make one with system-capture or give --size',
+            ),
+        );
+    }
+    const { path, overlays, fits } = writeRecoveryImage({ boot, dtbo, to, bytes });
+    return {
+        file: path,
+        sha256: await sha256Of(path),
+        bytes,
+        ...(capture !== undefined && { capture_id: capture.id, codename: capture.capture.codename }),
+        overlays,
+        findings: checkBoot(path, capture, 'recovery').findings,
+        notes: [
+            ...(fits
+                ? []
+                : [
+                      _(
+                          'No overlay of this dtbo fits a device tree of the boot image. Take both files from the same version of one system.',
+                      ),
+                  ]),
+            _(
+                'Nothing was written to a phone. The image takes the place of the recovery, so keep the image of the recovery to put it back. An update of a system can write its own recovery over it.',
+            ),
+        ],
     };
 }
 

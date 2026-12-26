@@ -97,7 +97,10 @@
 ../core/src/m7/pstore.ts
 ../core/src/m7/usb.ts
 ../core/src/oib-console.ts
+../core/src/porting/avb-footer.ts
+../core/src/porting/boot-for-recovery.ts
 ../core/src/porting/boot-image.ts
+../core/src/porting/boot-parts.ts
 ../core/src/porting/boot-try.ts
 ../core/src/porting/bootloader-log.ts
 ../core/src/porting/capture.ts
@@ -248,6 +251,7 @@
 ../host/src/systems/backend.ts
 ../host/src/systems/backup.ts
 ../host/src/systems/boot-check.ts
+../host/src/systems/boot-for-recovery.ts
 ../host/src/systems/boot-try.ts
 ../host/src/systems/bootloader-log.ts
 ../host/src/systems/capture-files.ts
