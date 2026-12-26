@@ -1,0 +1,25 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchUnlockPage: $PhoneBenchPage {
+  title: _("Unlock the bootloader");
+  can-pop: false;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      Adw.StatusPage {
+        paintable: Adw.SpinnerPaintable {};
+        title: _("Unlocking the phone…");
+        description: _("This takes up to two minutes, and the phone restarts. Leave it on the cable and do not touch it.");
+      }
+
+      $PhoneBenchEmptyState result {}
+    };
+  };
+}

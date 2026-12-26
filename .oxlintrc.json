@@ -17,6 +17,12 @@
       }
     ]
   },
+  "overrides": [
+    {
+      "files": ["packages/app/src/**"],
+      "rules": { "typescript/no-unsafe-declaration-merging": "off" }
+    }
+  ],
   "ignorePatterns": [
     "**/node_modules",
     "**/dist",

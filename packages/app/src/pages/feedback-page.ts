@@ -8,7 +8,6 @@ import Gtk from 'gi://Gtk?version=4.0';
 import { confirmDialog, errorDialog, saveFile } from '@gjsify/adwaita-app';
 
 import { FEEDBACK_CHECKS, _, fmt } from '@phone-bench/core';
-import type { FeedbackCheck } from '@phone-bench/core';
 
 import { OUTCOMES, checkName, firstDraft, outcomeName, reportOf, withCheck } from '../feedback.js';
 import type { Draft, Report } from '../feedback.js';
@@ -16,82 +15,72 @@ import type { Shell } from '../shell.js';
 import { systemName } from '../systems-api.js';
 import type { StoredRecord } from '../systems-api.js';
 import { dateText, errorText } from '../text.js';
-import { group, infoRow, paragraph, pill, pills, reportView, speak } from '../widgets/parts.js';
+import { CheckRow } from '../widgets/check-row.js';
+import '../widgets/pill.js';
+import { ReportView } from '../widgets/report-view.js';
 import { BenchPage } from './bench-page.js';
+import Template, { GTypeName, InternalChildren } from './feedback-page.blp';
+import type { Children } from './feedback-page.blp';
 
-const ANSWERS = ['yes', 'no', 'untried'] as const;
+GObject.type_ensure(ReportView.$gtype);
 
-function answerName(answer: (typeof ANSWERS)[number]): string {
-    if (answer === 'yes') return _('Yes');
-    return answer === 'no' ? _('No') : _('Not tried');
+export interface FeedbackPage extends Children {
+    _preview: ReportView;
 }
-
 export class FeedbackPage extends BenchPage {
     static {
-        GObject.registerClass({ GTypeName: 'PhoneBenchFeedbackPage' }, this);
+        GObject.registerClass({ GTypeName, Template, InternalChildren }, this);
     }
 
     private readonly stored: StoredRecord;
     private draft: Draft;
-    private readonly preview = reportView(_('The report'));
-    private readonly issueTitle = infoRow(_('Title'));
-    private readonly missing = paragraph(_('Choose how it went to see the report.'), 'dimmed');
-    private readonly long = paragraph(
-        _('The report is too long for a link. The bench copies all of it, and you paste it on GitHub.'),
-    );
-    private readonly actions: readonly Gtk.Button[];
 
     constructor(shell: Shell, stored: StoredRecord) {
-        super(shell, _('Report an install'));
+        super(shell);
         this.stored = stored;
         this.draft = firstDraft(stored.record);
         const { record } = stored;
-        const about = [record.version, record.variant, dateText(record.startedAt)].filter(Boolean).join(', ');
-
-        this.actions = [
-            pill(_('Open as a GitHub issue'), () => void this.openIssue(), 'suggested-action'),
-            pill(_('Copy'), () => {
-                this.copy();
-                this.shell.toast(_('Report copied'));
+        this._about.set_title(
+            fmt(_('{system} on {codename}'), {
+                system: systemName(shell.bench, record.system),
+                codename: record.codename,
             }),
-            pill(_('Save as a file'), () => void this.save()),
-        ];
-        this.showColumn(
-            group('', [
-                infoRow(
-                    fmt(_('{system} on {codename}'), {
-                        system: systemName(shell.bench, record.system),
-                        codename: record.codename,
-                    }),
-                    about,
-                    'phone-symbolic',
-                ),
-            ]),
-            group(_('How did it go?'), [this.outcomeChoice()]),
-            group(
-                _('What works?'),
-                FEEDBACK_CHECKS.map((check) => this.checkRow(check)),
-                _('Only what you have tried yourself.'),
-            ),
-            this.comment(),
-            group(
-                _('This is the report'),
-                [this.missing, this.issueTitle, this.preview.widget],
-                _(
-                    'Exactly this text. The bench has taken out what it knows to be private, such as the serial number. Please read it once more.',
-                ),
-            ),
-            group(
-                _('Share it'),
-                [],
-                _(
-                    'Nothing is sent from here. The button opens GitHub in your browser with the report filled in, and only when you submit it there it is sent. The issue is public: everybody can read it, together with the name of your GitHub account.',
-                ),
-            ),
-            this.long,
-            pills(...this.actions),
         );
+        this._about.set_subtitle(
+            [record.version, record.variant, dateText(record.startedAt)].filter(Boolean).join(', '),
+        );
+        for (const outcome of OUTCOMES) {
+            this._outcome.add(new Adw.Toggle({ name: outcome, label: outcomeName(outcome) }));
+        }
+        // Without an answer no toggle is active: the bench does not answer for the person.
+        this._outcome.set_active_name(this.draft.outcome ?? null);
+        this._outcome.connect('notify::active-name', () => {
+            const outcome = OUTCOMES.find((name) => name === this._outcome.get_active_name());
+            if (outcome !== undefined) this.change({ ...this.draft, outcome });
+        });
+        for (const check of FEEDBACK_CHECKS) {
+            this._checks.add(
+                new CheckRow(checkName(check), (works) => this.change(withCheck(this.draft, check, works))),
+            );
+        }
         this.update();
+    }
+
+    protected onComment(): void {
+        this.change({ ...this.draft, comment: this._comment.text ?? '' });
+    }
+
+    protected onOpenIssue(): void {
+        void this.openIssue();
+    }
+
+    protected onCopy(): void {
+        this.copy();
+        this.shell.toast(_('Report copied'));
+    }
+
+    protected onSave(): void {
+        void this.save();
     }
 
     private get report(): Report | undefined {
@@ -105,80 +94,14 @@ export class FeedbackPage extends BenchPage {
 
     private update(): void {
         const { report } = this;
-        this.missing.set_visible(report === undefined);
-        this.issueTitle.set_visible(report !== undefined);
-        this.issueTitle.set_subtitle(report?.title ?? '');
-        this.preview.widget.set_visible(report !== undefined);
-        this.preview.show(report?.text ?? '');
-        this.long.set_visible(report?.shortened === true);
-        for (const button of this.actions) button.set_sensitive(report !== undefined);
-    }
-
-    private outcomeChoice(): Gtk.Widget {
-        const choice = new Adw.ToggleGroup({ homogeneous: true });
-        for (const outcome of OUTCOMES) {
-            choice.add(new Adw.Toggle({ name: outcome, label: outcomeName(outcome) }));
-        }
-        // Without an answer no toggle is active: the bench does not answer for the person.
-        choice.set_active_name(this.draft.outcome ?? null);
-        speak(choice, _('How did it go?'));
-        choice.connect('notify::active-name', () => {
-            const outcome = OUTCOMES.find((name) => name === choice.get_active_name());
-            if (outcome !== undefined) this.change({ ...this.draft, outcome });
-        });
-        return choice;
-    }
-
-    /** The answers wrap below the name on a narrow window. */
-    private checkRow(check: FeedbackCheck): Gtk.Widget {
-        const choice = new Adw.ToggleGroup({ valign: Gtk.Align.CENTER });
-        for (const answer of ANSWERS) choice.add(new Adw.Toggle({ name: answer, label: answerName(answer) }));
-        choice.set_active_name('untried');
-        speak(choice, checkName(check));
-        choice.connect('notify::active-name', () => {
-            const answer = choice.get_active_name();
-            this.change(withCheck(this.draft, check, answer === 'untried' ? undefined : answer === 'yes'));
-        });
-        const line = new Adw.WrapBox({
-            childSpacing: 12,
-            lineSpacing: 6,
-            justify: Adw.JustifyMode.SPREAD,
-            justifyLastLine: true,
-            marginTop: 9,
-            marginBottom: 9,
-            marginStart: 12,
-            marginEnd: 12,
-        });
-        line.append(paragraph(checkName(check)));
-        line.append(choice);
-        return new Adw.PreferencesRow({ child: line, activatable: false, focusable: false });
-    }
-
-    private comment(): Gtk.Widget {
-        const view = new Gtk.TextView({
-            wrapMode: Gtk.WrapMode.WORD_CHAR,
-            heightRequest: 96,
-            topMargin: 12,
-            bottomMargin: 12,
-            leftMargin: 12,
-            rightMargin: 12,
-            acceptsTab: false,
-            hexpand: true,
-        });
-        view.add_css_class('report');
-        speak(view, _('Comment'));
-        const buffer = view.get_buffer();
-        buffer.connect('changed', () => this.change({ ...this.draft, comment: buffer.text ?? '' }));
-        const frame = new Gtk.Box();
-        frame.add_css_class('card');
-        frame.append(view);
-        return group(
-            _('Comment'),
-            [frame],
-            _(
-                'What went differently than expected? Write in English if you can, and leave out names and numbers.',
-            ),
-        );
+        const ready = report !== undefined;
+        this._missing.set_visible(!ready);
+        this._heading.set_visible(ready);
+        this._heading.set_subtitle(report?.title ?? '');
+        this._preview.set_visible(ready);
+        this._preview.text = report?.text ?? '';
+        this._long.set_visible(report?.shortened === true);
+        this._actions.set_sensitive(ready);
     }
 
     private copy(): void {

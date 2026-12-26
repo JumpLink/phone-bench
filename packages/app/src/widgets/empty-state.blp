@@ -1,0 +1,43 @@
+using Gtk 4.0;
+
+// It is no `Adw.StatusPage`: that one scrolls by itself, so in a column it
+// asks for too little height and hides its own title.
+template $PhoneBenchEmptyState: Box {
+  orientation: vertical;
+  spacing: 12;
+  valign: center;
+  margin-top: 24;
+  margin-bottom: 12;
+  margin-start: 12;
+  margin-end: 12;
+
+  Image {
+    icon-name: bind template.icon-name;
+    pixel-size: 96;
+    accessible-role: presentation;
+
+    styles [
+      "dim-label",
+    ]
+  }
+
+  Label {
+    label: bind template.title;
+    wrap: true;
+    justify: center;
+
+    styles [
+      "title-2",
+    ]
+  }
+
+  Label text {
+    label: bind template.description;
+    wrap: true;
+    justify: center;
+
+    styles [
+      "body",
+    ]
+  }
+}

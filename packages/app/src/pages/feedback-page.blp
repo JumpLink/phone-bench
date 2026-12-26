@@ -1,0 +1,152 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchFeedbackPage: $PhoneBenchPage {
+  title: _("Report an install");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: ScrolledWindow {
+      hscrollbar-policy: never;
+      vexpand: true;
+
+      child: Adw.Clamp {
+        maximum-size: 600;
+
+        child: Box {
+          orientation: vertical;
+          spacing: 24;
+          margin-top: 12;
+          margin-bottom: 24;
+          margin-start: 12;
+          margin-end: 12;
+
+          Adw.PreferencesGroup {
+            Adw.ActionRow about {
+              use-markup: false;
+
+              [prefix]
+              Image {
+                icon-name: "phone-symbolic";
+                accessible-role: presentation;
+              }
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("How did it go?");
+
+            Adw.ToggleGroup outcome {
+              homogeneous: true;
+
+              accessibility {
+                label: _("How did it go?");
+              }
+            }
+          }
+
+          Adw.PreferencesGroup checks {
+            title: _("What works?");
+            description: _("Only what you have tried yourself.");
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Comment");
+            description: _("What went differently than expected? Write in English if you can, and leave out names and numbers.");
+
+            Box {
+              styles [
+                "card",
+              ]
+
+              TextView {
+                wrap-mode: word_char;
+                height-request: 96;
+                top-margin: 12;
+                bottom-margin: 12;
+                left-margin: 12;
+                right-margin: 12;
+                accepts-tab: false;
+                hexpand: true;
+
+                styles [
+                  "report",
+                ]
+
+                accessibility {
+                  label: _("Comment");
+                }
+
+                buffer: TextBuffer comment {
+                  changed => $onComment();
+                };
+              }
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("This is the report");
+            description: _("Exactly this text. The bench has taken out what it knows to be private, such as the serial number. Please read it once more.");
+
+            Label missing {
+              label: _("Choose how it went to see the report.");
+              wrap: true;
+              xalign: 0;
+
+              styles [
+                "dimmed",
+              ]
+            }
+
+            Adw.ActionRow heading {
+              use-markup: false;
+              title: _("Title");
+            }
+
+            $PhoneBenchReportView preview {
+              caption: _("The report");
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Share it");
+            description: _("Nothing is sent from here. The button opens GitHub in your browser with the report filled in, and only when you submit it there it is sent. The issue is public: everybody can read it, together with the name of your GitHub account.");
+          }
+
+          Label long {
+            label: _("The report is too long for a link. The bench copies all of it, and you paste it on GitHub.");
+            wrap: true;
+            xalign: 0;
+          }
+
+          Adw.WrapBox actions {
+            child-spacing: 12;
+            line-spacing: 12;
+            align: 0.5;
+
+            $PhoneBenchPill {
+              text: _("Open as a GitHub issue");
+              clicked => $onOpenIssue();
+
+              styles [
+                "suggested-action",
+              ]
+            }
+
+            $PhoneBenchPill {
+              text: _("Copy");
+              clicked => $onCopy();
+            }
+
+            $PhoneBenchPill {
+              text: _("Save as a file");
+              clicked => $onSave();
+            }
+          }
+        };
+      };
+    };
+  };
+}

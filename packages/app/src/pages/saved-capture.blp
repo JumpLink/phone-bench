@@ -1,0 +1,54 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSavedCapture: Box {
+  orientation: vertical;
+  spacing: 24;
+  margin-top: 12;
+  margin-bottom: 24;
+  margin-start: 12;
+  margin-end: 12;
+
+  $PhoneBenchEmptyState {
+    icon-name: "object-select-symbolic";
+    title: _("The drivers of this phone are saved");
+    description: _("The drivers and the firmware belong to their makers: do not publish them. The page about the hardware is made to be shown to others.");
+  }
+
+  Adw.PreferencesGroup {
+    Adw.ActionRow system {
+      use-markup: false;
+      title: _("System");
+    }
+
+    Adw.ActionRow folder {
+      use-markup: false;
+      title: _("Folder");
+    }
+
+    Adw.ActionRow hardware {
+      use-markup: false;
+      title: _("The hardware on one page");
+    }
+
+    Adw.ActionRow rootless {
+      use-markup: false;
+      title: _("Without root");
+      subtitle: _("The phone gives no root, so there are no images: only the files and facts everybody may read.");
+
+      [prefix]
+      Image {
+        icon-name: "dialog-warning-symbolic";
+        accessible-role: presentation;
+      }
+    }
+  }
+
+  Adw.PreferencesGroup images {
+    title: _("Images");
+  }
+
+  Adw.PreferencesGroup facts {
+    title: _("Hardware facts");
+  }
+}

@@ -7,7 +7,8 @@
     "license": "AGPL-3.0-or-later",
     "scripts": {
         "clear": "gjsify clear dist tsconfig.tsbuildinfo",
-        "check": "gjsify tsc --noEmit",
+        "types": "gjsify blueprint types src",
+        "check": "gjsify blueprint types --check src && gjsify tsc --noEmit",
         "build": "../cli/dev/i18n.sh compile ../app/dist && gjsify build src/main.ts --app gjs --outfile dist/phone-bench-app.gjs.mjs",
         "test": "gjsify build src/test.mts --app gjs --outfile dist/test.mjs && gjsify run dist/test.mjs"
     },

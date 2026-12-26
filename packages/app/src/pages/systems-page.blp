@@ -1,0 +1,96 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSystemsPage: $PhoneBenchPage {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Button again {
+        icon-name: "view-refresh-symbolic";
+        tooltip-text: _("Fetch the lists of the projects again");
+        clicked => $onRefresh();
+      }
+    }
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      Adw.StatusPage loading {
+        title: _("Asking the projects");
+
+        styles [
+          "compact",
+        ]
+
+        child: Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+        };
+      }
+
+      $PhoneBenchEmptyState unread {
+        icon-name: "dialog-error-symbolic";
+        title: _("The systems could not be read");
+
+        $PhoneBenchPill {
+          text: _("Try again");
+          clicked => $onRefresh();
+        }
+      }
+
+      Adw.Bin place {
+        child: ScrolledWindow list {
+          hscrollbar-policy: never;
+          vexpand: true;
+
+          child: Adw.Clamp {
+            maximum-size: 600;
+
+            child: Box {
+              orientation: vertical;
+              spacing: 24;
+              margin-top: 12;
+              margin-bottom: 24;
+              margin-start: 12;
+              margin-end: 12;
+
+              $PhoneBenchEmptyState none {
+                icon-name: "phone-symbolic";
+                title: _("No system found");
+              }
+
+              $PhoneBenchEvidenceCard untested {}
+
+              Adw.PreferencesGroup offered {
+                title: _("Systems");
+
+                ListBox systems {
+                  selection-mode: none;
+                  row-activated => $onSystem();
+
+                  styles [
+                    "boxed-list",
+                  ]
+                }
+              }
+
+              Adw.PreferencesGroup silent {
+                title: _("No answer");
+                description: _("The bench could not read the lists of these projects.");
+              }
+
+              Adw.PreferencesGroup {
+                $PhoneBenchKeysRow {
+                  activated => $onKeys();
+                }
+              }
+            };
+          };
+        };
+      }
+    };
+  };
+}

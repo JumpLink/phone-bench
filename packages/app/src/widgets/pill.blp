@@ -1,0 +1,16 @@
+using Gtk 4.0;
+
+template $PhoneBenchPill: Button {
+  halign: center;
+
+  styles [
+    "pill",
+  ]
+
+  // A long label wraps on a narrow window; a button alone would set the width of the window.
+  child: Label {
+    label: bind template.text;
+    wrap: true;
+    justify: center;
+  };
+}
