@@ -6,8 +6,8 @@ import GObject from 'gi://GObject?version=2.0';
 import type Gtk from 'gi://Gtk?version=4.0';
 
 import { _, backupGaps, fmt } from '@phone-bench/core';
-import { HARDWARE_PAGE } from '@phone-bench/host';
 
+import { HARDWARE_PAGE } from '../platform.js';
 import type { Shell } from '../shell.js';
 import type { StoredBackup, StoredCapture } from '../systems-api.js';
 import { errorText, sentence } from '../text.js';

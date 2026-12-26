@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-25 16:36+0100\n"
+"POT-Creation-Date: 2026-12-26 07:43+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -177,16 +177,7 @@ msgstr "Lass die Tasten los, prüfe das Kabel und versuche es erneut."
 msgid "the person at the phone says that this step did not work"
 msgstr "laut der Person am Telefon hat dieser Schritt nicht geklappt"
 
-#: ../app/src/main.ts:27
-msgid "the phone does not say its serial number"
-msgstr "das Telefon nennt seine Seriennummer nicht"
-
-#: ../app/src/main.ts:36 ../host/src/systems/install.ts:280
-msgid "another phone is on the cable now; the bench does not write to it"
-msgstr ""
-"jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
-
-#: ../app/src/main.ts:79
+#: ../app/src/main.ts:46
 msgid ""
 "Shows which mode a phone or console is in, which keys lead to another one, "
 "and which systems a phone can get."
@@ -194,12 +185,12 @@ msgstr ""
 "Zeigt, in welchem Modus ein Telefon oder eine Konsole ist, welche Tasten in "
 "einen anderen führen und welche Systeme es für ein Telefon gibt."
 
-#: ../app/src/main.ts:118 ../app/src/pages/run-view.ts:200
+#: ../app/src/main.ts:85 ../app/src/pages/run-view.ts:200
 #: ../app/src/window.ts:208
 msgid "Your hands are needed"
 msgstr "Deine Hände werden gebraucht"
 
-#: ../app/src/main.ts:119
+#: ../app/src/main.ts:86
 msgid "Open the key guide for {device}."
 msgstr "Öffne die Tastenanleitung für {device}."
 
@@ -1282,6 +1273,15 @@ msgstr ""
 "Der Bootloader dieses Telefons ist gesperrt. Entsperre ihn auf dem Weg, den "
 "der Hersteller anbietet, und komm dann zurück. Die Werkbank entsperrt keine "
 "Telefone."
+
+#: ../app/src/platform.ts:41
+msgid "the phone does not say its serial number"
+msgstr "das Telefon nennt seine Seriennummer nicht"
+
+#: ../app/src/platform.ts:50 ../host/src/systems/install.ts:280
+msgid "another phone is on the cable now; the bench does not write to it"
+msgstr ""
+"jetzt hängt ein anderes Telefon am Kabel; die Werkbank schreibt nicht darauf"
 
 #: ../app/src/release-choice.ts:27
 msgid "{version}, {channel}"
