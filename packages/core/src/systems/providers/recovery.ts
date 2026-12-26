@@ -6,6 +6,7 @@
 
 import { _, fmt } from '../../i18n.js';
 import type { KeyId } from '../../guide/profiles.js';
+import { RECOVERY_ROLE } from '../types.js';
 import type { InstallStep, Partition, PhoneFacts, PhoneModel, Release } from '../types.js';
 import { byCodename } from './table.js';
 import type { PhoneProvider } from './table.js';
@@ -85,11 +86,12 @@ const KEYS: Readonly<Record<keyof typeof HOLD, readonly KeyId[]>> = {
 };
 
 function enterRecovery(entry: RecoveryEntry): InstallStep {
-    if (entry === 'command') return { kind: 'reboot', to: 'recovery' };
+    if (entry === 'command') return { kind: 'reboot', to: 'recovery', opened: 'skip' };
     const text = HOLD[entry];
     return {
         kind: 'person',
         keys: KEYS[entry],
+        opened: 'skip',
         text: () => `${text()} ${_('Do not start the old system: it would replace the new recovery.')}`,
     };
 }
@@ -135,7 +137,7 @@ function recoverySteps(
               ]),
         ...before.map((partition): InstallStep => ({ kind: 'flash', partition, file: partition })),
         ...(before.length === 0 ? [] : [{ kind: 'reboot' as const, to: 'bootloader' as const }]),
-        { kind: 'flash', partition: recovery, file: 'recovery-image' },
+        { kind: 'flash', partition: recovery, file: RECOVERY_ROLE },
         ...(handsFree ? HANDS_FREE_STEPS : byHand(enter)),
     ];
 }
@@ -150,10 +152,12 @@ function byHand(enter: RecoveryEntry): readonly InstallStep[] {
                     'In the recovery select "Factory reset", then "Format data / factory reset" and confirm. Go back and select "Apply update", then "Apply from ADB".',
                 ),
             until: 'sideload',
+            opened: 'skip',
         },
         { kind: 'sideload', file: 'package' },
         {
             kind: 'person',
+            opened: 'restart',
             text: () =>
                 _(
                     'When the recovery reports success, go back to its main menu and select "Reboot system now". If it asks to restart into the recovery first, select No. The first start can take 15 minutes.',

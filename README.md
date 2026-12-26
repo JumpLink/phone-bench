@@ -76,6 +76,8 @@ The bench is also a tool for people who port Android or Linux:
 - `system-port-state` says how far a port is: which chips have a driver, which wait, which firmware is missing.
 - `system-boot-check` and `system-try` check a boot image you built and start it once from memory. The bench writes
   nothing to the phone for that.
+- `system-zip` installs a zip for the recovery with nobody at the phone. Tried on one phone model so far, the Mi 10T Pro;
+  [how it works](docs/systems.md#a-zip-with-nobody-at-the-phone).
 
 [More about the captures](docs/systems.md#the-capture-for-a-port)
 

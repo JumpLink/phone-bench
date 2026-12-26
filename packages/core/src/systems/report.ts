@@ -4,6 +4,8 @@
 // change, and a link that opens a new issue in the browser with it. GitHub
 // publishes it only when the person presses the button there.
 
+import { inEnglish } from '../i18n.js';
+import { recoveryNote } from './package.js';
 import type { InstallRecord } from './types.js';
 
 export const REPORT_REPOSITORY = 'https://github.com/JumpLink/phone-bench';
@@ -79,6 +81,7 @@ export function reportText(
     );
     const tools = Object.entries(record.tools).map(([name, version]) => `${name} ${version}`);
     const comment = feedback.comment.trim();
+    const { recovery } = record;
     const data = {
         system: record.system,
         codename: record.codename,
@@ -95,6 +98,7 @@ export function reportText(
         ...(checks.length === 0 ? [] : ['### What works', ['| | |', '|---|---|', ...checks].join('\n')]),
         '### Steps',
         steps.join('\n'),
+        ...(recovery === undefined ? [] : [inEnglish(() => recoveryNote(recovery.opened))]),
         ...(record.error === undefined ? [] : ['### Error', `\`\`\`\n${record.error}\n\`\`\``]),
         `Tools: ${tools.join(', ')}. Plan ${record.planId}.`,
         `\`\`\`json\n${JSON.stringify(data)}\n\`\`\``,

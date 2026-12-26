@@ -13,8 +13,11 @@ import {
     fmt,
     installConfirmation,
     matchPhone,
+    packageConfirmation,
+    packageQuestion,
     portState,
     recognitionHint,
+    recoveryNote,
     reportText,
     reportTitle,
     reportUrl,
@@ -36,6 +39,7 @@ import type {
     InstallPlan,
     InstallRecord,
     Offer,
+    PackagePlan,
     PhoneModel,
     PortReport,
     Release,
@@ -55,6 +59,9 @@ import type {
     InstallEvent,
     InstallOptions,
     LinuxCaptureRequest,
+    PackageEvent,
+    PackageOptions,
+    PackageRequest,
     StoredCapture,
     StoredTry,
     SystemsBackend,
@@ -560,6 +567,100 @@ export async function systemTryLog(
     return logRecord(await backend.keptLog(port));
 }
 
+/** Checks the package and the recovery for the phone on the cable. Ends here when they do not fit. */
+export async function systemZipPlan(
+    backend: SystemsBackend,
+    { port, ...request }: PackageRequest & { readonly port?: string | undefined },
+): Promise<PackagePlan> {
+    const phone = await choosePhone(backend, port);
+    return backend.planPackage(modelOf(phone), phone, request);
+}
+
+/** The answer for a client that cannot show the question. */
+export interface ZipPlanRecord {
+    readonly dry_run: true;
+    readonly port: string;
+    readonly codename: string;
+    readonly sha256: string;
+    /** False: nothing vouches for the file. */
+    readonly checked: boolean;
+    readonly erases: readonly string[];
+    readonly question: string;
+    readonly consequences: readonly string[];
+    /** What the real run needs after the yes. */
+    readonly confirm: string;
+}
+
+export function zipPlanRecord(plan: PackagePlan): ZipPlanRecord {
+    const { title, consequences } = packageQuestion(plan);
+    return {
+        dry_run: true,
+        port: plan.port,
+        codename: plan.model.codename,
+        sha256: plan.sha256,
+        checked: plan.checked,
+        erases: plan.erases,
+        question: title,
+        consequences,
+        confirm: packageConfirmation(plan),
+    };
+}
+
+export interface ZipRecord {
+    readonly dry_run: false;
+    readonly codename: string;
+    readonly file: string;
+    readonly sha256: string;
+    readonly checked: boolean;
+    /** What the installer showed. */
+    readonly lines: readonly string[];
+    readonly notes: readonly string[];
+}
+
+function packageEventText({ kind }: PackageEvent): string {
+    switch (kind) {
+        case 'bootloader':
+            return _('Restarting the phone into its bootloader');
+        case 'open':
+            return _('Starting the recovery from memory, open for this computer only');
+        case 'run':
+            return _('The file is on the phone and is the right one; its installer runs now');
+        case 'restart':
+            return _('Restarting the phone into its system');
+    }
+}
+
+/** Installs the package of a plan the person has agreed to. */
+export async function systemZip(
+    backend: SystemsBackend,
+    plan: PackagePlan,
+    options: Omit<PackageOptions, 'onEvent'>,
+    say?: (line: string) => void,
+): Promise<ZipRecord> {
+    const { lines } = await backend.installPackage(plan, {
+        ...options,
+        onEvent: (event) => say?.(packageEventText(event)),
+    });
+    return {
+        dry_run: false,
+        codename: plan.model.codename,
+        file: plan.file.split('/').at(-1) ?? '',
+        sha256: plan.sha256,
+        checked: plan.checked,
+        lines,
+        notes: [
+            plan.checked
+                ? _(
+                      'The recovery did not check the signature of the file. Its checksum was the one you gave.',
+                  )
+                : _('The recovery did not check the signature of the file, and nothing vouched for it.'),
+            plan.stay
+                ? _('The phone is in its recovery, which stays open for this computer until it restarts.')
+                : _('The bench cannot see whether the system starts: look at the phone.'),
+        ],
+    };
+}
+
 export interface CompareRequest {
     /** The ids; without them the two newest captures of one model, the older one first. */
     readonly first?: string;
@@ -911,6 +1012,7 @@ export interface RunRecord extends InstallRecord {
     /** For `system-report`. */
     readonly record_id: string;
     readonly next: string;
+    readonly notes: readonly string[];
 }
 
 /** Runs a chosen plan. The caller has shown it to the person. */
@@ -924,6 +1026,13 @@ export async function runPlan(
         dry_run: false,
         record_id: id,
         ...record,
+        notes:
+            record.recovery === undefined
+                ? []
+                : [
+                      recoveryNote(record.recovery.opened),
+                      ...(record.recovery.opened ? [] : [record.recovery.reason]),
+                  ],
         next:
             record.result === 'done'
                 ? _(

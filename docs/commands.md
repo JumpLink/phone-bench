@@ -12,12 +12,13 @@ request. An install **erases the phone**. The rules are in [systems.md](systems.
 | `system-files` | `system_files` | lists the files in the drivers and firmware of a capture and copies them out, for example the firmware a chip loads |
 | `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it |
 | `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the log the last kernel kept |
+| `system-zip <file>` | `system_zip` | installs a zip for the recovery with nobody at the phone: starts the recovery of the phone from memory, open for this computer only, and runs the zip there as root; asks first |
 | `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
 | `system-offers [codename]` | `system_offers` | the systems for the phone or a codename, each with its releases and whether anybody saw it work |
 | `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |
 | `system-install <system>` | `system_install` | downloads and checks all files, then writes; `--dry-run` (MCP: `dry_run`) prints the plan only |
-| | `system_job` | the progress and the record of an install started over MCP |
+| | `system_job` | the progress and the record of an install or a zip started over MCP |
 | | `system_continue` | tells that job that the person did the step it waits at, or with `stop` that it ends there |
 | `system-report [record]` | `system_report` | the report of an install and the address to send it from; sends nothing |
 
@@ -36,6 +37,10 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
   install unlocks one. For the Mi 10T Pro `xiaomi unlock` does, and erases the phone.
 - `system-try` needs a capture of the phone, an unlocked bootloader and one yes. The bench writes nothing to the
   phone, but the image runs with full rights and can erase it. `--seconds` says how long to watch (60).
+- `system-zip` needs an unlocked bootloader and the recovery image of the installed system: the newest capture of the
+  phone has it, or `--recovery FILE`. The recovery does not check the signature of the zip on this way. `--sha256` takes
+  the checksum the project of the file names; without it the question says that nothing vouches for the file. `--stay`
+  leaves the phone in the recovery, and the next `system-zip` goes on there at once.
 - `system-capture --ssh` logs in with your key and changes nothing. The first contact stores the host key of the phone
   for the bench; after a reinstall `--accept-new-host-key` takes the new one. Over MCP a host the bench does not know
   is refused, so run it once at a terminal. `--codename` names a phone whose device tree the bench does not know.

@@ -7,11 +7,12 @@
 // THE PHONE IS READ AGAIN BEFORE EVERY WRITE, not only after a restart. It
 // costs milliseconds, and somebody may have plugged in another phone.
 
-import { rmSync, writeFileSync } from 'node:fs';
+import { rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
     InstallError,
+    RECOVERY_ROLE,
     UsageError,
     _,
     checkSteps,
@@ -34,6 +35,14 @@ import type { InstallEvent, InstallOptions, StoredRecord } from './api.js';
 import { isBackedUp, saveUnique } from './backup.js';
 import { canAsk } from './partitions.js';
 import { keepAwake, readComputer } from './computer.js';
+import { sha256Of } from './files.js';
+import {
+    makeOpenRecovery,
+    requireOpen,
+    requireUpdater,
+    runPackage,
+    startOpenRecovery,
+} from './open-recovery.js';
 import { readPhones } from './phones.js';
 import type { SeenPhone } from './phones.js';
 import { fetchFiles, workDirectory } from './prepare.js';
@@ -114,6 +123,11 @@ const LOST_RECOVERY = /failed to read command: (?:Success|No error|Undefined err
 /** What AOSP recoveries write into their log after `Apply update from ADB`. */
 const SIDELOAD_RESULT = /Install from ADB completed with status (\d+)/g;
 
+/** What an install without a hand on the phone needs, or why it is not possible. */
+type Opening =
+    | { readonly image: string; readonly erase: readonly string[]; readonly packageBytes: number }
+    | { readonly reason: string };
+
 /** The path of the order for the recovery; no file of a release can have this role. */
 const ORDER = '/order';
 
@@ -135,12 +149,15 @@ class InstallRun {
      * restart by hand the number is too high, and the log then proves nothing.
      */
     private sideloads = 0;
+    /** Set when the first step came that an opened recovery makes needless. */
+    private recovery: InstallRecord['recovery'];
 
     constructor(
         private readonly context: SystemsContext,
         private readonly plan: InstallPlan,
         private readonly options: InstallOptions,
         private readonly paths: ReadonlyMap<string, string>,
+        private readonly opening: Opening,
         /** The phone as it was before the download: only this one gets the install. */
         chosen: SeenPhone,
     ) {
@@ -170,14 +187,13 @@ class InstallRun {
         for (const [index, step] of plan.steps.entries()) {
             const text = this.texts[index] as string;
             const began = context.clock.now();
-            const finish = (result: 'done' | 'failed'): void => {
+            const finish = (result: 'done' | 'failed' | 'skipped'): void => {
                 this.results.push({ text, result, seconds: (context.clock.now() - began) / SECOND });
             };
             try {
                 this.checkCancelled();
                 this.emit({ kind: 'step', index, text });
-                await this.step(step, index);
-                finish('done');
+                finish(await this.step(step, index));
                 this.emit({ kind: 'step-done', index });
             } catch (caught) {
                 if (!this.wrote && caught instanceof Refusal) throw caught;
@@ -205,6 +221,7 @@ class InstallRun {
                     .map((text) => ({ text, result: 'skipped' as const, seconds: 0 })),
             ].map((step, index) => ({ ...step, english: this.english[index] as string })),
             ...(error !== undefined && { error }),
+            ...(this.recovery !== undefined && { recovery: this.recovery }),
             tools: await this.tools(),
         };
         const stamp = startedAt.replace(/\D/g, '').slice(0, 17);
@@ -332,7 +349,47 @@ class InstallRun {
         return waitForLink(this.followed, links, limitMs, message);
     }
 
-    private async step(step: InstallStep, index: number): Promise<void> {
+    private async step(step: InstallStep, index: number): Promise<'done' | 'skipped'> {
+        if ('opened' in step && step.opened !== undefined && (await this.isOpened())) {
+            if (step.opened === 'skip') return 'skipped';
+            await this.reboot('system');
+        } else await this.act(step, index);
+        return 'done';
+    }
+
+    /** Opens the recovery at the first step that asks. When that fails the steps by hand follow. */
+    private async isOpened(): Promise<boolean> {
+        if (this.recovery === undefined) {
+            try {
+                await this.openRecovery();
+                this.recovery = { opened: true };
+            } catch (error) {
+                // Another phone on the cable is no reason to go on by hand.
+                if (error instanceof Refusal) throw error;
+                const reason = cleanText(messageOf(error), [...this.secrets, this.context.cacheRoot]);
+                this.recovery = { opened: false, reason };
+            }
+        }
+        return this.recovery.opened;
+    }
+
+    private async openRecovery(): Promise<void> {
+        const { opening, followed } = this;
+        if ('reason' in opening) throw new InstallError(opening.reason);
+        for (const partition of opening.erase) await this.fastbootWrite(['erase', partition]);
+        let phone = await this.bootloader();
+        // The fastboot of a recovery cannot start an image from memory.
+        if (phone.facts.link === 'fastbootd') {
+            await sendRestart(followed, 'bootloader');
+            phone = await awaitBootloader(followed, ['fastboot']);
+            this.ready(phone);
+        }
+        const recovery = await startOpenRecovery(followed, phone, opening.image);
+        this.ready(recovery);
+        await requireOpen(this.context, recovery, opening.packageBytes);
+    }
+
+    private async act(step: InstallStep, index: number): Promise<void> {
         switch (step.kind) {
             case 'flash':
                 await this.fastbootWrite([
@@ -450,7 +507,21 @@ class InstallRun {
         );
     }
 
+    /** The file was checked when it was downloaded; the phone has to have the same. */
+    private async runInRecovery(path: string): Promise<void> {
+        const phone = await this.waitForLink(
+            ['recovery'],
+            LIMITS.recovery,
+            _('the phone did not come back in its recovery'),
+        );
+        this.ready(phone);
+        await runPackage(this.context, phone, { path, sha256: await sha256Of(path) }, () => {
+            this.wrote = true;
+        });
+    }
+
     private async sideload(path: string, restarts: boolean): Promise<void> {
+        if (this.recovery?.opened === true) return this.runInRecovery(path);
         const phone = await this.waitForLink(
             ['sideload'],
             LIMITS.recovery,
@@ -559,6 +630,32 @@ async function prepareFiles(
     return paths;
 }
 
+/** Makes the opened recovery of the release before anything is written. */
+async function prepareOpening(
+    context: SystemsContext,
+    { steps }: InstallPlan,
+    paths: ReadonlyMap<string, string>,
+    directory: string,
+): Promise<Opening> {
+    if (!steps.some((step) => 'opened' in step && step.opened !== undefined)) return { reason: '' };
+    try {
+        const recovery = paths.get(RECOVERY_ROLE);
+        const role = steps.find((step) => step.kind === 'sideload')?.file;
+        const archive = role === undefined ? undefined : paths.get(role);
+        if (recovery === undefined || archive === undefined) {
+            throw new InstallError(_('the system brings no recovery the bench could open'));
+        }
+        await requireUpdater(archive, role ?? '');
+        const { path, erasable } = makeOpenRecovery(context, recovery, directory);
+        if (erasable === undefined) {
+            throw new InstallError(_('only the recovery itself can erase the data of this phone'));
+        }
+        return { image: path, erase: erasable, packageBytes: statSync(archive).size };
+    } catch (error) {
+        return { reason: messageOf(error) };
+    }
+}
+
 /**
  * Saves what exists only in this phone, when it lets the bench and there is no backup yet.
  * It is no condition for the install, which leaves these partitions alone.
@@ -621,12 +718,13 @@ export async function installSystem(
     try {
         return await keepAwake(context, _('A system is being installed on a phone'), async () => {
             const paths = await prepareFiles(context, plan, options, directory);
+            const opening = await prepareOpening(context, plan, paths, directory);
             const purpose = `phone-bench system-install ${plan.release.system}`;
             const { codename } = plan.model;
             return withModel(context, { codename, port: options.port }, purpose, async () => {
                 await backUpFirst(context, phone, options);
                 options.onEvent?.({ kind: 'ready' });
-                return new InstallRun(context, plan, options, paths, phone).run();
+                return new InstallRun(context, plan, options, paths, opening, phone).run();
             });
         });
     } finally {

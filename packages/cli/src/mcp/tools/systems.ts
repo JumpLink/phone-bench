@@ -7,6 +7,8 @@ import {
     UsageError,
     installConfirmation,
     installQuestion,
+    packageConfirmation,
+    packageQuestion,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -18,6 +20,7 @@ import {
     planRecord,
     realSystems,
     startSystemInstall,
+    startSystemZip,
     systemBackup,
     systemBootCheck,
     systemCapture,
@@ -34,7 +37,9 @@ import {
     systemTry,
     systemTryLog,
     systemTryPlan,
+    systemZipPlan,
     tryPlanRecord,
+    zipPlanRecord,
 } from '@phone-bench/host';
 import type { PlanRequest } from '@phone-bench/host';
 
@@ -256,6 +261,45 @@ export const systemTools: readonly Tool[] = [
         },
     },
     {
+        name: 'system_zip',
+        description:
+            'Install a zip for the recovery (one with an update-binary) on the phone on the cable with nobody at the phone, as a background job (follow it with system_job). Starts the recovery of the installed system once from memory, open for the adb key of this computer only, and RUNS THE ZIP AS ROOT: it can change or erase everything on the phone. Needs an unlocked bootloader and the recovery image of the installed system: from the newest system_capture of the phone, or recovery. The recovery does not check the signature of the zip on this way, so give sha256 when the project of the file names one; take it only from there, never compute it yourself. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, with every consequence, above all what it erases and that nothing vouches for an unchecked file, and after their yes call again with its confirm text. The person never has to type that text. With stay the phone stays in its recovery for another zip, which then starts at once. Refuses zips without an installer of their own (payload.bin) and recoveries it cannot open. Tried on one phone model only.',
+        inputSchema: schema(
+            {
+                file: { type: 'string', description: 'path of the zip' },
+                port: PORT,
+                sha256: { type: 'string', description: 'the SHA-256 the project of the file names' },
+                recovery: {
+                    type: 'string',
+                    description:
+                        'path of the recovery image of the installed system; default the captured one',
+                },
+                stay: { type: 'boolean', description: 'leave the phone in its recovery afterwards' },
+                confirm: {
+                    type: 'string',
+                    description: 'the confirm text of the question, only after the person has said yes',
+                },
+            },
+            ['file'],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: async (args, ask) => {
+            const plan = await systemZipPlan(realSystems(), {
+                file: String(args.file),
+                port: optionalText(args.port),
+                sha256: optionalText(args.sha256),
+                recovery: optionalText(args.recovery),
+                stay: args.stay === true,
+            });
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: packageQuestion(plan),
+                confirm: packageConfirmation(plan),
+            });
+            return confirm === undefined ? zipPlanRecord(plan) : startSystemZip(plan, confirm);
+        },
+    },
+    {
         name: 'system_offers',
         description:
             'List the mobile operating systems for the phone on the cable, or for a codename. Each has its evidence in words (tested or not: tell the person), its releases, and support: "automatic" can be installed with system_install, "guided" only the way of the project at its url. problems names lists that could not be read.',
@@ -318,7 +362,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_job',
         description:
-            'The state and progress of a system_install job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
+            'The state and progress of a system_install or system_zip job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
         inputSchema: schema({ job: { type: 'string', description: 'the job id' } }),
         readOnly: true,
         handler: ({ job }) => jobStatus(systemJobsRoot(), optionalText(job)),

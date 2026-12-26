@@ -7,18 +7,27 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { InstallError, UsageError, _, fmt, requireConfirmation } from '@phone-bench/core';
+import {
+    InstallError,
+    UsageError,
+    _,
+    fmt,
+    requireConfirmation,
+    requirePackageConfirmation,
+} from '@phone-bench/core';
+import type { PackagePlan } from '@phone-bench/core';
 
 import { jobStatus, startJob } from '../jobs.js';
 import type { JobRecord, JobSpec, JobStatus, SpawnWorker } from '../jobs.js';
 import { cacheDir, removeFile } from '../private-files.js';
-import { choosePlan, eventLines, planRecord, runPlan } from './actions.js';
+import { choosePlan, eventLines, planRecord, runPlan, systemZip, systemZipPlan } from './actions.js';
 import type { PlanRequest } from './actions.js';
-import type { SystemsBackend } from './api.js';
+import type { PackageRequest, SystemsBackend } from './api.js';
 import type { Clock } from './seams.js';
 import { realClock } from './seams.js';
 
 export const SYSTEM_WORKER = 'system';
+export const ZIP_WORKER = 'system-zip';
 
 /** One install at a time: a person can follow only one phone. */
 export const systemJobsRoot = (): string => join(cacheDir(), 'system-jobs');
@@ -57,6 +66,34 @@ export async function startSystemInstall(
         confirm,
     };
     return startJob(root, `system-${system}`, spec, spawn);
+}
+
+/** Starts the install of a package as a job. */
+export function startSystemZip(
+    plan: PackagePlan,
+    confirm: string,
+    root: string = systemJobsRoot(),
+    spawn?: SpawnWorker,
+): JobRecord {
+    // Refused before the job starts, so the caller hears it at once.
+    requirePackageConfirmation(plan, confirm);
+    const { port, file, recovery, sha256, checked, stay } = plan;
+    const spec = { worker: ZIP_WORKER, port, file, recovery, stay, confirm, ...(checked && { sha256 }) };
+    return startJob(root, 'system-zip', spec, spawn);
+}
+
+/** The work of that job. It checks both files again: the confirmation names what is in them. */
+export async function zipWorker(
+    spec: JobSpec,
+    backend: SystemsBackend,
+    say: (line: string) => void,
+): Promise<JobStatus> {
+    const { confirm, ...request } = spec as unknown as PackageRequest & {
+        readonly port: string;
+        readonly confirm: string;
+    };
+    const plan = await systemZipPlan(backend, request);
+    return { state: 'done', record: await systemZip(backend, plan, { confirm }, say) };
 }
 
 const readNumber = (path: string): number | undefined =>

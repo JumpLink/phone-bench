@@ -2,8 +2,17 @@
 //
 // The caller says how to look at its phone: an install compares each look with the phone it began with.
 
-import { InstallError, LeaseBusy, _, fmt } from '@phone-bench/core';
-import type { PhoneFacts } from '@phone-bench/core';
+import {
+    InstallError,
+    LeaseBusy,
+    _,
+    fmt,
+    matchAgain,
+    rememberPhone,
+    requireModel,
+    requireUnlocked,
+} from '@phone-bench/core';
+import type { PhoneFacts, PhoneModel } from '@phone-bench/core';
 
 import type { ProgramResult } from '../program.js';
 import { peerPort } from '../sysfs-usb.js';
@@ -138,3 +147,53 @@ export const awaitBootloader = (
     links: readonly Link[] = BOOTLOADER,
 ): Promise<SeenPhone> =>
     waitForLink(followed, links, BOOTLOADER_MS, _('the phone did not come back in its bootloader'));
+
+/** The phone of a plan as it is now, or a refusal. */
+export async function plannedPhone({ look }: Followed, model: PhoneModel): Promise<SeenPhone> {
+    const phone = await look();
+    if (phone === undefined) throw new InstallError(_('the phone is no longer on the cable'));
+    if (phone.problem !== undefined) throw new InstallError(phone.problem);
+    requireModel(model, phone.match);
+    requireUnlocked(phone.facts);
+    return phone;
+}
+
+/**
+ * The same phone in its bootloader, unlocked, where an image can be started from memory. The fastboot of
+ * a recovery cannot do that. `restarting` runs before a restart.
+ */
+export async function plannedBootloader(
+    followed: Followed,
+    model: PhoneModel,
+    first: SeenPhone,
+    ports: ReadonlySet<string>,
+    restarting?: () => void,
+): Promise<SeenPhone> {
+    const { context } = followed;
+    let phone = first;
+    if (first.facts.link !== 'fastboot') {
+        restarting?.();
+        await sendRestart(followed, 'bootloader');
+        phone = await awaitBootloader(followed, ['fastboot']);
+    }
+    if (phone.facts.installScreen !== undefined) {
+        throw new InstallError(
+            _('the phone shows an install screen instead of its bootloader; the bench does not write to it'),
+        );
+    }
+    const known = rememberPhone(first.match, first.facts, [...ports]);
+    requireModel(model, matchAgain(known, phone, context.models));
+    requireUnlocked(phone.facts);
+    requireSameSerial(first, phone);
+    return phone;
+}
+
+/** A second phone of the same model looks just like one whose bootloader has its own serial. */
+export function requireSameSerial({ facts: { serial } }: SeenPhone, { facts }: SeenPhone): void {
+    if (serial === undefined || facts.serial === undefined || serial === facts.serial) return;
+    throw new InstallError(
+        _(
+            'the serial number in the bootloader is not the one Android had, so this may be another phone. If it is the right one, run the command again from here.',
+        ),
+    );
+}

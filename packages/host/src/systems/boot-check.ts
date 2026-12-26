@@ -23,17 +23,19 @@ function withImage<T>(path: string, read: (image: ImageFileSource) => T): T {
     }
 }
 
-/** What the capture says about the start of its phone. A phone with slots has `boot_a`. */
-function targetOf({ path, capture }: StoredCapture): BootingPhone {
-    const stored = (name: string): string | undefined => {
-        const image = capture.images.find(({ partition }) => partition.replace(/_[ab]$/, '') === name);
-        const file = image && /^\w+$/.test(image.partition) ? join(path, `${image.partition}.img`) : '';
-        return file !== '' && existsSync(file) ? file : undefined;
-    };
-    const facts = join(path, 'kernel.txt');
+/** The image of a partition in a capture. A phone with slots has `boot_a`. */
+export function storedImage({ path, capture }: StoredCapture, name: string): string | undefined {
+    const image = capture.images.find(({ partition }) => partition.replace(/_[ab]$/, '') === name);
+    const file = image && /^\w+$/.test(image.partition) ? join(path, `${image.partition}.img`) : '';
+    return file !== '' && existsSync(file) ? file : undefined;
+}
+
+/** What the capture says about the start of its phone. */
+function targetOf(capture: StoredCapture): BootingPhone {
+    const facts = join(capture.path, 'kernel.txt');
     const started = existsSync(facts) ? readFileSync(facts, 'utf8') : '';
     const chosen = /androidboot\.dtbo_idx=(\d+)/.exec(started)?.[1];
-    const [boot, dtbo] = [stored('boot'), stored('dtbo')];
+    const [boot, dtbo] = [storedImage(capture, 'boot'), storedImage(capture, 'dtbo')];
     return {
         ...(boot !== undefined && { own: withImage(boot, openBootImage) }),
         ...(dtbo !== undefined && { overlays: withImage(dtbo, readOverlays) }),

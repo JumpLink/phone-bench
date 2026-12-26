@@ -12,6 +12,7 @@ import { installSystem } from './install.js';
 import { keptLog } from './kept-log.js';
 import { captureLinux } from './linux-capture.js';
 import { listOffers } from './offers.js';
+import { installPackage, planPackage } from './package-run.js';
 import { listPhones } from './phones.js';
 import { listRecords } from './records.js';
 import { systemsContext } from './seams.js';
@@ -45,6 +46,8 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
         captureRelease: (release, onEvent) => captureRelease(context, release, onEvent),
         planTry: (model, phone, image) => planTry(context, model, phone, image),
         tryBoot: (plan, options) => tryBoot(context, plan, options),
+        planPackage: (model, phone, request) => planPackage(context, model, phone, request),
+        installPackage: (plan, options) => installPackage(context, plan, options),
         keptLog: (port) => keptLog(context, port),
         captures: () => listCaptures(context),
         records: () => listRecords(context),
