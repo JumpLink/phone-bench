@@ -49,6 +49,8 @@ set_progress(1.000000);`;
                 'package_extract_file("a", "/dev/block/sda4");',
                 'package_extract_file("a", "/dev/block/by-name/x\\x62l");',
                 'package_extract_file("a", "/tmp/../dev/block/sda4");',
+                'package_extract_file("a", "/tmp/\\x2e\\x2e/dev/block/sda4");',
+                'package_extract_dir("a", "/tmp/\\056\\056/dev");',
                 'package_extract_file("a", map_partition("system") + "/../../sda4");',
                 'package_extract_dir("a", "/system");',
                 "ui_print('a');",

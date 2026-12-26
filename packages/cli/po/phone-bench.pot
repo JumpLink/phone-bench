@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 10:06+0100\n"
+"POT-Creation-Date: 2026-12-26 10:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1656,7 +1656,9 @@ msgid "Update the Android of the {phone} with {file}?"
 msgstr ""
 
 #: ../core/src/questions.ts:200
-msgid "The zip replaces Android and writes these partitions: {names}"
+msgid ""
+"The zip replaces Android. By its install script it writes these partitions: "
+"{names}"
 msgstr ""
 
 #: ../core/src/questions.ts:205
@@ -1685,8 +1687,9 @@ msgstr ""
 
 #: ../core/src/questions.ts:215
 msgid ""
-"NOTHING VOUCHES FOR THE ZIP: you gave no checksum, and its installer runs "
-"with full rights."
+"NOTHING VOUCHES FOR THE ZIP: you gave no checksum. Its installer runs with "
+"full rights, and the bench cannot check that it does only what the script "
+"says."
 msgstr ""
 
 #: ../core/src/questions.ts:221

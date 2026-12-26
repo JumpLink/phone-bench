@@ -197,7 +197,7 @@ export function androidUpdateQuestion(plan: AndroidUpdatePlan): Question {
             _(
                 'The phone starts its recovery from memory, open for this computer only. Nobody has to touch the phone.',
             ),
-            fmt(_('The zip replaces Android and writes these partitions: {names}'), {
+            fmt(_('The zip replaces Android. By its install script it writes these partitions: {names}'), {
                 names: writes.join(', '),
             }),
             boot === undefined
@@ -212,7 +212,7 @@ export function androidUpdateQuestion(plan: AndroidUpdatePlan): Question {
             checked
                 ? _('The zip has the checksum you gave. Its installer runs with full rights.')
                 : _(
-                      'NOTHING VOUCHES FOR THE ZIP: you gave no checksum, and its installer runs with full rights.',
+                      'NOTHING VOUCHES FOR THE ZIP: you gave no checksum. Its installer runs with full rights, and the bench cannot check that it does only what the script says.',
                   ),
             ...(recoveryGiven ? [givenRecovery(recovery)] : []),
             ...(backedUp ? [] : [noBackup()]),
