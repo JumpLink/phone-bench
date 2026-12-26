@@ -519,6 +519,7 @@ export function demoSystems(pace = 700): SystemsBackend {
                 problems: [],
             };
         },
+        brokenPartition: async () => undefined,
         partitionWayBack: async (_codename, port) => {
             const bytes = sharedBytes(port);
             const [linux, had] = [demoPartitions(0)[0], demoPartitions(bytes)[1]];

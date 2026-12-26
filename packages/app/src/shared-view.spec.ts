@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@gjsify/unit';
 
 import {
+    PartitionChangeFailed,
     matchPhone,
+    noSharedPartition,
     partitionConfirmation,
     sharedFoldersConfirmation,
     sharingProblems,
@@ -13,12 +15,15 @@ import {
     androidLine,
     changeProgress,
     choiceProblem,
+    isTableBroken,
     largestGib,
     linuxLine,
     otherProblems,
+    pageError,
+    readShared,
     roomProblem,
 } from './shared-view.js';
-import type { PackageEvent, SharedFoldersState } from './systems-api.js';
+import type { PackageEvent, PartitionWayBack, SharedFoldersState } from './systems-api.js';
 
 const state = (more: Partial<SharedFoldersState> = {}): SharedFoldersState => ({
     partition: true,
@@ -117,6 +122,58 @@ export default async () => {
                 expect(new Set(seen).size).toBe(seen.length);
                 expect((await backend.sharedFolders('1-10')).partition).toBe(bytes !== undefined);
             }
+        });
+
+        const back: PartitionWayBack = {
+            linux: { number: 35, name: 'linux', first: 0, last: 1, bytes: 8192 },
+            linuxNow: { bytes: 4096, used: 4096, blockSize: 4096 },
+            brokeOff: true,
+        };
+        const phoneSays = (before: SharedFoldersState | Error, broken?: PartitionWayBack | Error) => {
+            const say = async <T>(answer: T | Error): Promise<T> => {
+                if (answer instanceof Error) throw answer;
+                return answer;
+            };
+            return {
+                ...demoSystems(0),
+                sharedFolders: () => say(before),
+                brokenPartition: () => say(broken),
+            };
+        };
+        const kind = async (backend: ReturnType<typeof phoneSays>, failed = false) =>
+            (await readShared(backend, 'apollon', '1-10', failed)).kind;
+
+        await it('sees a broken table whatever else the phone says', async () => {
+            // The kernel still knows `shared`, from before the change.
+            expect(await kind(phoneSays(state(), back))).toBe('broken');
+            const problems = sharingProblems({ partition: false, view: false, vbmetaFlags: 3 });
+            expect(await kind(phoneSays(state({ partition: false, problems }), back))).toBe('broken');
+            expect(await kind(phoneSays(new Error('no answer'), back))).toBe('broken');
+        });
+
+        await it('shows no form when the phone cannot be read after a failed change', async () => {
+            const gone = new Error('no answer');
+            expect(await kind(phoneSays(state(), gone), true)).toBe('unread');
+            expect(await kind(phoneSays(gone), true)).toBe('unread');
+            const alone = state({ partition: false, problems: [noSharedPartition()] });
+            const noTable = { ...phoneSays(alone), sharedPartition: () => Promise.reject(gone) };
+            expect(await kind(noTable, true)).toBe('unread');
+            // Before any change it is the usual form, which says that it knows nothing.
+            expect(await kind(phoneSays(gone, gone))).toBe('folders');
+            expect(await kind(phoneSays(state()), true)).toBe('folders');
+            expect(await kind(phoneSays(alone))).toBe('room');
+        });
+
+        await it('names no command of the bench', async () => {
+            for (const at of ['untouched', 'smaller', 'broken', 'not-ready', 'not-grown'] as const) {
+                const failed = new PartitionChangeFailed('closed', 'run system-x --undo', at, '/saved');
+                const text = pageError(failed);
+                expect(text).toContain('Closed.');
+                expect(/system-|--/.test(text)).toBe(false);
+                expect(isTableBroken(failed)).toBe(at === 'broken');
+                expect(text.includes('/saved')).toBe(at === 'broken');
+            }
+            expect(pageError(new Error(noSharedPartition())).includes('system-')).toBe(false);
         });
     });
 };

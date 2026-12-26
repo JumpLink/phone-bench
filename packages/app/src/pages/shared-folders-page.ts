@@ -25,13 +25,15 @@ import {
     choiceProblem,
     eventText,
     gibToBytes,
-    otherProblems,
+    isTableBroken,
+    pageError,
     partitionEventText,
+    readShared,
     roomProblem,
 } from '../shared-view.js';
 import type { Shell } from '../shell.js';
-import type { PartitionWayBack, SharedFoldersState, SharedPartitionState } from '../systems-api.js';
-import { errorText, sentence } from '../text.js';
+import type { SharedFoldersState, SharedPartitionState } from '../systems-api.js';
+import { sentence } from '../text.js';
 import { ask } from '../widgets/ask.js';
 import { EmptyState } from '../widgets/empty-state.js';
 import { Pill } from '../widgets/pill.js';
@@ -43,6 +45,9 @@ import type { Children } from './shared-folders-page.blp';
 GObject.type_ensure(EmptyState.$gtype);
 GObject.type_ensure(Pill.$gtype);
 GObject.type_ensure(SharedRoom.$gtype);
+
+/** The ports where a change of the partition failed and nobody has seen since how the phone is. Outlives the page. */
+const UNSURE = new Set<string>();
 
 export interface SharedFoldersPage extends Children {
     _result: EmptyState;
@@ -85,28 +90,53 @@ export class SharedFoldersPage extends BenchPage {
         return SHARED_FOLDERS.filter((name) => this.switches[name].get_active());
     }
 
-    /** The change also works when this fails: it reads the phone again in the recovery it opens. */
     private async read(): Promise<void> {
-        let problem = '';
         this.work(_('Reading the phone…'), '');
-        this.before = undefined;
-        try {
-            this.before = await this.shell.bench.backend.sharedFolders(this.port);
-        } catch (error) {
-            problem = errorText(error);
-        }
+        const { port, model } = this;
+        const view = await readShared(this.shell.bench.backend, model.codename, port, UNSURE.has(port));
         if (this.released) return;
-        const { before } = this;
-        if (before?.partition === false) {
-            await this.readRoom(before);
-            return;
+        // The phone answered, so its state is known again.
+        if (view.kind !== 'unread' && view.kind !== 'broken' && !('error' in view)) UNSURE.delete(port);
+        const title = _('This phone has no shared partition');
+        switch (view.kind) {
+            case 'broken':
+                this.finish(
+                    'dialog-warning-symbolic',
+                    _('Do not restart the phone'),
+                    [_('Leave it on and on the cable.'), ...wayBackTexts(view.back)].join('\n\n'),
+                    _('End the change…'),
+                    () => void this.planPartition(),
+                );
+                break;
+            case 'unread':
+                this.showUnread(view.error);
+                break;
+            case 'folders':
+                this.showFolders(view.before, view.error);
+                break;
+            case 'none':
+                this.finish('dialog-information-symbolic', title, view.problems.map(sentence).join('\n\n'));
+                break;
+            case 'room':
+                this.space = view.space;
+                this._room.show_(view.space, view.rest);
+                this.showRoom();
+                // What is new stands on top.
+                this._roomy.get_vadjustment().set_value(0);
         }
+    }
+
+    /** The change of the folders also works without `before`: it reads the phone again in the recovery it opens. */
+    private showFolders(before: SharedFoldersState | undefined, error: unknown): void {
+        this.before = before;
         this._notice.set_visible(before === undefined || before.problems.length > 0);
-        if (before !== undefined && before.problems.length > 0) {
+        if (before === undefined) {
+            this._unread.set_title(_('The bench cannot see the present choice'));
+            this._unread.set_subtitle(pageError(error));
+        } else if (before.problems.length > 0) {
             this._unread.set_title(_('This phone cannot get the Android side'));
-            problem = before.problems.join('\n');
+            this._unread.set_subtitle(sentence(before.problems.join('\n')));
         }
-        this._unread.set_subtitle(problem === '' ? '' : sentence(problem));
         const folders = before?.folders ?? DEFAULT_SHARED_FOLDERS;
         for (const name of SHARED_FOLDERS) this.switches[name].set_active(folders.includes(name));
         const { title, subtitle } = androidLine(before?.android ?? 'unknown');
@@ -115,48 +145,20 @@ export class SharedFoldersPage extends BenchPage {
         this.showForm();
     }
 
-    /** The phone has no partition for the folders. */
-    private async readRoom(before: SharedFoldersState): Promise<void> {
-        const { backend } = this.shell.bench;
-        const title = _('This phone has no shared partition');
-        const others = otherProblems(before);
-        if (others.length > 0) {
-            // Android could not show the folders, so the partition would only take room from Linux.
-            this.finish('dialog-information-symbolic', title, others.map(sentence).join('\n\n'));
-            return;
-        }
-        let problem = '';
-        let back: PartitionWayBack | undefined;
-        try {
-            this.space = await backend.sharedPartition(this.port);
-        } catch (error) {
-            this.space = undefined;
-            problem = errorText(error);
-        }
-        try {
-            back = await backend.partitionWayBack(this.model.codename, this.port);
-        } catch {
-            // The usual case: nothing broke off.
-        }
-        if (this.released) return;
-        const { space } = this;
-        if (back?.brokeOff === true) {
-            this.finish(
-                'dialog-warning-symbolic',
-                _('Do not restart the phone'),
-                wayBackTexts(back).join('\n\n'),
-                _('End the change…'),
-                () => void this.planPartition(),
-            );
-        } else if (space?.room === undefined) {
-            const problems = space === undefined ? [problem] : space.problems;
-            this.finish('dialog-information-symbolic', title, problems.map(sentence).join('\n\n'));
-        } else {
-            this._room.show_(space, back !== undefined);
-            this.showRoom();
-            // What is new stands on top.
-            this._roomy.get_vadjustment().set_value(0);
-        }
+    /** A change failed, and the bench does not know how the phone is. */
+    private showUnread(error: unknown): void {
+        this.finish(
+            'dialog-warning-symbolic',
+            _('Do not restart the phone'),
+            [
+                _(
+                    'The bench could not read the phone, so it does not know whether its partition table is whole. Leave the phone on and on the cable.',
+                ),
+                pageError(error),
+            ].join('\n\n'),
+            _('Look at the phone again'),
+            () => void this.read(),
+        );
     }
 
     private showForm(): void {
@@ -314,6 +316,10 @@ export class SharedFoldersPage extends BenchPage {
             ask(partitionQuestion(plan), this, () => void this.changePartition(plan));
         } catch (error) {
             if (this.released) return;
+            if (UNSURE.has(this.port)) {
+                this.showUnread(error);
+                return;
+            }
             this.fail(
                 _('The partition was not changed'),
                 error,
@@ -343,6 +349,7 @@ export class SharedFoldersPage extends BenchPage {
                     },
                 }),
             );
+            UNSURE.delete(this.port);
             if (make) {
                 this.finish(
                     'object-select-symbolic',
@@ -359,12 +366,13 @@ export class SharedFoldersPage extends BenchPage {
                 );
             }
         } catch (error) {
-            // The error may say that the phone must not restart: this page finds the way back then.
+            UNSURE.add(this.port);
+            const broken = isTableBroken(error);
             this.fail(
-                _('The change did not finish'),
+                broken ? _('Do not restart the phone') : _('The change did not finish'),
                 error,
-                _('Look at the phone again'),
-                () => void this.read(),
+                broken ? _('End the change…') : _('Look at the phone again'),
+                () => void (broken ? this.planPartition() : this.read()),
             );
         } finally {
             this.set_can_pop(true);
@@ -384,6 +392,6 @@ export class SharedFoldersPage extends BenchPage {
     }
 
     private fail(title: string, error: unknown, next: string, onward: () => void): void {
-        this.finish('dialog-warning-symbolic', title, sentence(errorText(error)), next, onward);
+        this.finish('dialog-warning-symbolic', title, pageError(error), next, onward);
     }
 }
