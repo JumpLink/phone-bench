@@ -466,6 +466,15 @@ export function demoSystems(pace = 700): SystemsBackend {
         sharedPartition: async () => {
             throw new InstallError('the demo has no partition table');
         },
+        partitionWayBack: async () => {
+            throw new InstallError('the demo has no partition table');
+        },
+        planPartitionChange: async () => {
+            throw new InstallError('the demo has no partition table');
+        },
+        changePartition: async () => {
+            throw new InstallError('the demo has no partition table');
+        },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');
         },

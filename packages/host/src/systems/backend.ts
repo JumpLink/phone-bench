@@ -16,6 +16,7 @@ import { installPackage, planPackage } from './package-run.js';
 import { listPhones } from './phones.js';
 import { listRecords } from './records.js';
 import { planSharedFolders, shareFolders, sharedFolders } from './shared-folders.js';
+import { changePartition, partitionWayBack, planPartitionChange } from './partition-change.js';
 import { sharedPartition } from './shared-partition.js';
 import { planAndroidUpdate, updateAndroid } from './update-android.js';
 import { systemsContext } from './seams.js';
@@ -56,6 +57,9 @@ export function realSystems(seams: Partial<SystemsSeams> = {}): SystemsBackend {
         sharedFolders: (port) => sharedFolders(context, port),
         planSharedFolders: (model, phone, request) => planSharedFolders(context, model, phone, request),
         shareFolders: (plan, options) => shareFolders(context, plan, options),
+        planPartitionChange: (model, phone, request) => planPartitionChange(context, model, phone, request),
+        partitionWayBack: (codename, port) => partitionWayBack(context, codename, port),
+        changePartition: (plan, options) => changePartition(context, plan, options),
         sharedPartition: (port, bytes) => sharedPartition(context, port, bytes),
         keptLog: (port) => keptLog(context, port),
         captures: () => listCaptures(context),

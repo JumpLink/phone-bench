@@ -30,7 +30,7 @@ function read(...path: readonly string[]): string {
 }
 
 /** The charge when the computer lives on it. A mouse has a battery too, with the scope `Device`. */
-function drainingPercent(classRoot: string): number | undefined {
+export function drainingPercent(classRoot: string): number | undefined {
     const root = join(classRoot, 'power_supply');
     const batteries = entries(root).filter(
         (name) => read(root, name, 'type') === 'Battery' && read(root, name, 'scope') !== 'Device',

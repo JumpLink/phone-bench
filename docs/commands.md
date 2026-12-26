@@ -15,7 +15,7 @@ request. An install **erases the phone**. The rules are in [systems.md](systems.
 | `system-boot-for-recovery <boot>` | `system_boot_for_recovery` | makes an image for the recovery partition out of the boot image and the `dtbo` of a system, for a second system on the phone; only writes a file |
 | `system-zip <file>` | `system_zip` | installs a zip for the recovery with nobody at the phone: starts the recovery of the phone from memory, open for this computer only, and runs the zip there as root; asks first |
 | `system-shared-folders` | `system_shared_folders`, `system_share_folders` | shows which folders the two systems of a phone share; with `--folders` it writes a new choice and with `--rom` also what Android needs for it; a change asks first |
-| `system-shared-partition` | `system_shared_partition` | shows whether the phone has room for the partition of the shared folders; with `--size 20G` also the plan. Changes nothing |
+| `system-shared-partition` | `system_shared_partition`, `system_change_shared_partition` | shows whether the phone has room for the partition of the shared folders; `--size 20G` makes it out of the end of Linux, `--undo` takes it away with its files; a change asks first |
 | `system-update-android <file>` | `system_update_android` | updates the Android of a phone with a Linux in `boot` and Android in `recovery`, and puts both start images back; asks first |
 | `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
@@ -50,7 +50,10 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
   needs `--rom FILE`, the zip of the installed LineageOS; its recovery is taken from there too, else from `--recovery`
   or the newest capture. The partition `shared` has to be there already.
 - `system-shared-partition` reads the partition table and the size of Linux, from Android with "Rooted debugging" or from an
-  open recovery. It names the largest size that leaves Linux 4 GiB free. The bench cannot make the partition yet.
+  open recovery. It names the largest size that leaves Linux 4 GiB free; there is no default. `--size` and `--undo` write the
+  partition table, only on models where a person has tried it, with 50 % battery and the recovery from the newest capture
+  or `--recovery FILE`. `--dry-run` with `--size` or `--undo` only shows the plan, without a recovery image;
+  look at that first. When a run fails, read its error to the end before you restart the phone.
 - `system-update-android` takes the zip of LineageOS for the phone, and `--sha256` with the checksum its project names.
   `--boot FILE` is only for an update that broke off: the error names the saved image.
 - `system-capture --ssh` logs in with your key and changes nothing. The first contact stores the host key of the phone

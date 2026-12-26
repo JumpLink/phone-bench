@@ -16,8 +16,14 @@ import {
     requireAndroidUpdateConfirmation,
     requirePackageConfirmation,
     requireSharedFoldersConfirmation,
+    requirePartitionConfirmation,
 } from '@phone-bench/core';
-import type { AndroidUpdatePlan, PackagePlan, SharedFoldersPlan } from '@phone-bench/core';
+import type {
+    AndroidUpdatePlan,
+    PackagePlan,
+    PartitionChangePlan,
+    SharedFoldersPlan,
+} from '@phone-bench/core';
 
 import { jobStatus, startJob } from '../jobs.js';
 import type { JobRecord, JobSpec, JobStatus, SpawnWorker } from '../jobs.js';
@@ -27,6 +33,8 @@ import {
     eventLines,
     planRecord,
     runPlan,
+    systemChangePartition,
+    systemPartitionPlan,
     systemShareFolders,
     systemUpdateAndroid,
     systemUpdateAndroidPlan,
@@ -35,7 +43,13 @@ import {
     systemZipPlan,
 } from './actions.js';
 import type { PlanRequest } from './actions.js';
-import type { AndroidUpdateRequest, PackageRequest, SharedFoldersRequest, SystemsBackend } from './api.js';
+import type {
+    AndroidUpdateRequest,
+    PackageRequest,
+    PartitionChangeRequest,
+    SharedFoldersRequest,
+    SystemsBackend,
+} from './api.js';
 import type { Clock } from './seams.js';
 import { realClock } from './seams.js';
 
@@ -43,6 +57,7 @@ export const SYSTEM_WORKER = 'system';
 export const ZIP_WORKER = 'system-zip';
 export const UPDATE_ANDROID_WORKER = 'system-update-android';
 export const SHARED_FOLDERS_WORKER = 'system-shared-folders';
+export const SHARED_PARTITION_WORKER = 'system-shared-partition';
 
 /** One install at a time: a person can follow only one phone. */
 export const systemJobsRoot = (): string => join(cacheDir(), 'system-jobs');
@@ -144,6 +159,41 @@ export async function sharedFoldersWorker(
     };
     const plan = await systemSharedFoldersPlan(backend, request);
     return { state: 'done', record: await systemShareFolders(backend, plan, { confirm }, say) };
+}
+
+/** Starts the change of the partition for those folders as a job. */
+export function startPartitionChange(
+    plan: PartitionChangePlan,
+    confirm: string,
+    root: string = systemJobsRoot(),
+    spawn?: SpawnWorker,
+): JobRecord {
+    // Refused before the job starts, so the caller hears it at once.
+    requirePartitionConfirmation(plan, confirm);
+    const { port, change, wanted: bytes, guid, recovery } = plan;
+    const spec = {
+        worker: SHARED_PARTITION_WORKER,
+        port,
+        guid,
+        recovery,
+        confirm,
+        ...(change === 'make' && { bytes }),
+    };
+    return startJob(root, 'system-shared-partition', spec, spawn);
+}
+
+/** The work of that job. It reads the phone again: another table there makes another confirmation. */
+export async function sharedPartitionWorker(
+    spec: JobSpec,
+    backend: SystemsBackend,
+    say: (line: string) => void,
+): Promise<JobStatus> {
+    const { confirm, ...request } = spec as unknown as PartitionChangeRequest & {
+        readonly port: string;
+        readonly confirm: string;
+    };
+    const plan = await systemPartitionPlan(backend, request);
+    return { state: 'done', record: await systemChangePartition(backend, plan, { confirm }, say) };
 }
 
 /** Starts the update of the second Android as a job. */

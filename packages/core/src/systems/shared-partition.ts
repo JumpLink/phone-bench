@@ -1,13 +1,14 @@
 // The partition for the folders two systems share: what room the phone has for it, and what a cut would make.
 //
-// `linux` gives the room: its file system gets smaller, and `shared` takes the end of its partition. The bench only
-// shows this so far. The way it will go is in docs/shared-partition.md.
+// `linux` gives the room: its file system gets smaller, and `shared` takes the end of its partition. The way it goes
+// is in docs/shared-partition.md.
 
 import { UsageError } from '../errors.js';
 import { _, fmt } from '../i18n.js';
 import { InstallError } from './errors.js';
-import { cutPartition, partitionBytes, partitionNamed } from './partition-table.js';
+import { cutPartition, joinPartitions, partitionBytes, partitionNamed } from './partition-table.js';
 import type { DiskEnds, PartitionTable } from './partition-table.js';
+import type { PhoneModel } from './types.js';
 
 export const LINUX_PARTITION = 'linux';
 export const SHARED_PARTITION = 'shared';
@@ -21,6 +22,19 @@ const SMALLEST = GIB;
 /** Models where a person has made the partition by hand. */
 const TRIED: readonly string[] = ['apollon'];
 export const partitionTried = (codename: string): boolean => TRIED.includes(codename);
+
+/** The only models the bench writes a partition table on. */
+export function requireTried({ codename, vendor, name }: PhoneModel): void {
+    if (partitionTried(codename)) return;
+    throw new InstallError(
+        fmt(
+            _(
+                'nobody has made such a partition on a {phone} yet. A mistake in the partition table can cost the phone, so the bench writes it only on models where a person has tried it.',
+            ),
+            { phone: `${vendor} ${name}` },
+        ),
+    );
+}
 
 /** A size as a person types it: whole GiB or MiB. */
 export function partitionSize(given: string): number {
@@ -123,13 +137,20 @@ export interface SharedPartitionPlan {
     readonly shared: PlannedPartition;
     /** What the file system of Linux gets smaller to: whole blocks inside the new partition. */
     readonly linuxBlocks: number;
+    /** The new table. */
+    readonly ends: DiskEnds;
 }
 
 /** The two partitions after the cut. The whole new table is made and checked for it. */
 export function planSharedPartition(facts: RoomFacts, bytes: number, guid: string): SharedPartitionPlan {
     const { ends, linux } = facts;
     const { largestShared } = linuxRoom(facts);
-    const { table, number, added } = cutPartition(ends, {
+    const {
+        ends: made,
+        table,
+        number,
+        added,
+    } = cutPartition(ends, {
         from: LINUX_PARTITION,
         name: SHARED_PARTITION,
         guid,
@@ -146,16 +167,78 @@ export function planSharedPartition(facts: RoomFacts, bytes: number, guid: strin
                   }),
         );
     }
-    const planned = (wanted: number): PlannedPartition => {
-        const found = table.partitions.find((partition) => partition.number === wanted);
-        if (found === undefined) throw new Error('the new table lost a partition');
-        const { name, first, last } = found;
-        return { number: wanted, name, first, last, bytes: partitionBytes(table, found) };
-    };
-    const smaller = planned(number);
+    const smaller = plannedPartition(table, number);
     return {
         linux: smaller,
-        shared: planned(added),
+        shared: plannedPartition(table, added),
         linuxBlocks: Math.floor(smaller.bytes / linux.blockSize),
+        ends: made,
     };
+}
+
+function plannedPartition(table: PartitionTable, number: number): PlannedPartition {
+    const found = table.partitions.find((partition) => partition.number === number);
+    if (found === undefined) throw new Error('the new table lost a partition');
+    const { name, first, last } = found;
+    return { number, name, first, last, bytes: partitionBytes(table, found) };
+}
+
+/** The partition of Linux after `shared` is gone, and the table for it. */
+export function planWithoutShared(
+    ends: DiskEnds,
+): Pick<SharedPartitionPlan, 'linux' | 'ends'> & { readonly table: PartitionTable } {
+    const { ends: made, table, number } = joinPartitions(ends, LINUX_PARTITION, SHARED_PARTITION);
+    return { linux: plannedPartition(table, number), ends: made, table };
+}
+
+/** What a person agrees to before the bench makes the partition `shared` or takes it away. */
+export interface PartitionChangePlan {
+    readonly model: PhoneModel;
+    readonly port: string;
+    readonly change: 'make' | 'undo';
+    /** The size for `shared` that was asked for. */
+    readonly wanted?: number;
+    /** The ends of the disk as they are, and as they will be. */
+    readonly from: DiskEnds;
+    readonly to: DiskEnds;
+    /** Of both tables, without the partitions beside them. The same twice: only the file system grows. */
+    readonly fromSha256: string;
+    readonly toSha256: string;
+    /** `linux` as it will be. */
+    readonly linux: PlannedPartition;
+    /** `shared` as it will be, or as it is before it goes. */
+    readonly shared?: PlannedPartition;
+    /** The file system of Linux now. */
+    readonly linuxNow: Ext4Facts;
+    /** What its file system gets to, in its own blocks. */
+    readonly linuxBlocks: number;
+    /** What lies in `shared` now and gets lost, in bytes; undefined when the bench cannot tell. */
+    readonly lost?: number;
+    /** A change of the table broke off, and this one ends it. */
+    readonly brokeOff: boolean;
+    /** The GUID `shared` gets. The job makes the same table with it. */
+    readonly guid: string;
+    readonly recovery: string;
+    readonly recoverySha256: string;
+    readonly recoveryGiven: boolean;
+    readonly backedUp: boolean;
+}
+
+/** It names both tables whole: a phone or a plan that changed in between is another one. */
+export const partitionConfirmation = (plan: PartitionChangePlan): string =>
+    [
+        plan.change === 'make'
+            ? `MAKE SHARED WITH ${plan.shared?.bytes ?? 0} BYTES`
+            : 'ERASE SHARED AND GIVE ITS ROOM TO LINUX',
+        `LINUX ${plan.linux.bytes} BYTES`,
+        `TABLE ${plan.fromSha256} TO ${plan.toSha256}`,
+        `IN ${plan.recoverySha256} ON ${plan.model.codename} AT ${plan.port}`,
+    ].join(' ');
+
+export function requirePartitionConfirmation(plan: PartitionChangePlan, given: string | undefined): void {
+    const confirmation = partitionConfirmation(plan);
+    if (given === confirmation) return;
+    throw new UsageError(
+        fmt(_('this changes the phone; confirm it with exactly: {confirmation}'), { confirmation }),
+    );
 }

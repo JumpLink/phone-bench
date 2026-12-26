@@ -1,6 +1,6 @@
 // The partition table of a phone (GPT): reads both copies, checks them, and cuts one partition in two.
 //
-// NOTHING IN HERE WRITES TO A PHONE. The functions take bytes and return bytes. A mistake in a table can cost the
+// THE CODE IN HERE DOES NOT WRITE TO A PHONE. The functions take bytes and return bytes. A mistake in a table can cost the
 // phone, so a table with any fault is refused and never repaired, and a change is compared with the old bytes
 // before anybody gets it.
 //
@@ -252,8 +252,17 @@ function seal(end: Uint8Array, old: Copy, change: (entries: Uint8Array) => void)
     return fresh;
 }
 
-/** Throws when anything changed but the end of one entry, the whole of another, and the checksums. */
-function requireOnly(end: Uint8Array, fresh: Uint8Array, old: Copy, cut: number, added: number): void {
+/** A piece of the entries that a change may touch. */
+interface Touched {
+    readonly number: number;
+    readonly from: number;
+    readonly bytes: number;
+}
+const END_OF = (number: number): Touched => ({ number, from: 40, bytes: 8 });
+const WHOLE = (number: number): Touched => ({ number, from: 0, bytes: ENTRY });
+
+/** Throws when anything changed but the pieces that were meant and the checksums. */
+function requireOnly(end: Uint8Array, fresh: Uint8Array, old: Copy, touched: readonly Touched[]): void {
     const back = fresh.slice();
     const restore = (piece: Uint8Array, from: number, length: number): void => {
         const at = piece.byteOffset - end.byteOffset + from;
@@ -261,9 +270,22 @@ function requireOnly(end: Uint8Array, fresh: Uint8Array, old: Copy, cut: number,
     };
     restore(old.header, HEADER_SUM, 4);
     restore(old.header, ENTRIES_SUM, 4);
-    restore(old.entries, (cut - 1) * ENTRY + 40, 8);
-    restore(old.entries, (added - 1) * ENTRY, ENTRY);
+    for (const { number, from, bytes } of touched) restore(old.entries, (number - 1) * ENTRY + from, bytes);
     if (!sameBytes(back, end)) throw new Error('the new partition table changes more than it should');
+}
+
+/** Makes the same change in both copies. */
+function edited(
+    ends: DiskEnds,
+    { first, second }: Copies,
+    touched: readonly Touched[],
+    change: (entries: Uint8Array) => void,
+): DiskEnds {
+    const head = seal(ends.head, first, change);
+    const tail = seal(ends.tail, second, change);
+    requireOnly(ends.head, head, first, touched);
+    requireOnly(ends.tail, tail, second, touched);
+    return { ...ends, head, tail };
 }
 
 /** Makes one partition smaller and puts a new one of the type Linux into the room behind it. */
@@ -296,14 +318,94 @@ export function cutPartition(ends: DiskEnds, { from, name, guid, bytes }: Cut): 
     view.setBigUint64(40, BigInt(old.last), true);
     if (name.length > NAME_LETTERS) throw new Error('the name is too long for the table');
     for (let at = 0; at < name.length; at += 1) view.setUint16(56 + at * 2, name.charCodeAt(at), true);
-    const change = (entries: Uint8Array): void => {
+    const fresh = edited(ends, copies, [END_OF(old.number), WHOLE(added)], (entries) => {
         viewOf(entryOf(entries, old.number)).setBigUint64(40, BigInt(first - 1), true);
         entryOf(entries, added).set(entry);
-    };
-    const head = seal(ends.head, copies.first, change);
-    const tail = seal(ends.tail, copies.second, change);
-    requireOnly(ends.head, head, copies.first, old.number, added);
-    requireOnly(ends.tail, tail, copies.second, old.number, added);
-    const fresh = { ...ends, head, tail };
+    });
     return { ends: fresh, table: readPartitionTable(fresh), number: old.number, added };
+}
+
+export interface JoinedTable {
+    readonly ends: DiskEnds;
+    readonly table: PartitionTable;
+    /** Of the partition that got larger. */
+    readonly number: number;
+}
+
+/** The way back from `cutPartition`: takes one partition away and gives its room to the one before it. */
+export function joinPartitions(ends: DiskEnds, into: string, away: string): JoinedTable {
+    const copies = copiesOf(ends);
+    const table = tableOf(ends, copies.first);
+    const [kept, gone] = [into, away].map((name) => {
+        const found = partitionNamed(table, name);
+        if (found !== undefined) return found;
+        throw new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name }));
+    }) as [TablePartition, TablePartition];
+    if (gone.first !== kept.last + 1) {
+        throw new InstallError(
+            fmt(_('the partition "{away}" does not lie right behind "{into}", so its room cannot go back'), {
+                away,
+                into,
+            }),
+        );
+    }
+    const fresh = edited(ends, copies, [END_OF(kept.number), WHOLE(gone.number)], (entries) => {
+        viewOf(entryOf(entries, kept.number)).setBigUint64(40, BigInt(gone.last), true);
+        entryOf(entries, gone.number).fill(0);
+    });
+    return { ends: fresh, table: readPartitionTable(fresh), number: kept.number };
+}
+
+export type DiskSide = 'head' | 'tail';
+
+/** What an end of the disk holds besides partitions: all bytes in front of the first or behind the last. */
+export function reservedBytes(ends: DiskEnds, side: DiskSide, table: PartitionTable): Uint8Array {
+    const { sectorSize, sectors, head, tail } = ends;
+    return side === 'head'
+        ? head.subarray(0, table.firstUsable * sectorSize)
+        : tail.subarray(Math.max(0, tail.length - (sectors - 1 - table.lastUsable) * sectorSize));
+}
+
+const SIDES: readonly DiskSide[] = ['head', 'tail'];
+
+/** Whether both ends hold the same. The partitions beside the table may have changed. */
+export const sameTable = (one: DiskEnds, other: DiskEnds, table: PartitionTable, sides = SIDES): boolean =>
+    one.sectors === other.sectors &&
+    one.sectorSize === other.sectorSize &&
+    sides.every((side) => sameBytes(reservedBytes(one, side, table), reservedBytes(other, side, table)));
+
+/** Whether the copy at one end is whole, whatever the other one is. */
+export function soundCopy(ends: DiskEnds, side: DiskSide): boolean {
+    const { sectorSize, sectors, head, tail } = ends;
+    try {
+        const copy =
+            side === 'head'
+                ? copyAt(ends, head, 0, 1)
+                : copyAt(ends, tail, sectors - tail.length / sectorSize, sectors - 1);
+        tableOf(ends, copy);
+        return true;
+    } catch (error) {
+        if (error instanceof InstallError) return false;
+        throw error;
+    }
+}
+
+export interface TablePiece {
+    /** Where it goes on the disk. */
+    readonly sector: number;
+    readonly bytes: Uint8Array;
+}
+
+/** What to write for one copy, in this order: the header comes last, so a copy is never whole too early. */
+export function tablePieces(ends: DiskEnds, side: DiskSide): readonly TablePiece[] {
+    const { sectorSize, sectors, head, tail } = ends;
+    const copies = copiesOf(ends);
+    const { header, entries } = side === 'head' ? copies.first : copies.second;
+    const [end, base] = side === 'head' ? [head, 0] : [tail, sectors - tail.length / sectorSize];
+    return [entries, header].map((piece) => {
+        const at = piece.byteOffset - end.byteOffset;
+        // Whole sectors: a table with few entries does not fill its last one.
+        const bytes = end.subarray(at, at + Math.ceil(piece.length / sectorSize) * sectorSize);
+        return { sector: base + at / sectorSize, bytes };
+    });
 }

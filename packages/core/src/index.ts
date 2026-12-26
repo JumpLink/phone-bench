@@ -198,6 +198,8 @@ export {
     packageQuestion,
     androidUpdateQuestion,
     sharedFoldersQuestion,
+    partitionQuestion,
+    wayBackTexts,
     questionText,
     tryQuestion,
     unlockQuestion,

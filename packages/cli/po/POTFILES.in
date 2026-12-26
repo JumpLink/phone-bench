@@ -280,7 +280,9 @@
 ../host/src/systems/open-recovery.ts
 ../host/src/systems/opened.ts
 ../host/src/systems/package-run.ts
+../host/src/systems/partition-change.ts
 ../host/src/systems/partitions.ts
+../host/src/systems/phone-disk.ts
 ../host/src/systems/phones.ts
 ../host/src/systems/prepare.ts
 ../host/src/systems/records.ts
