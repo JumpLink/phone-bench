@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 10:24+0100\n"
+"POT-Creation-Date: 2026-12-26 10:33+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -35,7 +35,7 @@ msgstr "Das Telefon startet"
 msgid "Screen"
 msgstr "Bildschirm"
 
-#: ../app/src/feedback.ts:63 src/commands/systems.ts:199
+#: ../app/src/feedback.ts:63 src/commands/systems.ts:203
 msgid "Touch"
 msgstr "Touch"
 
@@ -55,7 +55,7 @@ msgstr "Telefonieren"
 msgid "Mobile data"
 msgstr "Mobile Daten"
 
-#: ../app/src/feedback.ts:73 src/commands/systems.ts:200
+#: ../app/src/feedback.ts:73 src/commands/systems.ts:204
 msgid "Sound"
 msgstr "Ton"
 
@@ -373,15 +373,15 @@ msgstr ""
 msgid "Starting"
 msgstr "Startet"
 
-#: ../app/src/pages/run-view.ts:142 ../host/src/systems/actions.ts:1316
+#: ../app/src/pages/run-view.ts:142 ../host/src/systems/actions.ts:1357
 msgid "Checking {file}"
 msgstr "{file} wird geprüft"
 
-#: ../app/src/pages/run-view.ts:144 ../host/src/systems/actions.ts:1319
+#: ../app/src/pages/run-view.ts:144 ../host/src/systems/actions.ts:1360
 msgid "Unpacking {file}"
 msgstr "{file} wird entpackt"
 
-#: ../app/src/pages/run-view.ts:147 ../host/src/systems/actions.ts:1323
+#: ../app/src/pages/run-view.ts:147 ../host/src/systems/actions.ts:1364
 msgid "Saving {partition}, which exists only in this phone"
 msgstr "{partition} wird gesichert, das gibt es nur in diesem Telefon"
 
@@ -500,8 +500,8 @@ msgstr "{system} auf {phone}"
 msgid "Finished"
 msgstr "Fertig"
 
-#: ../app/src/pages/save-page.ts:49 ../host/src/systems/actions.ts:160
-#: ../host/src/systems/actions.ts:215 ../host/src/systems/actions.ts:261
+#: ../app/src/pages/save-page.ts:49 ../host/src/systems/actions.ts:162
+#: ../host/src/systems/actions.ts:217 ../host/src/systems/actions.ts:263
 msgid "Saving {partition} ({number} of {count})"
 msgstr "{partition} wird gesichert ({number} von {count})"
 
@@ -1212,7 +1212,7 @@ msgstr "Schalte das Telefon zuerst aus und zieh das USB-Kabel ab."
 msgid "Switch the phone off first."
 msgstr "Schalte zuerst das Telefon aus."
 
-#: ../core/src/guide/profiles.ts:73 src/commands/systems.ts:204
+#: ../core/src/guide/profiles.ts:73 src/commands/systems.ts:208
 msgid "Power"
 msgstr "Power"
 
@@ -2589,6 +2589,47 @@ msgstr ""
 "Die Schritte im Recovery blieben einem Menschen überlassen. Das Recovery "
 "prüft dann die Signatur des Pakets."
 
+#: ../core/src/systems/partition-table.ts:57
+msgid ""
+"the partition table of the phone is not as it should be. The bench does not "
+"touch such a table."
+msgstr ""
+"die Partitionstabelle des Telefons ist nicht so, wie sie sein soll. Eine "
+"solche Tabelle fasst die Werkbank nicht an."
+
+#: ../core/src/systems/partition-table.ts:159
+msgid ""
+"the two copies of the partition table differ. The bench does not repair a "
+"table and changes nothing."
+msgstr ""
+"die beiden Kopien der Partitionstabelle unterscheiden sich. Die Werkbank "
+"repariert keine Tabelle und ändert nichts."
+
+#: ../core/src/systems/partition-table.ts:215
+msgid "the phone has more than one partition with the name \"{name}\""
+msgstr "das Telefon hat mehr als eine Partition mit dem Namen „{name}“"
+
+#: ../core/src/systems/partition-table.ts:274
+#: ../host/src/systems/shared-partition.ts:170
+msgid "the phone has a partition \"{name}\" already"
+msgstr "das Telefon hat schon eine Partition „{name}“"
+
+#: ../core/src/systems/partition-table.ts:278
+#: ../core/src/systems/shared-partition.ts:85
+#: ../host/src/systems/shared-partition.ts:80
+msgid "the phone has no partition with the name \"{name}\""
+msgstr "das Telefon hat keine Partition mit dem Namen „{name}“"
+
+#: ../core/src/systems/partition-table.ts:282
+msgid "there is not enough room in the partition \"{name}\""
+msgstr "in der Partition „{name}“ ist nicht genug Platz"
+
+#: ../core/src/systems/partition-table.ts:289
+msgid "the partition table of the phone has no room for one more partition"
+msgstr ""
+"in der Partitionstabelle des Telefons ist kein Platz für eine weitere "
+"Partition"
+
 #: ../core/src/systems/plan.ts:15
 msgid "this install plan is not safe to run: {reason}"
 msgstr "dieser Installationsplan ist nicht sicher: {reason}"
@@ -2626,7 +2667,7 @@ msgstr "er löscht die Partition {partition}"
 msgid "it has no file {file}"
 msgstr "er hat keine Datei {file}"
 
-#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:1206
+#: ../core/src/systems/plan.ts:103 ../host/src/systems/actions.ts:1247
 msgid "the bench cannot install {system} on this phone itself; see {url}"
 msgstr ""
 "die Werkbank kann {system} auf diesem Telefon nicht selbst installieren; "
@@ -3283,6 +3324,32 @@ msgid "this changes the phone; confirm it with exactly: {confirmation}"
 msgstr ""
 "das verändert das Telefon; bestätige es mit genau diesem Text: {confirmation}"
 
+#: ../core/src/systems/shared-partition.ts:30
+msgid ""
+"give the size as a whole number with G or M, for example 20G, and at least 1G"
+msgstr ""
+"gib die Größe als ganze Zahl mit G oder M an, zum Beispiel 20G, und "
+"mindestens 1G"
+
+#: ../core/src/systems/shared-partition.ts:94
+msgid ""
+"the file system of Linux is larger than its partition; something went wrong "
+"there before"
+msgstr ""
+"das Dateisystem von Linux ist größer als seine Partition; dort ist schon "
+"vorher etwas schiefgegangen"
+
+#: ../core/src/systems/shared-partition.ts:137 src/commands/systems.ts:392
+msgid ""
+"Linux has no room to give: it has to keep what it uses and some free space."
+msgstr ""
+"Linux hat keinen Platz abzugeben: Es muss behalten, was es belegt, und etwas "
+"freien Platz dazu."
+
+#: ../core/src/systems/shared-partition.ts:138
+msgid "Linux can give {largest} at the most, not {wanted}"
+msgstr "Linux kann höchstens {largest} abgeben, nicht {wanted}"
+
 #: ../core/src/systems/update-android.ts:66
 msgid ""
 "an Android starts from the boot partition, not a Linux beside it. If an "
@@ -3656,7 +3723,7 @@ msgstr ""
 "das Telefon zeigt den Host-Schlüssel {keys}, nicht {expected}; es wurde "
 "nichts dorthin gesendet"
 
-#: ../host/src/linux/phone.ts:156 src/commands/systems.ts:264
+#: ../host/src/linux/phone.ts:156 src/commands/systems.ts:268
 msgid "none"
 msgstr "keine"
 
@@ -4489,11 +4556,11 @@ msgid "several identical USB devices are attached; unplug all but one"
 msgstr ""
 "mehrere gleiche USB-Geräte sind angeschlossen; alle bis auf eines abziehen"
 
-#: ../host/src/systems/actions.ts:111
+#: ../host/src/systems/actions.ts:113
 msgid "unknown model"
 msgstr "unbekanntes Modell"
 
-#: ../host/src/systems/actions.ts:179
+#: ../host/src/systems/actions.ts:181
 msgid ""
 "The phone wrote to {partitions} meanwhile. A backup from the recovery is "
 "cleaner."
@@ -4501,7 +4568,7 @@ msgstr ""
 "Das Telefon hat währenddessen auf {partitions} geschrieben. Eine Sicherung "
 "aus dem Recovery ist sauberer."
 
-#: ../host/src/systems/actions.ts:185 ../app/src/pages/saved-backup.blp:15
+#: ../host/src/systems/actions.ts:187 ../app/src/pages/saved-backup.blp:15
 msgid ""
 "The files hold the IMEI and fit only this one phone. Keep them private, and "
 "keep a copy somewhere else."
@@ -4509,7 +4576,7 @@ msgstr ""
 "Die Dateien enthalten die IMEI und passen nur zu genau diesem Telefon. "
 "Behalte sie für dich und bewahre eine Kopie woanders auf."
 
-#: ../host/src/systems/actions.ts:225 ../app/src/pages/saved-capture.blp:37
+#: ../host/src/systems/actions.ts:227 ../app/src/pages/saved-capture.blp:37
 msgid ""
 "The phone gives no root, so there are no images: only the files and facts "
 "everybody may read."
@@ -4517,7 +4584,7 @@ msgstr ""
 "Das Telefon gibt kein Root, daher gibt es keine Images: nur die Dateien und "
 "Angaben, die jeder lesen darf."
 
-#: ../host/src/systems/actions.ts:230 ../app/src/pages/saved-capture.blp:15
+#: ../host/src/systems/actions.ts:232 ../app/src/pages/saved-capture.blp:15
 msgid ""
 "The drivers and the firmware belong to their makers: do not publish them. "
 "The page about the hardware is made to be shown to others."
@@ -4525,14 +4592,14 @@ msgstr ""
 "Die Treiber und die Firmware gehören ihren Herstellern: Veröffentliche sie "
 "nicht. Die Seite über die Hardware ist dafür gemacht, sie anderen zu zeigen."
 
-#: ../host/src/systems/actions.ts:247 ../host/src/systems/actions.ts:413
+#: ../host/src/systems/actions.ts:249 ../host/src/systems/actions.ts:415
 msgid ""
 "The drivers and the firmware belong to their makers: do not publish them."
 msgstr ""
 "Die Treiber und die Firmware gehören ihren Herstellern: Veröffentliche sie "
 "nicht."
 
-#: ../host/src/systems/actions.ts:272
+#: ../host/src/systems/actions.ts:274
 msgid ""
 "Not read as root: what only root may read is missing, above all which "
 "drivers wait for others."
@@ -4540,7 +4607,7 @@ msgstr ""
 "Nicht als root gelesen: Was nur root lesen darf, fehlt, vor allem welche "
 "Treiber auf andere warten."
 
-#: ../host/src/systems/actions.ts:276
+#: ../host/src/systems/actions.ts:278
 msgid ""
 "With a capture of its Android, system-port-state says how far Linux is on "
 "this phone."
@@ -4548,16 +4615,16 @@ msgstr ""
 "Mit einer Sicherung seines Android sagt system-port-state, wie weit Linux "
 "auf diesem Telefon ist."
 
-#: ../host/src/systems/actions.ts:294
+#: ../host/src/systems/actions.ts:296
 msgid "there is no such capture; there are: {captures}"
 msgstr "diese Sicherung gibt es nicht; vorhanden sind: {captures}"
 
-#: ../host/src/systems/actions.ts:313
+#: ../host/src/systems/actions.ts:315
 msgid "this capture comes from a download and says nothing about the hardware"
 msgstr ""
 "diese Sicherung stammt aus einem Download und sagt nichts über die Hardware"
 
-#: ../host/src/systems/actions.ts:347
+#: ../host/src/systems/actions.ts:349
 msgid ""
 "there is no such capture of a phone that runs Linux; make one with system-"
 "capture --ssh"
@@ -4565,7 +4632,7 @@ msgstr ""
 "es gibt keine solche Sicherung eines Telefons mit Linux; mach eine mit "
 "system-capture --ssh"
 
-#: ../host/src/systems/actions.ts:355
+#: ../host/src/systems/actions.ts:357
 msgid ""
 "there is no such capture of a {codename} that runs Android, with its chips; "
 "make one with system-capture"
@@ -4573,15 +4640,15 @@ msgstr ""
 "es gibt keine solche Sicherung eines {codename} mit Android samt seinen "
 "Chips; mach eine mit system-capture"
 
-#: ../host/src/systems/actions.ts:392
+#: ../host/src/systems/actions.ts:394
 msgid "choose one of: {choices}"
 msgstr "wähle eines davon: {choices}"
 
-#: ../host/src/systems/actions.ts:494
+#: ../host/src/systems/actions.ts:496
 msgid "give either a capture or the size of the partition"
 msgstr "gib entweder eine Sicherung oder die Größe der Partition an"
 
-#: ../host/src/systems/actions.ts:503
+#: ../host/src/systems/actions.ts:505
 msgid ""
 "the image has to be as large as the recovery partition, and no capture knows "
 "its size; make one with system-capture or give --size"
@@ -4589,7 +4656,7 @@ msgstr ""
 "das Abbild muss so groß sein wie die Recovery-Partition, und keine Sicherung "
 "kennt ihre Größe; mach eine mit system-capture oder gib --size an"
 
-#: ../host/src/systems/actions.ts:520
+#: ../host/src/systems/actions.ts:522
 msgid ""
 "No overlay of this dtbo fits a device tree of the boot image. Take both "
 "files from the same version of one system."
@@ -4597,7 +4664,7 @@ msgstr ""
 "Kein Overlay dieses dtbo passt zu einem Gerätebaum des Startabbilds. Nimm "
 "beide Dateien aus derselben Version eines Systems."
 
-#: ../host/src/systems/actions.ts:524
+#: ../host/src/systems/actions.ts:526
 msgid ""
 "Nothing was written to a phone. The image takes the place of the recovery, "
 "so keep the image of the recovery to put it back. An update of a system can "
@@ -4608,47 +4675,47 @@ msgstr ""
 "zurückzuspielen. Das Update eines Systems kann sein eigenes Recovery "
 "darüberschreiben."
 
-#: ../host/src/systems/actions.ts:604
+#: ../host/src/systems/actions.ts:606
 msgid "left the USB port"
 msgstr "hat den USB-Anschluss verlassen"
 
-#: ../host/src/systems/actions.ts:609 ../host/src/systems/actions.ts:709
+#: ../host/src/systems/actions.ts:611 ../host/src/systems/actions.ts:711
 msgid "Restarting the phone into its bootloader"
 msgstr "Das Telefon startet in seinen Bootloader neu"
 
-#: ../host/src/systems/actions.ts:611
+#: ../host/src/systems/actions.ts:613
 msgid "Starting the image from memory"
 msgstr "Das Abbild wird aus dem Arbeitsspeicher gestartet"
 
-#: ../host/src/systems/actions.ts:615
+#: ../host/src/systems/actions.ts:617
 msgid "Android is back; fetching the kept log of the kernel"
 msgstr ""
 "Android ist wieder da; das aufgehobene Protokoll des Kernels wird geholt"
 
-#: ../host/src/systems/actions.ts:711
+#: ../host/src/systems/actions.ts:713
 msgid "Starting the recovery from memory, open for this computer only"
 msgstr ""
 "Das Recovery startet aus dem Arbeitsspeicher, offen nur für diesen Rechner"
 
-#: ../host/src/systems/actions.ts:713
+#: ../host/src/systems/actions.ts:715
 msgid "Saving the start images of both systems"
 msgstr "Die Startabbilder beider Systeme werden gesichert"
 
-#: ../host/src/systems/actions.ts:715
+#: ../host/src/systems/actions.ts:717
 msgid "Writing the start images of both systems, and reading them back"
 msgstr "Die Startabbilder beider Systeme werden geschrieben und zurückgelesen"
 
-#: ../host/src/systems/actions.ts:717
+#: ../host/src/systems/actions.ts:719
 msgid "The file is on the phone and is the right one; its installer runs now"
 msgstr ""
 "Die Datei ist auf dem Telefon und die richtige; ihr Installationsprogramm "
 "läuft jetzt"
 
-#: ../host/src/systems/actions.ts:719
+#: ../host/src/systems/actions.ts:721
 msgid "Restarting the phone into its system"
 msgstr "Das Telefon startet in sein System neu"
 
-#: ../host/src/systems/actions.ts:744
+#: ../host/src/systems/actions.ts:746
 msgid ""
 "The recovery did not check the signature of the file. Its checksum was the "
 "one you gave."
@@ -4656,7 +4723,7 @@ msgstr ""
 "Das Recovery hat die Signatur der Datei nicht geprüft. Ihre Prüfsumme war "
 "die angegebene."
 
-#: ../host/src/systems/actions.ts:746
+#: ../host/src/systems/actions.ts:748
 msgid ""
 "The recovery did not check the signature of the file, and nothing vouched "
 "for it."
@@ -4664,7 +4731,7 @@ msgstr ""
 "Das Recovery hat die Signatur der Datei nicht geprüft, und nichts bürgte für "
 "sie."
 
-#: ../host/src/systems/actions.ts:748
+#: ../host/src/systems/actions.ts:750
 msgid ""
 "The phone is in its recovery, which stays open for this computer until it "
 "restarts."
@@ -4672,19 +4739,19 @@ msgstr ""
 "Das Telefon ist in seinem Recovery, das für diesen Rechner offen bleibt, bis "
 "es neu startet."
 
-#: ../host/src/systems/actions.ts:749
+#: ../host/src/systems/actions.ts:751
 msgid "The bench cannot see whether the system starts: look at the phone."
 msgstr ""
 "Die Werkbank sieht nicht, ob das System startet: Schau auf das Telefon."
 
-#: ../host/src/systems/actions.ts:822
+#: ../host/src/systems/actions.ts:824
 msgid ""
 "The start images of both systems are on the phone; the bench read them back."
 msgstr ""
 "Die Startabbilder beider Systeme sind auf dem Telefon; die Werkbank hat sie "
 "zurückgelesen."
 
-#: ../host/src/systems/actions.ts:824
+#: ../host/src/systems/actions.ts:826
 msgid ""
 "The bench cannot see whether Android starts: restart the phone to recovery "
 "and look. After a new main version of LineageOS, install the files for the "
@@ -4694,15 +4761,40 @@ msgstr ""
 "Recovery-Modus neu und sieh nach. Nach einer neuen Hauptversion von "
 "LineageOS installiere die Dateien für die gemeinsamen Ordner noch einmal."
 
-#: ../host/src/systems/actions.ts:897
+#: ../host/src/systems/actions.ts:879
+msgid ""
+"The phone did not say how small Linux can get. The numbers rest on what it "
+"uses, and the real limit can be higher."
+msgstr ""
+"Das Telefon hat nicht gesagt, wie klein Linux werden kann. Die Zahlen "
+"beruhen auf dem belegten Platz; vielleicht braucht Linux in Wirklichkeit "
+"mehr."
+
+#: ../host/src/systems/actions.ts:885
+msgid ""
+"Nobody has made such a partition on this model yet, as far as the bench "
+"knows."
+msgstr ""
+"Soweit die Werkbank weiß, hat auf diesem Modell noch niemand eine solche "
+"Partition angelegt."
+
+#: ../host/src/systems/actions.ts:886
+msgid ""
+"This only shows the plan. The bench cannot make the partition yet, and "
+"nothing was changed."
+msgstr ""
+"Das zeigt nur den Plan. Die Werkbank kann die Partition noch nicht anlegen, "
+"und es wurde nichts geändert."
+
+#: ../host/src/systems/actions.ts:938
 msgid "Changing the shared folders"
 msgstr "Die gemeinsamen Ordner werden geändert"
 
-#: ../host/src/systems/actions.ts:905
+#: ../host/src/systems/actions.ts:946
 msgid "Each of the two systems reads the choice when it starts the next time."
 msgstr "Jedes der beiden Systeme liest die Auswahl bei seinem nächsten Start."
 
-#: ../host/src/systems/actions.ts:909
+#: ../host/src/systems/actions.ts:950
 msgid ""
 "Only the choice was written. Whether Android has the files of the bench "
 "shows when it runs with \"Rooted debugging\"."
@@ -4710,35 +4802,35 @@ msgstr ""
 "Geschrieben wurde nur die Auswahl. Ob Android die Dateien der Werkbank hat, "
 "zeigt sich, wenn es mit „Root-Debugging“ läuft."
 
-#: ../host/src/systems/actions.ts:964
+#: ../host/src/systems/actions.ts:1005
 msgid "choose two captures that are not the same"
 msgstr "wähle zwei verschiedene Sicherungen"
 
-#: ../host/src/systems/actions.ts:973
+#: ../host/src/systems/actions.ts:1014
 msgid "there are no two captures of one phone; make them with system-capture"
 msgstr ""
 "es gibt keine zwei Sicherungen von einem Telefon; mach sie mit system-capture"
 
-#: ../host/src/systems/actions.ts:1027 ../host/src/systems/install.ts:705
+#: ../host/src/systems/actions.ts:1068 ../host/src/systems/install.ts:705
 #: ../host/src/systems/partitions.ts:209
 msgid "there is no phone at the USB port {port}"
 msgstr "am USB-Port {port} ist kein Telefon"
 
-#: ../host/src/systems/actions.ts:1032
+#: ../host/src/systems/actions.ts:1073
 msgid "there is no phone on the cable"
 msgstr "am Kabel ist kein Telefon"
 
-#: ../host/src/systems/actions.ts:1035
+#: ../host/src/systems/actions.ts:1076
 msgid "several phones are attached; choose one with its port: {ports}"
 msgstr ""
 "mehrere Telefone sind angeschlossen; wähle eines über seinen Port: {ports}"
 
-#: ../host/src/systems/actions.ts:1049
+#: ../host/src/systems/actions.ts:1090
 msgid "the phone fits several models: {models}. The bench does not guess."
 msgstr ""
 "das Telefon passt zu mehreren Modellen: {models}. Die Werkbank rät nicht."
 
-#: ../host/src/systems/actions.ts:1056
+#: ../host/src/systems/actions.ts:1097
 msgid ""
 "the bench does not know this phone (it says: {names}). system-offers also "
 "takes a codename."
@@ -4746,19 +4838,19 @@ msgstr ""
 "die Werkbank kennt dieses Telefon nicht (es sagt: {names}). system-offers "
 "nimmt auch einen Codenamen."
 
-#: ../host/src/systems/actions.ts:1124
+#: ../host/src/systems/actions.ts:1165
 msgid "the bench knows no phone called {name}"
 msgstr "die Werkbank kennt kein Telefon namens {name}"
 
-#: ../host/src/systems/actions.ts:1174
+#: ../host/src/systems/actions.ts:1215
 msgid "{system} is not offered for the {phone}; there are: {systems}"
 msgstr "{system} gibt es für das {phone} nicht; es gibt: {systems}"
 
-#: ../host/src/systems/actions.ts:1192
+#: ../host/src/systems/actions.ts:1233
 msgid "there is no such release; there are: {releases}"
 msgstr "diese Version gibt es nicht; es gibt: {releases}"
 
-#: ../host/src/systems/actions.ts:1292
+#: ../host/src/systems/actions.ts:1333
 msgid ""
 "All steps ran. The bench cannot see whether the system starts: look at the "
 "phone. The first start can take some minutes. Then tell others with system-"
@@ -4768,7 +4860,7 @@ msgstr ""
 "nicht sehen: Schau auf das Telefon. Der erste Start kann einige Minuten "
 "dauern. Sag es danach mit system-report den anderen."
 
-#: ../host/src/systems/actions.ts:1294
+#: ../host/src/systems/actions.ts:1335
 msgid ""
 "The run ended with an error. system-report makes a report of it that helps "
 "others."
@@ -4776,48 +4868,48 @@ msgstr ""
 "Der Durchlauf endete mit einem Fehler. system-report macht daraus einen "
 "Bericht, der anderen hilft."
 
-#: ../host/src/systems/actions.ts:1310
+#: ../host/src/systems/actions.ts:1351
 msgid "Downloading {file}: {progress}"
 msgstr "{file} wird heruntergeladen: {progress}"
 
-#: ../host/src/systems/actions.ts:1329
+#: ../host/src/systems/actions.ts:1370
 msgid "No backup of the data of this phone: {reason}"
 msgstr "Keine Sicherung der Daten dieses Telefons: {reason}"
 
-#: ../host/src/systems/actions.ts:1332
+#: ../host/src/systems/actions.ts:1373
 msgid "The data of this phone is saved in {path}"
 msgstr "Die Daten dieses Telefons sind gesichert in {path}"
 
-#: ../host/src/systems/actions.ts:1336
+#: ../host/src/systems/actions.ts:1377
 msgid "Everything is downloaded and checked."
 msgstr "Alles ist heruntergeladen und geprüft."
 
-#: ../host/src/systems/actions.ts:1339
+#: ../host/src/systems/actions.ts:1380
 msgid "Step {number} of {count}: {text}"
 msgstr "Schritt {number} von {count}: {text}"
 
-#: ../host/src/systems/actions.ts:1345
+#: ../host/src/systems/actions.ts:1386
 msgid "Your turn: {text} (the run goes on by itself)"
 msgstr "Du bist dran: {text} (danach geht es von selbst weiter)"
 
-#: ../host/src/systems/actions.ts:1346
+#: ../host/src/systems/actions.ts:1387
 msgid "Your turn: {text} (step {number}; say when it is done)"
 msgstr ""
 "Du bist dran: {text} (Schritt {number}; sag Bescheid, wenn es erledigt ist)"
 
-#: ../host/src/systems/actions.ts:1352
+#: ../host/src/systems/actions.ts:1393
 msgid "Step {number} of {count} is done"
 msgstr "Schritt {number} von {count} ist fertig"
 
-#: ../host/src/systems/actions.ts:1380
+#: ../host/src/systems/actions.ts:1421
 msgid "outcome is one of {outcomes}"
 msgstr "outcome ist eines von {outcomes}"
 
-#: ../host/src/systems/actions.ts:1391
+#: ../host/src/systems/actions.ts:1432
 msgid "name each of these once: {checks}"
 msgstr "nenne jedes davon einmal: {checks}"
 
-#: ../host/src/systems/actions.ts:1402
+#: ../host/src/systems/actions.ts:1443
 msgid "there is no such record; there are: {records}"
 msgstr "diese Aufzeichnung gibt es nicht; es gibt: {records}"
 
@@ -4859,7 +4951,7 @@ msgstr ""
 msgid "there is not enough space on this computer for the backup"
 msgstr "auf diesem Computer ist nicht genug Platz für die Sicherung"
 
-#: ../host/src/systems/backend.ts:39
+#: ../host/src/systems/backend.ts:40
 msgid "the bench does not know the system {system}"
 msgstr "die Werkbank kennt das System {system} nicht"
 
@@ -5106,7 +5198,7 @@ msgstr ""
 "der Plan wurde für ein Telefon im Bootloader gemacht, und dort ist das "
 "Telefon jetzt nicht; mach den Plan neu"
 
-#: ../host/src/systems/job.ts:220 src/commands/systems.ts:554
+#: ../host/src/systems/job.ts:220 src/commands/systems.ts:594
 msgid "the person at the phone ended the install here"
 msgstr "die Person am Telefon hat die Installation hier beendet"
 
@@ -5262,6 +5354,7 @@ msgid "the phone sent more than this partition holds"
 msgstr "das Telefon hat mehr gesendet, als in diese Partition passt"
 
 #: ../host/src/systems/partitions.ts:152
+#: ../host/src/systems/shared-partition.ts:136
 msgid "only {size} of {bytes} bytes arrived"
 msgstr "nur {size} von {bytes} Bytes sind angekommen"
 
@@ -5383,6 +5476,27 @@ msgid ""
 msgstr ""
 "die Auswahl kam nicht auf der gemeinsamen Partition an; führe den Befehl "
 "noch einmal aus"
+
+#: ../host/src/systems/shared-partition.ts:84
+#: ../host/src/systems/shared-partition.ts:145
+msgid "the phone does not say how its storage is divided"
+msgstr "das Telefon sagt nicht, wie sein Speicher aufgeteilt ist"
+
+#: ../host/src/systems/shared-partition.ts:162
+msgid ""
+"the phone still works with another partition table than the one on its "
+"storage; restart it first"
+msgstr ""
+"das Telefon arbeitet noch mit einer anderen Partitionstabelle als der auf "
+"seinem Speicher; starte es zuerst neu"
+
+#: ../host/src/systems/shared-partition.ts:174
+msgid ""
+"the file system of Linux is not ext4, or it is encrypted; the bench can only "
+"make ext4 smaller"
+msgstr ""
+"das Dateisystem von Linux ist kein ext4 oder es ist verschlüsselt; die "
+"Werkbank kann nur ext4 verkleinern"
 
 #: ../host/src/systems/signatures.ts:27
 msgid "the pinned key is not an armoured PGP key"
@@ -5917,7 +6031,7 @@ msgstr "{width}x{height} von {device} nach {path} geschrieben ({bytes} Bytes)."
 msgid "unknown background job: {worker}"
 msgstr "unbekannter Hintergrundauftrag: {worker}"
 
-#: src/commands/linux.ts:24 src/commands/systems.ts:475
+#: src/commands/linux.ts:24 src/commands/systems.ts:515
 msgid "Confirmation: {confirm}"
 msgstr "Bestätigung: {confirm}"
 
@@ -6135,7 +6249,7 @@ msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
 msgid "Effect: {effect}"
 msgstr "Wirkung: {effect}"
 
-#: src/commands/switch.ts:152 src/commands/systems.ts:473
+#: src/commands/switch.ts:152 src/commands/systems.ts:513
 msgid "Warnings:"
 msgstr "Warnungen:"
 
@@ -6358,51 +6472,51 @@ msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
 msgid "directory of .deb files for the first boot"
 msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
 
-#: src/commands/systems.ts:95
+#: src/commands/systems.ts:99
 msgid "changed"
 msgstr "geändert"
 
-#: src/commands/systems.ts:96
+#: src/commands/systems.ts:100
 msgid "same size, content not readable"
 msgstr "gleiche Größe, Inhalt nicht lesbar"
 
-#: src/commands/systems.ts:97
+#: src/commands/systems.ts:101
 msgid "only in {capture}"
 msgstr "nur in {capture}"
 
-#: src/commands/systems.ts:104
+#: src/commands/systems.ts:108
 msgid "the same"
 msgstr "gleich"
 
-#: src/commands/systems.ts:111 ../app/src/pages/saved-capture.blp:48
+#: src/commands/systems.ts:115 ../app/src/pages/saved-capture.blp:48
 msgid "Images"
 msgstr "Images"
 
-#: src/commands/systems.ts:115
+#: src/commands/systems.ts:119
 msgid "{count} files are the same"
 msgstr "{count} Dateien sind gleich"
 
-#: src/commands/systems.ts:141
+#: src/commands/systems.ts:145
 msgid "… and {count} more"
 msgstr "… und {count} weitere"
 
-#: src/commands/systems.ts:145
+#: src/commands/systems.ts:149
 msgid "{count} files, {size}"
 msgstr "{count} Dateien, {size}"
 
-#: src/commands/systems.ts:146 src/commands/systems.ts:424
+#: src/commands/systems.ts:150 src/commands/systems.ts:464
 msgid "The files are in {path}"
 msgstr "Die Dateien liegen in {path}"
 
-#: src/commands/systems.ts:156
+#: src/commands/systems.ts:160
 msgid "Image for the recovery partition: {path}"
 msgstr "Abbild für die Recovery-Partition: {path}"
 
-#: src/commands/systems.ts:159
+#: src/commands/systems.ts:163
 msgid "{count} overlays inside, made for a partition of {bytes} bytes"
 msgstr "Overlays darin: {count}, gemacht für eine Partition mit {bytes} Bytes"
 
-#: src/commands/systems.ts:163
+#: src/commands/systems.ts:167
 msgid ""
 "{count} overlays inside, made for the partition of the {codename} ({bytes} "
 "bytes)"
@@ -6410,12 +6524,12 @@ msgstr ""
 "Overlays darin: {count}, gemacht für die Partition des {codename} ({bytes} "
 "Bytes)"
 
-#: src/commands/systems.ts:177
+#: src/commands/systems.ts:181
 msgid "Boot image version {version}, kernel {form} {kernel}, ramdisk {ramdisk}"
 msgstr ""
 "Startabbild Version {version}, Kernel {form} {kernel}, Ramdisk {ramdisk}"
 
-#: src/commands/systems.ts:187
+#: src/commands/systems.ts:191
 msgid ""
 "There is no capture of this phone to compare it with; system-capture makes "
 "one."
@@ -6423,11 +6537,11 @@ msgstr ""
 "Es gibt keine Sicherung dieses Telefons zum Vergleichen; system-capture "
 "macht eine."
 
-#: src/commands/systems.ts:188
+#: src/commands/systems.ts:192
 msgid "Compared with the capture {capture}"
 msgstr "Verglichen mit der Sicherung {capture}"
 
-#: src/commands/systems.ts:192
+#: src/commands/systems.ts:196
 msgid ""
 "Nothing here keeps the phone from starting it. Whether it starts, only the "
 "phone can say."
@@ -6435,67 +6549,67 @@ msgstr ""
 "Nichts hier hält das Telefon davon ab, es zu starten. Ob es startet, zeigt "
 "nur das Telefon."
 
-#: src/commands/systems.ts:193
+#: src/commands/systems.ts:197
 msgid "This image will not start on this phone."
 msgstr "Dieses Abbild startet auf diesem Telefon nicht."
 
-#: src/commands/systems.ts:198
+#: src/commands/systems.ts:202
 msgid "Display"
 msgstr "Bildschirm"
 
-#: src/commands/systems.ts:201
+#: src/commands/systems.ts:205
 msgid "Sensors"
 msgstr "Sensoren"
 
-#: src/commands/systems.ts:202
+#: src/commands/systems.ts:206
 msgid "Cameras"
 msgstr "Kameras"
 
-#: src/commands/systems.ts:203
+#: src/commands/systems.ts:207
 msgid "Radio"
 msgstr "Funk"
 
-#: src/commands/systems.ts:205
+#: src/commands/systems.ts:209
 msgid "Storage"
 msgstr "Speicher"
 
-#: src/commands/systems.ts:206
+#: src/commands/systems.ts:210
 msgid "Other"
 msgstr "Sonstiges"
 
-#: src/commands/systems.ts:209
+#: src/commands/systems.ts:213
 msgid "a driver took it"
 msgstr "ein Treiber hat ihn übernommen"
 
-#: src/commands/systems.ts:210
+#: src/commands/systems.ts:214
 msgid "in the device tree, but no driver took it"
 msgstr "im Gerätebaum, aber kein Treiber hat ihn übernommen"
 
-#: src/commands/systems.ts:211
+#: src/commands/systems.ts:215
 msgid "in the device tree, but switched off"
 msgstr "im Gerätebaum, aber abgeschaltet"
 
-#: src/commands/systems.ts:212
+#: src/commands/systems.ts:216
 msgid "not in the device tree"
 msgstr "nicht im Gerätebaum"
 
-#: src/commands/systems.ts:213
+#: src/commands/systems.ts:217
 msgid "not sure"
 msgstr "nicht sicher"
 
-#: src/commands/systems.ts:216
+#: src/commands/systems.ts:220
 msgid "several chips of Linux fit it"
 msgstr "mehrere Chips von Linux passen dazu"
 
-#: src/commands/systems.ts:217
+#: src/commands/systems.ts:221
 msgid "Android does not say where it is, and no name in Linux fits"
 msgstr "Android sagt nicht, wo er sitzt, und kein Name in Linux passt"
 
-#: src/commands/systems.ts:218
+#: src/commands/systems.ts:222
 msgid "the capture of Linux has no device tree to look in"
 msgstr "die Sicherung von Linux enthält keinen Gerätebaum zum Nachsehen"
 
-#: src/commands/systems.ts:220
+#: src/commands/systems.ts:224
 msgid ""
 "Android reads it through a processor of its own, and Linux lists no sensor "
 "by that name"
@@ -6503,61 +6617,61 @@ msgstr ""
 "Android liest ihn über einen eigenen Prozessor, und Linux führt keinen "
 "Sensor mit diesem Namen auf"
 
-#: src/commands/systems.ts:221
+#: src/commands/systems.ts:225
 msgid "the two systems name a panel differently; compare it by hand"
 msgstr ""
 "die beiden Systeme benennen ein Panel verschieden; vergleiche es von Hand"
 
-#: src/commands/systems.ts:222
+#: src/commands/systems.ts:226
 msgid "Android only says how many there are"
 msgstr "Android sagt nur, wie viele es sind"
 
-#: src/commands/systems.ts:237
+#: src/commands/systems.ts:241
 msgid "Linux calls it {name}"
 msgstr "unter Linux heißt er {name}"
 
-#: src/commands/systems.ts:239
+#: src/commands/systems.ts:243
 msgid "found by its name"
 msgstr "am Namen erkannt"
 
-#: src/commands/systems.ts:241
+#: src/commands/systems.ts:245
 msgid "its driver waits: {reason}"
 msgstr "sein Treiber wartet: {reason}"
 
-#: src/commands/systems.ts:246
+#: src/commands/systems.ts:250
 msgid "mainline has the driver {driver}"
 msgstr "Mainline hat den Treiber {driver}"
 
-#: src/commands/systems.ts:247
+#: src/commands/systems.ts:251
 msgid "mainline has a similar one: {driver}"
 msgstr "Mainline hat einen ähnlichen: {driver}"
 
-#: src/commands/systems.ts:262
+#: src/commands/systems.ts:266
 msgid "not known: the capture could not read it"
 msgstr "nicht bekannt: die Sicherung konnte es nicht lesen"
 
-#: src/commands/systems.ts:268
+#: src/commands/systems.ts:272
 msgid "Linux on the {codename}: what it does with the chips Android uses"
 msgstr ""
 "Linux auf dem {codename}: was es mit den Chips macht, die Android nutzt"
 
-#: src/commands/systems.ts:282
+#: src/commands/systems.ts:286
 msgid "Devices whose driver waits for another one"
 msgstr "Geräte, deren Treiber auf einen anderen wartet"
 
-#: src/commands/systems.ts:286
+#: src/commands/systems.ts:290
 msgid "Firmware that did not load at the first try"
 msgstr "Firmware, die beim ersten Versuch nicht geladen wurde"
 
-#: src/commands/systems.ts:289
+#: src/commands/systems.ts:293
 msgid "the kernel's log begins too late; there may be more"
 msgstr "das Protokoll des Kernels beginnt zu spät; es kann mehr geben"
 
-#: src/commands/systems.ts:291
+#: src/commands/systems.ts:295
 msgid "Remote processors that do not run"
 msgstr "Nebenprozessoren, die nicht laufen"
 
-#: src/commands/systems.ts:298
+#: src/commands/systems.ts:302
 msgid ""
 "A driver that took a chip does not mean that it works: nobody tried it here. "
 "The parts inside the processor are not compared."
@@ -6566,168 +6680,183 @@ msgstr ""
 "funktioniert: Das hat hier niemand ausprobiert. Die Teile im Prozessor "
 "selbst werden nicht verglichen."
 
-#: src/commands/systems.ts:304
+#: src/commands/systems.ts:308
 msgid "refused"
 msgstr "abgelehnt"
 
-#: src/commands/systems.ts:305
+#: src/commands/systems.ts:309
 msgid "runs"
 msgstr "läuft"
 
-#: src/commands/systems.ts:306
+#: src/commands/systems.ts:310
 msgid "came back"
 msgstr "zurückgekehrt"
 
-#: src/commands/systems.ts:307
+#: src/commands/systems.ts:311
 msgid "silent"
 msgstr "stumm"
 
-#: src/commands/systems.ts:311
+#: src/commands/systems.ts:315
 msgid "Kept log: {path}"
 msgstr "Aufgehobenes Protokoll: {path}"
 
-#: src/commands/systems.ts:316
+#: src/commands/systems.ts:320
 msgid "Result: {result}"
 msgstr "Ergebnis: {result}"
 
-#: src/commands/systems.ts:322
+#: src/commands/systems.ts:326
 msgid "Nothing changed on the USB port in {seconds} s."
 msgstr "Am USB-Anschluss hat sich in {seconds} s nichts geändert."
 
-#: src/commands/systems.ts:324 src/commands/systems.ts:408
+#: src/commands/systems.ts:328 src/commands/systems.ts:448
 msgid "Folder: {path}"
 msgstr "Ordner: {path}"
 
-#: src/commands/systems.ts:329 src/commands/systems.ts:334
+#: src/commands/systems.ts:333 src/commands/systems.ts:338
 msgid "{file} is installed."
 msgstr "{file} ist installiert."
 
-#: src/commands/systems.ts:335
+#: src/commands/systems.ts:339
 msgid "The start image of the Linux is saved: {path}"
 msgstr "Das Startabbild des Linux ist gesichert: {path}"
 
-#: src/commands/systems.ts:340
+#: src/commands/systems.ts:344
 msgid "Android has the files of the bench for this."
 msgstr "Android hat die Dateien der Werkbank dafür."
 
-#: src/commands/systems.ts:341
+#: src/commands/systems.ts:345
 msgid ""
 "Android has other files for this than this bench brings: --rom renews them."
 msgstr ""
 "Android hat andere Dateien dafür, als diese Werkbank mitbringt: --rom "
 "erneuert sie."
 
-#: src/commands/systems.ts:342
+#: src/commands/systems.ts:346
 msgid ""
 "Android does not have the files of the bench for this: --rom installs them."
 msgstr ""
 "Android hat die Dateien der Werkbank dafür nicht: --rom installiert sie."
 
-#: src/commands/systems.ts:357
+#: src/commands/systems.ts:361
 msgid "The two systems share no folders."
 msgstr "Die beiden Systeme haben keine gemeinsamen Ordner."
 
-#: src/commands/systems.ts:358
+#: src/commands/systems.ts:362
 msgid "The two systems share: {names}"
 msgstr "Die beiden Systeme teilen sich: {names}"
 
-#: src/commands/systems.ts:371
+#: src/commands/systems.ts:387
+msgid "Linux has {bytes} and uses {used} of it."
+msgstr "Linux hat {bytes} und belegt davon {used}."
+
+#: src/commands/systems.ts:395
+msgid ""
+"The shared folders can get up to {largest}: --size shows the plan for a size."
+msgstr ""
+"Die gemeinsamen Ordner können bis zu {largest} bekommen: --size zeigt den "
+"Plan für eine Größe."
+
+#: src/commands/systems.ts:402
+msgid "The plan:"
+msgstr "Der Plan:"
+
+#: src/commands/systems.ts:411
 msgid "the lock state is unknown"
 msgstr "ob der Bootloader gesperrt ist, ist unbekannt"
 
-#: src/commands/systems.ts:372
+#: src/commands/systems.ts:412
 msgid "the bootloader is unlocked"
 msgstr "der Bootloader ist entsperrt"
 
-#: src/commands/systems.ts:372
+#: src/commands/systems.ts:412
 msgid "the bootloader is locked"
 msgstr "der Bootloader ist gesperrt"
 
-#: src/commands/systems.ts:383
+#: src/commands/systems.ts:423
 msgid "There is no phone on the cable."
 msgstr "Am Kabel ist kein Telefon."
 
-#: src/commands/systems.ts:389
+#: src/commands/systems.ts:429
 msgid "it calls itself {names}"
 msgstr "es nennt sich {names}"
 
-#: src/commands/systems.ts:391
+#: src/commands/systems.ts:431
 msgid "the battery is too low for an install"
 msgstr "der Akku ist zu leer für eine Installation"
 
-#: src/commands/systems.ts:402
+#: src/commands/systems.ts:442
 msgid "The drivers and hardware facts of {codename} are saved:"
 msgstr "Die Treiber und Hardware-Angaben von {codename} sind gesichert:"
 
-#: src/commands/systems.ts:407
+#: src/commands/systems.ts:447
 msgid "System: {system}"
 msgstr "System: {system}"
 
-#: src/commands/systems.ts:409
+#: src/commands/systems.ts:449
 msgid "The hardware on one page: {path}"
 msgstr "Die Hardware auf einer Seite: {path}"
 
-#: src/commands/systems.ts:416
+#: src/commands/systems.ts:456
 msgid "The data that exists only in this phone ({codename}) is saved:"
 msgstr ""
 "Die Daten, die es nur in diesem Telefon ({codename}) gibt, sind gesichert:"
 
-#: src/commands/systems.ts:420
+#: src/commands/systems.ts:460
 msgid "Empty on this phone: {partitions}"
 msgstr "Auf diesem Telefon leer: {partitions}"
 
-#: src/commands/systems.ts:422
+#: src/commands/systems.ts:462
 msgid "Not saved: {partition}, {error}"
 msgstr "Nicht gesichert: {partition}, {error}"
 
-#: src/commands/systems.ts:441
+#: src/commands/systems.ts:481
 msgid "The bench can install it: phone-bench system-plan {system}"
 msgstr "Die Werkbank kann es installieren: phone-bench system-plan {system}"
 
-#: src/commands/systems.ts:442
+#: src/commands/systems.ts:482
 msgid "Install it the way of the project: {url}"
 msgstr "Installiere es auf dem Weg des Projekts: {url}"
 
-#: src/commands/systems.ts:446
+#: src/commands/systems.ts:486
 msgid "No system the bench knows is offered for this phone."
 msgstr "Kein System, das die Werkbank kennt, gibt es für dieses Telefon."
 
-#: src/commands/systems.ts:448
+#: src/commands/systems.ts:488
 msgid "{system} could not be asked: {error}"
 msgstr "{system} konnte nicht gefragt werden: {error}"
 
-#: src/commands/systems.ts:456
+#: src/commands/systems.ts:496
 msgid "{system} {version} on the {phone} at port {port}"
 msgstr "{system} {version} auf dem {phone} am Port {port}"
 
-#: src/commands/systems.ts:464
+#: src/commands/systems.ts:504
 msgid "This cannot start now: {reason}"
 msgstr "Das kann jetzt nicht starten: {reason}"
 
-#: src/commands/systems.ts:468
+#: src/commands/systems.ts:508
 msgid "Download: {size}"
 msgstr "Download: {size}"
 
-#: src/commands/systems.ts:469 src/commands/systems.ts:508
+#: src/commands/systems.ts:509 src/commands/systems.ts:548
 msgid "Steps:"
 msgstr "Schritte:"
 
-#: src/commands/systems.ts:471
+#: src/commands/systems.ts:511
 msgid "This is gone afterwards:"
 msgstr "Das ist danach weg:"
 
-#: src/commands/systems.ts:488
+#: src/commands/systems.ts:528
 msgid "Record: {id}"
 msgstr "Aufzeichnung: {id}"
 
-#: src/commands/systems.ts:493
+#: src/commands/systems.ts:533
 msgid ""
 "Nothing was sent. Read the text above, then open this address to send it:"
 msgstr ""
 "Es wurde nichts gesendet. Lies den Text oben und öffne dann diese Adresse, "
 "um ihn zu senden:"
 
-#: src/commands/systems.ts:503
+#: src/commands/systems.ts:543
 msgid ""
 "an install must be confirmed: pass --confirm with the text its --dry-run "
 "prints, or run it at a terminal"
@@ -6735,7 +6864,7 @@ msgstr ""
 "eine Installation muss bestätigt werden: --confirm mit dem Text übergeben, "
 "den ihr --dry-run ausgibt, oder sie an einem Terminal ausführen"
 
-#: src/commands/systems.ts:525
+#: src/commands/systems.ts:565
 msgid ""
 "Stopping, unless the bench writes to the phone already: then it goes on. Do "
 "not unplug it."
@@ -6743,38 +6872,38 @@ msgstr ""
 "Wird angehalten, außer die Werkbank schreibt schon auf das Telefon: Dann "
 "läuft es weiter. Zieh es nicht ab."
 
-#: src/commands/systems.ts:551
+#: src/commands/systems.ts:591
 msgid "Press Enter when it is done, or type \"stop\" to end the install here: "
 msgstr ""
 "Drücke Enter, wenn es erledigt ist, oder tippe „stop“, um die Installation "
 "hier zu beenden: "
 
-#: src/commands/systems.ts:566
+#: src/commands/systems.ts:606
 msgid "USB port of the phone from system-phones, when several are attached"
 msgstr ""
 "USB-Port des Telefons aus system-phones, wenn mehrere angeschlossen sind"
 
-#: src/commands/systems.ts:572
+#: src/commands/systems.ts:612
 msgid "the system from system-offers, for example lineageos"
 msgstr "das System aus system-offers, zum Beispiel lineageos"
 
-#: src/commands/systems.ts:578
+#: src/commands/systems.ts:618
 msgid "the version (default: the first one offered)"
 msgstr "die Version (Standard: die erste angebotene)"
 
-#: src/commands/systems.ts:579
+#: src/commands/systems.ts:619
 msgid "the channel, for example stable"
 msgstr "der Kanal, zum Beispiel stable"
 
-#: src/commands/systems.ts:580
+#: src/commands/systems.ts:620
 msgid "the variant, for example phosh"
 msgstr "die Variante, zum Beispiel phosh"
 
-#: src/commands/systems.ts:604
+#: src/commands/systems.ts:644
 msgid "list the phones on the cable, their model and lock state; only reads"
 msgstr "die Telefone am Kabel mit Modell und Sperrzustand auflisten; liest nur"
 
-#: src/commands/systems.ts:610
+#: src/commands/systems.ts:650
 msgid ""
 "save what exists only in this phone (IMEI, calibration); reads the phone as "
 "root"
@@ -6782,7 +6911,7 @@ msgstr ""
 "sichern, was es nur in diesem Telefon gibt (IMEI, Kalibrierung); liest das "
 "Telefon als Root"
 
-#: src/commands/systems.ts:622
+#: src/commands/systems.ts:662
 msgid ""
 "save the drivers, firmware and hardware facts of this phone, for bringing "
 "another system to it; only reads"
@@ -6790,45 +6919,45 @@ msgstr ""
 "die Treiber, die Firmware und die Hardware-Angaben dieses Telefons sichern, "
 "um ein anderes System darauf zu bringen; liest nur"
 
-#: src/commands/systems.ts:629
+#: src/commands/systems.ts:669
 msgid ""
 "take the drivers out of the download of this system instead, for example miui"
 msgstr ""
 "die Treiber stattdessen aus dem Download dieses Systems nehmen, zum Beispiel "
 "miui"
 
-#: src/commands/systems.ts:633
+#: src/commands/systems.ts:673
 msgid "with --from: the codename, when no phone is on the cable"
 msgstr "mit --from: der Codename, wenn kein Telefon am Kabel ist"
 
-#: src/commands/systems.ts:635
+#: src/commands/systems.ts:675
 msgid "with --from: the version; default the first one"
 msgstr "mit --from: die Version; Standard ist die erste"
 
-#: src/commands/systems.ts:638
+#: src/commands/systems.ts:678
 msgid "capture a phone that runs Linux: what ssh takes, an alias or user@host"
 msgstr ""
 "ein Telefon mit Linux sichern: was ssh annimmt, ein Alias oder benutzer@host"
 
-#: src/commands/systems.ts:642
+#: src/commands/systems.ts:682
 msgid "with --ssh: the codename, when its device tree does not tell"
 msgstr "mit --ssh: der Codename, wenn der Gerätebaum ihn nicht verrät"
 
-#: src/commands/systems.ts:647
+#: src/commands/systems.ts:687
 msgid "with --ssh: trust the host key the phone shows now, after a reinstall"
 msgstr ""
 "mit --ssh: dem Host-Schlüssel vertrauen, den das Telefon jetzt zeigt, nach "
 "einer Neuinstallation"
 
-#: src/commands/systems.ts:654
+#: src/commands/systems.ts:694
 msgid "--ssh does not go together with --port or --from"
 msgstr "--ssh geht nicht zusammen mit --port oder --from"
 
-#: src/commands/systems.ts:661
+#: src/commands/systems.ts:701
 msgid "--codename and --accept-new-host-key need --ssh"
 msgstr "--codename und --accept-new-host-key brauchen --ssh"
 
-#: src/commands/systems.ts:677
+#: src/commands/systems.ts:717
 msgid ""
 "show the hardware of a captured phone, and which chips the mainline Linux "
 "kernel knows"
@@ -6836,12 +6965,12 @@ msgstr ""
 "die Hardware eines gesicherten Telefons zeigen, und welche Chips der normale "
 "Linux-Kernel kennt"
 
-#: src/commands/systems.ts:678 src/commands/systems.ts:725
-#: src/commands/systems.ts:748
+#: src/commands/systems.ts:718 src/commands/systems.ts:765
+#: src/commands/systems.ts:788
 msgid "its id; default the newest one"
 msgstr "ihre Kennung; Standard ist die neueste"
 
-#: src/commands/systems.ts:686
+#: src/commands/systems.ts:726
 msgid ""
 "say how far Linux is on a phone: what it does with every chip Android uses, "
 "and what failed"
@@ -6849,18 +6978,18 @@ msgstr ""
 "sagen, wie weit Linux auf einem Telefon ist: was es mit jedem Chip macht, "
 "den Android nutzt, und was fehlgeschlagen ist"
 
-#: src/commands/systems.ts:691
+#: src/commands/systems.ts:731
 msgid "the id of a capture made with --ssh; default the newest one"
 msgstr "die Kennung einer Sicherung mit --ssh; sonst die neueste"
 
-#: src/commands/systems.ts:695
+#: src/commands/systems.ts:735
 msgid ""
 "the id of a capture of its Android; default the newest one of the same phone"
 msgstr ""
 "die Kennung einer Sicherung seines Android; sonst die neueste desselben "
 "Telefons"
 
-#: src/commands/systems.ts:705
+#: src/commands/systems.ts:745
 msgid ""
 "show which drivers differ between two captures, for example of the maker and "
 "of LineageOS"
@@ -6868,27 +6997,27 @@ msgstr ""
 "zeigen, welche Treiber sich zwischen zwei Sicherungen unterscheiden, zum "
 "Beispiel vom Hersteller und von LineageOS"
 
-#: src/commands/systems.ts:708
+#: src/commands/systems.ts:748
 msgid "its id; default the two newest of one phone"
 msgstr "ihre Kennung; Standard sind die zwei neuesten eines Telefons"
 
-#: src/commands/systems.ts:709
+#: src/commands/systems.ts:749
 msgid "the id of the other one"
 msgstr "die Kennung der anderen"
 
-#: src/commands/systems.ts:712 src/commands/systems.ts:729
+#: src/commands/systems.ts:752 src/commands/systems.ts:769
 msgid "name the files for this purpose"
 msgstr "die Dateien für diesen Zweck nennen"
 
-#: src/commands/systems.ts:713 src/commands/systems.ts:728
+#: src/commands/systems.ts:753 src/commands/systems.ts:768
 msgid "name the files with this in their path"
 msgstr "die Dateien nennen, die das im Pfad haben"
 
-#: src/commands/systems.ts:714
+#: src/commands/systems.ts:754
 msgid "name every file that differs"
 msgstr "jede Datei nennen, die sich unterscheidet"
 
-#: src/commands/systems.ts:723
+#: src/commands/systems.ts:763
 msgid ""
 "list the files in the drivers and the firmware of a captured phone, and copy "
 "them out with --to"
@@ -6896,15 +7025,15 @@ msgstr ""
 "die Dateien in den Treibern und der Firmware eines gesicherten Telefons "
 "auflisten und mit --to herauskopieren"
 
-#: src/commands/systems.ts:727
+#: src/commands/systems.ts:767
 msgid "only this one, for example vendor or modem"
 msgstr "nur diese, zum Beispiel vendor oder modem"
 
-#: src/commands/systems.ts:730
+#: src/commands/systems.ts:770
 msgid "copy them into this new or empty directory"
 msgstr "sie in dieses neue oder leere Verzeichnis kopieren"
 
-#: src/commands/systems.ts:738
+#: src/commands/systems.ts:778
 msgid ""
 "check a boot image you built: would this phone start it? Compares it with a "
 "capture, needs no phone"
@@ -6912,16 +7041,16 @@ msgstr ""
 "ein selbst gebautes Startabbild prüfen: Würde dieses Telefon es starten? "
 "Vergleicht es mit einer Sicherung, braucht kein Telefon"
 
-#: src/commands/systems.ts:740 src/commands/systems.ts:794
-#: src/commands/systems.ts:835
+#: src/commands/systems.ts:780 src/commands/systems.ts:834
+#: src/commands/systems.ts:875
 msgid "the file"
 msgstr "die Datei"
 
-#: src/commands/systems.ts:746
+#: src/commands/systems.ts:786
 msgid "the partition the image is meant for"
 msgstr "die Partition, für die das Abbild gedacht ist"
 
-#: src/commands/systems.ts:760
+#: src/commands/systems.ts:800
 msgid ""
 "make an image for the recovery partition out of the boot image of a system, "
 "for a second system on the phone; only writes a file"
@@ -6929,30 +7058,30 @@ msgstr ""
 "aus dem Startabbild eines Systems ein Abbild für die Recovery-Partition "
 "machen, für ein zweites System auf dem Telefon; schreibt nur eine Datei"
 
-#: src/commands/systems.ts:762
+#: src/commands/systems.ts:802
 msgid "the boot image"
 msgstr "das Startabbild"
 
-#: src/commands/systems.ts:767
+#: src/commands/systems.ts:807
 msgid "the dtbo image of the same version of that system"
 msgstr "das dtbo-Abbild aus derselben Version dieses Systems"
 
-#: src/commands/systems.ts:769
+#: src/commands/systems.ts:809
 msgid "the new file"
 msgstr "die neue Datei"
 
-#: src/commands/systems.ts:773
+#: src/commands/systems.ts:813
 msgid ""
 "the capture that knows the size of the recovery partition; default the "
 "newest one"
 msgstr ""
 "die Sicherung, die die Größe der Recovery-Partition kennt; sonst die neueste"
 
-#: src/commands/systems.ts:778
+#: src/commands/systems.ts:818
 msgid "the size of the recovery partition in bytes, instead of a capture"
 msgstr "die Größe der Recovery-Partition in Bytes, statt einer Sicherung"
 
-#: src/commands/systems.ts:792
+#: src/commands/systems.ts:832
 msgid ""
 "start a boot image you built once from memory and say what happened; asks "
 "first, needs a capture of the phone"
@@ -6960,11 +7089,11 @@ msgstr ""
 "ein selbst gebautes Boot-Abbild einmal aus dem Arbeitsspeicher starten und "
 "sagen, was passiert ist; fragt vorher, braucht eine Sicherung des Telefons"
 
-#: src/commands/systems.ts:800
+#: src/commands/systems.ts:840
 msgid "how long to watch the USB port after the start"
 msgstr "wie lange der USB-Anschluss nach dem Start beobachtet wird"
 
-#: src/commands/systems.ts:806
+#: src/commands/systems.ts:846
 msgid ""
 "start nothing; only fetch the logs the last kernel and the bootloader kept, "
 "from a phone that runs Android now"
@@ -6972,11 +7101,11 @@ msgstr ""
 "nichts starten; nur die Protokolle holen, die der letzte Kernel und der "
 "Bootloader aufgehoben haben, von einem Telefon, auf dem jetzt Android läuft"
 
-#: src/commands/systems.ts:812
+#: src/commands/systems.ts:852
 msgid "give either an image or --log"
 msgstr "gib entweder ein Abbild oder --log an"
 
-#: src/commands/systems.ts:833
+#: src/commands/systems.ts:873
 msgid ""
 "install a zip for the recovery with nobody at the phone: starts its recovery "
 "from memory, open for this computer only; asks first"
@@ -6985,13 +7114,13 @@ msgstr ""
 "ist: startet sein Recovery aus dem Arbeitsspeicher, offen nur für diesen "
 "Rechner; fragt vorher"
 
-#: src/commands/systems.ts:840 src/commands/systems.ts:891
-#: src/commands/systems.ts:941
+#: src/commands/systems.ts:880 src/commands/systems.ts:931
+#: src/commands/systems.ts:996
 msgid "the SHA-256 its project names; without it nothing vouches for the file"
 msgstr ""
 "die SHA-256, die ihr Projekt nennt; ohne sie bürgt nichts für die Datei"
 
-#: src/commands/systems.ts:845
+#: src/commands/systems.ts:885
 msgid ""
 "the recovery image of the installed system; default the one in the newest "
 "capture of the phone"
@@ -6999,11 +7128,11 @@ msgstr ""
 "das Recovery-Abbild des installierten Systems (Standard: das aus der "
 "neuesten Sicherung des Telefons)"
 
-#: src/commands/systems.ts:851
+#: src/commands/systems.ts:891
 msgid "leave the phone in its recovery afterwards, for another file"
 msgstr "das Telefon danach im Recovery lassen, für eine weitere Datei"
 
-#: src/commands/systems.ts:870
+#: src/commands/systems.ts:910
 msgid ""
 "show or choose the folders that the two systems of a phone share, for "
 "example Linux and Android; a change asks first"
@@ -7011,7 +7140,7 @@ msgstr ""
 "die Ordner zeigen oder wählen, die sich die beiden Systeme eines Telefons "
 "teilen, zum Beispiel Linux und Android; fragt vor einer Änderung"
 
-#: src/commands/systems.ts:878
+#: src/commands/systems.ts:918
 msgid ""
 "the new choice, with commas between them: {names}; or none. Without it "
 "nothing changes"
@@ -7019,7 +7148,7 @@ msgstr ""
 "die neue Auswahl, mit Kommas dazwischen: {names}; oder none. Ohne sie ändert "
 "sich nichts"
 
-#: src/commands/systems.ts:886
+#: src/commands/systems.ts:926
 msgid ""
 "the zip of the installed Android: also installs or renews what Android needs "
 "to share the folders"
@@ -7027,7 +7156,7 @@ msgstr ""
 "die ZIP-Datei des installierten Android: installiert oder erneuert auch, was "
 "Android für die gemeinsamen Ordner braucht"
 
-#: src/commands/systems.ts:896 src/commands/systems.ts:946
+#: src/commands/systems.ts:936 src/commands/systems.ts:1001
 msgid ""
 "the recovery image of that Android; default the one in its zip, then the one "
 "in the newest capture of the phone"
@@ -7035,11 +7164,23 @@ msgstr ""
 "das Recovery-Abbild dieses Android (Standard: das aus seiner ZIP-Datei, "
 "sonst das aus der neuesten Sicherung des Telefons)"
 
-#: src/commands/systems.ts:905
+#: src/commands/systems.ts:945
 msgid "name the folders with --folders too"
 msgstr "nenne auch die Ordner mit --folders"
 
-#: src/commands/systems.ts:932
+#: src/commands/systems.ts:972
+msgid ""
+"show whether a phone with Linux and Android has room for the partition of "
+"the shared folders, and what it would look like; changes nothing"
+msgstr ""
+"zeigen, ob ein Telefon mit Linux und Android Platz für die Partition der "
+"gemeinsamen Ordner hat und wie sie aussähe; ändert nichts"
+
+#: src/commands/systems.ts:976
+msgid "how large it should be, for example 20G"
+msgstr "wie groß sie sein soll, zum Beispiel 20G"
+
+#: src/commands/systems.ts:987
 msgid ""
 "update the Android of a phone with a Linux in boot and Android in recovery, "
 "and put the Linux back afterwards; asks first"
@@ -7047,87 +7188,87 @@ msgstr ""
 "das Android eines Telefons mit einem Linux in boot und Android in recovery "
 "aktualisieren und das Linux danach zurückschreiben; fragt vorher"
 
-#: src/commands/systems.ts:935
+#: src/commands/systems.ts:990
 msgid "the zip of the new Android"
 msgstr "die ZIP-Datei des neuen Android"
 
-#: src/commands/systems.ts:951
+#: src/commands/systems.ts:1006
 msgid "the saved boot image of the Linux, only after an update that broke off"
 msgstr ""
 "das gesicherte Startabbild des Linux, nur nach einer abgebrochenen "
 "Aktualisierung"
 
-#: src/commands/systems.ts:972
+#: src/commands/systems.ts:1027
 msgid "list the mobile systems for the phone on the cable, or for a codename"
 msgstr ""
 "die mobilen Systeme für das Telefon am Kabel oder für einen Codenamen "
 "auflisten"
 
-#: src/commands/systems.ts:973
+#: src/commands/systems.ts:1028
 msgid "for example fajita"
 msgstr "zum Beispiel fajita"
 
-#: src/commands/systems.ts:980
+#: src/commands/systems.ts:1035
 msgid "fetch the lists again instead of using a copy younger than an hour"
 msgstr ""
 "die Listen neu laden, statt eine Kopie zu nehmen, die jünger als eine Stunde "
 "ist"
 
-#: src/commands/systems.ts:988
+#: src/commands/systems.ts:1043
 msgid "show the steps, warnings and the confirmation of an install; only reads"
 msgstr ""
 "Schritte, Warnungen und die Bestätigung einer Installation zeigen; liest nur"
 
-#: src/commands/systems.ts:996
+#: src/commands/systems.ts:1051
 msgid ""
 "ERASE the phone and install a system on it; the bootloader must be unlocked"
 msgstr ""
 "das Telefon LÖSCHEN und ein System darauf installieren; der Bootloader muss "
 "entsperrt sein"
 
-#: src/commands/systems.ts:1003
+#: src/commands/systems.ts:1058
 msgid "show the plan and the confirmation, and write nothing"
 msgstr "den Plan und die Bestätigung zeigen und nichts schreiben"
 
-#: src/commands/systems.ts:1007
+#: src/commands/systems.ts:1062
 msgid ""
 "the confirmation --dry-run prints; without it the install asks at a terminal"
 msgstr ""
 "die Bestätigung, die --dry-run ausgibt; ohne sie fragt die Installation an "
 "einem Terminal nach"
 
-#: src/commands/systems.ts:1021
+#: src/commands/systems.ts:1076
 msgid ""
 "print the report of an install and the address to send it from; sends nothing"
 msgstr ""
 "den Bericht einer Installation und die Adresse zum Senden ausgeben; sendet "
 "nichts"
 
-#: src/commands/systems.ts:1023
+#: src/commands/systems.ts:1078
 msgid "the record of the install (default: the newest)"
 msgstr "die Aufzeichnung der Installation (Standard: die neueste)"
 
-#: src/commands/systems.ts:1030
+#: src/commands/systems.ts:1085
 msgid "how it went, by your own look at the phone"
 msgstr "wie es gelaufen ist, nach deinem eigenen Blick auf das Telefon"
 
-#: src/commands/systems.ts:1032
+#: src/commands/systems.ts:1087
 msgid "what others should know"
 msgstr "was andere wissen sollten"
 
-#: src/commands/systems.ts:1035
+#: src/commands/systems.ts:1090
 msgid "what works, with commas: {checks}"
 msgstr "was funktioniert, mit Kommas: {checks}"
 
-#: src/commands/systems.ts:1037
+#: src/commands/systems.ts:1092
 msgid "what does not work, from the same list"
 msgstr "was nicht funktioniert, aus derselben Liste"
 
-#: src/commands/systems.ts:1041
+#: src/commands/systems.ts:1096
 msgid "open the address in the browser; the report is sent only from there"
 msgstr "die Adresse im Browser öffnen; der Bericht wird erst dort gesendet"
 
-#: src/commands/systems.ts:1054
+#: src/commands/systems.ts:1109
 msgid "the browser could not be opened"
 msgstr "der Browser konnte nicht geöffnet werden"
 

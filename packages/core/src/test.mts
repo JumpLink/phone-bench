@@ -18,6 +18,7 @@ import testSuiteBootTry from './boot-try.spec.js';
 import testSuitePortingLinux from './porting-linux.spec.js';
 import testSuitePortingFiles from './porting-files.spec.js';
 import testSuiteSharedFolders from './shared-folders.spec.js';
+import testSuitePartitionTable from './partition-table.spec.js';
 import testSuiteSphaira from './sphaira.spec.js';
 import testSuiteSwitch from './switch.spec.js';
 import testSuiteSwitchDiagnosis from './switch-diagnosis.spec.js';
@@ -47,6 +48,7 @@ run({
     testSuitePortingLinux,
     testSuitePortingFiles,
     testSuiteSharedFolders,
+    testSuitePartitionTable,
     testSuiteSphaira,
     testSuiteSwitch,
     testSuiteSwitchDiagnosis,

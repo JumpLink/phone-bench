@@ -16,6 +16,7 @@ import {
     chosenFolders,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
+    partitionSize,
     tryConfirmation,
     tryQuestion,
 } from '@phone-bench/core';
@@ -35,6 +36,7 @@ import {
     updateAndroidPlanRecord,
     systemSharedFolders,
     systemSharedFoldersPlan,
+    systemSharedPartition,
     systemBackup,
     systemBootCheck,
     systemCapture,
@@ -362,6 +364,26 @@ export const systemTools: readonly Tool[] = [
         inputSchema: schema({ port: PORT }),
         readOnly: true,
         handler: (args) => systemSharedFolders(realSystems(), { port: optionalText(args.port) }),
+    },
+    {
+        name: 'system_shared_partition',
+        description:
+            'Whether a dual-boot phone has room for the partition "shared", which system_share_folders needs. Only reads, and the bench cannot make the partition yet. Needs the phone in Android with "Rooted debugging" or in an open recovery. Returns the partition table (first and last count in sectors), what Linux has and uses, and the largest size for shared (largestShared, in bytes) that leaves Linux its reserve. With size also the plan: linux and shared as they would be after the cut. There is no default size: show the person the numbers and let them choose.',
+        inputSchema: schema({
+            port: PORT,
+            size: {
+                type: 'string',
+                description: 'How large shared should be, for example "20G" or "5000M".',
+            },
+        }),
+        readOnly: true,
+        handler: (args) => {
+            const size = optionalText(args.size);
+            return systemSharedPartition(realSystems(), {
+                port: optionalText(args.port),
+                bytes: size === undefined ? undefined : partitionSize(size),
+            });
+        },
     },
     {
         name: 'system_share_folders',

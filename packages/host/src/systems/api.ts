@@ -20,6 +20,9 @@ import type {
     Release,
     SharedFolder,
     SharedFoldersPlan,
+    LinuxRoom,
+    PlannedPartition,
+    SharedPartitionPlan,
     SystemId,
     TryPlan,
     UsbEvent,
@@ -171,6 +174,19 @@ export interface SharedFoldersRequest {
     readonly recovery?: string | undefined;
 }
 
+/** The room on a phone for the partition of the shared folders. */
+export interface SharedPartitionState {
+    readonly sectorSize: number;
+    /** The whole table, by number. */
+    readonly partitions: readonly PlannedPartition[];
+    /** Missing when the file system of Linux is one the bench cannot make smaller. */
+    readonly room?: LinuxRoom;
+    /** Only when somebody named a size. */
+    readonly plan?: SharedPartitionPlan;
+    /** What is in the way. */
+    readonly problems: readonly string[];
+}
+
 export interface AndroidUpdateRequest {
     /** The zip of the new Android. */
     readonly file: string;
@@ -255,6 +271,8 @@ export interface SystemsBackend {
     ): Promise<SharedFoldersPlan>;
     /** Writes the choice and, with a zip, the Android side, in the opened recovery. Throws when it fails. */
     shareFolders(plan: SharedFoldersPlan, options: PackageOptions): Promise<SharedFoldersState>;
+    /** Reads whether there is room for the partition `shared`; with `bytes` also what a cut would make. Needs root. */
+    sharedPartition(port: string, bytes?: number): Promise<SharedPartitionState>;
     /** Fetches the kept log of the kernel before from a phone that runs Android now. Needs root. */
     keptLog(port: string): Promise<StoredTry<FetchedLog>>;
     /** The newest first. */

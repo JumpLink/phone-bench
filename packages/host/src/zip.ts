@@ -11,7 +11,7 @@
 // deflate stream returns what it has instead of failing, so the end of the
 // stream has to be checked separately — the CRC alone would not catch it.
 
-import { BenchError, concatBytes } from '@phone-bench/core';
+import { BenchError, concatBytes, crc32 } from '@phone-bench/core';
 import { inflateRawSync } from 'node:zlib';
 
 /** The reader a ZIP is read with: an inclusive byte range of the archive. */
@@ -240,25 +240,3 @@ export function makeZip(members: ReadonlyMap<string, Uint8Array>): Uint8Array {
     view.setUint32(16, at, true);
     return concatBytes(...parts, ...directory, end);
 }
-
-/** The CRC-32 of a byte array, as the ZIP holds it. */
-export function crc32(data: Uint8Array): number {
-    let crc = 0xffffffff;
-    for (const byte of data) {
-        crc = (crc >>> 8) ^ (CRC_TABLE[(crc ^ byte) & 0xff] as number);
-    }
-    return (crc ^ 0xffffffff) >>> 0;
-}
-
-/** The CRC-32 table. */
-const CRC_TABLE = (() => {
-    const table = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) {
-        let value = i;
-        for (let bit = 0; bit < 8; bit++) {
-            value = (value & 1) !== 0 ? (value >>> 1) ^ 0xedb88320 : value >>> 1;
-        }
-        table[i] = value >>> 0;
-    }
-    return table;
-})();

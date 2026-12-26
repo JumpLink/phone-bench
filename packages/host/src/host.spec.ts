@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateRawSync, gzipSync } from 'node:zlib';
 
-import { ArchiveError, crc32, zipMember } from './zip.js';
+import { ArchiveError, zipMember } from './zip.js';
 import { TarError, tarMember } from './tar.js';
 import { GzipError, gzippedTarMember } from './gzip.js';
 import { parseCArray } from './sources.js';
@@ -26,7 +26,7 @@ import { findAppleDevice, findOibConsole } from './usb.js';
 import type { UsbNamespace } from './usb.js';
 import { candidatePaths, existingPath, PayloadError, readPinned } from './files.js';
 import { hasAllPrograms } from './syringe.js';
-import { CHAIN_PAYLOADS } from '@phone-bench/core';
+import { CHAIN_PAYLOADS, crc32 } from '@phone-bench/core';
 import type { Pin } from '@phone-bench/core';
 
 export default async () => {
