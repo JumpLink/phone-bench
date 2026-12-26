@@ -15,12 +15,13 @@ request. An install **erases the phone**. The rules are in [systems.md](systems.
 | `system-boot-for-recovery <boot>` | `system_boot_for_recovery` | makes an image for the recovery partition out of the boot image and the `dtbo` of a system, for a second system on the phone; only writes a file |
 | `system-zip <file>` | `system_zip` | installs a zip for the recovery with nobody at the phone: starts the recovery of the phone from memory, open for this computer only, and runs the zip there as root; asks first |
 | `system-shared-folders` | `system_shared_folders`, `system_share_folders` | shows which folders the two systems of a phone share; with `--folders` it writes a new choice and with `--rom` also what Android needs for it; a change asks first |
+| `system-update-android <file>` | `system_update_android` | updates the Android of a phone with a Linux in `boot` and Android in `recovery`, and puts both start images back; asks first |
 | `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |
 | `system-offers [codename]` | `system_offers` | the systems for the phone or a codename, each with its releases and whether anybody saw it work |
 | `system-plan <system>` | `system_plan` | the steps, what is erased, the warnings and the confirmation |
 | `system-install <system>` | `system_install` | downloads and checks all files, then writes; `--dry-run` (MCP: `dry_run`) prints the plan only |
-| | `system_job` | the progress and the record of an install, a zip or a change of the shared folders started over MCP |
+| | `system_job` | the progress and the record of an install, a zip, an update of the second Android or a change of the shared folders started over MCP |
 | | `system_continue` | tells that job that the person did the step it waits at, or with `stop` that it ends there |
 | `system-report [record]` | `system_report` | the report of an install and the address to send it from; sends nothing |
 
@@ -47,6 +48,8 @@ phone-bench system-report --outcome worked --works wifi,touch --broken camera --
   `--folders pictures,videos,music,downloads` is the whole new choice, `none` shares nothing. The first time Android also
   needs `--rom FILE`, the zip of the installed LineageOS; its recovery is taken from there too, else from `--recovery`
   or the newest capture. The partition `shared` has to be there already.
+- `system-update-android` takes the zip of LineageOS for the phone, and `--sha256` with the checksum its project names.
+  `--boot FILE` is only for an update that broke off: the error names the saved image.
 - `system-capture --ssh` logs in with your key and changes nothing. The first contact stores the host key of the phone
   for the bench; after a reinstall `--accept-new-host-key` takes the new one. Over MCP a host the bench does not know
   is refused, so run it once at a terminal. `--codename` names a phone whose device tree the bench does not know.

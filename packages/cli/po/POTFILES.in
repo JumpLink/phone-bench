@@ -180,6 +180,8 @@
 ../core/src/systems/shared-folders.ts
 ../core/src/systems/tested.ts
 ../core/src/systems/types.ts
+../core/src/systems/update-android.ts
+../core/src/systems/update-script.ts
 ../core/src/webcam.ts
 ../core/src/xiaomi/aes.ts
 ../core/src/xiaomi/answers.ts
@@ -281,6 +283,7 @@
 ../host/src/systems/shared-folders.ts
 ../host/src/systems/signatures.ts
 ../host/src/systems/unpack.ts
+../host/src/systems/update-android.ts
 ../host/src/systems/update-package.ts
 ../host/src/tar.ts
 ../host/src/terminal.ts

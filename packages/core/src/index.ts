@@ -195,6 +195,7 @@ export * from './porting/index.js';
 export {
     installQuestion,
     packageQuestion,
+    androidUpdateQuestion,
     sharedFoldersQuestion,
     questionText,
     tryQuestion,

@@ -13,10 +13,11 @@ import {
     _,
     fmt,
     requireConfirmation,
+    requireAndroidUpdateConfirmation,
     requirePackageConfirmation,
     requireSharedFoldersConfirmation,
 } from '@phone-bench/core';
-import type { PackagePlan, SharedFoldersPlan } from '@phone-bench/core';
+import type { AndroidUpdatePlan, PackagePlan, SharedFoldersPlan } from '@phone-bench/core';
 
 import { jobStatus, startJob } from '../jobs.js';
 import type { JobRecord, JobSpec, JobStatus, SpawnWorker } from '../jobs.js';
@@ -27,17 +28,20 @@ import {
     planRecord,
     runPlan,
     systemShareFolders,
+    systemUpdateAndroid,
+    systemUpdateAndroidPlan,
     systemSharedFoldersPlan,
     systemZip,
     systemZipPlan,
 } from './actions.js';
 import type { PlanRequest } from './actions.js';
-import type { PackageRequest, SharedFoldersRequest, SystemsBackend } from './api.js';
+import type { AndroidUpdateRequest, PackageRequest, SharedFoldersRequest, SystemsBackend } from './api.js';
 import type { Clock } from './seams.js';
 import { realClock } from './seams.js';
 
 export const SYSTEM_WORKER = 'system';
 export const ZIP_WORKER = 'system-zip';
+export const UPDATE_ANDROID_WORKER = 'system-update-android';
 export const SHARED_FOLDERS_WORKER = 'system-shared-folders';
 
 /** One install at a time: a person can follow only one phone. */
@@ -140,6 +144,42 @@ export async function sharedFoldersWorker(
     };
     const plan = await systemSharedFoldersPlan(backend, request);
     return { state: 'done', record: await systemShareFolders(backend, plan, { confirm }, say) };
+}
+
+/** Starts the update of the second Android as a job. */
+export function startUpdateAndroid(
+    plan: AndroidUpdatePlan,
+    confirm: string,
+    root: string = systemJobsRoot(),
+    spawn?: SpawnWorker,
+): JobRecord {
+    // Refused before the job starts, so the caller hears it at once.
+    requireAndroidUpdateConfirmation(plan, confirm);
+    const { port, file, sha256, checked, boot, recovery } = plan;
+    const spec = {
+        worker: UPDATE_ANDROID_WORKER,
+        port,
+        file,
+        recovery,
+        confirm,
+        ...(checked && { sha256 }),
+        ...(boot !== undefined && { boot: boot.file }),
+    };
+    return startJob(root, 'system-update-android', spec, spawn);
+}
+
+/** The work of that job. Like `zipWorker` it checks the files again. */
+export async function updateAndroidWorker(
+    spec: JobSpec,
+    backend: SystemsBackend,
+    say: (line: string) => void,
+): Promise<JobStatus> {
+    const { confirm, ...request } = spec as unknown as AndroidUpdateRequest & {
+        readonly port: string;
+        readonly confirm: string;
+    };
+    const plan = await systemUpdateAndroidPlan(backend, request);
+    return { state: 'done', record: await systemUpdateAndroid(backend, plan, { confirm }, say) };
 }
 
 const readNumber = (path: string): number | undefined =>

@@ -404,6 +404,12 @@ export function demoSystems(pace = 700): SystemsBackend {
         installPackage: async () => {
             throw new InstallError('the demo installs no files');
         },
+        planAndroidUpdate: async () => {
+            throw new InstallError('the demo has no phone with two systems');
+        },
+        updateAndroid: async () => {
+            throw new InstallError('the demo has no phone with two systems');
+        },
         sharedFolders: async () => {
             throw new InstallError('the demo has no phone with two systems');
         },

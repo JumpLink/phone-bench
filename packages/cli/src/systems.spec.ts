@@ -82,6 +82,8 @@ export default async () => {
             ).toBe(true);
             expect(await parses(['system-zip'])).toBe(false);
             expect(await parses(['system-zip', 'my.zip', '--yes'])).toBe(false);
+            expect(await parses(['system-update-android', 'l.zip', '--boot', 'b.img'])).toBe(true);
+            expect(await parses(['system-update-android'])).toBe(false);
             expect(await parses(['system-shared-folders'])).toBe(true);
             expect(
                 await parses(['system-shared-folders', '--folders', 'music,videos', '--rom', 'l.zip']),
@@ -253,6 +255,7 @@ export default async () => {
                 'system_try',
                 'system_zip',
                 'system_share_folders',
+                'system_update_android',
                 'system_install',
                 'system_continue',
             ]);
@@ -260,6 +263,7 @@ export default async () => {
                 'system_try',
                 'system_zip',
                 'system_share_folders',
+                'system_update_android',
                 'system_install',
             ]);
             expect(names((tool) => tool.readOnly)).toStrictEqual([
@@ -276,6 +280,7 @@ export default async () => {
             ]);
             expect(typeof WORKERS.system).toBe('function');
             expect(typeof WORKERS['system-zip']).toBe('function');
+            expect(typeof WORKERS['system-update-android']).toBe('function');
             expect(typeof WORKERS['system-shared-folders']).toBe('function');
         });
 

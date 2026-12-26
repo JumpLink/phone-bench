@@ -306,6 +306,28 @@ folders both show as their own.
 - **Tried on one phone model**: the files and their install by hand on the Mi 10T Pro with LineageOS 24. The command
   itself has run on a simulated phone only.
 
+## An update of the second Android
+
+Android in `recovery` beside a Linux in `boot` has no recovery left, so it cannot install its updates.
+`system-update-android` runs the zip in the opened recovery, which starts from memory.
+
+1. **Before the question** the bench reads the install script of the zip (`core/src/systems/update-script.ts`) and lists what
+   it writes. It knows the calls the script of LineageOS uses and refuses any other one. Allowed are `super`, `boot`, `dtbo`,
+   `recovery` and `vbmeta*`; a zip that writes the bootloader, the modem or the data is refused.
+2. **Before the first change** it saves `boot` of the phone on this computer (`start-images` beside the backups), checks that
+   a Linux is in there and an Android in `recovery`, that the new Android is not older, and makes the new image for
+   `recovery` out of the `boot.img` and `dtbo.img` of the zip, as `system-boot-for-recovery` does.
+3. **The zip runs.** It writes `boot` and `recovery` as on a phone with one system.
+4. **Both images go back**, the Linux first, and are read back from the storage; each is tried three times. When the zip
+   failed, the old Android image goes back instead of the new one, so that the update can run again.
+
+- **When the run breaks off** the phone stays in its recovery, and the error names the saved image. `--boot` with that
+  file finishes the work, also when `boot` and `recovery` hold what the zip put there.
+- **How it tells the systems apart**: only images of Android have `androidboot.` in their command line, and only a
+  recovery has the program for one in its ramdisk.
+- **Tried on one phone model**: the way itself, by a script, on the Mi 10T Pro with LineageOS 24. The command itself has run on
+  a simulated phone only.
+
 ## Tested list
 
 `core/src/systems/tested.ts` holds the reports: one entry per run, with the issue it comes from. The

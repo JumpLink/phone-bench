@@ -10,6 +10,8 @@ import {
     installQuestion,
     packageConfirmation,
     packageQuestion,
+    androidUpdateConfirmation,
+    androidUpdateQuestion,
     SHARED_FOLDERS,
     chosenFolders,
     sharedFoldersConfirmation,
@@ -28,6 +30,9 @@ import {
     sharedFoldersPlanRecord,
     startSharedFolders,
     startSystemZip,
+    startUpdateAndroid,
+    systemUpdateAndroidPlan,
+    updateAndroidPlanRecord,
     systemSharedFolders,
     systemSharedFoldersPlan,
     systemBackup,
@@ -403,6 +408,48 @@ export const systemTools: readonly Tool[] = [
         },
     },
     {
+        name: 'system_update_android',
+        description:
+            'Update the Android of a dual-boot phone that has a Linux in the partition boot and Android in recovery, as a background job (follow it with system_job). Such an Android cannot install its updates itself. Saves the start image of the Linux on this computer, runs the zip of the new LineageOS as root in a recovery started from memory, then writes the Linux back into boot and the new Android into recovery, and reads both back. The data of both systems stays. Refuses a zip whose script writes anything but the system, boot, dtbo, vbmeta and recovery, an older Android, and a phone with another layout. Not for a phone with one system: that updates itself. Give sha256 when the project of the zip names one; take it only from there. When a run broke off, its error names a saved boot image: call again with that path as boot, and tell the person not to restart the phone before. The bench asks the person itself: call it without confirm, and a yes/no question appears in front of them. When the client cannot show it, that call returns the question instead: ask the person exactly that, with every consequence, and after their yes call again with its confirm text. The person never has to type that text.',
+        inputSchema: schema(
+            {
+                file: { type: 'string', description: 'path of the zip of the new Android' },
+                sha256: { type: 'string', description: 'the SHA-256 the project of that zip names' },
+                recovery: {
+                    type: 'string',
+                    description:
+                        'path of the recovery image of that Android; default the one in the zip, then the captured one',
+                },
+                boot: {
+                    type: 'string',
+                    description: 'path of the saved boot image of the Linux, only after a run that broke off',
+                },
+                port: PORT,
+                confirm: {
+                    type: 'string',
+                    description: 'the confirm text of the question, only after the person has said yes',
+                },
+            },
+            ['file'],
+        ),
+        readOnly: false,
+        destructive: true,
+        handler: async (args, ask) => {
+            const plan = await systemUpdateAndroidPlan(realSystems(), {
+                file: String(args.file),
+                sha256: optionalText(args.sha256),
+                recovery: optionalText(args.recovery),
+                boot: optionalText(args.boot),
+                port: optionalText(args.port),
+            });
+            const confirm = await consent(ask, optionalText(args.confirm), {
+                question: androidUpdateQuestion(plan),
+                confirm: androidUpdateConfirmation(plan),
+            });
+            return confirm === undefined ? updateAndroidPlanRecord(plan) : startUpdateAndroid(plan, confirm);
+        },
+    },
+    {
         name: 'system_offers',
         description:
             'List the mobile operating systems for the phone on the cable, or for a codename. Each has its evidence in words (tested or not: tell the person), its releases, and support: "automatic" can be installed with system_install, "guided" only the way of the project at its url. problems names lists that could not be read.',
@@ -465,7 +512,7 @@ export const systemTools: readonly Tool[] = [
     {
         name: 'system_job',
         description:
-            'The state and progress of a system_install, system_zip or system_share_folders job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
+            'The state and progress of a system_install, system_zip, system_share_folders or system_update_android job, or the last five. A finished job has the record with every step. "done" means all steps ran, not that the system starts: ask the person to look.',
         inputSchema: schema({ job: { type: 'string', description: 'the job id' } }),
         readOnly: true,
         handler: ({ job }) => jobStatus(systemJobsRoot(), optionalText(job)),

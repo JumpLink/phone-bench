@@ -7,7 +7,7 @@ import { _, fmt } from './i18n.js';
 import type { TryPlan } from './porting/index.js';
 import { PHONE_MODELS, PROVIDERS, findProvider } from './systems/index.js';
 import { SHARED_FOLDERS, folderNames } from './systems/index.js';
-import type { InstallPlan, PackagePlan, SharedFoldersPlan } from './systems/index.js';
+import type { AndroidUpdatePlan, InstallPlan, PackagePlan, SharedFoldersPlan } from './systems/index.js';
 
 export interface Question {
     readonly title: string;
@@ -113,6 +113,14 @@ export function packageQuestion(plan: PackagePlan): Question {
     };
 }
 
+const givenRecovery = (path: string): string =>
+    fmt(
+        _(
+            'The recovery you gave, {file}, starts on the phone with full rights. NOTHING VOUCHES FOR IT: it can change or erase everything.',
+        ),
+        { file: fileName(path) },
+    );
+
 export function sharedFoldersQuestion(plan: SharedFoldersPlan): Question {
     const { model, port, folders, rom, recovery, recoveryGiven, backedUp } = plan;
     const left = SHARED_FOLDERS.filter((name) => !folders.includes(name));
@@ -169,20 +177,48 @@ export function sharedFoldersQuestion(plan: SharedFoldersPlan): Question {
                                 { file },
                             ),
                   ]),
-            ...(recoveryGiven
-                ? [
-                      fmt(
-                          _(
-                              'The recovery you gave, {file}, starts on the phone with full rights. NOTHING VOUCHES FOR IT: it can change or erase everything.',
-                          ),
-                          { file: fileName(recovery) },
-                      ),
-                  ]
-                : []),
+            ...(recoveryGiven ? [givenRecovery(recovery)] : []),
             ...(backedUp || (rom === undefined && !recoveryGiven) ? [] : [noBackup()]),
             _('Afterwards the phone restarts. Leave it on the cable until the end.'),
         ],
         yes: _('Change the folders'),
+    };
+}
+
+export function androidUpdateQuestion(plan: AndroidUpdatePlan): Question {
+    const { model, port, file, checked, writes, boot, recovery, recoveryGiven, backedUp } = plan;
+    return {
+        title: fmt(_('Update the Android of the {phone} with {file}?'), {
+            phone: `${model.vendor} ${model.name}`,
+            file: fileName(file),
+        }),
+        consequences: [
+            fmt(_('This is about the phone at USB port {port}.'), { port }),
+            _(
+                'The phone starts its recovery from memory, open for this computer only. Nobody has to touch the phone.',
+            ),
+            fmt(_('The zip replaces Android and writes these partitions: {names}'), {
+                names: writes.join(', '),
+            }),
+            boot === undefined
+                ? _(
+                      'The bench saves the start image of the Linux on this computer first, and writes it back into the boot partition afterwards.',
+                  )
+                : fmt(_('Afterwards {file} goes into the boot partition, for the Linux.'), {
+                      file: fileName(boot.file),
+                  }),
+            _('The new Android goes into the recovery partition. The data of both systems stays.'),
+            _('If the update breaks off, Android may not start until it is run again.'),
+            checked
+                ? _('The zip has the checksum you gave. Its installer runs with full rights.')
+                : _(
+                      'NOTHING VOUCHES FOR THE ZIP: you gave no checksum, and its installer runs with full rights.',
+                  ),
+            ...(recoveryGiven ? [givenRecovery(recovery)] : []),
+            ...(backedUp ? [] : [noBackup()]),
+            _('Afterwards the phone restarts. Leave it on the cable until the end.'),
+        ],
+        yes: _('Update Android'),
     };
 }
 

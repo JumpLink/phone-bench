@@ -143,6 +143,19 @@ function erasable(files: ReadonlyMap<string, PackedFile>): OpenedRecovery['erasa
     return found;
 }
 
+/** Whether a recovery starts from this image, and not the system itself. */
+export function isRecoveryImage(source: ImageSource, { gunzip }: Pick<Packing, 'gunzip'>): boolean {
+    const ramdisk = bootLayout(source).parts.find(({ name }) => name === 'ramdisk');
+    const packed = source.read(ramdisk?.at ?? 0, ramdisk?.bytes ?? 0);
+    if (packed[0] !== 0x1f || packed[1] !== 0x8b) {
+        throw new InstallError(
+            _('the ramdisk of this image is not packed with gzip; the bench cannot read it'),
+        );
+    }
+    const files = readArchives(gunzip(packed));
+    return ['system/bin/recovery', 'sbin/recovery', PROPERTIES].some((path) => files.has(path));
+}
+
 /** `key` is one line of the public key file of adb: it alone gets in. */
 export function openRecoveryImage(source: ImageSource, key: string, packing: Packing): OpenedRecovery {
     if (!/^[A-Za-z0-9+/]{600,800}={0,2}(?: [^\r\n]*)?$/.test(key)) {
