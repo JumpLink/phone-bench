@@ -5,6 +5,7 @@
         "moduleResolution": "bundler",
         "strict": true,
         "noEmit": true,
+        "allowArbitraryExtensions": true,
         "skipLibCheck": true,
         "types": ["node", "@girs/gjs", "@girs/glib-2.0", "@girs/gio-2.0", "@girs/gtk-4.0", "@girs/adw-1"],
         "lib": ["ES2022", "DOM"]

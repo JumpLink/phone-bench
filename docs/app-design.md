@@ -7,6 +7,17 @@ The rules are in [AGENTS.md](../AGENTS.md#the-app). This is what is there and wh
 | up to 640sp | one page at a time, back by button or swipe |
 | above | the list of phones beside the page |
 
+## Templates
+
+What a page looks like is in a Blueprint file beside its class (`pages/offer-page.blp`), and the class fills in the
+data. `npm run types -w @phone-bench/app` writes the `.d.blp.ts` files with the ids; `check` fails on a stale one.
+
+- **In code:** rows and toggles that come from data, the view of Priel (optional, so no template can name it) and
+  the drawing of a phone.
+- **No template on a base class.** GJS would hand it to every subclass, and GTK refuses it there. `BenchPage`
+  has none, so each page's template holds the whole frame.
+- **States of a page** are children of one `Gtk.Stack`, so nothing is built twice.
+
 ## The key guide
 
 Every phone in the list has a drawing with its keys, in the size of the phone (`profileFor` in
@@ -24,8 +35,8 @@ Every phone in the list has a drawing with its keys, in the size of the phone (`
 
 ## The step at the thumb
 
-What starts something stays at the lower edge of the window, however long the page is (`showStep` in
-`pages/bench-page.ts`). A page has one such step, and together they are the way from the cable to the report:
+What starts something stays at the lower edge of the window, however long the page is (the `[bottom]`
+part of the templates in `pages/`). A page has one such step, and together they are the way from the cable to the report:
 
 | Page | Step |
 | --- | --- |

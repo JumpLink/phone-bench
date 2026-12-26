@@ -1,0 +1,114 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchRunView: Adw.Bin {
+  child: ScrolledWindow {
+    hscrollbar-policy: never;
+    vexpand: true;
+
+    child: Adw.Clamp {
+      maximum-size: 600;
+
+      child: Box {
+        orientation: vertical;
+        spacing: 24;
+        margin-top: 12;
+        margin-bottom: 24;
+        margin-start: 12;
+        margin-end: 12;
+
+        Label title {
+          wrap: true;
+          justify: center;
+
+          styles [
+            "title-2",
+          ]
+        }
+
+        // Screen readers say a new text at once: the person may be looking at the phone.
+        Label text {
+          wrap: true;
+          justify: center;
+          accessible-role: status;
+        }
+
+        // The phone with the keys to hold, while a step needs them.
+        $PhoneBenchDeviceDrawing drawing {}
+
+        Adw.Spinner spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+        }
+
+        ProgressBar bar {
+          show-text: true;
+          ellipsize: middle;
+        }
+
+        Box details {
+          orientation: vertical;
+          spacing: 24;
+
+          Adw.PreferencesGroup next {
+            title: _("What to do next");
+
+            Adw.ActionRow slow {
+              use-markup: false;
+              title: _("It does not start?");
+              subtitle: _("Wait ten minutes. If nothing changes, hold the keys for the bootloader and install again.");
+            }
+
+            Adw.ActionRow tell {
+              use-markup: false;
+              title: _("Help the next person");
+              subtitle: _("Say how it went, so that others know whether this system works on this phone.");
+            }
+
+            Adw.ActionRow dead {
+              use-markup: false;
+              title: _("The phone does not start?");
+            }
+
+            Adw.ActionRow retry {
+              use-markup: false;
+              title: _("Try again");
+            }
+
+            $PhoneBenchKeysRow keys {
+              activated => $onKeys();
+            }
+
+            $PhoneBenchLinkRow guide {
+              title: _("Still stuck?");
+              subtitle: _("The install guide of the project knows the usual problems.");
+              end-icon: "adw-external-link-symbolic";
+              activated => $onGuide();
+            }
+          }
+
+          Adw.PreferencesGroup why {
+            title: _("Why");
+
+            Adw.ActionRow reason {
+              use-markup: false;
+            }
+          }
+
+          Adw.PreferencesGroup wrong {
+            title: _("What went wrong");
+
+            $PhoneBenchReportView message {
+              caption: _("Message of the failure");
+            }
+          }
+        }
+
+        Adw.PreferencesGroup steps {
+          title: _("Steps");
+        }
+      };
+    };
+  };
+}

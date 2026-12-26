@@ -1,0 +1,43 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchCheckRow: Adw.PreferencesRow {
+  activatable: false;
+  focusable: false;
+
+  // The answers wrap below the name on a narrow window.
+  child: Adw.WrapBox {
+    child-spacing: 12;
+    line-spacing: 6;
+    justify: spread;
+    justify-last-line: true;
+    margin-top: 9;
+    margin-bottom: 9;
+    margin-start: 12;
+    margin-end: 12;
+
+    Label name {
+      wrap: true;
+      xalign: 0;
+    }
+
+    Adw.ToggleGroup answers {
+      valign: center;
+
+      Adw.Toggle {
+        name: "yes";
+        label: _("Yes");
+      }
+
+      Adw.Toggle {
+        name: "no";
+        label: _("No");
+      }
+
+      Adw.Toggle {
+        name: "untried";
+        label: _("Not tried");
+      }
+    }
+  };
+}

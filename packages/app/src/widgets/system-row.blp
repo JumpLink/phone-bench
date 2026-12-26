@@ -1,0 +1,55 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSystemRow: ListBoxRow {
+  child: Box {
+    spacing: 12;
+    margin-top: 12;
+    margin-bottom: 12;
+    margin-start: 12;
+    margin-end: 12;
+
+    Box {
+      orientation: vertical;
+      spacing: 4;
+      hexpand: true;
+
+      // The badge wraps below the name on a narrow window instead of squeezing the text.
+      Adw.WrapBox {
+        child-spacing: 12;
+        line-spacing: 6;
+
+        Label name {
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "heading",
+          ]
+        }
+
+        $PhoneBenchEvidenceBadge badge {}
+      }
+
+      Label summary {
+        wrap: true;
+        xalign: 0;
+      }
+
+      Label how {
+        wrap: true;
+        xalign: 0;
+
+        styles [
+          "dimmed",
+          "caption",
+        ]
+      }
+    }
+
+    Image {
+      icon-name: "go-next-symbolic";
+      accessible-role: presentation;
+    }
+  };
+}

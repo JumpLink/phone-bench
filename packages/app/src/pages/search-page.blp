@@ -1,0 +1,66 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSearchPage: $PhoneBenchPage {
+  title: _("Find a phone");
+  shown => $onShown();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: ScrolledWindow {
+      hscrollbar-policy: never;
+      vexpand: true;
+
+      child: Adw.Clamp {
+        maximum-size: 600;
+
+        child: Box {
+          orientation: vertical;
+          spacing: 12;
+          margin-top: 12;
+          margin-bottom: 24;
+          margin-start: 12;
+          margin-end: 12;
+
+          Label hint {
+            wrap: true;
+            xalign: 0;
+
+            styles [
+              "dimmed",
+            ]
+          }
+
+          SearchEntry entry {
+            hexpand: true;
+            placeholder-text: _("Name or codename");
+            search-changed => $onSearch();
+
+            accessibility {
+              label: _("Name or codename of the phone");
+            }
+          }
+
+          Adw.PreferencesGroup found {}
+
+          Label more {
+            wrap: true;
+            xalign: 0;
+
+            styles [
+              "dimmed",
+            ]
+          }
+
+          $PhoneBenchEmptyState none {
+            icon-name: "system-search-symbolic";
+            title: _("No phone found");
+            description: _("Try fewer letters or the codename. A phone that is missing here has no known system.");
+          }
+        };
+      };
+    };
+  };
+}

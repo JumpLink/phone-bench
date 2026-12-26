@@ -1,0 +1,122 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchOfferPage: $PhoneBenchPage {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: ScrolledWindow {
+      hscrollbar-policy: never;
+      vexpand: true;
+
+      child: Adw.Clamp {
+        maximum-size: 600;
+
+        child: Box {
+          orientation: vertical;
+          spacing: 24;
+          margin-top: 12;
+          margin-bottom: 24;
+          margin-start: 12;
+          margin-end: 12;
+
+          Label summary {
+            wrap: true;
+            xalign: 0;
+
+            styles [
+              "title-4",
+            ]
+          }
+
+          $PhoneBenchEvidenceCard evidence {}
+
+          Adw.PreferencesGroup reports {
+            title: _("Reports");
+          }
+
+          Adw.PreferencesGroup notes {
+            title: _("Good to know");
+          }
+
+          Adw.PreferencesGroup choice {
+            title: _("What to install");
+
+            Adw.ComboRow release {
+              title: _("Release");
+              notify::selected => $onRelease();
+            }
+
+            Adw.ComboRow variant {
+              title: _("Variant");
+            }
+          }
+
+          Adw.PreferencesGroup guided {
+            title: _("How to get it");
+          }
+
+          Adw.PreferencesGroup {
+            title: _("More about it");
+
+            $PhoneBenchLinkRow guide {
+              title: _("Install guide of the project");
+              end-icon: "adw-external-link-symbolic";
+              activated => $onGuide();
+            }
+
+            $PhoneBenchLinkRow homepage {
+              title: _("Website");
+              end-icon: "adw-external-link-symbolic";
+              activated => $onHomepage();
+            }
+          }
+        };
+      };
+    };
+
+    // What starts something: always in reach at the lower edge, however long the page is.
+    [bottom]
+    Adw.Clamp {
+      maximum-size: 600;
+
+      child: Box {
+        orientation: vertical;
+        spacing: 6;
+        margin-top: 6;
+        margin-bottom: 12;
+        margin-start: 12;
+        margin-end: 12;
+
+        Label problem {
+          wrap: true;
+          xalign: 0;
+          justify: center;
+          halign: center;
+
+          styles [
+            "dimmed",
+          ]
+        }
+
+        $PhoneBenchPill next {
+          text: _("Continue");
+          clicked => $onContinue();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+
+        $PhoneBenchPill project {
+          clicked => $onProject();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      };
+    }
+  };
+}

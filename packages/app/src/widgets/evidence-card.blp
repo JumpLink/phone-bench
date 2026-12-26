@@ -1,0 +1,19 @@
+using Gtk 4.0;
+
+template $PhoneBenchEvidenceCard: Box {
+  orientation: vertical;
+  spacing: 8;
+
+  styles [
+    "card",
+    "notice",
+  ]
+
+  $PhoneBenchEvidenceBadge badge {}
+
+  Label {
+    label: bind template.hint;
+    wrap: true;
+    xalign: 0;
+  }
+}

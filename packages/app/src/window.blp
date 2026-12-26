@@ -1,0 +1,122 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchWindow: Adw.ApplicationWindow {
+  title: "Phone Bench";
+  default-width: 900;
+  default-height: 680;
+  width-request: 360;
+  height-request: 420;
+  close-request => $onCloseRequest();
+
+  Adw.Breakpoint {
+    condition ("max-width: 640sp")
+
+    setters {
+      split.collapsed: true;
+    }
+  }
+
+  content: Adw.ToolbarView {
+    [top]
+    Adw.Banner demo {
+      title: _("Demo: the phones and installs are not real.");
+      revealed: true;
+      visible: false;
+    }
+
+    content: Adw.ToastOverlay toasts {
+      child: Adw.NavigationSplitView split {
+        min-sidebar-width: 260;
+        max-sidebar-width: 340;
+
+        sidebar: Adw.NavigationPage {
+          title: "Phone Bench";
+
+          child: Adw.ToolbarView {
+            [top]
+            Adw.HeaderBar {}
+
+            [top]
+            Adw.Banner busy {
+              title: _("An install is running. The list waits until it ends.");
+            }
+
+            content: Adw.PreferencesPage lists {
+              Adw.PreferencesGroup attached {
+                title: _("Connected");
+              }
+
+              Adw.PreferencesGroup {
+                title: _("Systems");
+
+                $PhoneBenchLinkRow {
+                  title: _("Find a phone");
+                  subtitle: _("What a phone could get, without a cable");
+                  activated => $onFindPhone();
+
+                  [prefix]
+                  Image {
+                    icon-name: "system-search-symbolic";
+                    accessible-role: presentation;
+                  }
+                }
+
+                $PhoneBenchLinkRow {
+                  title: _("Past installs");
+                  subtitle: _("Say how one went");
+                  activated => $onPastInstalls();
+
+                  [prefix]
+                  Image {
+                    icon-name: "document-open-recent-symbolic";
+                    accessible-role: presentation;
+                  }
+                }
+              }
+
+              Adw.PreferencesGroup guides {
+                title: _("Key guides");
+
+                $PhoneBenchLinkRow {
+                  title: _("All phones");
+                  subtitle: _("Find yours and see its keys");
+                  activated => $onAllPhones();
+
+                  [prefix]
+                  Image {
+                    icon-name: "system-search-symbolic";
+                    accessible-role: presentation;
+                  }
+                }
+              }
+            };
+          };
+        };
+
+        content: Adw.NavigationPage detail {
+          title: "Phone Bench";
+
+          child: Adw.NavigationView pages {
+            popped => $onPopped();
+
+            Adw.NavigationPage {
+              title: "Phone Bench";
+
+              child: Adw.ToolbarView {
+                [top]
+                Adw.HeaderBar {}
+
+                content: $PhoneBenchEmptyState {
+                  icon-name: "phone-symbolic";
+                  title: _("Choose a phone or a device");
+                  description: _("Connect a phone to see which systems it can get, or open a key guide.");
+                };
+              };
+            }
+          };
+        };
+      };
+    };
+  };
+}

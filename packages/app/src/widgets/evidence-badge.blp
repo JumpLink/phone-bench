@@ -1,0 +1,17 @@
+using Gtk 4.0;
+
+template $PhoneBenchEvidenceBadge: Box {
+  spacing: 6;
+  halign: start;
+  valign: center;
+
+  styles [
+    "evidence",
+  ]
+
+  Image picture {
+    accessible-role: presentation;
+  }
+
+  Label name {}
+}

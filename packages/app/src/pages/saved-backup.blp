@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchSavedBackup: Box {
+  orientation: vertical;
+  spacing: 24;
+  margin-top: 12;
+  margin-bottom: 24;
+  margin-start: 12;
+  margin-end: 12;
+
+  $PhoneBenchEmptyState {
+    icon-name: "object-select-symbolic";
+    title: _("The data of this phone is saved");
+    description: _("The files hold the IMEI and fit only this one phone. Keep them private, and keep a copy somewhere else.");
+  }
+
+  Adw.PreferencesGroup parts {
+    title: _("In the backup");
+  }
+}

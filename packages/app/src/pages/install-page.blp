@@ -1,0 +1,113 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PhoneBenchInstallPage: $PhoneBenchPage {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Stack states {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      ScrolledWindow review {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 600;
+
+          child: Box {
+            orientation: vertical;
+            spacing: 24;
+            margin-top: 12;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+
+            Adw.PreferencesGroup {
+              Adw.ActionRow phone {
+                use-markup: false;
+                title: _("Phone");
+
+                [prefix]
+                Image {
+                  icon-name: "phone-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+
+              Adw.ActionRow release {
+                use-markup: false;
+
+                [prefix]
+                Image {
+                  icon-name: "folder-download-symbolic";
+                  accessible-role: presentation;
+                }
+              }
+            }
+
+            $PhoneBenchEvidenceCard evidence {}
+
+            Adw.PreferencesGroup erased {
+              title: _("This will be erased");
+            }
+
+            Adw.PreferencesGroup before {
+              title: _("Before you start");
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Download");
+
+              Adw.ActionRow download {
+                use-markup: false;
+              }
+            }
+
+            Adw.PreferencesGroup steps {
+              title: _("What happens");
+              description: _("First the bench downloads and checks all files. You can cancel until it starts to write to the phone.");
+            }
+          };
+        };
+      }
+
+      Adw.Bin running {}
+    };
+
+    // What starts something: always in reach at the lower edge, however long the page is.
+    [bottom]
+    Adw.Clamp thumb {
+      maximum-size: 600;
+
+      child: Box step {
+        orientation: vertical;
+        spacing: 6;
+        margin-top: 6;
+        margin-bottom: 12;
+        margin-start: 12;
+        margin-end: 12;
+
+        Label problem {
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "error",
+          ]
+        }
+
+        $PhoneBenchPill go {
+          text: _("Erase the phone and install");
+          clicked => $onGo();
+
+          styles [
+            "destructive-action",
+          ]
+        }
+      };
+    }
+  };
+}
