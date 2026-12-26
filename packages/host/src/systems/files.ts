@@ -54,6 +54,8 @@ export async function hashInto(hash: Sha256, path: string): Promise<Sha256> {
     return hash;
 }
 
+export const sha256Of = async (path: string): Promise<string> => (await hashInto(new Sha256(), path)).hex();
+
 /** Opens a private file for writing, at its end with `append`, else empty. */
 export function openForWriting(path: string, append = false): Gio.FileOutputStream {
     const file = Gio.File.new_for_path(path);

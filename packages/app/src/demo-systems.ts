@@ -398,6 +398,12 @@ export function demoSystems(pace = 700): SystemsBackend {
         tryBoot: async () => {
             throw new InstallError('the demo starts no images');
         },
+        planPackage: async () => {
+            throw new InstallError('the demo installs no files');
+        },
+        installPackage: async () => {
+            throw new InstallError('the demo installs no files');
+        },
         keptLog: async () => {
             throw new InstallError('the demo has no logs');
         },

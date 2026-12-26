@@ -6,7 +6,7 @@
 import { _, fmt } from './i18n.js';
 import type { TryPlan } from './porting/index.js';
 import { PHONE_MODELS, PROVIDERS, findProvider } from './systems/index.js';
-import type { InstallPlan } from './systems/index.js';
+import type { InstallPlan, PackagePlan } from './systems/index.js';
 
 export interface Question {
     readonly title: string;
@@ -15,6 +15,13 @@ export interface Question {
     /** The words on the button for yes. */
     readonly yes: string;
 }
+
+const fileName = (path: string): string => (path.split('/').at(-1) ?? '').replace(/\p{Cc}/gu, '?');
+
+const noBackup = (): string =>
+    _(
+        'The bench finds no backup of the data that exists only in this phone, such as its IMEI and its calibration. system-backup makes one.',
+    );
 
 export function installQuestion({ model, release, erases, warnings }: InstallPlan, port: string): Question {
     const system = findProvider(PROVIDERS, release.system)?.info.name ?? release.system;
@@ -56,23 +63,52 @@ export function unlockQuestion(product: string, serial: string): Question {
 export function tryQuestion({ model, port, image, findings, backedUp }: TryPlan): Question {
     return {
         title: fmt(_('Start {file} on the {phone}?'), {
-            file: (image.split('/').at(-1) ?? '').replace(/\p{Cc}/gu, '?'),
+            file: fileName(image),
             phone: `${model.vendor} ${model.name}`,
         }),
         consequences: [
             fmt(_('This is about the phone at USB port {port}.'), { port }),
             _('The phone restarts, and starts the image once from memory. The bench writes nothing to it.'),
             _('But the image runs with full rights: it can change or erase everything on the phone.'),
-            ...(backedUp
-                ? []
-                : [
-                      _(
-                          'The bench finds no backup of the data that exists only in this phone, such as its IMEI and its calibration. system-backup makes one.',
-                      ),
-                  ]),
+            ...(backedUp ? [] : [noBackup()]),
             ...findings.filter(({ kind }) => kind === 'look').map(({ text }) => text),
         ],
         yes: _('Start the image'),
+    };
+}
+
+export function packageQuestion(plan: PackagePlan): Question {
+    const { model, port, file, checked, erases, backedUp, stay } = plan;
+    return {
+        title: fmt(_('Install {file} on the {phone}?'), {
+            file: fileName(file),
+            phone: `${model.vendor} ${model.name}`,
+        }),
+        consequences: [
+            fmt(_('This is about the phone at USB port {port}.'), { port }),
+            _(
+                'The phone starts its recovery from memory, open for this computer only. Nobody has to touch the phone.',
+            ),
+            erases.length > 0
+                ? fmt(_('THE FILE ERASES DATA, or its script speaks of it: {lines}'), {
+                      lines: erases.join(' / '),
+                  })
+                : _('The bench found no word about erasing in the script of the file. That is no promise.'),
+            _('The file runs with full rights: it can change or erase everything on the phone.'),
+            checked
+                ? _(
+                      'The file has the checksum you gave. The recovery does not check its signature on this way.',
+                  )
+                : _(
+                      'NOTHING VOUCHES FOR THIS FILE: you gave no checksum, and the recovery does not check its signature on this way.',
+                  ),
+            ...(backedUp ? [] : [noBackup()]),
+            stay
+                ? _('Afterwards the phone stays in its recovery.')
+                : _('Afterwards the phone restarts into its system.'),
+            _('Leave the phone on the cable until the end.'),
+        ],
+        yes: _('Install the file'),
     };
 }
 

@@ -115,6 +115,7 @@
 ../core/src/porting/linux-facts.ts
 ../core/src/porting/linux-state.ts
 ../core/src/porting/mainline.ts
+../core/src/porting/open-recovery.ts
 ../core/src/porting/payload.ts
 ../core/src/porting/port-state.ts
 ../core/src/questions.ts
@@ -143,6 +144,7 @@
 ../core/src/systems/index.ts
 ../core/src/systems/keys.ts
 ../core/src/systems/match.ts
+../core/src/systems/package.ts
 ../core/src/systems/plan.ts
 ../core/src/systems/provider.ts
 ../core/src/systems/providers/calyxos.ts
@@ -259,6 +261,8 @@
 ../host/src/systems/kept-log.ts
 ../host/src/systems/linux-capture.ts
 ../host/src/systems/offers.ts
+../host/src/systems/open-recovery.ts
+../host/src/systems/package-run.ts
 ../host/src/systems/partitions.ts
 ../host/src/systems/phones.ts
 ../host/src/systems/prepare.ts

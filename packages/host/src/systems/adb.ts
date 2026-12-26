@@ -7,6 +7,10 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { InstallError, _ } from '@phone-bench/core';
 
 import type { ProgramOptions, ProgramResult } from '../program.js';
 import type { SystemsSeams } from './seams.js';
@@ -28,6 +32,16 @@ export function adbServerRunning(): Promise<boolean> {
             }
         });
     });
+}
+
+/** The public key of adb on this computer, one line. adb makes it when it runs for the first time. */
+export function adbPublicKey(): string {
+    const directory = GLib.getenv('ANDROID_USER_HOME') || join(GLib.get_home_dir(), '.android');
+    const path = join(directory, 'adbkey.pub');
+    if (!existsSync(path)) {
+        throw new InstallError(_('adb has no key on this computer yet; run "adb devices" once'));
+    }
+    return readFileSync(path, 'utf8').trim();
 }
 
 export class AdbServer {

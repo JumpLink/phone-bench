@@ -14,7 +14,7 @@ import { anyLeaseHeld, leaseHolder, withLease } from '../lease.js';
 import { cacheDir, dataDir } from '../private-files.js';
 import { holdProgram, runProgramAsync } from '../program.js';
 import { SYSFS_USB } from '../sysfs-usb.js';
-import { AdbServer, adbServerRunning } from './adb.js';
+import { AdbServer, adbPublicKey, adbServerRunning } from './adb.js';
 
 export interface Clock {
     /** Milliseconds; only differences count. */
@@ -53,6 +53,8 @@ export interface SystemsSeams {
     readonly leaseHolder: typeof leaseHolder;
     readonly anyLeaseHeld: typeof anyLeaseHeld;
     readonly adbServerRunning: () => Promise<boolean>;
+    /** The public key an opened recovery lets in. */
+    readonly adbKey: () => string;
 }
 
 /** The seams and the adb server all parts of one backend share. */
@@ -101,6 +103,7 @@ export function systemsContext(seams: Partial<SystemsSeams> = {}): SystemsContex
         leaseHolder,
         anyLeaseHeld,
         adbServerRunning,
+        adbKey: adbPublicKey,
         ...seams,
     };
     return { ...all, adb: new AdbServer(all) };

@@ -155,14 +155,23 @@ export async function locateZipMember(
  * Reads one member of a ZIP archive.
  *
  * The member's name is matched exactly, and the bytes are checked against
- * the CRC-32 and the size the central directory holds.
+ * the CRC-32 and the size the central directory holds. A member of more than
+ * `largest` bytes, packed or not, is refused before it is read.
  */
-export async function zipMember(read: RangeReader, total: number, member: string): Promise<Uint8Array> {
+export async function zipMember(
+    read: RangeReader,
+    total: number,
+    member: string,
+    largest = Number.POSITIVE_INFINITY,
+): Promise<Uint8Array> {
     const { entry, start } = await findMember(read, total, member);
+    if (entry.size > largest || entry.packedSize > largest) {
+        throw new ArchiveError(`the ZIP entry ${member} is larger than ${largest} bytes`);
+    }
     const packed = await read(start, start + entry.packedSize - 1);
     let data: Uint8Array;
     if (entry.method === 8) {
-        data = new Uint8Array(inflateRawSync(packed));
+        data = inflate(packed, entry);
     } else if (entry.method === 0) {
         data = packed;
     } else {
@@ -175,6 +184,16 @@ export async function zipMember(read: RangeReader, total: number, member: string
         throw new ArchiveError(`the ZIP entry ${member} arrived incomplete`);
     }
     return data;
+}
+
+/** Stops at the size the directory names: a few packed bytes can become more than the memory holds. */
+function inflate(packed: Uint8Array, { name, size }: CentralEntry): Uint8Array {
+    try {
+        return new Uint8Array(inflateRawSync(packed, { maxOutputLength: Math.max(size, 1) }));
+    } catch (error) {
+        if ((error as { code?: unknown }).code !== 'ERR_BUFFER_TOO_LARGE') throw error;
+        throw new ArchiveError(`the ZIP entry ${name} is larger than the archive says`);
+    }
 }
 
 /** The CRC-32 of a byte array, as the ZIP holds it. */

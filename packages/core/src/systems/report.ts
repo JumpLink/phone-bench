@@ -4,6 +4,8 @@
 // change, and a link that opens a new issue in the browser with it. GitHub
 // publishes it only when the person presses the button there.
 
+import { inEnglish } from '../i18n.js';
+import { recoveryNote } from './package.js';
 import type { InstallRecord } from './types.js';
 
 export const REPORT_REPOSITORY = 'https://github.com/JumpLink/phone-bench';
@@ -56,6 +58,13 @@ export function cleanText(text: string, secrets: readonly string[] = []): string
     return clean;
 }
 
+/** The rows of what a phone or a program said, without the characters that could steer a terminal. */
+export const plainRows = (text: string): string[] =>
+    text
+        .split(/[\r\n]+/)
+        .map((row) => row.replace(/\p{Cc}/gu, ' ').trimEnd())
+        .filter((row) => row !== '');
+
 const RESULT = { true: 'yes', false: 'no' } as const;
 
 /** The title of the issue. English, like the whole report: other people read it. */
@@ -79,6 +88,7 @@ export function reportText(
     );
     const tools = Object.entries(record.tools).map(([name, version]) => `${name} ${version}`);
     const comment = feedback.comment.trim();
+    const { recovery } = record;
     const data = {
         system: record.system,
         codename: record.codename,
@@ -95,6 +105,7 @@ export function reportText(
         ...(checks.length === 0 ? [] : ['### What works', ['| | |', '|---|---|', ...checks].join('\n')]),
         '### Steps',
         steps.join('\n'),
+        ...(recovery === undefined ? [] : [inEnglish(() => recoveryNote(recovery.opened))]),
         ...(record.error === undefined ? [] : ['### Error', `\`\`\`\n${record.error}\n\`\`\``]),
         `Tools: ${tools.join(', ')}. Plan ${record.planId}.`,
         `\`\`\`json\n${JSON.stringify(data)}\n\`\`\``,

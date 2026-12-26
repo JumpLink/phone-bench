@@ -159,7 +159,11 @@ export type InstallStep =
     /** Starts an image once, without writing it. */
     | { readonly kind: 'boot'; readonly file: string }
     /** `sideload`: into the recovery, with the order to wait for a package (`bootloader-message.ts`). */
-    | { readonly kind: 'reboot'; readonly to: 'bootloader' | 'recovery' | 'sideload' | 'system' }
+    | {
+          readonly kind: 'reboot';
+          readonly to: 'bootloader' | 'recovery' | 'sideload' | 'system';
+          readonly opened?: WhenOpened;
+      }
     /** `adb sideload`; the phone waits in its recovery. `restarts`: it had the order, and starts the system itself. */
     | { readonly kind: 'sideload'; readonly file: string; readonly restarts?: true }
     /**
@@ -173,7 +177,17 @@ export type InstallStep =
           readonly until?: 'fastboot' | 'recovery' | 'sideload' | 'installScreen';
           /** The keys the text talks about, for a drawing. */
           readonly keys?: readonly KeyId[];
+          readonly opened?: WhenOpened;
       };
+
+/**
+ * What becomes of a step in the recovery when the bench can open that recovery and install there itself:
+ * nobody has to do it, or the bench restarts the phone instead.
+ */
+export type WhenOpened = 'skip' | 'restart';
+
+/** The file of a release that is its recovery. */
+export const RECOVERY_ROLE = 'recovery-image';
 
 /** Whether an install was ever seen to work. */
 export type Evidence =
@@ -246,5 +260,7 @@ export interface InstallRecord {
     }[];
     /** The last lines of a failure, already cleaned. */
     readonly error?: string;
+    /** Whether the bench opened the recovery and installed there itself. Missing when no step asked for it. */
+    readonly recovery?: { readonly opened: true } | { readonly opened: false; readonly reason: string };
     readonly tools: Readonly<Record<string, string>>;
 }

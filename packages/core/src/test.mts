@@ -9,6 +9,7 @@ import testSuiteGuide from './guide.spec.js';
 import testSuiteLinux from './linux.spec.js';
 import testSuiteM7 from './m7.spec.js';
 import testSuiteOibConsole from './oib-console.spec.js';
+import testSuiteOpenRecovery from './open-recovery.spec.js';
 import testSuitePorting from './porting.spec.js';
 import testSuiteBootImage from './boot-image.spec.js';
 import testSuiteBootTry from './boot-try.spec.js';
@@ -33,6 +34,7 @@ run({
     testSuiteLinux,
     testSuiteM7,
     testSuiteOibConsole,
+    testSuiteOpenRecovery,
     testSuitePorting,
     testSuiteBootImage,
     testSuiteBootTry,
