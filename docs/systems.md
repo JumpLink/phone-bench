@@ -96,6 +96,7 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
 | --- | --- |
 | images | the kernel with `dtbo` and `vbmeta`, the drivers (`vendor`, `odm`, `*_dlkm`), the firmware of the slot in use |
 | facts | the running device tree, the kernel's config and log, chips on I2C, SPI and SoundWire with their driver, regulators, sensors, cameras, input, sound |
+| `bootloader-log-N.txt` | what a Qualcomm bootloader wrote about its last starts, when the phone has the partition `logfs` and gives root; 0 is the newest |
 | `hardware.md` | all of that on one page, made to be shown to others |
 
 - **Capture before you install.** An install replaces the drivers of the maker. `system-install` does not capture
@@ -123,6 +124,10 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
   capture: is its layout that of the image the phone starts today, is there a device tree, and does it have every label
   the overlay in `dtbo` needs. A bootloader that cannot lay its overlay over the tree goes back to fastboot or stays
   black without a word. Which overlay it takes is `androidboot.dtbo_idx` in the captured kernel command line.
+  With `--partition recovery` it compares with the captured recovery and also looks for an AVB footer: the bootloader of
+  the Mi 10T Pro refuses an image without one there, also when it is unlocked. An unsigned footer is enough.
+  Such an image must also bring its own overlays (`recovery_dtbo`): there the bootloader does not look into the `dtbo`
+  partition. The check hints at it, and leaves out one whole tree as the mainline kernel has it, which starts without.
 - **Start it once.** `system-try my-boot.img` does the steps by hand for you: the check above, one question, the
   restart into the bootloader, `fastboot boot`, and a watch over the USB port of the phone (60 s, `--seconds`). It
   needs a capture of this model, compares the product again in the bootloader and refuses a locked one. The bench
@@ -136,6 +141,12 @@ saves that under `~/.local/share/phone-bench/systems/captures`. The lists are in
     `dmesg-ramoops` from `/sys/fs/pstore`; `system-try --log` does only that, later. It is there only when both
     kernels use the same memory for it, so none is normal. A log of the installed system's own kernel is marked
     as such. `pmsg-ramoops` is left out: it is the log of the apps.
+  - **The log of the bootloader.** Many Qualcomm phones keep `UefiLog0.txt` to `UefiLog4.txt` in the partition `logfs`.
+    The bench copies them with the kept log, over adb with root, and says why the bootloader refused an image. A
+    phone that stays in fastboot must start its Android first; then `system-try --log` reads them. After a try only the
+    three newest starts count. `system-capture` keeps the logs too, also with `--ssh` as root. The serial number, the
+    number of the chip and tokens are taken out before a log is stored. `OK_NOT_SIGNED` and `Public key used to sign data
+    rejected` stand in every log of an unlocked phone, so they are no reason. `Device Tree blob not found` is one.
   - The record and the logs are in `~/.local/share/phone-bench/systems/tries/<id>`, for their owner only. Serial
     numbers are taken out before a log is stored.
 - **With root it also runs `system-backup`** when there is none of this phone: the calibration is the half of a

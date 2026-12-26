@@ -10,8 +10,8 @@ request. An install **erases the phone**. The rules are in [systems.md](systems.
 | `system-capture` | `system_capture` | saves the drivers, firmware and hardware facts for a port to this phone; reads the phone, best with root. `--from miui` takes the drivers out of a download instead, `--ssh HOST` (MCP: `ssh`) the facts of a phone that runs Linux |
 | `system-hardware` | `system_hardware` | shows the chips of a captured phone, and which of them the mainline Linux kernel knows |
 | `system-files` | `system_files` | lists the files in the drivers and firmware of a capture and copies them out, for example the firmware a chip loads |
-| `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it |
-| `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the log the last kernel kept |
+| `system-boot-check` | `system_boot_check` | says whether this phone would start a boot image you built, before you try it; `--partition recovery` for one that goes into the recovery |
+| `system-try <image>` | `system_try` | starts that image once from memory, watches the USB port and says what happened; asks first. `--log` (MCP: `log`) only fetches the logs the last kernel and the bootloader kept |
 | `system-zip <file>` | `system_zip` | installs a zip for the recovery with nobody at the phone: starts the recovery of the phone from memory, open for this computer only, and runs the zip there as root; asks first |
 | `system-port-state [linux] [android]` | `system_port_state` | says how far a port of Linux is: what it does with every chip a capture of Android proves, and what failed |
 | `system-compare` | `system_compare` | shows which drivers differ between two captures, for example the maker's system and LineageOS |

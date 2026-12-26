@@ -25,8 +25,19 @@ export { DRIVER_AREAS, compareFiles, driverArea, sameContent } from './compare.j
 export type { DriverArea, FileComparison, FileDifference } from './compare.js';
 export { LARGEST_TOTAL, readDriverFiles } from './files/index.js';
 export type { DriverFile, ImageSource } from './files/index.js';
-export { checkBootImage, missingLabels, openBootImage, readOverlays } from './boot-image.js';
-export type { BootFinding, BootImage, BootingPhone, KernelForm, Overlay } from './boot-image.js';
+export {
+    BOOTLOADER_LOG_PARTITION,
+    LARGEST_LOG_PARTITION,
+    bootloaderExtract,
+    bootloaderLogFile,
+    bootloaderLogStart,
+    bootloaderRefusal,
+    cleanBootloaderLogs,
+    readBootloaderLogs,
+} from './bootloader-log.js';
+export type { BootloaderLog } from './bootloader-log.js';
+export { IMAGE_TARGETS, checkBootImage, missingLabels, openBootImage, readOverlays } from './boot-image.js';
+export type { BootFinding, BootImage, ImageTarget, BootingPhone, KernelForm, Overlay } from './boot-image.js';
 export { openRecoveryImage } from './open-recovery.js';
 export type { OpenedRecovery, Packing } from './open-recovery.js';
 export { readPayload, readTransferList } from './payload.js';

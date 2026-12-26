@@ -6,12 +6,25 @@
 import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { InstallError, _, cleanKeptLog, cleanText, fmt, isKeptLog, kernelLine } from '@phone-bench/core';
-import type { BootTry, FetchedLog } from '@phone-bench/core';
+import {
+    InstallError,
+    _,
+    bootloaderExtract,
+    bootloaderLogFile,
+    bootloaderRefusal,
+    cleanKeptLog,
+    cleanText,
+    fmt,
+    isKeptLog,
+    kernelLine,
+} from '@phone-bench/core';
+import type { BootTry, BootloaderLog, FetchedLog } from '@phone-bench/core';
 
 import { writePrivate } from '../private-files.js';
 import type { StoredTry } from './api.js';
+import { fetchBootloaderLogs } from './bootloader-log.js';
 import { ASK_MS, captureId, readText, withPhone, withRoot } from './partitions.js';
+import type { AsRoot } from './partitions.js';
 import type { SeenPhone } from './phones.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
@@ -21,6 +34,11 @@ const PSTORE = '/sys/fs/pstore';
 const LARGEST = 16 * 1024 * 1024;
 const READ_MS = 60_000;
 const MANIFEST = 'try.json';
+/**
+ * The starts a try can have made: that of the Android now, that of the bootloader that got the image, and one
+ * between them when it fell back. An older refusal has nothing to do with the image.
+ */
+const STARTS_OF_TRY = 2;
 
 export interface KeptLogs {
     readonly logs: readonly string[];
@@ -29,7 +47,9 @@ export interface KeptLogs {
 
 /** How to get the log later. */
 export const laterHint = (): string =>
-    _('When its Android runs again, system-try --log fetches the kept log of the kernel, if there is one.');
+    _(
+        'When its Android runs again, system-try --log fetches what the kernel and the bootloader kept, if there is anything.',
+    );
 
 /** The line the running kernel names itself with. */
 export async function runningKernel(
@@ -42,27 +62,58 @@ export async function runningKernel(
     return kernelLine(stdout);
 }
 
+/** The logs of the bootloader, where one that cannot be read is only a note. */
+async function bootloaderLogs(
+    context: SystemsContext,
+    { target }: SeenPhone,
+    asRoot: AsRoot,
+    directory: string,
+    secrets: readonly string[],
+): Promise<{ readonly logs: readonly BootloaderLog[]; readonly notes: readonly string[] }> {
+    try {
+        return {
+            logs: await fetchBootloaderLogs(context, target, asRoot, directory, { secrets }),
+            notes: [],
+        };
+    } catch (error) {
+        const reason = cleanText(messageOf(error), secrets);
+        return { logs: [], notes: [fmt(_('The log of the bootloader was not read: {reason}'), { reason })] };
+    }
+}
+
 /**
- * Fetches the kept log into `directory`, inside a session of adb with the phone leased. `usual` is the
- * kernel of the installed system: a log of that one is not the log of an image.
+ * Fetches the kept log and that of the bootloader into `directory`, inside a session of adb with the phone
+ * leased. `usual` is the kernel of the installed system: a log of that one is not the log of an image. After a
+ * `tried` image only its refusal is worth a word.
  */
 export async function fetchKeptLogs(
     context: SystemsContext,
     phone: SeenPhone,
     directory: string,
-    { usual, secrets = [] }: { readonly usual?: string; readonly secrets?: readonly string[] },
+    {
+        usual,
+        secrets = [],
+        tried = false,
+    }: { readonly usual?: string; readonly secrets?: readonly string[]; readonly tried?: boolean },
 ): Promise<KeptLogs> {
     const { target, facts } = phone;
     // adb names the phone by its serial when it loses it.
     const own = [...secrets, target, facts.serial ?? ''].filter(Boolean);
     return withRoot(context, phone, async (asRoot) => {
+        const starts = await bootloaderLogs(context, phone, asRoot, directory, own);
+        const files = starts.logs.map(bootloaderLogFile);
+        const said = tried ? bootloaderRefusal(starts.logs, STARTS_OF_TRY) : bootloaderExtract(starts.logs);
         const listed = await context.adb.run(['-s', target, 'shell', asRoot(`ls ${PSTORE}/`)], {
             timeoutMs: ASK_MS,
         });
         if (!listed.ok) {
-            throw new InstallError(
-                cleanText(listed.stderr.trim(), own) || _('the phone does not let the bench read this'),
-            );
+            const reason =
+                cleanText(listed.stderr.trim(), own) || _('the phone does not let the bench read this');
+            if (files.length === 0) throw new InstallError(reason);
+            return {
+                logs: files,
+                notes: [...said, fmt(_('The kept log was not fetched: {reason}'), { reason })],
+            };
         }
         const logs: string[] = [];
         const notes: string[] = [];
@@ -92,11 +143,11 @@ export async function fetchKeptLogs(
         if (logs.length === 0 && notes.length === 0) {
             notes.push(
                 _(
-                    'The phone kept no log. That is normal when the two kernels do not use the same memory for it.',
+                    'The kernel kept no log. That is normal when the two kernels do not use the same memory for it.',
                 ),
             );
         }
-        return { logs, notes };
+        return { logs: [...logs, ...files], notes: [...said, ...starts.notes, ...notes] };
     });
 }
 

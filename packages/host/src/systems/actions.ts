@@ -7,6 +7,7 @@ import {
     InstallError,
     UsageError,
     _,
+    bootloaderExtract,
     backupGaps,
     evidenceHint,
     evidenceName,
@@ -29,6 +30,7 @@ import {
 } from '@phone-bench/core';
 import type {
     BootFinding,
+    ImageTarget,
     BootTry,
     DriverArea,
     Evidence,
@@ -48,6 +50,7 @@ import type {
 } from '@phone-bench/core';
 
 import { checkBoot } from './boot-check.js';
+import { capturedBootloaderLogs } from './bootloader-log.js';
 import { requireTrySeconds } from './boot-try.js';
 import { captureFiles } from './capture-files.js';
 import type { CaptureFiles } from './capture-files.js';
@@ -210,6 +213,7 @@ export async function systemCapture(
                           'The phone gives no root, so there are no images: only the files and facts everybody may read.',
                       ),
                   ]),
+            ...bootloaderExtract(capturedBootloaderLogs(stored)),
             _(
                 'The drivers and the firmware belong to their makers: do not publish them. The page about the hardware is made to be shown to others.',
             ),
@@ -256,6 +260,7 @@ export async function systemCaptureLinux(
                           'Not read as root: what only root may read is missing, above all which drivers wait for others.',
                       ),
                   ]),
+            ...bootloaderExtract(capturedBootloaderLogs(stored)),
             _('With a capture of its Android, system-port-state says how far Linux is on this phone.'),
         ],
     };
@@ -417,14 +422,14 @@ const printable = (text: string): string => text.replace(/\p{Cc}/gu, '?');
 /** What would keep a phone from starting this boot image. Needs no phone, but a capture of it helps. */
 export function systemBootCheck(
     backend: SystemsBackend,
-    request: { readonly image: string; readonly capture?: string },
+    request: { readonly image: string; readonly capture?: string; readonly partition?: ImageTarget },
 ): BootCheckRecord {
     const known = backend.captures().some(isAndroid);
     const capture =
         known || request.capture !== undefined
             ? storedCapture(backend, request.capture, isAndroid)
             : undefined;
-    const { image, findings } = checkBoot(request.image, capture);
+    const { image, findings } = checkBoot(request.image, capture, request.partition);
     return {
         ...(capture !== undefined && { capture_id: capture.id }),
         version: image.version,

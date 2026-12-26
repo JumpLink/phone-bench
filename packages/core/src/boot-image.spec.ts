@@ -162,6 +162,40 @@ export default async () => {
             expect(kinds(image, { overlays })).toStrictEqual([]);
         });
 
+        await it('misses the dtbo of an image for recovery, but not beside a whole tree', async () => {
+            const maker = tree({ compatible: 'qcom,chip', __symbols__: labels('soc') });
+            const image = (dtb: Uint8Array): BootImage => {
+                const data = bootImage({ dtb });
+                data.set(new TextEncoder().encode('AVBf'), data.length - 64);
+                return openBootImage(source(data));
+            };
+            // The dtbo partition does not count there: a label it needs stops nothing.
+            const target = {
+                partition: 'recovery',
+                overlays: [{ index: 0, model: '', labels: ['other'] }],
+                overlay: 0,
+            } as const;
+            const [finding, ...more] = checkBootImage(image(maker), target);
+            expect([finding?.kind, more.length]).toStrictEqual(['look', 0]);
+            expect(finding?.text ?? '').toContain('recovery_dtbo');
+            const whole = tree({ compatible: 'maker,phone\0qcom,chip' });
+            expect(kinds(image(whole), target)).toStrictEqual([]);
+            expect(kinds(image(maker), { ...target, partition: 'boot' })).toStrictEqual(['stop']);
+            const own = { ...image(maker), recoveryDtbo: true };
+            expect(kinds(own, target)).toStrictEqual([]);
+        });
+
+        await it('misses the AVB footer only in an image for the recovery partition', async () => {
+            const data = bootImage({ dtb: tree({ compatible: 'maker,phone\0qcom,chip' }) });
+            const plain = openBootImage(source(data));
+            data.set(new TextEncoder().encode('AVBf'), data.length - 64);
+            const signed = openBootImage(source(data));
+            expect(kinds(plain, { partition: 'recovery' })).toStrictEqual(['look']);
+            expect(kinds(signed, { partition: 'recovery' })).toStrictEqual([]);
+            expect(kinds(plain, { partition: 'boot' })).toStrictEqual([]);
+            expect(kinds(plain, {})).toStrictEqual([]);
+        });
+
         await it('is compared with the one the phone starts today', async () => {
             const own = openBootImage(source(bootImage({ dtb: ours })));
             expect(kinds(own, { own })).toStrictEqual(['good']);

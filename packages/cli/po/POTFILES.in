@@ -99,6 +99,7 @@
 ../core/src/oib-console.ts
 ../core/src/porting/boot-image.ts
 ../core/src/porting/boot-try.ts
+../core/src/porting/bootloader-log.ts
 ../core/src/porting/capture.ts
 ../core/src/porting/compare.ts
 ../core/src/porting/data/mainline.ts
@@ -248,6 +249,7 @@
 ../host/src/systems/backup.ts
 ../host/src/systems/boot-check.ts
 ../host/src/systems/boot-try.ts
+../host/src/systems/bootloader-log.ts
 ../host/src/systems/capture-files.ts
 ../host/src/systems/capture.ts
 ../host/src/systems/compare.ts

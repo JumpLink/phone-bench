@@ -18,6 +18,7 @@ const HEADER = 4096;
 const LARGEST_KERNEL = 256 * 1024 * 1024;
 const LARGEST_TREE = 16 * 1024 * 1024;
 const MOST_TREES = 64;
+const AVB_FOOTER = 64;
 const TREE_MAGIC = 0xd00dfeed;
 const OVERLAYS_MAGIC = 0xd7b7ab1e;
 /** `MZ`: a kernel for EFI starts like a Windows program. */
@@ -36,6 +37,10 @@ export interface BootImage {
     readonly commandLine: string;
     /** In a part of their own or at the end of the kernel. From version 3 on they are in `vendor_boot`. */
     readonly trees: readonly TreeNode[];
+    /** The mark of Android Verified Boot at the end of the file. */
+    readonly avbFooter: boolean;
+    /** Overlays of its own for an image that starts from `recovery`. Only versions 1 and 2 have a place for them. */
+    readonly recoveryDtbo?: boolean;
 }
 
 /** One overlay of `dtbo`; `labels` are the names it needs in the tree below it. */
@@ -143,6 +148,8 @@ export function openBootImage(source: ImageSource): BootImage {
             ? `${textOf(header.subarray(64, 576))}${textOf(header.subarray(608, 1632))}`
             : textOf(header.subarray(44, 1580)),
         trees: trees(),
+        ...((version === 1 || version === 2) && { recoveryDtbo: (part('recoveryDtbo')?.bytes ?? 0) > 0 }),
+        avbFooter: textOf(source.read(source.bytes - AVB_FOOTER, 4).slice()) === 'AVBf',
     };
 }
 
@@ -178,6 +185,10 @@ export interface BootFinding {
     readonly text: string;
 }
 
+/** The partitions an image can be meant for. */
+export const IMAGE_TARGETS = ['boot', 'recovery'] as const;
+export type ImageTarget = (typeof IMAGE_TARGETS)[number];
+
 /** What the bench knows of the phone the image is for. */
 export interface BootingPhone {
     /** The image it starts today. */
@@ -185,6 +196,7 @@ export interface BootingPhone {
     readonly overlays?: readonly Overlay[];
     /** The one its bootloader takes, `androidboot.dtbo_idx`. */
     readonly overlay?: number;
+    readonly partition?: ImageTarget;
 }
 
 const hex = (value: number): string => `0x${value.toString(16)}`;
@@ -248,6 +260,35 @@ function overlayFindings(image: BootImage, { overlays = [], overlay }: BootingPh
     ];
 }
 
+/**
+ * One tree that names a board and its processor needs no overlay, as those of the mainline kernel. The trees of a
+ * maker name only the processor, and there is one for each of its versions.
+ */
+const isWhole = ({ trees }: BootImage): boolean =>
+    trees.length === 1 && trees.every((tree) => texts(tree, 'compatible').length > 1);
+
+/** What only counts for an image in the `recovery` partition. */
+function recoveryFindings(image: BootImage): BootFinding[] {
+    const found: BootFinding[] = [];
+    if (!image.avbFooter) {
+        found.push({
+            kind: 'look',
+            text: _(
+                'The image has no AVB footer. The bootloader of the Mi 10T Pro refuses such an image in the recovery partition, also when it is unlocked. An unsigned footer is enough there: "avbtool add_hash_footer" with "--algorithm NONE".',
+            ),
+        });
+    }
+    if (image.recoveryDtbo === false && image.trees.length > 0 && !isWhole(image)) {
+        found.push({
+            kind: 'look',
+            text: _(
+                'The image brings no dtbo of its own (recovery_dtbo). For an image in the recovery partition the bootloader looks for the overlays inside the image and not in the dtbo partition. Without them it finds no device tree and goes into fastboot, unless the tree in the image is complete. "mkbootimg --recovery_dtbo" puts them in.',
+            ),
+        });
+    }
+    return found;
+}
+
 /** Everything that can be said without the phone. */
 export function checkBootImage(image: BootImage, target: BootingPhone = {}): BootFinding[] {
     const { own } = target;
@@ -264,5 +305,10 @@ export function checkBootImage(image: BootImage, target: BootingPhone = {}): Boo
     if (image.version < 3 && image.trees.length === 0) {
         findings.push({ kind: 'stop', text: _('There is no device tree in the image.') });
     }
+    // The partition `dtbo` does not count for such an image, see `recoveryFindings`.
+    if (target.partition === 'recovery' && image.recoveryDtbo !== undefined) {
+        return [...findings, ...recoveryFindings(image)];
+    }
+    if (target.partition === 'recovery') findings.push(...recoveryFindings(image));
     return [...findings, ...overlayFindings(image, target)];
 }

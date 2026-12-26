@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { UsageError, _, checkBootImage, fmt, openBootImage, readOverlays } from '@phone-bench/core';
-import type { BootFinding, BootImage, BootingPhone } from '@phone-bench/core';
+import type { BootFinding, BootImage, BootingPhone, ImageTarget } from '@phone-bench/core';
 
 import type { StoredCapture } from './api.js';
 import { ImageFileSource } from './image-file.js';
@@ -31,11 +31,12 @@ export function storedImage({ path, capture }: StoredCapture, name: string): str
 }
 
 /** What the capture says about the start of its phone. */
-function targetOf(capture: StoredCapture): BootingPhone {
+function targetOf(capture: StoredCapture, partition: ImageTarget): BootingPhone {
     const facts = join(capture.path, 'kernel.txt');
     const started = existsSync(facts) ? readFileSync(facts, 'utf8') : '';
     const chosen = /androidboot\.dtbo_idx=(\d+)/.exec(started)?.[1];
-    const [boot, dtbo] = [storedImage(capture, 'boot'), storedImage(capture, 'dtbo')];
+    const boot = storedImage(capture, partition) ?? storedImage(capture, 'boot');
+    const dtbo = storedImage(capture, 'dtbo');
     return {
         ...(boot !== undefined && { own: withImage(boot, openBootImage) }),
         ...(dtbo !== undefined && { overlays: withImage(dtbo, readOverlays) }),
@@ -44,8 +45,9 @@ function targetOf(capture: StoredCapture): BootingPhone {
 }
 
 /** Reads the image and, with a capture, compares it with the one the phone starts today. */
-export function checkBoot(path: string, capture?: StoredCapture): BootCheck {
+export function checkBoot(path: string, capture?: StoredCapture, partition: ImageTarget = 'boot'): BootCheck {
     if (!existsSync(path)) throw new UsageError(fmt(_('there is no file {path}'), { path }));
     const image = withImage(path, openBootImage);
-    return { image, findings: checkBootImage(image, capture === undefined ? {} : targetOf(capture)) };
+    const target = capture === undefined ? {} : targetOf(capture, partition);
+    return { image, findings: checkBootImage(image, { ...target, partition }) };
 }

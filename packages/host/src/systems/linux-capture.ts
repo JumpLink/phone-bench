@@ -8,11 +8,14 @@ import { join } from 'node:path';
 
 import {
     InstallError,
+    BOOTLOADER_LOG_PARTITION,
+    LARGEST_LOG_PARTITION,
     LINUX_FACTS,
     LINUX_IDENTITY,
     LINUX_TREE,
     UsageError,
     _,
+    bootloaderLogFile,
     cleanLinuxFact,
     cleanLinuxTree,
     describeHardware,
@@ -31,11 +34,15 @@ import { Phone } from '../linux/phone.js';
 import { writePrivate } from '../private-files.js';
 import type { ProgramOptions, ProgramResult } from '../program.js';
 import type { LinuxCaptureRequest, StoredCapture } from './api.js';
+import { storeBootloaderLogs } from './bootloader-log.js';
 import { FACT_MS, HARDWARE_PAGE, LARGEST_FACT, storeCapture } from './capture.js';
 import { sha256Text } from './files.js';
 import { ASK_MS, readText, stampId } from './partitions.js';
 import { messageOf } from './seams.js';
 import type { SystemsContext } from './seams.js';
+
+/** Without the partition the answer is empty and good. */
+const READ_LOG = `for d in /dev/disk/by-partlabel /dev/block/by-name; do p=$d/${BOOTLOADER_LOG_PARTITION}; [ -e $p ] || continue; cat $p; exit; done`;
 
 /** What `ssh` itself ends with when the connection fails. */
 const NO_CONNECTION = 255;
@@ -63,19 +70,20 @@ class LinuxCapture {
     ) {}
 
     async run(): Promise<void> {
-        const count = LINUX_FACTS.length + 1;
+        const count = LINUX_FACTS.length + 2;
         this.onPart?.(LINUX_TREE.file, 0, count);
         await this.attempt(LINUX_TREE.file, () => this.readTree());
         for (const [index, fact] of LINUX_FACTS.entries()) {
             this.onPart?.(fact.file, index + 1, count);
             await this.attempt(fact.file, () => this.readFact(fact));
         }
+        this.onPart?.('bootloader-log', count - 1, count);
+        await this.attempt('bootloader-log', () => this.readBootloaderLogs());
     }
 
-    private async attempt(name: string, step: () => Promise<void>): Promise<void> {
+    private async attempt(name: string, step: () => Promise<readonly string[] | void>): Promise<void> {
         try {
-            await step();
-            this.names.push(name);
+            this.names.push(...((await step()) ?? [name]));
         } catch (error) {
             if (error instanceof ConnectionLost) throw error;
             this.missing.push({ name, error: cleanLinuxFact('', messageOf(error), this.identity) });
@@ -97,6 +105,24 @@ class LinuxCapture {
         const clean = cleanLinuxFact(file, text, this.identity);
         writePrivate(path, clean);
         this.facts.set(file, clean);
+    }
+
+    /** The names of the files; none on a phone whose bootloader keeps no log. */
+    private async readBootloaderLogs(): Promise<string[]> {
+        const { secrets } = this.identity;
+        const clean = (text: string): string => cleanLinuxFact('', text, this.identity);
+        const logs = await storeBootloaderLogs(this.directory, { secrets, clean }, async (path) => {
+            const result = await this.ask(READ_LOG, {
+                timeoutMs: FACT_MS,
+                stdoutPath: path,
+                maxFileBytes: LARGEST_LOG_PARTITION,
+            });
+            if (result.ok) return statSync(path).size > 0;
+            throw new InstallError(
+                result.stderr.trim().split('\n')[0] || _('the phone does not let the bench read this'),
+            );
+        });
+        return logs.map(bootloaderLogFile);
     }
 
     private async readTree(): Promise<void> {
