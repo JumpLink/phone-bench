@@ -7,7 +7,8 @@
 const DEVICE = /^\/dev\/block\/(?:platform\/[\w.-]+(?:\/[\w.-]+)?\/|bootdevice\/)?by-name\/([\w-]+)$/;
 /** Partitions inside `super`, which the updater itself puts there. */
 const MAPPED = /^\/dev\/block\/mapper\/[\w-]+$/;
-const TEMPORARY = /^\/tmp\/(?!.*\.\.)/;
+/** Only plain names: the updater also knows escapes such as `\\x2e`, and a dot in front could lead out of `/tmp`. */
+const TEMPORARY = /^\/tmp(?:\/\w[\w.-]*)+$/;
 /** It keeps the files of the person's additions over an update and is part of every LineageOS. */
 const KEEPER = '/tmp/install/bin/backuptool.sh';
 

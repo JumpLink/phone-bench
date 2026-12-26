@@ -314,6 +314,8 @@ Android in `recovery` beside a Linux in `boot` has no recovery left, so it canno
 1. **Before the question** the bench reads the install script of the zip (`core/src/systems/update-script.ts`) and lists what
    it writes. It knows the calls the script of LineageOS uses and refuses any other one. Allowed are `super`, `boot`, `dtbo`,
    `recovery` and `vbmeta*`; a zip that writes the bootloader, the modem or the data is refused.
+   This is what the script says. The program that runs it comes from the zip too, so only the checksum of the project
+   (`--sha256`) says that both are the real ones.
 2. **Before the first change** it saves `boot` of the phone on this computer (`start-images` beside the backups), checks that
    a Linux is in there and an Android in `recovery`, that the new Android is not older, and makes the new image for
    `recovery` out of the `boot.img` and `dtbo.img` of the zip, as `system-boot-for-recovery` does.
