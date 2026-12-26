@@ -58,7 +58,7 @@ export {
     LINUX_PARTITION,
     LINUX_RESERVE,
     SHARED_PARTITION,
-    gibText,
+    partitionSizeText,
     linuxRoom,
     partitionSize,
     partitionTried,

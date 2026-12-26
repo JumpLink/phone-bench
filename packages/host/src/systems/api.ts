@@ -179,8 +179,11 @@ export interface SharedPartitionState {
     readonly sectorSize: number;
     /** The whole table, by number. */
     readonly partitions: readonly PlannedPartition[];
-    /** Missing when the file system of Linux is one the bench cannot make smaller. */
-    readonly room?: LinuxRoom;
+    /**
+     * Missing when the file system of Linux is one the bench cannot make smaller. Without `largestShared` when
+     * the phone has a partition `shared` already.
+     */
+    readonly room?: Omit<LinuxRoom, 'largestShared'> & Partial<Pick<LinuxRoom, 'largestShared'>>;
     /** Only when somebody named a size. */
     readonly plan?: SharedPartitionPlan;
     /** What is in the way. */

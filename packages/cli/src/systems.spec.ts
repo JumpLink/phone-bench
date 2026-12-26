@@ -17,6 +17,7 @@ import {
     phonesText,
     portStateText,
     planText,
+    sharedPartitionText,
     reportRecordText,
     runText,
     systemCommands,
@@ -93,6 +94,22 @@ export default async () => {
             expect(await parses(['system-shared-partition', '--yes'])).toBe(false);
             expect(await parses(['system-report'])).toBe(false);
             expect(await parses(['system-report', '--outcome', 'great'])).toBe(false);
+        });
+
+        await it('print the room for the shared folders, but not beside such a partition', async () => {
+            const record = (more: { readonly largestShared?: number }) => ({
+                changed: false as const,
+                port: '1-2',
+                codename: 'apollon',
+                sectorSize: 4096,
+                partitions: [{ number: 1, name: 'persist', first: 6, last: 7, bytes: 8192 }],
+                room: { bytes: 30 * 2 ** 30, used: 2 ** 30, ...more },
+                problems: [],
+                notes: [],
+            });
+            const text = sharedPartitionText(record({ largestShared: 5 * 2 ** 30 }));
+            for (const part of ['8 KiB', 'Linux has 30.0 GiB', 'up to 5.0 GiB']) expect(text).toContain(part);
+            expect(sharedPartitionText(record({})).includes('up to')).toBe(false);
         });
 
         await it('print the plan with its evidence, warnings and confirmation', async () => {

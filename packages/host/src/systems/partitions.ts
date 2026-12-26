@@ -41,6 +41,15 @@ const noRoot = (): InstallError =>
         ),
     );
 
+/** adb itself speaks, not the phone: it is away for a moment, for example while Android sets up its USB again. */
+const AWAY =
+    /\b(?:device|transport)\b.*(?:not found|offline|still )|no devices|\bclosed\b|connection reset|protocol fault/i;
+const isAway = ({ ok, status, stdout, stderr }: ProgramResult): boolean =>
+    status === -1 || (ok ? stdout.trim() === '' : AWAY.test(stdout + stderr));
+const RESTARTS = /restarting adbd as root|already running as root/;
+/** What adbd says when it will not, in a build of the maker and with "Rooted debugging" off. */
+const REFUSES = /cannot run as root|disabled by system setting/i;
+
 /** Gets root, runs `work` and gives root back. Where there is no root `without` runs, or it throws. */
 export async function withRoot<T>(
     context: SystemsContext,
@@ -59,11 +68,29 @@ export async function withRoot<T>(
         }
         return false;
     };
+    /** Asks until something other than "no answer" comes, or the time is up. */
+    const insist = async (
+        ask: () => Promise<ProgramResult>,
+        answered: (answer: ProgramResult) => boolean,
+    ): Promise<ProgramResult> => {
+        const end = context.clock.now() + RESTART_MS;
+        for (;;) {
+            const answer = await ask();
+            if (answered(answer) || context.clock.now() >= end) return answer;
+            await context.clock.sleep(POLL_MS);
+        }
+    };
     const plain: AsRoot = (command) => command;
 
-    if (isRoot(await id())) return work(plain);
-    const { stdout, stderr } = await adb(['root'], ASK_MS);
-    if (/restarting adbd as root/.test(stdout + stderr)) {
+    const first = await insist(id, (answer) => !isAway(answer));
+    if (isAway(first)) throw new InstallError(_('the phone does not answer; check the cable and try again'));
+    if (isRoot(first)) return work(plain);
+    const said = ({ stdout, stderr }: ProgramResult): string => stdout + stderr;
+    const root = await insist(
+        () => adb(['root']),
+        (answer) => RESTARTS.test(said(answer)) || REFUSES.test(said(answer)),
+    );
+    if (RESTARTS.test(said(root))) {
         try {
             if (await waitFor(isRoot)) return await work(plain);
         } finally {
@@ -72,7 +99,12 @@ export async function withRoot<T>(
             await waitFor((answer) => answer.ok && !isRoot(answer));
         }
     }
-    if (isRoot(await adb(['shell', "su -c 'id -u'"], SU_MS))) return work((command) => `su -c '${command}'`);
+    // A timeout is an answer here: the person at the phone did not agree.
+    const su = await insist(
+        () => adb(['shell', "su -c 'id -u'"], SU_MS),
+        (answer) => answer.status === -1 || !AWAY.test(said(answer)),
+    );
+    if (isRoot(su)) return work((command) => `su -c '${command}'`);
     return without();
 }
 

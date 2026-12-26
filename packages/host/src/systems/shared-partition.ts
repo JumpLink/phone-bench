@@ -201,7 +201,9 @@ async function look(
         linux,
         ...(blocks !== undefined && { minimum: Number(blocks) * linux.blockSize }),
     };
-    const room = linuxRoom(facts);
+    const { largestShared, ...sizes } = linuxRoom(facts);
+    // There is one already: what a second one could get is no news.
+    const room = exists ? sizes : { ...sizes, largestShared };
     if (bytes === undefined) return { ...state, room };
     if (exists) throw new InstallError(problems.join(' '));
     // The GUID is for this look only; the partition gets its own when it is made.

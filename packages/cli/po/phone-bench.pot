@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 10:33+0100\n"
+"POT-Creation-Date: 2026-12-26 10:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2298,26 +2298,26 @@ msgid ""
 "table and changes nothing."
 msgstr ""
 
-#: ../core/src/systems/partition-table.ts:215
+#: ../core/src/systems/partition-table.ts:216
 msgid "the phone has more than one partition with the name \"{name}\""
 msgstr ""
 
-#: ../core/src/systems/partition-table.ts:274
+#: ../core/src/systems/partition-table.ts:275
 #: ../host/src/systems/shared-partition.ts:170
 msgid "the phone has a partition \"{name}\" already"
 msgstr ""
 
-#: ../core/src/systems/partition-table.ts:278
-#: ../core/src/systems/shared-partition.ts:85
+#: ../core/src/systems/partition-table.ts:279
+#: ../core/src/systems/shared-partition.ts:90
 #: ../host/src/systems/shared-partition.ts:80
 msgid "the phone has no partition with the name \"{name}\""
 msgstr ""
 
-#: ../core/src/systems/partition-table.ts:282
+#: ../core/src/systems/partition-table.ts:283
 msgid "there is not enough room in the partition \"{name}\""
 msgstr ""
 
-#: ../core/src/systems/partition-table.ts:289
+#: ../core/src/systems/partition-table.ts:290
 msgid "the partition table of the phone has no room for one more partition"
 msgstr ""
 
@@ -2869,18 +2869,18 @@ msgid ""
 "give the size as a whole number with G or M, for example 20G, and at least 1G"
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:94
+#: ../core/src/systems/shared-partition.ts:99
 msgid ""
 "the file system of Linux is larger than its partition; something went wrong "
 "there before"
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:137 src/commands/systems.ts:392
+#: ../core/src/systems/shared-partition.ts:142 src/commands/systems.ts:396
 msgid ""
 "Linux has no room to give: it has to keep what it uses and some free space."
 msgstr ""
 
-#: ../core/src/systems/shared-partition.ts:138
+#: ../core/src/systems/shared-partition.ts:143
 msgid "Linux can give {largest} at the most, not {wanted}"
 msgstr ""
 
@@ -4171,7 +4171,7 @@ msgid "there are no two captures of one phone; make them with system-capture"
 msgstr ""
 
 #: ../host/src/systems/actions.ts:1068 ../host/src/systems/install.ts:705
-#: ../host/src/systems/partitions.ts:209
+#: ../host/src/systems/partitions.ts:241
 msgid "there is no phone at the USB port {port}"
 msgstr ""
 
@@ -4506,7 +4506,7 @@ msgid ""
 "now; make the plan again"
 msgstr ""
 
-#: ../host/src/systems/job.ts:220 src/commands/systems.ts:594
+#: ../host/src/systems/job.ts:220 src/commands/systems.ts:600
 msgid "the person at the phone ended the install here"
 msgstr ""
 
@@ -4634,20 +4634,24 @@ msgid ""
 "\"Advanced\" and \"Enable ADB\". The system of the maker does not allow it."
 msgstr ""
 
-#: ../host/src/systems/partitions.ts:148
+#: ../host/src/systems/partitions.ts:86
+msgid "the phone does not answer; check the cable and try again"
+msgstr ""
+
+#: ../host/src/systems/partitions.ts:180
 msgid "the phone sent more than this partition holds"
 msgstr ""
 
-#: ../host/src/systems/partitions.ts:152
+#: ../host/src/systems/partitions.ts:184
 #: ../host/src/systems/shared-partition.ts:136
 msgid "only {size} of {bytes} bytes arrived"
 msgstr ""
 
-#: ../host/src/systems/partitions.ts:157
+#: ../host/src/systems/partitions.ts:189
 msgid "the phone cannot say whether the copy is right"
 msgstr ""
 
-#: ../host/src/systems/partitions.ts:214
+#: ../host/src/systems/partitions.ts:246
 msgid ""
 "this needs the running system or the recovery; the phone is in another mode "
 "now"
@@ -5247,7 +5251,7 @@ msgstr ""
 msgid "unknown background job: {worker}"
 msgstr ""
 
-#: src/commands/linux.ts:24 src/commands/systems.ts:515
+#: src/commands/linux.ts:24 src/commands/systems.ts:521
 msgid "Confirmation: {confirm}"
 msgstr ""
 
@@ -5441,7 +5445,7 @@ msgstr ""
 msgid "Effect: {effect}"
 msgstr ""
 
-#: src/commands/switch.ts:152 src/commands/systems.ts:513
+#: src/commands/switch.ts:152 src/commands/systems.ts:519
 msgid "Warnings:"
 msgstr ""
 
@@ -5687,7 +5691,7 @@ msgstr ""
 msgid "{count} files, {size}"
 msgstr ""
 
-#: src/commands/systems.ts:150 src/commands/systems.ts:464
+#: src/commands/systems.ts:150 src/commands/systems.ts:470
 msgid "The files are in {path}"
 msgstr ""
 
@@ -5877,7 +5881,7 @@ msgstr ""
 msgid "Nothing changed on the USB port in {seconds} s."
 msgstr ""
 
-#: src/commands/systems.ts:328 src/commands/systems.ts:448
+#: src/commands/systems.ts:328 src/commands/systems.ts:454
 msgid "Folder: {path}"
 msgstr ""
 
@@ -5915,455 +5919,455 @@ msgstr ""
 msgid "Linux has {bytes} and uses {used} of it."
 msgstr ""
 
-#: src/commands/systems.ts:395
+#: src/commands/systems.ts:400
 msgid ""
 "The shared folders can get up to {largest}: --size shows the plan for a size."
 msgstr ""
 
-#: src/commands/systems.ts:402
+#: src/commands/systems.ts:408
 msgid "The plan:"
 msgstr ""
 
-#: src/commands/systems.ts:411
+#: src/commands/systems.ts:417
 msgid "the lock state is unknown"
 msgstr ""
 
-#: src/commands/systems.ts:412
+#: src/commands/systems.ts:418
 msgid "the bootloader is unlocked"
 msgstr ""
 
-#: src/commands/systems.ts:412
+#: src/commands/systems.ts:418
 msgid "the bootloader is locked"
 msgstr ""
 
-#: src/commands/systems.ts:423
+#: src/commands/systems.ts:429
 msgid "There is no phone on the cable."
 msgstr ""
 
-#: src/commands/systems.ts:429
+#: src/commands/systems.ts:435
 msgid "it calls itself {names}"
 msgstr ""
 
-#: src/commands/systems.ts:431
+#: src/commands/systems.ts:437
 msgid "the battery is too low for an install"
 msgstr ""
 
-#: src/commands/systems.ts:442
+#: src/commands/systems.ts:448
 msgid "The drivers and hardware facts of {codename} are saved:"
 msgstr ""
 
-#: src/commands/systems.ts:447
+#: src/commands/systems.ts:453
 msgid "System: {system}"
 msgstr ""
 
-#: src/commands/systems.ts:449
+#: src/commands/systems.ts:455
 msgid "The hardware on one page: {path}"
 msgstr ""
 
-#: src/commands/systems.ts:456
+#: src/commands/systems.ts:462
 msgid "The data that exists only in this phone ({codename}) is saved:"
 msgstr ""
 
-#: src/commands/systems.ts:460
+#: src/commands/systems.ts:466
 msgid "Empty on this phone: {partitions}"
 msgstr ""
 
-#: src/commands/systems.ts:462
+#: src/commands/systems.ts:468
 msgid "Not saved: {partition}, {error}"
 msgstr ""
 
-#: src/commands/systems.ts:481
+#: src/commands/systems.ts:487
 msgid "The bench can install it: phone-bench system-plan {system}"
 msgstr ""
 
-#: src/commands/systems.ts:482
+#: src/commands/systems.ts:488
 msgid "Install it the way of the project: {url}"
 msgstr ""
 
-#: src/commands/systems.ts:486
+#: src/commands/systems.ts:492
 msgid "No system the bench knows is offered for this phone."
 msgstr ""
 
-#: src/commands/systems.ts:488
+#: src/commands/systems.ts:494
 msgid "{system} could not be asked: {error}"
 msgstr ""
 
-#: src/commands/systems.ts:496
+#: src/commands/systems.ts:502
 msgid "{system} {version} on the {phone} at port {port}"
 msgstr ""
 
-#: src/commands/systems.ts:504
+#: src/commands/systems.ts:510
 msgid "This cannot start now: {reason}"
 msgstr ""
 
-#: src/commands/systems.ts:508
+#: src/commands/systems.ts:514
 msgid "Download: {size}"
 msgstr ""
 
-#: src/commands/systems.ts:509 src/commands/systems.ts:548
+#: src/commands/systems.ts:515 src/commands/systems.ts:554
 msgid "Steps:"
 msgstr ""
 
-#: src/commands/systems.ts:511
+#: src/commands/systems.ts:517
 msgid "This is gone afterwards:"
 msgstr ""
 
-#: src/commands/systems.ts:528
+#: src/commands/systems.ts:534
 msgid "Record: {id}"
 msgstr ""
 
-#: src/commands/systems.ts:533
+#: src/commands/systems.ts:539
 msgid ""
 "Nothing was sent. Read the text above, then open this address to send it:"
 msgstr ""
 
-#: src/commands/systems.ts:543
+#: src/commands/systems.ts:549
 msgid ""
 "an install must be confirmed: pass --confirm with the text its --dry-run "
 "prints, or run it at a terminal"
 msgstr ""
 
-#: src/commands/systems.ts:565
+#: src/commands/systems.ts:571
 msgid ""
 "Stopping, unless the bench writes to the phone already: then it goes on. Do "
 "not unplug it."
 msgstr ""
 
-#: src/commands/systems.ts:591
+#: src/commands/systems.ts:597
 msgid "Press Enter when it is done, or type \"stop\" to end the install here: "
 msgstr ""
 
-#: src/commands/systems.ts:606
+#: src/commands/systems.ts:612
 msgid "USB port of the phone from system-phones, when several are attached"
 msgstr ""
 
-#: src/commands/systems.ts:612
+#: src/commands/systems.ts:618
 msgid "the system from system-offers, for example lineageos"
 msgstr ""
 
-#: src/commands/systems.ts:618
+#: src/commands/systems.ts:624
 msgid "the version (default: the first one offered)"
 msgstr ""
 
-#: src/commands/systems.ts:619
+#: src/commands/systems.ts:625
 msgid "the channel, for example stable"
 msgstr ""
 
-#: src/commands/systems.ts:620
+#: src/commands/systems.ts:626
 msgid "the variant, for example phosh"
 msgstr ""
 
-#: src/commands/systems.ts:644
+#: src/commands/systems.ts:650
 msgid "list the phones on the cable, their model and lock state; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:650
+#: src/commands/systems.ts:656
 msgid ""
 "save what exists only in this phone (IMEI, calibration); reads the phone as "
 "root"
 msgstr ""
 
-#: src/commands/systems.ts:662
+#: src/commands/systems.ts:668
 msgid ""
 "save the drivers, firmware and hardware facts of this phone, for bringing "
 "another system to it; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:669
+#: src/commands/systems.ts:675
 msgid ""
 "take the drivers out of the download of this system instead, for example miui"
 msgstr ""
 
-#: src/commands/systems.ts:673
+#: src/commands/systems.ts:679
 msgid "with --from: the codename, when no phone is on the cable"
 msgstr ""
 
-#: src/commands/systems.ts:675
+#: src/commands/systems.ts:681
 msgid "with --from: the version; default the first one"
 msgstr ""
 
-#: src/commands/systems.ts:678
+#: src/commands/systems.ts:684
 msgid "capture a phone that runs Linux: what ssh takes, an alias or user@host"
 msgstr ""
 
-#: src/commands/systems.ts:682
+#: src/commands/systems.ts:688
 msgid "with --ssh: the codename, when its device tree does not tell"
 msgstr ""
 
-#: src/commands/systems.ts:687
+#: src/commands/systems.ts:693
 msgid "with --ssh: trust the host key the phone shows now, after a reinstall"
 msgstr ""
 
-#: src/commands/systems.ts:694
+#: src/commands/systems.ts:700
 msgid "--ssh does not go together with --port or --from"
 msgstr ""
 
-#: src/commands/systems.ts:701
+#: src/commands/systems.ts:707
 msgid "--codename and --accept-new-host-key need --ssh"
 msgstr ""
 
-#: src/commands/systems.ts:717
+#: src/commands/systems.ts:723
 msgid ""
 "show the hardware of a captured phone, and which chips the mainline Linux "
 "kernel knows"
 msgstr ""
 
-#: src/commands/systems.ts:718 src/commands/systems.ts:765
-#: src/commands/systems.ts:788
+#: src/commands/systems.ts:724 src/commands/systems.ts:771
+#: src/commands/systems.ts:794
 msgid "its id; default the newest one"
 msgstr ""
 
-#: src/commands/systems.ts:726
+#: src/commands/systems.ts:732
 msgid ""
 "say how far Linux is on a phone: what it does with every chip Android uses, "
 "and what failed"
 msgstr ""
 
-#: src/commands/systems.ts:731
+#: src/commands/systems.ts:737
 msgid "the id of a capture made with --ssh; default the newest one"
 msgstr ""
 
-#: src/commands/systems.ts:735
+#: src/commands/systems.ts:741
 msgid ""
 "the id of a capture of its Android; default the newest one of the same phone"
 msgstr ""
 
-#: src/commands/systems.ts:745
+#: src/commands/systems.ts:751
 msgid ""
 "show which drivers differ between two captures, for example of the maker and "
 "of LineageOS"
 msgstr ""
 
-#: src/commands/systems.ts:748
+#: src/commands/systems.ts:754
 msgid "its id; default the two newest of one phone"
 msgstr ""
 
-#: src/commands/systems.ts:749
+#: src/commands/systems.ts:755
 msgid "the id of the other one"
 msgstr ""
 
-#: src/commands/systems.ts:752 src/commands/systems.ts:769
+#: src/commands/systems.ts:758 src/commands/systems.ts:775
 msgid "name the files for this purpose"
 msgstr ""
 
-#: src/commands/systems.ts:753 src/commands/systems.ts:768
+#: src/commands/systems.ts:759 src/commands/systems.ts:774
 msgid "name the files with this in their path"
 msgstr ""
 
-#: src/commands/systems.ts:754
+#: src/commands/systems.ts:760
 msgid "name every file that differs"
 msgstr ""
 
-#: src/commands/systems.ts:763
+#: src/commands/systems.ts:769
 msgid ""
 "list the files in the drivers and the firmware of a captured phone, and copy "
 "them out with --to"
 msgstr ""
 
-#: src/commands/systems.ts:767
+#: src/commands/systems.ts:773
 msgid "only this one, for example vendor or modem"
 msgstr ""
 
-#: src/commands/systems.ts:770
+#: src/commands/systems.ts:776
 msgid "copy them into this new or empty directory"
 msgstr ""
 
-#: src/commands/systems.ts:778
+#: src/commands/systems.ts:784
 msgid ""
 "check a boot image you built: would this phone start it? Compares it with a "
 "capture, needs no phone"
 msgstr ""
 
-#: src/commands/systems.ts:780 src/commands/systems.ts:834
-#: src/commands/systems.ts:875
+#: src/commands/systems.ts:786 src/commands/systems.ts:840
+#: src/commands/systems.ts:881
 msgid "the file"
 msgstr ""
 
-#: src/commands/systems.ts:786
+#: src/commands/systems.ts:792
 msgid "the partition the image is meant for"
 msgstr ""
 
-#: src/commands/systems.ts:800
+#: src/commands/systems.ts:806
 msgid ""
 "make an image for the recovery partition out of the boot image of a system, "
 "for a second system on the phone; only writes a file"
 msgstr ""
 
-#: src/commands/systems.ts:802
+#: src/commands/systems.ts:808
 msgid "the boot image"
 msgstr ""
 
-#: src/commands/systems.ts:807
+#: src/commands/systems.ts:813
 msgid "the dtbo image of the same version of that system"
 msgstr ""
 
-#: src/commands/systems.ts:809
+#: src/commands/systems.ts:815
 msgid "the new file"
 msgstr ""
 
-#: src/commands/systems.ts:813
+#: src/commands/systems.ts:819
 msgid ""
 "the capture that knows the size of the recovery partition; default the "
 "newest one"
 msgstr ""
 
-#: src/commands/systems.ts:818
+#: src/commands/systems.ts:824
 msgid "the size of the recovery partition in bytes, instead of a capture"
 msgstr ""
 
-#: src/commands/systems.ts:832
+#: src/commands/systems.ts:838
 msgid ""
 "start a boot image you built once from memory and say what happened; asks "
 "first, needs a capture of the phone"
 msgstr ""
 
-#: src/commands/systems.ts:840
+#: src/commands/systems.ts:846
 msgid "how long to watch the USB port after the start"
 msgstr ""
 
-#: src/commands/systems.ts:846
+#: src/commands/systems.ts:852
 msgid ""
 "start nothing; only fetch the logs the last kernel and the bootloader kept, "
 "from a phone that runs Android now"
 msgstr ""
 
-#: src/commands/systems.ts:852
+#: src/commands/systems.ts:858
 msgid "give either an image or --log"
 msgstr ""
 
-#: src/commands/systems.ts:873
+#: src/commands/systems.ts:879
 msgid ""
 "install a zip for the recovery with nobody at the phone: starts its recovery "
 "from memory, open for this computer only; asks first"
 msgstr ""
 
-#: src/commands/systems.ts:880 src/commands/systems.ts:931
-#: src/commands/systems.ts:996
+#: src/commands/systems.ts:886 src/commands/systems.ts:937
+#: src/commands/systems.ts:1002
 msgid "the SHA-256 its project names; without it nothing vouches for the file"
 msgstr ""
 
-#: src/commands/systems.ts:885
+#: src/commands/systems.ts:891
 msgid ""
 "the recovery image of the installed system; default the one in the newest "
 "capture of the phone"
 msgstr ""
 
-#: src/commands/systems.ts:891
+#: src/commands/systems.ts:897
 msgid "leave the phone in its recovery afterwards, for another file"
 msgstr ""
 
-#: src/commands/systems.ts:910
+#: src/commands/systems.ts:916
 msgid ""
 "show or choose the folders that the two systems of a phone share, for "
 "example Linux and Android; a change asks first"
 msgstr ""
 
-#: src/commands/systems.ts:918
+#: src/commands/systems.ts:924
 msgid ""
 "the new choice, with commas between them: {names}; or none. Without it "
 "nothing changes"
 msgstr ""
 
-#: src/commands/systems.ts:926
+#: src/commands/systems.ts:932
 msgid ""
 "the zip of the installed Android: also installs or renews what Android needs "
 "to share the folders"
 msgstr ""
 
-#: src/commands/systems.ts:936 src/commands/systems.ts:1001
+#: src/commands/systems.ts:942 src/commands/systems.ts:1007
 msgid ""
 "the recovery image of that Android; default the one in its zip, then the one "
 "in the newest capture of the phone"
 msgstr ""
 
-#: src/commands/systems.ts:945
+#: src/commands/systems.ts:951
 msgid "name the folders with --folders too"
 msgstr ""
 
-#: src/commands/systems.ts:972
+#: src/commands/systems.ts:978
 msgid ""
 "show whether a phone with Linux and Android has room for the partition of "
 "the shared folders, and what it would look like; changes nothing"
 msgstr ""
 
-#: src/commands/systems.ts:976
+#: src/commands/systems.ts:982
 msgid "how large it should be, for example 20G"
 msgstr ""
 
-#: src/commands/systems.ts:987
+#: src/commands/systems.ts:993
 msgid ""
 "update the Android of a phone with a Linux in boot and Android in recovery, "
 "and put the Linux back afterwards; asks first"
 msgstr ""
 
-#: src/commands/systems.ts:990
+#: src/commands/systems.ts:996
 msgid "the zip of the new Android"
 msgstr ""
 
-#: src/commands/systems.ts:1006
+#: src/commands/systems.ts:1012
 msgid "the saved boot image of the Linux, only after an update that broke off"
 msgstr ""
 
-#: src/commands/systems.ts:1027
+#: src/commands/systems.ts:1033
 msgid "list the mobile systems for the phone on the cable, or for a codename"
 msgstr ""
 
-#: src/commands/systems.ts:1028
+#: src/commands/systems.ts:1034
 msgid "for example fajita"
 msgstr ""
 
-#: src/commands/systems.ts:1035
+#: src/commands/systems.ts:1041
 msgid "fetch the lists again instead of using a copy younger than an hour"
 msgstr ""
 
-#: src/commands/systems.ts:1043
+#: src/commands/systems.ts:1049
 msgid "show the steps, warnings and the confirmation of an install; only reads"
 msgstr ""
 
-#: src/commands/systems.ts:1051
+#: src/commands/systems.ts:1057
 msgid ""
 "ERASE the phone and install a system on it; the bootloader must be unlocked"
 msgstr ""
 
-#: src/commands/systems.ts:1058
+#: src/commands/systems.ts:1064
 msgid "show the plan and the confirmation, and write nothing"
 msgstr ""
 
-#: src/commands/systems.ts:1062
+#: src/commands/systems.ts:1068
 msgid ""
 "the confirmation --dry-run prints; without it the install asks at a terminal"
 msgstr ""
 
-#: src/commands/systems.ts:1076
+#: src/commands/systems.ts:1082
 msgid ""
 "print the report of an install and the address to send it from; sends nothing"
 msgstr ""
 
-#: src/commands/systems.ts:1078
+#: src/commands/systems.ts:1084
 msgid "the record of the install (default: the newest)"
 msgstr ""
 
-#: src/commands/systems.ts:1085
+#: src/commands/systems.ts:1091
 msgid "how it went, by your own look at the phone"
 msgstr ""
 
-#: src/commands/systems.ts:1087
+#: src/commands/systems.ts:1093
 msgid "what others should know"
 msgstr ""
 
-#: src/commands/systems.ts:1090
+#: src/commands/systems.ts:1096
 msgid "what works, with commas: {checks}"
 msgstr ""
 
-#: src/commands/systems.ts:1092
+#: src/commands/systems.ts:1098
 msgid "what does not work, from the same list"
 msgstr ""
 
-#: src/commands/systems.ts:1096
+#: src/commands/systems.ts:1102
 msgid "open the address in the browser; the report is sent only from there"
 msgstr ""
 
-#: src/commands/systems.ts:1109
+#: src/commands/systems.ts:1115
 msgid "the browser could not be opened"
 msgstr ""
 

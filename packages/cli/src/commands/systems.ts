@@ -24,7 +24,7 @@ import {
     folderNames,
     sharedFoldersConfirmation,
     sharedFoldersQuestion,
-    gibText,
+    partitionSizeText,
     partitionSize,
     SHARED_FOLDERS,
     tryConfirmation,
@@ -377,7 +377,7 @@ export function sharedPartitionText({
     notes,
 }: SharedPartitionRecord): string {
     const row = ({ number, name, bytes }: SharedPartitionRecord['partitions'][number]): string =>
-        `${String(number).padStart(3)}  ${name.padEnd(20)} ${gibText(bytes).padStart(10)}`;
+        `${String(number).padStart(3)}  ${name.padEnd(20)} ${partitionSizeText(bytes).padStart(10)}`;
     return [
         ...partitions.map(row),
         '',
@@ -385,19 +385,25 @@ export function sharedPartitionText({
             ? []
             : [
                   fmt(_('Linux has {bytes} and uses {used} of it.'), {
-                      bytes: gibText(room.bytes),
-                      used: gibText(room.used),
+                      bytes: partitionSizeText(room.bytes),
+                      used: partitionSizeText(room.used),
                   }),
-                  room.largestShared === 0
-                      ? _('Linux has no room to give: it has to keep what it uses and some free space.')
-                      : fmt(
-                            _(
-                                'The shared folders can get up to {largest}: --size shows the plan for a size.',
-                            ),
-                            {
-                                largest: gibText(room.largestShared),
-                            },
-                        ),
+                  ...(room.largestShared === undefined
+                      ? []
+                      : [
+                            room.largestShared === 0
+                                ? _(
+                                      'Linux has no room to give: it has to keep what it uses and some free space.',
+                                  )
+                                : fmt(
+                                      _(
+                                          'The shared folders can get up to {largest}: --size shows the plan for a size.',
+                                      ),
+                                      {
+                                          largest: partitionSizeText(room.largestShared),
+                                      },
+                                  ),
+                        ]),
               ]),
         ...(plan === undefined ? [] : ['', _('The plan:'), row(plan.linux), row(plan.shared), '']),
         ...problems,
