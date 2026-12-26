@@ -4,7 +4,7 @@
 // nothing private in what an error says.
 
 import { copyFileSync, existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 import {
     InstallError,
@@ -58,6 +58,15 @@ export function givenSha256(given: string | undefined): string | undefined {
     const wanted = given?.trim().toLowerCase();
     if (wanted === undefined || /^[0-9a-f]{64}$/.test(wanted)) return wanted;
     throw new UsageError(_('a SHA-256 has 64 characters from 0 to 9 and a to f'));
+}
+
+/** The checksum of a file, which has to be the one somebody gave. */
+export async function checkedSha256(file: string, wanted: string | undefined): Promise<string> {
+    const sha256 = await sha256Of(file);
+    if (wanted === undefined || wanted === sha256) return sha256;
+    throw new InstallError(
+        fmt(_('the checksum of {file} is wrong; the file is not used'), { file: basename(file) }),
+    );
 }
 
 export const requireBattery = ({ facts }: Pick<DetectedPhone, 'facts'>): void => {

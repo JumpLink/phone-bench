@@ -864,7 +864,7 @@ export async function systemSharedFolders(
 
 /** The room for the partition of the shared folders, and with a size what a cut would make. */
 export interface SharedPartitionRecord extends SharedPartitionState {
-    /** Always false: the bench only shows the plan so far. */
+    /** Always false: `systemChangePartition` does it. */
     readonly changed: false;
     readonly port: string;
     readonly codename: string;

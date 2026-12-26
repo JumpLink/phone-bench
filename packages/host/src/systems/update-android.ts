@@ -32,6 +32,7 @@ import { Sha256, hashInto, sha256Of } from './files.js';
 import { ImageFileSource } from './image-file.js';
 import { DIRECTORY, requireUpdater, runPackage } from './open-recovery.js';
 import {
+    checkedSha256,
     givenSha256,
     holdsOnce,
     inOpenRecovery,
@@ -162,12 +163,7 @@ export async function planAndroidUpdate(
         withImage(path, (image) => requireLinuxBoot(image, packing));
         boot = { file: path, sha256: await sha256Of(path) };
     }
-    const sha256 = await sha256Of(file);
-    if (wanted !== undefined && wanted !== sha256) {
-        throw new InstallError(
-            fmt(_('the checksum of {file} is wrong; the file is not used'), { file: basename(file) }),
-        );
-    }
+    const sha256 = await checkedSha256(file, wanted);
     const recovery = await recoveryFor(context, model.codename, request.recovery, file);
     // Opened and made here already: no question that ends in a refusal.
     const [recoverySha256, imagesSha256] = await withOpened(

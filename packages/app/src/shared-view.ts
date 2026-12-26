@@ -5,6 +5,7 @@ import {
     SHARED_FOLDERS,
     _,
     fmt,
+    noRoom,
     noSharedPartition,
     partitionSizeText,
     untriedProblem,
@@ -195,7 +196,7 @@ export function roomProblem(model: PhoneModel, state: SharedPartitionState, gib:
     const untried = untriedProblem(model);
     if (untried !== undefined) return untried;
     if (largestGib(state) === 0) {
-        return _('Linux has no room to give: it has to keep what it uses and some free space.');
+        return noRoom();
     }
     return gib === 0 ? _('Choose how much room the shared folders get.') : undefined;
 }

@@ -1,7 +1,19 @@
-import { BenchError } from '../errors.js';
+import { BenchError, UsageError } from '../errors.js';
+import { _, fmt } from '../i18n.js';
 
 /** An install the bench refuses or could not finish. */
 export class InstallError extends BenchError {}
+
+export const noPartition = (name: string): InstallError =>
+    new InstallError(fmt(_('the phone has no partition with the name "{name}"'), { name }));
+
+/** Refuses a change nobody confirmed word for word. */
+export function requireExactly(confirmation: string, given: string | undefined): void {
+    if (given === confirmation) return;
+    throw new UsageError(
+        fmt(_('this changes the phone; confirm it with exactly: {confirmation}'), { confirmation }),
+    );
+}
 
 /** How the phone is after a change of the partition `shared` that failed. */
 export type PartitionChangeState =

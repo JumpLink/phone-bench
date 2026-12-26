@@ -3,13 +3,12 @@
 // Such a phone has no recovery left, so Android cannot install its updates. The zip writes `boot`, `dtbo` and
 // `recovery` as on any phone; afterwards the Linux goes back into `boot`, and the new Android into `recovery`.
 
-import { UsageError } from '../errors.js';
-import { _, fmt } from '../i18n.js';
+import { _ } from '../i18n.js';
 import { openBootImage } from '../porting/boot-image.js';
 import type { ImageSource } from '../porting/files/image.js';
 import { isRecoveryImage } from '../porting/open-recovery.js';
 import type { Packing } from '../porting/open-recovery.js';
-import { InstallError } from './errors.js';
+import { InstallError, requireExactly } from './errors.js';
 import type { PhoneModel } from './types.js';
 
 /** What a person agrees to. */
@@ -41,18 +40,13 @@ export const androidUpdateConfirmation = (plan: AndroidUpdatePlan): string =>
         `IN ${plan.recoverySha256} ON ${plan.model.codename} AT ${plan.port}`,
     ].join(' ');
 
-export function requireAndroidUpdateConfirmation(plan: AndroidUpdatePlan, given: string | undefined): void {
-    const confirmation = androidUpdateConfirmation(plan);
-    if (given === confirmation) return;
-    throw new UsageError(
-        fmt(_('this changes the phone; confirm it with exactly: {confirmation}'), { confirmation }),
-    );
-}
+export const requireAndroidUpdateConfirmation = (plan: AndroidUpdatePlan, given: string | undefined): void =>
+    requireExactly(androidUpdateConfirmation(plan), given);
 
 type Unpack = Pick<Packing, 'gunzip'>;
 
 /** What starts from an image: a recovery, an Android, or another system such as a Linux. */
-export function systemOf(image: ImageSource, packing: Unpack): 'recovery' | 'android' | 'other' {
+function systemOf(image: ImageSource, packing: Unpack): 'recovery' | 'android' | 'other' {
     // The bootloader hands these words on; only Android's `init` reads them, and only its images ask for them.
     if (!/(?:^|\s)androidboot\./.test(openBootImage(image).commandLine)) return 'other';
     return isRecoveryImage(image, packing) ? 'recovery' : 'android';

@@ -5,6 +5,7 @@
 
 import { UsageError } from '../errors.js';
 import { _, fmt } from '../i18n.js';
+import { requireExactly } from './errors.js';
 import type { PhoneModel } from './types.js';
 
 /** In the order of the file. */
@@ -49,7 +50,7 @@ export const folderList = (folders: readonly SharedFolder[]): string =>
         .map((name) => `${name}\n`)
         .join('');
 
-export function folderName(folder: SharedFolder): string {
+function folderName(folder: SharedFolder): string {
     switch (folder) {
         case 'pictures':
             return _('Pictures, with those of the camera');
@@ -152,10 +153,5 @@ export const sharedFoldersConfirmation = ({
         `IN ${recoverySha256} ON ${model.codename} AT ${port}`,
     ].join(' ');
 
-export function requireSharedFoldersConfirmation(plan: SharedFoldersPlan, given: string | undefined): void {
-    const confirmation = sharedFoldersConfirmation(plan);
-    if (given === confirmation) return;
-    throw new UsageError(
-        fmt(_('this changes the phone; confirm it with exactly: {confirmation}'), { confirmation }),
-    );
-}
+export const requireSharedFoldersConfirmation = (plan: SharedFoldersPlan, given: string | undefined): void =>
+    requireExactly(sharedFoldersConfirmation(plan), given);
