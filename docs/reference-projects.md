@@ -1,6 +1,6 @@
 # Installers and flashing tools of other projects
 
-Status: 2026-12-24. Licences and links were checked that day at the linked source unless a line says
+Status: 2026-12-27. Licences and links were checked on 2026-12-24 at the linked source unless a line says
 otherwise. Facts from these projects (partitions, versions, checksums) are used with the source named;
 text and code are not copied.
 
@@ -40,6 +40,35 @@ The bench has no `set_active`: such a recipe runs only when the phone is on that
 | [samloader-rs](https://github.com/topjohnwu/samloader-rs) | Apache-2.0 | Downloads Samsung firmware and flashes it in download mode; LineageOS's wiki uses it | Samsung phones stay guided. A first candidate to add, but it can also write the partition table |
 | [Heimdall](https://github.com/Benjamin-Dobell/Heimdall) | MIT | Flashes Samsung phones in download mode; last change 2024-08. A [fork](https://git.sr.ht/~grimler/Heimdall) exists; its licence was not checked | Not used |
 | [edl](https://github.com/bkerler/edl) | GPL-3.0 | Talks to Qualcomm's emergency mode with a signed loader for the chip | Not used: it reaches every partition, so nothing stops a mistake |
+
+## Another system without flashing
+
+[iDroid](https://github.com/tiann/iDroid) (GPL-3.0; its name and picture are not under that licence) runs an
+unmodified iOS, and with limits iPadOS, macOS, watchOS and tvOS, inside an ordinary Android app. No root, no
+unlocked bootloader. Apple's programs run on the phone's own processor, and a program of iDroid's answers in
+place of Apple's kernel. Read on 2026-12-27 at 0.12.0, **not tried by us**.
+
+What to learn from it:
+
+- **It checks the phone before 11 GB are downloaded**: processor (LSE atomics), kernel (4.19, or 5.13 where the
+  processor has pointer authentication), memory (6 GB), free storage (50 GB) and a real start of the graphics
+  driver. The bench can read most of that over adb without writing anything.
+- **It takes only the parts it needs out of Apple's firmware**, by byte ranges from Apple's own server. A
+  download can go on where it stopped, and each part is checked against the checksum in the archive. It ships no
+  Apple software. `tools/fwprep` (Go) also reads Apple's encrypted archives and file system: worth reading for
+  our iPhone part.
+- **"Share logs" packs one ZIP** with what the phone is and what each check said, the same idea as our report.
+
+For the bench it would be a new kind of system: an app that is installed, with Android and its data left alone.
+Two things to know before offering it:
+
+- The Xiaomi Mi 10T Pro is a known failure: iOS stops at its first start
+  ([#2748](https://github.com/tiann/iDroid/issues/2748), open, reported with 0.9). A Galaxy Note20 Ultra with
+  the same graphics chip fails too ([#4394](https://github.com/tiann/iDroid/issues/4394), open, 0.11.0).
+- It also runs in Docker on an arm64 Linux with kernel 5.13 or later, shown in a browser. That makes a Linux
+  phone possible in theory, but slow: the image has no part for the graphics chip. Not tried by us.
+
+The firmware is Apple's, under Apple's licence: the bench must not carry or mirror it.
 
 ## What we took over
 
