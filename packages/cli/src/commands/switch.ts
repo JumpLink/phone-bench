@@ -1,8 +1,9 @@
-// The Switch commands: RCM scan and payload injection, the SD card, and the
-// root install.
+// The Switch commands: RCM scan and payload injection, the next boot target,
+// the SD card, and the root install.
 //
 // The names are the Python bench's: `scan`, `inject`, `sd-status`,
-// `sd-partition`, `sd-format-linux`, `sd-fix-archive-bit`, `root-install`.
+// `sd-partition`, `sd-format-linux`, `sd-fix-archive-bit`, `root-install`, and
+// `switch-boot` after the script of that name.
 // The work is in @phone-bench/core and @phone-bench/host; this module reads
 // the flags, prints the record and decides the exit code.
 
@@ -21,6 +22,7 @@ import {
 } from '@phone-bench/core';
 
 import {
+    BOOT_TARGETS,
     copyJob,
     discoverRcmDevices,
     deviceRecord,
@@ -35,6 +37,7 @@ import {
     runInjection,
     sleepSeconds,
     startInstall,
+    switchBoot,
 } from '@phone-bench/host';
 
 import { command, emit, jsonOption } from '../command.js';
@@ -275,6 +278,26 @@ export async function cmdInject(
     return EXIT.ok;
 }
 
+/** `switch-boot`: the next boot target, by warm reboot or through the queue. */
+async function cmdSwitchBoot({
+    target,
+    id,
+    queue,
+    json,
+}: JsonOption & {
+    readonly target: string;
+    readonly id?: string;
+    readonly queue: boolean;
+}): Promise<number> {
+    const record = await switchBoot(target, id, { queueOnly: queue });
+    emit(record, json, (r) =>
+        r.action === 'rebooted'
+            ? fmt(_('Warm reboot sent: {choice}'), { choice: r.line })
+            : fmt(_('Queued for the next RCM visit: {choice}'), { choice: r.line }),
+    );
+    return EXIT.ok;
+}
+
 /** `sd-status`: the removable disks and whether they carry hekate's layout. */
 function cmdSdStatus({ json }: JsonOption): number {
     const disks = listDisks();
@@ -473,6 +496,23 @@ const subcommands = [
         positionals: { payload: { type: 'string', demandOption: true } },
         options: injectOptions,
         run: cmdInject,
+    }),
+    command({
+        name: 'switch-boot <target> [id]',
+        describe: _('boot the Switch into a hekate entry, USB mass storage or the menu'),
+        positionals: {
+            target: { choices: BOOT_TARGETS, demandOption: true },
+            id: { type: 'string', describe: _('the ini id= of the entry, for the target id') },
+        },
+        options: {
+            json: jsonOption(),
+            queue: {
+                type: 'boolean',
+                default: false,
+                describe: _('only queue the choice for the next RCM visit'),
+            },
+        },
+        run: cmdSwitchBoot,
     }),
     command({
         name: 'sd-status',

@@ -289,6 +289,15 @@ export default async () => {
             expect((await parse(['root-install'])) instanceof Error).toBe(true);
         });
 
+        await it('takes the arguments of switch-boot.sh', async () => {
+            const options = (await parse(['switch-boot', 'id', 'VIBENXL', '--queue'])) as Record<
+                string,
+                unknown
+            >;
+            expect([options.target, options.id, options.queue]).toStrictEqual(['id', 'VIBENXL', true]);
+            expect((await parse(['switch-boot', 'rcm'])) instanceof Error).toBe(true);
+        });
+
         await it('keeps the Python flags of inventory and diagnose', async () => {
             const inventory = (await parse(['inventory'])) as Record<string, unknown>;
             expect(inventory.json).toBe(false);
@@ -317,6 +326,7 @@ export default async () => {
                 'diagnose',
                 'boot_queue',
                 'boot_queue_clear',
+                'switch_boot',
                 'sd_status',
                 'sd_job',
                 'sd_mount',
@@ -332,6 +342,8 @@ export default async () => {
                 expect(tools.get(name)?.readOnly).toBe(true);
             }
             expect(tools.get('boot_queue_clear')?.readOnly).toBe(false);
+            expect(tools.get('switch_boot')?.readOnly).toBe(false);
+            expect(tools.get('switch_boot')?.inputSchema.required).toStrictEqual(['target']);
             for (const name of ['sd_partition', 'sd_format_linux']) {
                 expect(tools.get(name)?.destructive).toBe(true);
             }

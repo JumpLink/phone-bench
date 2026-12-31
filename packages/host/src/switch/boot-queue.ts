@@ -3,12 +3,12 @@
 // WHY THIS FILE AND NOT A SHELL SCRIPT. switch-boot.sh and rcm-watch.sh in
 // the switch-linux checkout read the same queue file: one line per visit,
 // `#` comments ignored, the first line the next action and an empty queue
-// the hekate menu. Reading and clearing it needs no console, so the bench
-// does it itself and the scripts keep working on the same file.
+// the hekate menu. Reading, appending and clearing it needs no console, so the
+// bench does it itself and the scripts keep working on the same file.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import GLib from 'gi://GLib';
 
@@ -57,6 +57,15 @@ export function readBootQueue(path: string = bootQueuePath()): BootQueueRecord {
               .filter((line) => line !== '' && !line.startsWith('#'))
         : [];
     return { queue: path, lines, next_rcm_visit: lines[0] ?? 'menu' };
+}
+
+/** Adds one visit at the end of the queue. */
+export function appendBootQueue(line: string, path: string = bootQueuePath()): void {
+    mkdirSync(dirname(path), { recursive: true });
+    const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
+    // A hand-edited file may lack the last newline; the new line must not join the old one.
+    const separator = text === '' || text.endsWith('\n') ? '' : '\n';
+    appendFileSync(path, `${separator}${line}\n`);
 }
 
 /** Empties the queue, so the next jig restart opens the hekate menu. */

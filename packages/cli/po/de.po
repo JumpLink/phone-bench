@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 12:08+0100\n"
+"POT-Creation-Date: 2026-12-26 12:31+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -2622,7 +2622,7 @@ msgstr ""
 msgid "an unknown controller"
 msgstr "einen unbekannten Controller"
 
-#: ../core/src/switch/rcm.ts:195 src/commands/switch.ts:193
+#: ../core/src/switch/rcm.ts:195 src/commands/switch.ts:196
 msgid "RCM wait timeout must be between 1 and {limit} seconds"
 msgstr "Das RCM-Wartezeitlimit muss zwischen 1 und {limit} Sekunden liegen"
 
@@ -2671,7 +2671,7 @@ msgstr "Internes RCM-Paket ist nicht auf Blockgröße ausgerichtet"
 msgid "choose exactly one of a hekate entry ID or UMS"
 msgstr "genau eines wählen: hekate-Eintrags-ID oder UMS"
 
-#: ../core/src/switch/rcm.ts:342
+#: ../core/src/switch/rcm.ts:342 ../host/src/switch/switch-boot.ts:63
 msgid "a hekate entry ID has 1 to 7 ASCII letters, digits, '-' or '_': {id}"
 msgstr ""
 "eine hekate-Eintrags-ID hat 1 bis 7 ASCII-Buchstaben, Ziffern, '-' oder '_': "
@@ -4814,6 +4814,24 @@ msgstr ""
 msgid "{device}: no hekate layout with a Linux partition"
 msgstr "{device}: keine hekate-Aufteilung mit Linux-Partition"
 
+#: ../host/src/switch/switch-boot.ts:58
+msgid "unknown boot target: {target}"
+msgstr "unbekanntes Bootziel: {target}"
+
+#: ../host/src/switch/switch-boot.ts:59
+msgid "the target id needs an entry ID"
+msgstr "das Ziel id braucht eine Eintrags-ID"
+
+#: ../host/src/switch/switch-boot.ts:94
+msgid ""
+"root install {job} is still writing the console, and a reboot would leave "
+"the partition half written; wait for it, or only queue the choice"
+msgstr "Die Root-Installation {job} schreibt noch auf die Konsole, ein Neustart ließe die Partition halb beschrieben; warte auf sie oder merke die Wahl nur vor"
+
+#: ../host/src/switch/switch-boot.ts:126
+msgid "the warm reboot failed: {error}"
+msgstr "der Warmstart ist fehlgeschlagen: {error}"
+
 #: ../host/src/sysfs-usb.ts:137
 msgid "the selected USB device disappeared or changed; replug and retry"
 msgstr ""
@@ -6206,7 +6224,7 @@ msgstr "das Payload erstellen, ohne USB zu öffnen"
 msgid "The device is already in pwned DFU mode ({pwned})."
 msgstr "Das Gerät ist bereits im gepwnnten DFU-Modus ({pwned})."
 
-#: src/commands/apple.ts:231 src/commands/switch.ts:215
+#: src/commands/apple.ts:231 src/commands/switch.ts:218
 msgid "Dry run; no USB device was opened."
 msgstr "Testlauf; kein USB-Gerät wurde geöffnet."
 
@@ -6603,300 +6621,322 @@ msgstr ""
 "Kopiere ihn als {path} auf die SD-Karte (über MTP oder UMS); dieser Befehl "
 "schreibt nicht auf die Karte."
 
-#: src/commands/switch.ts:78
+#: src/commands/switch.ts:81
 msgid "{name} must be a whole number"
 msgstr "{name} muss eine ganze Zahl sein"
 
-#: src/commands/switch.ts:90
+#: src/commands/switch.ts:93
 msgid "No Nintendo Switch in RCM mode found."
 msgstr "Kein Nintendo Switch im RCM-Modus gefunden."
 
-#: src/commands/switch.ts:91
+#: src/commands/switch.ts:94
 msgid "RCM devices ({usb}):"
 msgstr "RCM-Geräte ({usb}):"
 
-#: src/commands/switch.ts:95
+#: src/commands/switch.ts:98
 msgid "leased by {holder}"
 msgstr "belegt von {holder}"
 
-#: src/commands/switch.ts:96
+#: src/commands/switch.ts:99
 msgid "free"
 msgstr "frei"
 
-#: src/commands/switch.ts:98
+#: src/commands/switch.ts:101
 msgid ""
 "{device_id}  USB {bus}/{address}  port {usb_path}  {controller}  {lease}"
 msgstr ""
 "{device_id}  USB {bus}/{address}  Port {usb_path}  {controller}  {lease}"
 
-#: src/commands/switch.ts:103
+#: src/commands/switch.ts:106
 msgid "unknown"
 msgstr "unbekannt"
 
-#: src/commands/switch.ts:117
+#: src/commands/switch.ts:120
 msgid "Switch data: {root}"
 msgstr "Switch-Daten: {root}"
 
-#: src/commands/switch.ts:120
+#: src/commands/switch.ts:123
 msgid "{id}  {kind}  {path}  {state}"
 msgstr "{id}  {kind}  {path}  {state}"
 
-#: src/commands/switch.ts:124
+#: src/commands/switch.ts:127
 msgid "present"
 msgstr "vorhanden"
 
-#: src/commands/switch.ts:124
+#: src/commands/switch.ts:127
 msgid "missing"
 msgstr "fehlt"
 
-#: src/commands/switch.ts:138
+#: src/commands/switch.ts:141
 msgid "Error code: {code} ({result_hex})"
 msgstr "Fehlercode: {code} ({result_hex})"
 
-#: src/commands/switch.ts:142
+#: src/commands/switch.ts:145
 msgid "Name: {name}"
 msgstr "Name: {name}"
 
-#: src/commands/switch.ts:143
+#: src/commands/switch.ts:146
 msgid "Meaning: {meaning}"
 msgstr "Bedeutung: {meaning}"
 
-#: src/commands/switch.ts:144
+#: src/commands/switch.ts:147
 msgid "Verified workaround:"
 msgstr "Verifizierter Workaround:"
 
-#: src/commands/switch.ts:145
+#: src/commands/switch.ts:148
 msgid "Hekate PKG3: {hekate_pkg3}"
 msgstr "Hekate PKG3: {hekate_pkg3}"
 
-#: src/commands/switch.ts:148
+#: src/commands/switch.ts:151
 msgid "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
 msgstr "Atmosphere fusee-secondary: {atmosphere_fusee_secondary}"
 
-#: src/commands/switch.ts:151
+#: src/commands/switch.ts:154
 msgid "Effect: {effect}"
 msgstr "Wirkung: {effect}"
 
-#: src/commands/switch.ts:152 src/commands/systems.ts:543
+#: src/commands/switch.ts:155 src/commands/systems.ts:543
 msgid "Warnings:"
 msgstr "Warnungen:"
 
-#: src/commands/switch.ts:179
+#: src/commands/switch.ts:182
 msgid "--wait-timeout requires --wait"
 msgstr "--wait-timeout benötigt --wait"
 
-#: src/commands/switch.ts:182
+#: src/commands/switch.ts:185
 msgid "--wait requires --expect-sha256"
 msgstr "--wait benötigt --expect-sha256"
 
-#: src/commands/switch.ts:203
+#: src/commands/switch.ts:206
 msgid "--hekate-id and --hekate-ums require --expect-sha256"
 msgstr "--hekate-id und --hekate-ums erfordern --expect-sha256"
 
-#: src/commands/switch.ts:216 src/commands/switch.ts:251
+#: src/commands/switch.ts:219 src/commands/switch.ts:254
 msgid "Payload: {bytes} bytes, SHA-256 {sha}"
 msgstr "Payload: {bytes} Bytes, SHA-256 {sha}"
 
-#: src/commands/switch.ts:220
+#: src/commands/switch.ts:223
 msgid "RCM envelope: {bytes} bytes in {chunks} USB chunks"
 msgstr "RCM-Paket: {bytes} Bytes in {chunks} USB-Blöcken"
 
-#: src/commands/switch.ts:224
+#: src/commands/switch.ts:227
 msgid "Maximum payload: {max} bytes with a {envelope}-byte envelope limit"
 msgstr ""
 "Maximaler Payload: {max} Bytes bei einem {envelope}-Byte-Limit für das RCM-"
 "Paket"
 
-#: src/commands/switch.ts:247
+#: src/commands/switch.ts:250
 msgid "Target: {device_id} ({usb_path})"
 msgstr "Ziel: {device_id} ({usb_path})"
 
-#: src/commands/switch.ts:259
+#: src/commands/switch.ts:262
 msgid "RCM appeared after {seconds} seconds and {attempts} checks"
 msgstr "RCM erschien nach {seconds} Sekunden und {attempts} Prüfungen"
 
-#: src/commands/switch.ts:267
+#: src/commands/switch.ts:270
 msgid "hekate boots the entry with id={entry}"
 msgstr "hekate startet den Eintrag mit id={entry}"
 
-#: src/commands/switch.ts:269
+#: src/commands/switch.ts:272
 msgid "hekate opens USB mass storage for: {ums}"
 msgstr "hekate öffnet USB-Massenspeicher für: {ums}"
 
-#: src/commands/switch.ts:271
+#: src/commands/switch.ts:274
 msgid "RCM trigger submitted; the Switch may now disconnect from USB."
 msgstr "RCM-Trigger gesendet; der Switch kann sich jetzt vom USB trennen."
 
-#: src/commands/switch.ts:272
+#: src/commands/switch.ts:275
 msgid "Trigger URB status: {status}"
 msgstr "Status des Trigger-URB: {status}"
 
-#: src/commands/switch.ts:282
+#: src/commands/switch.ts:295
+msgid "Warm reboot sent: {choice}"
+msgstr "Warmstart ausgelöst: {choice}"
+
+#: src/commands/switch.ts:296
+msgid "Queued for the next RCM visit: {choice}"
+msgstr "Für den nächsten RCM-Besuch vorgemerkt: {choice}"
+
+#: src/commands/switch.ts:305
 msgid "No removable disk found."
 msgstr "Kein Wechseldatenträger gefunden."
 
-#: src/commands/switch.ts:286
+#: src/commands/switch.ts:309
 msgid "hekate layout, Linux {mib} MiB"
 msgstr "hekate-Aufteilung, Linux {mib} MiB"
 
-#: src/commands/switch.ts:287
+#: src/commands/switch.ts:310
 msgid "not hekate's layout"
 msgstr "nicht die Aufteilung von hekate"
 
-#: src/commands/switch.ts:289
+#: src/commands/switch.ts:312
 msgid "{path}  {bytes}  {state}"
 msgstr "{path}  {bytes}  {state}"
 
-#: src/commands/switch.ts:297
+#: src/commands/switch.ts:320
 msgid "  {path}  start {start}  sectors {sectors}  {type}  {fstype}  {label}"
 msgstr "  {path}  Start {start}  Sektoren {sectors}  {type}  {fstype}  {label}"
 
-#: src/commands/switch.ts:332
+#: src/commands/switch.ts:355
 msgid "Plan only, nothing written."
 msgstr "Nur der Plan, nichts geschrieben."
 
-#: src/commands/switch.ts:332
+#: src/commands/switch.ts:355
 msgid "Partitioned."
 msgstr "Partitioniert."
 
-#: src/commands/switch.ts:349
+#: src/commands/switch.ts:372
 msgid "Would format {partition} as ext4 '{label}'."
 msgstr "Würde {partition} als ext4 „{label}“ formatieren."
 
-#: src/commands/switch.ts:353
+#: src/commands/switch.ts:376
 msgid "Formatted {partition} as ext4 '{label}'."
 msgstr "{partition} als ext4 „{label}“ formatiert."
 
-#: src/commands/switch.ts:371
+#: src/commands/switch.ts:394
 msgid ""
 "{folders} folders: would set the archive bit on {set}, clear it on {cleared}."
 msgstr ""
 "{folders} Ordner: würde das Archiv-Bit bei {set} setzen und bei {cleared} "
 "löschen."
 
-#: src/commands/switch.ts:376
+#: src/commands/switch.ts:399
 msgid "{folders} folders: archive bit set on {set}, cleared on {cleared}."
 msgstr ""
 "{folders} Ordner: Archiv-Bit bei {set} gesetzt, bei {cleared} gelöscht."
 
-#: src/commands/switch.ts:403
+#: src/commands/switch.ts:426
 msgid "Would write {size} bytes from {image} to {partition}."
 msgstr "Würde {size} Bytes aus {image} nach {partition} schreiben."
 
-#: src/commands/switch.ts:408
+#: src/commands/switch.ts:431
 msgid "Started job {job}: {size} bytes to {partition}."
 msgstr "Auftrag {job} gestartet: {size} Bytes nach {partition}."
 
-#: src/commands/switch.ts:419
+#: src/commands/switch.ts:442
 msgid "exact workbench device identity"
 msgstr "Genaue Workbench-Geräteidentität"
 
-#: src/commands/switch.ts:420
+#: src/commands/switch.ts:443
 msgid "USB sysfs name or device port path"
 msgstr "USB-sysfs-Name oder Geräteportpfad"
 
-#: src/commands/switch.ts:421
+#: src/commands/switch.ts:444
 msgid "lease purpose"
 msgstr "Zweck der Sperre"
 
-#: src/commands/switch.ts:425
+#: src/commands/switch.ts:448
 msgid "USB transfer timeout in milliseconds (default: 1000)"
 msgstr "USB-Übertragungszeitlimit in Millisekunden (Standard: 1000)"
 
-#: src/commands/switch.ts:427
+#: src/commands/switch.ts:450
 msgid "wait for one RCM device before injecting"
 msgstr "Auf ein RCM-Gerät warten, bevor injiziert wird"
 
-#: src/commands/switch.ts:430
+#: src/commands/switch.ts:453
 msgid "RCM wait timeout in seconds (default: 120, maximum: 3600)"
 msgstr "RCM-Wartezeitlimit in Sekunden (Standard: 120, Maximum: 3600)"
 
-#: src/commands/switch.ts:432
+#: src/commands/switch.ts:455
 msgid "expected payload SHA-256; required with --wait"
 msgstr "Erwartete SHA-256 der Payload; mit --wait erforderlich"
 
-#: src/commands/switch.ts:435
+#: src/commands/switch.ts:458
 msgid "let a hekate payload boot the ini entry with this id= at once"
 msgstr ""
 "eine hekate-Payload den ini-Eintrag mit dieser id= sofort starten lassen"
 
-#: src/commands/switch.ts:440
+#: src/commands/switch.ts:463
 msgid "let a hekate payload open USB mass storage at once"
 msgstr "eine hekate-Payload sofort USB-Massenspeicher öffnen lassen"
 
-#: src/commands/switch.ts:442
+#: src/commands/switch.ts:465
 msgid "validate without opening USB"
 msgstr "Prüfen, ohne USB zu öffnen"
 
-#: src/commands/switch.ts:448
+#: src/commands/switch.ts:471
 msgid "print the udev rules for unprivileged USB access"
 msgstr "udev-Regeln für USB-Zugriff ohne Root-Rechte ausgeben"
 
-#: src/commands/switch.ts:453
+#: src/commands/switch.ts:476
 msgid "list Nintendo Switch devices in RCM mode"
 msgstr "Nintendo-Switch-Geräte im RCM-Modus auflisten"
 
-#: src/commands/switch.ts:459
+#: src/commands/switch.ts:482
 msgid "list the registered Switch assets and whether they exist"
 msgstr "die registrierten Switch-Assets auflisten und ob sie existieren"
 
-#: src/commands/switch.ts:465
+#: src/commands/switch.ts:488
 msgid "explain a known Switch error code"
 msgstr "einen bekannten Switch-Fehlercode erklären"
 
-#: src/commands/switch.ts:472
+#: src/commands/switch.ts:495
 msgid "upload and trigger an RCM payload"
 msgstr "RCM-Payload hochladen und auslösen"
 
-#: src/commands/switch.ts:479
+#: src/commands/switch.ts:502
+msgid "boot the Switch into a hekate entry, USB mass storage or the menu"
+msgstr ""
+"die Switch in einen hekate-Eintrag, in den USB-Massenspeicher oder ins Menü "
+"starten"
+
+#: src/commands/switch.ts:505
+msgid "the ini id= of the entry, for the target id"
+msgstr "das ini-id= des Eintrags, für das Ziel id"
+
+#: src/commands/switch.ts:512
+msgid "only queue the choice for the next RCM visit"
+msgstr "die Wahl nur für den nächsten RCM-Besuch vormerken"
+
+#: src/commands/switch.ts:519
 msgid "list removable disks and whether they carry hekate's SD layout"
 msgstr "Wechseldatenträger auflisten und ob sie hekates SD-Aufteilung tragen"
 
-#: src/commands/switch.ts:485
+#: src/commands/switch.ts:525
 msgid "wipe and repartition a Switch SD card as hekate does"
 msgstr "eine Switch-SD-Karte löschen und wie hekate neu partitionieren"
 
-#: src/commands/switch.ts:492
+#: src/commands/switch.ts:532
 msgid "size of the Linux partition, 0 for none"
 msgstr "Größe der Linux-Partition, 0 für keine"
 
-#: src/commands/switch.ts:497
+#: src/commands/switch.ts:537
 msgid "the disk's size in bytes, as sd-status shows it"
 msgstr "Größe des Datenträgers in Byte, wie sd-status sie zeigt"
 
-#: src/commands/switch.ts:499 src/commands/switch.ts:510
-#: src/commands/switch.ts:520 src/commands/switch.ts:537
+#: src/commands/switch.ts:539 src/commands/switch.ts:550
+#: src/commands/switch.ts:560 src/commands/switch.ts:577
 msgid "show the plan without writing"
 msgstr "den Plan zeigen, ohne zu schreiben"
 
-#: src/commands/switch.ts:505
+#: src/commands/switch.ts:545
 msgid "format the Linux partition of a hekate SD card as ext4"
 msgstr "die Linux-Partition einer hekate-SD-Karte als ext4 formatieren"
 
-#: src/commands/switch.ts:509
+#: src/commands/switch.ts:549
 msgid "file system label"
 msgstr "Bezeichnung des Dateisystems"
 
-#: src/commands/switch.ts:516
+#: src/commands/switch.ts:556
 msgid "set the FAT archive bit Horizon needs on game folders, as hekate does"
 msgstr ""
 "das FAT-Archiv-Bit setzen, das Horizon an Spielordnern braucht, wie hekate "
 "es tut"
 
-#: src/commands/switch.ts:526
+#: src/commands/switch.ts:566
 msgid "write a root file system onto the console's Linux partition over SSH"
 msgstr ""
 "ein Wurzeldateisystem über SSH auf die Linux-Partition der Konsole schreiben"
 
-#: src/commands/switch.ts:533
+#: src/commands/switch.ts:573
 msgid "partition on the console (default: /dev/mmcblk0p2)"
 msgstr "Partition auf der Konsole (Standard: /dev/mmcblk0p2)"
 
-#: src/commands/switch.ts:535
+#: src/commands/switch.ts:575
 msgid "tar to unpack into the written root"
 msgstr "tar-Archiv, das ins geschriebene Wurzeldateisystem entpackt wird"
 
-#: src/commands/switch.ts:536
+#: src/commands/switch.ts:576
 msgid "directory of .deb files for the first boot"
 msgstr "Verzeichnis mit .deb-Dateien für den ersten Start"
 
@@ -8934,9 +8974,6 @@ msgstr ""
 #~ msgid "the ZIP entry {member} uses compression method {method}"
 #~ msgstr ""
 #~ "Der ZIP-Eintrag {member} verwendet das Kompressionsverfahren {method}"
-
-#~ msgid "the archive has no entry %s"
-#~ msgstr "Das Archiv enthält keinen Eintrag %s"
 
 #~ msgid "{what} does not match the pinned size and SHA-256"
 #~ msgstr "{what} stimmt nicht mit der festgelegten Größe und SHA-256 überein"

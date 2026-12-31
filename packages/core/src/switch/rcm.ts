@@ -65,7 +65,7 @@ export const HEKATE_BOOT_CFG_AUTOBOOT_EN = 0x01;
 export const HEKATE_BOOT_CFG_FROM_ID = 0x04;
 export const HEKATE_EXTRA_CFG_NYX_UMS = 0x20;
 export const HEKATE_UMS_TARGETS: Readonly<Record<string, number>> = { sd: 0 };
-const HEKATE_ENTRY_ID = /^[A-Za-z0-9_-]{1,7}$/;
+export const HEKATE_ENTRY_ID = /^[A-Za-z0-9_-]{1,7}$/;
 
 // fusee-nano's 92-byte relocation stub, pinned to commit
 // f35caa7a1c7e5266d903004b3d884482849bcc6d. Its MIT notice is in

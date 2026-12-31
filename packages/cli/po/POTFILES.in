@@ -254,6 +254,7 @@
 ../host/src/switch/root-install.ts
 ../host/src/switch/sd-copy.ts
 ../host/src/switch/sd.ts
+../host/src/switch/switch-boot.ts
 ../host/src/syringe.ts
 ../host/src/sysfs-usb.ts
 ../host/src/systems/actions.ts

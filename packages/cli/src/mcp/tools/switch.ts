@@ -1,4 +1,4 @@
-// The Switch tools: RCM consoles on USB, the RCM boot queue, the data
+// The Switch tools: RCM consoles on USB, the boot choice and its queue, the data
 // inventory and the error-code explanations.
 //
 // The bench channel, the USB install/export tools and the sys-botbase screen
@@ -10,15 +10,17 @@
 
 import { deviceId, diagnosisRecord } from '@phone-bench/core';
 import {
+    BOOT_TARGETS,
     clearBootQueue,
     deviceRecord,
     discoverRcmDevices,
     inventoryRecord,
     leaseHolder,
     readBootQueue,
+    switchBoot,
 } from '@phone-bench/host';
 
-import { schema } from '../tool.js';
+import { optionalText, schema } from '../tool.js';
 import type { Tool } from '../tool.js';
 
 export const switchTools: readonly Tool[] = [
@@ -62,5 +64,26 @@ export const switchTools: readonly Tool[] = [
         inputSchema: schema(),
         readOnly: false,
         handler: () => clearBootQueue(),
+    },
+    {
+        name: 'switch_boot',
+        description:
+            'Send the Switch to its next boot target: the hekate ini entry with id=ID, the SD card as USB ' +
+            'mass storage (ums) or the hekate menu. Warm-reboots a running Linux over SSH (unsaved work on ' +
+            'it is lost), otherwise queues the choice for the next RCM visit (queue_only always queues). ' +
+            'Refuses the reboot while a root_install job runs.',
+        inputSchema: schema(
+            {
+                target: { type: 'string', enum: BOOT_TARGETS },
+                id: { type: 'string', description: 'ini id=, at most 7 characters' },
+                queue_only: { type: 'boolean' },
+            },
+            ['target'],
+        ),
+        readOnly: false,
+        handler: (args) =>
+            switchBoot(String(args.target), optionalText(args.id), {
+                queueOnly: args.queue_only === true,
+            }),
     },
 ];

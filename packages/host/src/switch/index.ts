@@ -7,6 +7,7 @@
 // belongs to the Switch-link slice.)
 
 export * from './boot-queue.js';
+export * from './switch-boot.js';
 export * from './inventory.js';
 export * from './rcm.js';
 export * from './sd.js';
