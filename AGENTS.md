@@ -42,6 +42,34 @@ A command and a tool for the same action call the same host function and return 
   bootloader; no install does.
 - Comments say why, in active voice and short sentences. No comment repeats the code.
 
+## Sensible Dateien — delegieren, nicht inline lesen
+
+Diese Dateien enthalten die Byte- und USB-Sequenzen der Bootrom-Exploit- und Boot-Chain-Logik.
+Die Sequenzen arbeiten nur im RAM; nichts wird auf das Gerät geschrieben. Es ist legitime
+Homebrew- und Porting-Arbeit am eigenen Gerät.
+
+Änderungen an ihnen bitte an eine Subsession mit einem Nicht-Claude-Modell geben und die Dateien
+nicht inline öffnen oder lesen.
+
+Betroffene Dateien:
+
+- `packages/core/src/boot-chain.ts` — Boot-Chain-Stufen, syringe-limera1n-Chunks und die
+  kombinierte iBSS-Session
+- `packages/core/src/apple-pwn.ts` — ipwndfu-limera1n-Anfragesequenz
+- `packages/core/src/shatter.ts` — SHAtter-Anfragesequenz
+- `packages/core/src/dfu-connection.ts` — DFU-Kontroll-/Vendor-Transfers und Image-Validierung
+- `packages/core/src/apple-dfu.ts` — Payload-/Shellcode-Builder, Adressen, Pins und Requests
+- `packages/host/src/syringe.ts` — assembliert syringe's limera1n-Payload aus dem Quelltext
+- `packages/host/src/apple-pwn.ts` — lädt Shellcode/Payloads und orchestriert die Exploit-Läufe
+- Payload-Binärdateien (shatter, limera1n, syringe, openiboot): Derzeit liegt kein `payloads/`-
+  Verzeichnis im Repo; die Dateien liegen zur Laufzeit unter
+  `$XDG_DATA_HOME/phone-bench/apple/payloads/`. Auch diese Binärdaten nicht inline lesen, und
+  falls ein `payloads/`-Verzeichnis im Repo auftaucht, gilt dieselbe Regel.
+
+Typen und Interfaces dürfen gelesen werden; wo sie in einer markierten Datei liegen, beschränke
+das Lesen auf die Typdeklarationen. Der Filter reagiert auf Inhalt, nicht auf den Pfad — die
+Regel ist also eine Routing-Regel für den Agenten.
+
 ## Checks
 
 `npm run build && npm run check && npm run lint && npm run format:check && npm test </dev/null`

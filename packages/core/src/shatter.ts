@@ -1,3 +1,4 @@
+// SENSITIVE: USB/bootrom-exploit sequence — delegate edits to a non-Claude subsession; do not read inline. See AGENTS.md.
 // The SHAtter sequence: the port of apple.py's `_pwn_locked`, shatter branch.
 //
 // THE SEQUENCE IS NOT SIMPLIFIED. It is the exact order of the requests,

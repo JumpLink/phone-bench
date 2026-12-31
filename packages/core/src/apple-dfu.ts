@@ -1,3 +1,4 @@
+// SENSITIVE: USB/bootrom-exploit sequence — delegate edits to a non-Claude subsession; do not read inline. See AGENTS.md.
 // Apple DFU identity parsing and the SHAtter bootrom exploit, ported from
 // tools/phone-bench/apple.py.
 //

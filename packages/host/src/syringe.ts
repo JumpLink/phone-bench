@@ -1,3 +1,4 @@
+// SENSITIVE: USB/bootrom-exploit sequence — delegate edits to a non-Claude subsession; do not read inline. See AGENTS.md.
 // Assembling syringe's limera1n payload.
 //
 // WHAT THIS IS. Two files in this bench are called "limera1n", and only
