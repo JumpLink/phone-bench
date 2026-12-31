@@ -1,27 +1,31 @@
-// The boot chain: the port of apple.py's `boot()`.
+// The boot chain: the port of apple.py's `boot()`, corrected to follow
+// greenpois0n's syringe `pois0n_inject()` between the two iBSS uploads.
 //
 // THIS IS `loadibec` OF GREENPOIS0N'S SYRINGE, ONE STAGE AT A TIME. Apple's
-// own iBSS DFU image, then syringe's patched iBSS, then `go`, and then the
-// payload at 0x41000000. Everything stays in RAM: NAND and NOR are not
-// written, and the device is never made to flash anything.
+// own iBSS DFU image and syringe's patched iBSS go out in the SAME pwned
+// session, without an image validation or USB reset between them, then one
+// `go`, and then the payload at 0x41000000. Everything stays in RAM: NAND and
+// NOR are not written, and the device is never made to flash anything.
 //
 // THE STAGES, IN ORDER.
 //
 //   0. `limera1n` syringe's limera1n shellcode, with the request that never
 //                  comes. The device comes back as iBSS in DFU mode. This is
 //                  the exploit, and it has to happen before the chain.
-//   1. `ibss_dfu`  Apple's iBSS DFU image. The device loads it and comes
-//                  back as iBSS in DFU mode.
-//   2. `ibss`      syringe's patched iBSS, then the iBoot command `go`. The
-//                  device comes back as iBoot.
+//   1. `ibss_dfu`  Apple's iBSS DFU image on its own. The image validation
+//                  starts it and the device comes back as iBSS in DFU mode.
+//   2. `ibss`      Apple's iBSS DFU image and syringe's patched iBSS in one
+//                  session, then the iBoot command `go`. The pwned SecureROM
+//                  shellcode catches the next DFU image and patches it before
+//                  starting it, so a validation between the two uploads would
+//                  start the wrong iBSS. The device comes back as iBoot.
 //   3. `payload`   the openiBoot image, uploaded to 0x41000000, then
 //                  `go jump 0x41000000`. The device comes back as 0525:1280.
 //
-// THE SEQUENCE IS NOT SIMPLIFIED. It is the exact order of the requests, with
-// the same timeouts, from the Python that is proven on this hardware. Between
-// the stages the device is closed, waited for and opened again: a USB reset
-// makes the device re-enumerate, and the WebUSB API's device object does not
-// survive that.
+// THE SEQUENCE IS NOT SIMPLIFIED. The request order and timeouts are the ones
+// proven on this hardware. Between the stages that reset the device, it is
+// closed, waited for and opened again: a USB reset makes the device
+// re-enumerate, and the WebUSB API's device object does not survive that.
 //
 // THE CHAIN STARTS FROM PLAIN DFU. A device that is already pwned (its
 // serial carries `PWND:[…]`) cannot run the first stage: the SecureROM
@@ -243,10 +247,11 @@ export async function syringeLimera1n(
  * The stages are apple.py's `boot()` stages, and each one runs from the
  * state the device is in NOW:
  *
- *   `ibss_dfu`  Apple's iBSS DFU image. The device comes back as iBSS.
- *   `ibss`      apple.py's `ibss` stage does the `ibss_dfu` stage FIRST and
- *               then its own part: syringe's patched iBSS, then the iBoot
- *               command `go`. The device comes back as iBoot.
+ *   `ibss_dfu`  Apple's iBSS DFU image on its own. The device comes back as
+ *               iBSS.
+ *   `ibss`      Apple's iBSS DFU image and syringe's patched iBSS in ONE
+ *               session without a reset between them, then one iBoot command
+ *               `go`. The device comes back as iBoot.
  *   `payload`   The openiBoot image, uploaded to 0x41000000, then
  *               `go jump 0x41000000`. The device comes back as 0525:1280.
  *
@@ -326,15 +331,15 @@ export async function runBootChain(
         }
     };
 
-    // apple.py's `ibss_dfu` stage: send Apple's iBSS DFU image and let the
-    // image validation at the end of the download make the device load and
-    // run it.
+    // apple.py's `ibss_dfu` stage on its own: send Apple's iBSS DFU image and
+    // let the image validation at the end of the download make the device
+    // load and run it.
     const runIbssDfu = async (): Promise<void> => {
         // The payload is checked against its pin BEFORE a byte goes out.
         verify(images.ibssDfu, IBSS_DFU);
         const connection = await openOn(device);
         try {
-            await connection.sendBuffer(images.ibssDfu);
+            await connection.sendBuffer(images.ibssDfu, true);
         } finally {
             await connection.close();
         }
@@ -342,28 +347,33 @@ export async function runBootChain(
         record({ step: 'ibss_dfu', result: 'ok', bytes: images.ibssDfu.length });
     };
 
-    // apple.py's `ibss` stage, its own part: syringe's patched iBSS, then
-    // the iBoot command `go`.
+    // `pois0n_inject()`: Apple's iBSS DFU image and syringe's patched iBSS
+    // in the same pwned session, then one `go`.
+    //
+    // The pwned SecureROM shellcode waits for the NEXT DFU image, patches it
+    // in memory and starts it. Without a validation between the two uploads
+    // the patched image is the one the shellcode catches, with the command
+    // hook that `go jump 0x41000000` later jumps through. A notify/reset
+    // after Apple's iBSS (what apple.py did) starts each image on its own
+    // and leaves a stock iBoot in the way of the jump.
     const runIbss = async (): Promise<void> => {
+        verify(images.ibssDfu, IBSS_DFU);
         verify(images.ibss, SYRINGE_PAYLOADS.ibss);
         const connection = await openOn(device);
         try {
+            await connection.sendBuffer(images.ibssDfu, false);
+            record({ step: 'ibss_dfu', result: 'ok', bytes: images.ibssDfu.length });
+
             // The counters are reset only when the device is in DFU mode;
-            // apple.py checks the product for exactly this.
+            // syringe's upload_firmware_payload does the same before the
+            // patched iBSS. This is not a USB reset.
             if (device.productId === DFU_PRODUCT_ID) {
                 await connection.resetCounters();
             }
-            await connection.sendBuffer(images.ibss);
+            await connection.sendBuffer(images.ibss, false);
+            await connection.command('go');
         } finally {
             await connection.close();
-        }
-        device = await cameBack();
-
-        const commandConnection = await openOn(device);
-        try {
-            await commandConnection.command('go');
-        } finally {
-            await commandConnection.close();
         }
         device = await cameBack();
         record({ step: 'ibss', result: 'ok', bytes: images.ibss.length });
@@ -385,9 +395,6 @@ export async function runBootChain(
     if (stage === 'ibss_dfu') {
         await runIbssDfu();
     } else if (stage === 'ibss') {
-        // apple.py: `if stage in {"ibss_dfu", "ibss"}` runs the `ibss_dfu`
-        // stage first, and only then the `ibss` stage's own part.
-        await runIbssDfu();
         await runIbss();
     } else if (stage === 'payload') {
         await runPayload();
