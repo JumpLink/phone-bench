@@ -18,12 +18,16 @@
 // the device even though it came back. The probe opens and closes the
 // device: if that works, the node is there and it is ours.
 
+import { createUsb, hasUsbBackend } from '@gjsify/webusb';
+
 import {
     APPLE_VENDOR_ID,
     DFU_PRODUCT_ID,
     OPENIBOOT_PRODUCT_ID,
     OPENIBOOT_VENDOR_ID,
     RECOVERY_PRODUCT_ID,
+    BenchError,
+    _,
     parseDfuSerial,
 } from '@phone-bench/core';
 import type { DfuDevice } from '@phone-bench/core';
@@ -31,6 +35,26 @@ import type { DfuDevice } from '@phone-bench/core';
 /** The USB namespace the bench enumerates. */
 export interface UsbNamespace {
     getDevices(): Promise<DfuDevice[]>;
+}
+
+/**
+ * The machine's WebUSB backend, or the honest error when it did not load.
+ *
+ * @gjsify/webusb's createUsb() hands out a backend whose getDevices() answers
+ * an empty list while the native GjsifyUsb namespace failed to import: the
+ * loader swallows the error. A missing backend then looks like an empty bus,
+ * and the tool reports a missing device that stands right there. Ask
+ * hasUsbBackend() first, so the caller hears about the backend instead.
+ *
+ * Workaround; fixed upstream in gjsify: loadNativeNamespace() must surface
+ * the failed import instead of answering an empty list
+ * (packages/web/webusb/src/linux-usb.ts) — drop this once that has landed.
+ */
+export async function openUsbBackend(
+    hasBackend: () => Promise<boolean> = hasUsbBackend,
+): Promise<UsbNamespace> {
+    if (!(await hasBackend())) throw new BenchError(_('no WebUSB backend'));
+    return (await createUsb()) as unknown as UsbNamespace;
 }
 
 /**

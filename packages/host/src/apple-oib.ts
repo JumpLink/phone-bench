@@ -7,13 +7,12 @@
 
 import { readFileSync } from 'node:fs';
 
-import { createUsb } from '@gjsify/webusb';
-
 import { AppleDfuError, OibConsole, _, fmt } from '@phone-bench/core';
 import type { OibDevice } from '@phone-bench/core';
 import type { UsbNamespace } from './usb.js';
 
 import { discoverOib } from './apple-devices.js';
+import { openUsbBackend } from './usb.js';
 
 /** One file to upload: where it is and where it goes. */
 export interface OibSessionFile {
@@ -32,6 +31,7 @@ export interface OibSessionOptions {
 /** The hooks a session takes; the defaults are the machine's. */
 export interface OibSessionHooks {
     readonly usb?: UsbNamespace;
+    readonly hasUsbBackend?: () => Promise<boolean>;
     readonly discoverOibDevices?: typeof discoverOib;
     readonly readFile?: (path: string) => Uint8Array;
     readonly onStep?: (step: { step: string; result: string }) => void;
@@ -64,8 +64,7 @@ export async function oibSession(
     options: OibSessionOptions = {},
     hooks: OibSessionHooks = {},
 ): Promise<OibSessionRecord> {
-    const usb = hooks.usb ?? ((await createUsb()) as unknown as UsbNamespace | undefined);
-    if (usb === undefined || usb === null) throw new AppleDfuError('no WebUSB backend');
+    const usb = hooks.usb ?? (await openUsbBackend(hooks.hasUsbBackend));
     const discover = hooks.discoverOibDevices ?? discoverOib;
     const readFile = hooks.readFile ?? ((path: string) => new Uint8Array(readFileSync(path)));
 
