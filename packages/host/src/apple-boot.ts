@@ -89,8 +89,8 @@ export async function boot(options: BootOptions = {}, hooks: BootHooks = {}): Pr
     const load = hooks.loadPinned ?? loadPinned;
     const device = selectDfu(discoverDevices(), { port: options.port, ecid: options.ecid });
     const fields = parseDfuSerial(device.serial);
-    const stage: BootStage =
-        options.stage === undefined || options.stage === 'auto' ? 'ibss_dfu' : options.stage;
+    const full = options.stage === undefined || options.stage === 'auto';
+    const stage: BootStage = full ? 'ibss' : (options.stage as BootStage);
 
     const bootrom = BOOTROMS.find(
         (candidate) =>
@@ -105,7 +105,7 @@ export async function boot(options: BootOptions = {}, hooks: BootHooks = {}): Pr
             _("the device is in DFU mode but not pwned; run 'phone-bench apple-pwn' first"),
         );
     }
-    if (appleDeviceState(device) === 'recovery' && stage === 'ibss_dfu') {
+    if (appleDeviceState(device) === 'recovery' && (full || stage === 'ibss_dfu')) {
         throw new AppleDfuError(
             _(
                 "the device is in recovery mode, where the chain cannot continue; enter DFU mode and run 'phone-bench apple-pwn' first",
@@ -120,8 +120,8 @@ export async function boot(options: BootOptions = {}, hooks: BootHooks = {}): Pr
         );
     }
 
-    // Only what the stage runs is loaded: apple.py asks the library per stage,
-    // so an early stage does not need the payload of a later one.
+    // Only what the stages run is loaded: an early stage does not need the
+    // payload of a later one. The automatic run goes all the way to openiBoot.
     const empty = new Uint8Array(0) as Uint8Array<ArrayBuffer>;
     const images = {
         ibssDfu:
@@ -137,7 +137,7 @@ export async function boot(options: BootOptions = {}, hooks: BootHooks = {}): Pr
                   ) as Uint8Array<ArrayBuffer>)
                 : empty,
         payload:
-            stage === 'payload'
+            full || stage === 'payload'
                 ? ((options.payload !== undefined
                       ? new Uint8Array(readFileSync(options.payload))
                       : load(
@@ -166,6 +166,12 @@ export async function boot(options: BootOptions = {}, hooks: BootHooks = {}): Pr
         sleep,
         onStep: () => {},
     };
-    const outcome = await runBootChain({ cpid: fields.cpid, ecid: fields.ecid ?? '' }, images, host, stage);
-    return { steps: outcome.steps, usb: device.sysfsName, state: appleDeviceState(device) };
+    const target = { cpid: fields.cpid, ecid: fields.ecid ?? '' };
+    const outcome = await runBootChain(target, images, host, stage);
+    const steps = [...outcome.steps];
+    if (full) {
+        const payloadOutcome = await runBootChain(target, images, host, 'payload');
+        steps.push(...payloadOutcome.steps);
+    }
+    return { steps, usb: device.sysfsName, state: appleDeviceState(device) };
 }

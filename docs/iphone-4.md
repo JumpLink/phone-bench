@@ -30,13 +30,13 @@ every stage is also checked against its pinned size and SHA-256 first.
 
 ## The boot stages
 
-`apple-boot --stage <stage>` runs the chain up to a stage (`auto` starts at
-`ibss_dfu`):
+`apple-boot --stage <stage>` runs the chain up to a stage (`auto` runs the
+whole chain into openiBoot):
 
 | stage | what it does |
 |---|---|
 | `ibss_dfu` | Apple's own iBSS DFU image |
-| `ibss` | `ibss_dfu` first, then syringe's patched iBSS and the iBoot command `go` |
+| `ibss` | Apple's iBSS DFU image and syringe's patched iBSS in one pwned session, then the iBoot command `go` |
 | `payload` | the openiBoot image, then `go jump 0x41000000` |
 
 The chain starts from pwned DFU (or iBSS in recovery mode for the later

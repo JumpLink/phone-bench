@@ -433,14 +433,74 @@ export default async () => {
                 host(device, (step) => steps.push(step)),
                 'ibss',
             );
-            // apple.py: `if stage in {"ibss_dfu", "ibss"}` runs the
-            // `ibss_dfu` stage first, and only then the `ibss` stage's own
-            // part.
+            // The stage reports both uploads, but they run in one pwned
+            // session without a reset between them.
             expect(steps.length).toBe(2);
             expect(steps[0]).toBe('ibss_dfu');
             expect(steps[1]).toBe('ibss');
             expect(outcome.steps.length).toBe(2);
             expect(outcome.steps[0]?.bytes).toBe(IMAGES.ibssDfu.length);
+            expect(device.resets).toBe(0);
+        });
+
+        await it('uploads both iBSS images and sends one go in the same session', async () => {
+            const device = new MockDevice();
+            await runBootChain({ cpid: '8930', ecid: '00A2F90E40D2E2CE' }, IMAGES, host(device), 'ibss');
+
+            // One connection for Apple's iBSS, the patched iBSS and `go`.
+            expect(device.opened).toBe(1);
+            expect(device.closed).toBe(1);
+            // No image validation or USB reset between the two uploads.
+            expect(device.resets).toBe(0);
+            expect(
+                device.transfers.filter(
+                    (transfer) =>
+                        transfer.direction === 'out' &&
+                        transfer.requestType === 'class' &&
+                        transfer.request === 1 &&
+                        transfer.length === 0,
+                ).length,
+            ).toBe(0);
+
+            // Apple's iBSS (two chunks of 0x11) first, then syringe's patched
+            // iBSS (one chunk of 0x22), with nothing that starts an image in
+            // between.
+            const downloads = device.transfers.filter(
+                (transfer) =>
+                    transfer.direction === 'out' &&
+                    transfer.requestType === 'class' &&
+                    transfer.request === 1,
+            );
+            expect(downloads.map((transfer) => transfer.data[0])).toStrictEqual([0x11, 0x11, 0x22]);
+
+            // Exactly one iBoot command, `go`, after both uploads.
+            const commands = device.transfers.filter((transfer) => transfer.requestType === 'vendor');
+            expect(commands.length).toBe(1);
+            expect(commands[0]?.recipient).toBe('device');
+            expect(commands[0]?.data[0]).toBe('g'.charCodeAt(0));
+            expect(commands[0]?.data[1]).toBe('o'.charCodeAt(0));
+            expect(commands[0]?.data[2]).toBe(0);
+            const lastUpload = device.transfers.lastIndexOf(downloads[downloads.length - 1] as never);
+            const go = device.transfers.indexOf(commands[0] as never);
+            expect(go).toBeGreaterThan(lastUpload);
+        });
+
+        await it('keeps the image validation for the ibss_dfu stage on its own', async () => {
+            const device = new MockDevice();
+            await runBootChain({ cpid: '8930', ecid: 'ECID' }, IMAGES, host(device), 'ibss_dfu');
+
+            // On its own the stage must end with the validation: the device
+            // is supposed to load and run Apple's iBSS.
+            expect(device.resets).toBe(1);
+            expect(
+                device.transfers.filter(
+                    (transfer) =>
+                        transfer.direction === 'out' &&
+                        transfer.requestType === 'class' &&
+                        transfer.request === 1 &&
+                        transfer.length === 0,
+                ).length,
+            ).toBe(1);
         });
 
         await it('runs the ibss_dfu stage on its own', async () => {
@@ -509,30 +569,25 @@ export default async () => {
             const device = new MockDevice();
             await runWholeChain(device);
 
-            // The first stage sends the 0x1000-byte image in two 0x800-byte
-            // chunks. The transfers are counted up to the first status read
-            // that belongs to the image validation, so that the later
-            // stages do not count.
+            // Apple's 0x1000-byte image is sent in two 0x800-byte chunks,
+            // syringe's 0x800-byte iBSS in one, and the payload in two.
             const downloads = device.transfers.filter(
                 (transfer) =>
                     transfer.direction === 'out' &&
                     transfer.requestType === 'class' &&
                     transfer.request === 1,
             );
-            // Two chunks for the image, one for the patched iBSS, and one
-            // empty download per image validation.
-            expect(downloads.length).toBeGreaterThanOrEqual(2);
+            expect(downloads.length).toBe(5);
             expect(downloads[0]?.length).toBe(CHUNK_SIZE);
             expect(downloads[1]?.length).toBe(CHUNK_SIZE);
 
-            // After every chunk of the image a status read follows, and that
-            // read's answer is the download-idle state the chain checks.
+            // After every chunk a status read follows, and that read's answer
+            // is the download-idle state the chain checks. There are no
+            // image-validation reads between the iBSS uploads.
             const statusReads = device.transfers.filter(
                 (transfer) => transfer.direction === 'in' && transfer.request === 3,
             );
-            // Two after the image's chunks, plus the image validation's
-            // three, plus the patched iBSS's one.
-            expect(statusReads.length).toBeGreaterThanOrEqual(5);
+            expect(statusReads.length).toBe(5);
             expect(statusReads[0]?.length).toBe(6);
             // The status reads come right after the chunk they check.
             const firstChunk = device.transfers.indexOf(downloads[0] as never);
@@ -551,23 +606,17 @@ export default async () => {
             expect(resets.length).toBe(1);
         });
 
-        await it('ends every image it wants the device to run with the image validation', async () => {
+        await it('ends neither iBSS upload with the image validation', async () => {
             const device = new MockDevice();
             await runWholeChain(device);
 
-            // apple.py's `send_buffer(data, notify=True)` ends with an empty
-            // download, three status reads and a USB reset. That is what
-            // makes the device LOAD AND RUN the image — without it the
-            // image sits in the device and nothing happens.
-            //
-            // The two images the device has to run are Apple's iBSS and
-            // syringe's patched iBSS; the payload is only stored, so it
-            // gets no notification. Two validations, two resets.
-            const resets = device.resets;
-            expect(resets).toBe(2);
+            // The pwned SecureROM shellcode patches the NEXT image it receives
+            // and starts it. A validation (empty download, three status reads
+            // and a USB reset) between Apple's iBSS and syringe's patched iBSS
+            // would make the shellcode start Apple's image on its own, so
+            // there is no validation and no reset in the whole chain.
+            expect(device.resets).toBe(0);
 
-            // Each validation is an empty download followed by three status
-            // reads.
             const emptyDownloads = device.transfers.filter(
                 (transfer) =>
                     transfer.direction === 'out' &&
@@ -575,21 +624,16 @@ export default async () => {
                     transfer.request === 1 &&
                     transfer.length === 0,
             );
-            expect(emptyDownloads.length).toBe(2);
+            expect(emptyDownloads.length).toBe(0);
         });
 
         await it('uploads the payload without the notification', async () => {
             const device = new MockDevice();
             await runWholeChain(device);
 
-            // apple.py's `send_file` in DFU mode is `send_buffer(data,
-            // notify=False)`: the raw file is stored, not run. So the
-            // payload's download has no image validation of its own — only
-            // the two images before it have.
-            //
-            // The reset count stays at two: the iBSS DFU image and the
-            // patched iBSS. The payload adds none.
-            expect(device.resets).toBe(2);
+            // `send_file` in DFU mode stores the raw file without running it;
+            // the payload's download has no image validation of its own.
+            expect(device.resets).toBe(0);
         });
 
         await it('sends the go command as a vendor request to the device', async () => {
@@ -615,13 +659,13 @@ export default async () => {
             expect(jump[jump.length - 1]).toBe(0);
         });
 
-        await it('closes the device and opens it again between the stages', async () => {
+        await it('uses one connection for both iBSS uploads and one for the payload', async () => {
             const device = new MockDevice();
             await runWholeChain(device);
-            // One open per stage connection: the image, the patched iBSS,
-            // the `go` and the payload.
-            expect(device.opened).toBe(4);
-            expect(device.closed).toBe(4);
+            // Both iBSS uploads and `go` share the first connection; the
+            // payload gets the second.
+            expect(device.opened).toBe(2);
+            expect(device.closed).toBe(2);
         });
 
         await it('uploads on the bulk endpoint when the device is in recovery mode', async () => {

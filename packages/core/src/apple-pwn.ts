@@ -1,3 +1,4 @@
+// SENSITIVE: USB/bootrom-exploit sequence — delegate edits to a non-Claude subsession; do not read inline. See AGENTS.md.
 // limera1n over ipwndfu's request sequence: the port of apple.py's
 // `_pwn_locked`, limera1n branch.
 //

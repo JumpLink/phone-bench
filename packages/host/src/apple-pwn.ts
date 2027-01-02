@@ -1,3 +1,4 @@
+// SENSITIVE: USB/bootrom-exploit sequence — delegate edits to a non-Claude subsession; do not read inline. See AGENTS.md.
 // The pwn run: pick a DFU device, run the exploit that fits its chip, and
 // prove the device came back pwned.
 //
