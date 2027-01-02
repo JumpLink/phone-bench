@@ -74,6 +74,7 @@ export interface ShellOptions {
 /** The part of a TCP socket the shell needs. */
 export interface ShellSocket {
     write(data: Uint8Array): boolean | void;
+    on(event: 'connect', listener: () => void): unknown;
     on(event: 'data', listener: (data: Uint8Array) => void): unknown;
     on(event: 'error', listener: (error: Error) => void): unknown;
     on(event: 'close' | 'end', listener: () => void): unknown;
@@ -118,12 +119,18 @@ export async function linuxShell(
         socket = connect({ host, port, timeout });
         await new Promise<void>((resolve, reject) => {
             let finished = false;
+            let sent = false;
             const finish = (error?: Error): void => {
                 if (finished) return;
                 finished = true;
                 socket.destroy?.();
                 if (error !== undefined) reject(error);
                 else resolve();
+            };
+            const onClose = (): void => {
+                // A close before the line went out never reached the phone;
+                // an empty answer would read as success.
+                finish(sent ? undefined : new Error('closed before the connection stood'));
             };
             socket.on('data', (chunk) => {
                 chunks.push(chunk);
@@ -141,9 +148,17 @@ export async function linuxShell(
                 }
             });
             socket.on('error', (error) => finish(error));
-            socket.on('close', () => finish());
+            socket.on('close', onClose);
             socket.on('end', () => finish());
-            socket.write(new TextEncoder().encode(line));
+            // gjsify drops a write made before the connection stands; node:net
+            // buffers it. The line goes out only once 'connect' came.
+            // Workaround; fixed upstream in gjsify: net.Socket._write buffers
+            // while connecting instead of failing (packages/node/net/src/socket.ts)
+            // — drop this once that has landed.
+            socket.on('connect', () => {
+                sent = true;
+                socket.write(new TextEncoder().encode(line));
+            });
         });
     } catch (error) {
         if (error instanceof AppleDfuError) throw error;

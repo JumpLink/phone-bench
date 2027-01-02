@@ -86,6 +86,27 @@ export default async () => {
             expect(String(raised)).toContain('openiBoot console');
         });
 
+        await it('says the backend is missing, not that no console is there', async () => {
+            let raised: unknown;
+            try {
+                await oibSession(
+                    {},
+                    {
+                        // The night of 2 January: the console stood on the bus and
+                        // sysfs showed it, but the native backend had not loaded,
+                        // which gjsify reports as an empty bus.
+                        hasUsbBackend: async () => false,
+                        discoverOibDevices: () => [
+                            { sysfsName: '1-9', bus: 1, address: 95, vendor: 0x0525, product: 0x1280 },
+                        ],
+                    },
+                );
+            } catch (error) {
+                raised = error;
+            }
+            expect(String(raised)).toContain('no WebUSB backend');
+        });
+
         await it('parses decimal and hexadecimal addresses', () => {
             expect(parseAddress('0x10000000')).toEqual(0x10000000);
             expect(parseAddress(16)).toEqual(16);
