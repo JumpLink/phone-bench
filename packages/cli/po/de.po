@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: phone-bench 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/phone-bench/issues\n"
-"POT-Creation-Date: 2026-12-26 12:08+0100\n"
+"POT-Creation-Date: 2026-12-26 12:31+0100\n"
 "PO-Revision-Date: 2026-11-27 15:03+0100\n"
 "Last-Translator: Pascal Garber\n"
 "Language-Team: German\n"
@@ -3698,43 +3698,43 @@ msgstr "die Tasterbox hat die Verbindung geschlossen"
 msgid "cannot read the USB device inventory at {path}: {error}"
 msgstr "USB-Geräteliste unter {path} kann nicht gelesen werden: {error}"
 
-#: ../host/src/apple-linux.ts:136
+#: ../host/src/apple-linux.ts:143
 msgid "the shell output exceeded {bytes} bytes"
 msgstr "die Shell-Ausgabe war größer als {bytes} Bytes"
 
-#: ../host/src/apple-linux.ts:151
+#: ../host/src/apple-linux.ts:166
 msgid "cannot reach the Linux shell at {host}:{port}: {error}"
 msgstr "Die Linux-Shell unter {host}:{port} ist nicht erreichbar: {error}"
 
-#: ../host/src/apple-linux.ts:206
+#: ../host/src/apple-linux.ts:221
 msgid "unknown screenshot source: {source}"
 msgstr "unbekannte Quelle für das Bildschirmfoto: {source}"
 
-#: ../host/src/apple-linux.ts:218
+#: ../host/src/apple-linux.ts:233
 msgid "the framebuffer has {bpp} bits per pixel; only 32 is supported"
 msgstr "der Framebuffer hat {bpp} Bit pro Pixel; nur 32 wird unterstützt"
 
-#: ../host/src/apple-linux.ts:231
+#: ../host/src/apple-linux.ts:246
 msgid "the framebuffer capture could not be decoded: {error}"
 msgstr "die Framebuffer-Aufnahme konnte nicht dekodiert werden: {error}"
 
-#: ../host/src/apple-linux.ts:239
+#: ../host/src/apple-linux.ts:254
 msgid "the framebuffer capture is short: {got} of {want} bytes"
 msgstr "die Framebuffer-Aufnahme ist zu kurz: {got} von {want} Bytes"
 
-#: ../host/src/apple-linux.ts:277
+#: ../host/src/apple-linux.ts:292
 msgid "no {device} input device on the phone: {output}"
 msgstr "kein Eingabegerät {device} auf dem Telefon: {output}"
 
-#: ../host/src/apple-linux.ts:316
+#: ../host/src/apple-linux.ts:331
 msgid "cannot serve the kernel on {address}: {error}"
 msgstr "der Kernel kann nicht auf {address} bereitgestellt werden: {error}"
 
-#: ../host/src/apple-linux.ts:394
+#: ../host/src/apple-linux.ts:409
 msgid "{path} is not a device tree blob"
 msgstr "{path} ist kein Device-Tree-Blob"
 
-#: ../host/src/apple-linux.ts:408
+#: ../host/src/apple-linux.ts:423
 msgid ""
 "the running kernel cannot kexec (no CONFIG_KEXEC or no {loader}); boot a "
 "kexec-capable kernel once over DFU"
@@ -3742,25 +3742,25 @@ msgstr ""
 "der laufende Kernel kann kein kexec (kein CONFIG_KEXEC oder kein {loader}); "
 "einmal einen kexec-fähigen Kernel über DFU starten"
 
-#: ../host/src/apple-linux.ts:427 ../host/src/apple-linux.ts:556
+#: ../host/src/apple-linux.ts:442 ../host/src/apple-linux.ts:571
 msgid "the {name} on the phone does not match (sha256 {got}, want {want})"
 msgstr ""
 "{name} auf dem Telefon stimmt nicht überein (sha256 {got}, erwartet {want})"
 
-#: ../host/src/apple-linux.ts:441
+#: ../host/src/apple-linux.ts:456
 msgid "kexec_load failed on the phone: {output}"
 msgstr "kexec_load ist auf dem Telefon fehlgeschlagen: {output}"
 
-#: ../host/src/apple-linux.ts:489
+#: ../host/src/apple-linux.ts:504
 msgid "no new boot within {seconds} s; the phone may need DFU"
 msgstr ""
 "kein neuer Start innerhalb von {seconds} s; das Telefon braucht womöglich DFU"
 
-#: ../host/src/apple-linux.ts:526
+#: ../host/src/apple-linux.ts:541
 msgid "not found in {dir}: {names}"
 msgstr "nicht in {dir} gefunden: {names}"
 
-#: ../host/src/apple-linux.ts:537
+#: ../host/src/apple-linux.ts:552
 msgid "no bring-up tools found in {dir}"
 msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
 
@@ -3768,7 +3768,7 @@ msgstr "keine Bring-up-Werkzeuge in {dir} gefunden"
 msgid "not an address: {address}"
 msgstr "keine Adresse: {address}"
 
-#: ../host/src/apple-oib.ts:80
+#: ../host/src/apple-oib.ts:79
 msgid ""
 "expected exactly one openiBoot console (0525:1280), found {count}; use --port"
 msgstr ""
@@ -6082,6 +6082,10 @@ msgstr "{path} ist belegt"
 #: ../host/src/tty.ts:108
 msgid "cannot open {path}: {error}"
 msgstr "{path} kann nicht geöffnet werden: {error}"
+
+#: ../host/src/usb.ts:56
+msgid "no WebUSB backend"
+msgstr "kein WebUSB-Backend"
 
 #: src/ask.ts:17
 msgid "this needs the yes of a person; run it at a terminal"
