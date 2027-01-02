@@ -41,6 +41,8 @@ class FakeSocket implements ShellSocket {
         const list = this.#handlers.get(event) ?? [];
         list.push(listener as (value: unknown) => void);
         this.#handlers.set(event, list);
+        // The shell writes only after 'connect', so a fake connects at once.
+        if (event === 'connect') queueMicrotask(() => this.#emit('connect', undefined));
         return this;
     }
 
@@ -52,6 +54,31 @@ class FakeSocket implements ShellSocket {
             this.#emit('data', new TextEncoder().encode(reply));
             this.#emit('end', undefined);
         });
+        return true;
+    }
+
+    destroy(): void {}
+
+    #emit(event: string, value: unknown): void {
+        for (const listener of this.#handlers.get(event) ?? []) listener(value);
+    }
+}
+
+/** A socket whose connection never stands: it closes instead of connecting. */
+class RefusedSocket implements ShellSocket {
+    readonly sent: string[] = [];
+    readonly #handlers = new Map<string, ((value: unknown) => void)[]>();
+
+    on(event: string, listener: (value: never) => void): this {
+        const list = this.#handlers.get(event) ?? [];
+        list.push(listener as (value: unknown) => void);
+        this.#handlers.set(event, list);
+        if (event === 'close') queueMicrotask(() => this.#emit('close', undefined));
+        return this;
+    }
+
+    write(data: Uint8Array): boolean {
+        this.sent.push(new TextDecoder().decode(data));
         return true;
     }
 
@@ -165,6 +192,15 @@ export default async () => {
                 }),
             );
             expect(String(error)).toContain('cannot reach the Linux shell');
+        });
+
+        await it('writes nothing while the connection does not stand', async () => {
+            const socket = new RefusedSocket();
+            const error = await raised(() =>
+                linuxShell('uname', { host: '127.0.0.1', port: 1, timeout: 5, connect: () => socket }),
+            );
+            expect(String(error)).toContain('cannot reach the Linux shell');
+            expect(socket.sent).toStrictEqual([]);
         });
     });
 
